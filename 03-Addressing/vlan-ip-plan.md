@@ -2,32 +2,46 @@
 
 **Project:** 3TIMA Campus Network  
 **Document ID:** NET-ADDR-001  
-**Version:** 1.0  
+**Version:** 1.2  
+**Date:** 19 November 2026  
 **Architecture:** Collapsed Core / Two-Tier Enterprise Campus  
 **IPv4 Supernet:** `10.30.0.0/16`  
-**IPv6 Prefix:** `2001:db8:3000::/48`
+**IPv6 Prefix:** `2001:db8:3000::/48`  
+**Status:** Approved Addressing Baseline v1.2 — incorporates Design Improvement Pack v1.1 and double-check review corrections; pending implementation validation  
+**Reference:** `project-requirements.md` v1.1, `network-architecture.md` v1.2, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md`
+
+---
+
+## Revision History
+
+| Version | Date | Description |
+|---|---|---|
+| 1.0 | 18 November 2026 | Initial VLAN and IP addressing plan |
+| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16) and double-check review corrections; adds VLAN 100; replaces address register with complete routed-link, SVI and endpoint register; adds external addressing and PAT; updates server farm, management and DHCP sections. Version 1.1 was not issued separately for this document. |
 
 ---
 
 ## 1. Purpose
 
-This document defines the Virtual LAN (VLAN) structure and IP addressing scheme for the 3TIMA Campus Network.
+This document defines the VLAN structure and IP addressing scheme for the 3TIMA Campus Network.
 
-The addressing plan provides:
+It provides:
 
 - Logical network segmentation for four faculties and shared campus services.
 - Consistent IPv4 and IPv6 addressing.
 - Standardized default gateway allocation.
-- Centralized IPv4 DHCP addressing.
+- Centralized IPv4 DHCP addressing with DNS service.
 - IPv6 SLAAC and DHCPv6 implementation.
 - Dedicated network management and infrastructure segments.
+- Routed transit, external test network and NAT/PAT.
+- Complete address register (every routed link and device).
 - Address allocation guidelines for future expansion.
 
 All network devices and endpoints must follow this addressing plan.
 
-## 2. Network Segmentation Overview
+**v1.1/v1.2 changes:** Adds VLAN 100 (CORE_TRANSIT); DNS active on `10.30.70.10`; WEB-SRV `10.30.70.12`; OPS-SRV `.13` reserved; PC-MGMT `10.30.99.30`; AP pool `.100–.119`; Server-PT Start-IP method and IOS `MGMT_AP` demonstration; ISP LAN `198.51.100.0/24` and INET-SRV; PAT on EDGE-R1; complete address register.
 
-The campus network uses dedicated VLANs to separate users, services, wireless clients, and network infrastructure.
+## 2. Network Segmentation Overview
 
 | VLAN ID | VLAN Name | Network Segment | Purpose |
 |---:|---|---|---|
@@ -37,10 +51,11 @@ The campus network uses dedicated VLANs to separate users, services, wireless cl
 | 40 | FACULTY_D | Faculty D | Faculty D user devices |
 | 50 | ADMIN | Administration | Administrative staff devices |
 | 60 | LIBRARY | Library | Library computers and services |
-| 70 | SERVER_FARM | Server Farm | Centralized network services |
+| 70 | SERVER_FARM | Server Farm | Centralized network services (DHCP+DNS `.10`, WEB `.12`) |
 | 80 | GUEST | Guest Network | Guest wired and wireless access |
 | 90 | WLAN_CORP | Corporate WLAN | Corporate wireless clients |
-| 99 | MANAGEMENT | Network Management | Switch, router, WLC and AP management |
+| 99 | MANAGEMENT | Network Management | Switch, router, WLC, AP and PC-MGMT management |
+| **100** | **CORE_TRANSIT** | **Core-to-Core transit** | **Floating-default next-hop between cores (Po1 only, no hosts)** |
 | 998 | PARKING | Unused Ports | Disabled or unused switch ports |
 | 999 | NATIVE | Native VLAN | Native VLAN for trunk links |
 
@@ -48,15 +63,14 @@ The campus network uses dedicated VLANs to separate users, services, wireless cl
 
 - VLAN 1 must not be used for normal user access.
 - VLAN 998 is reserved for unused switch ports.
-- VLAN 999 is reserved as the native VLAN.
+- VLAN 999 is reserved as the native VLAN on trunks.
 - VLAN 998 and VLAN 999 must not be used for ordinary client communication.
 - VLAN 99 is reserved for infrastructure management.
+- **VLAN 100 is carried only on Po1 and is not allowed on any access trunk.** No hosts, no HSRP, no DHCP, no STP root role.
 
 ## 3. IPv4 Addressing Plan
 
-The campus IPv4 addressing scheme uses the private address space `10.30.0.0/16`.
-
-Each primary user or service VLAN receives a dedicated `/24` subnet.
+The campus IPv4 addressing uses `10.30.0.0/16`. Each primary user or service VLAN receives a dedicated `/24` subnet.
 
 | VLAN ID | VLAN Name | IPv4 Network | Subnet Mask | Default Gateway |
 |---:|---|---|---|---|
@@ -71,13 +85,15 @@ Each primary user or service VLAN receives a dedicated `/24` subnet.
 | 90 | WLAN_CORP | 10.30.90.0/24 | 255.255.255.0 | 10.30.90.1 |
 | 99 | MANAGEMENT | 10.30.99.0/24 | 255.255.255.0 | 10.30.99.1 |
 
-VLAN 998 and VLAN 999 do not receive IPv4 gateway addresses in this design.
+**VLAN 100 is a routed `/30` transit (`10.30.100.8/30`), not a `/24` user subnet** — see section 5.1. VLAN 998 and VLAN 999 have no IPv4 gateway addresses.
 
 ### 3.1 Default Gateway and HSRP Allocation
 
-The two Layer 3 core switches provide redundant default gateway services using HSRP, subject to Packet Tracer device support.
+The two Layer 3 Core switches provide redundant default gateways using HSRP, subject to Packet Tracer device support.
 
-The following address convention applies to each routed user or service VLAN:
+HSRP uses per-VLAN load-sharing: CORE-SW1 is Active for VLAN 10, 30, 50, 70, 90 and CORE-SW2 is Active for VLAN 20, 40, 60, 80, 99, each acting as Standby for the other group. Full role and priority table in `logical-topology.md` section 3.
+
+Convention per routed user/service VLAN:
 
 | Address | Assignment |
 |---|---|
@@ -96,60 +112,68 @@ Example for VLAN 10:
 | CORE-SW2 | 10.30.10.3 |
 | Client Address Pool | 10.30.10.21 – 10.30.10.254 |
 
-The same convention applies to other VLANs, with the corresponding third octet.
+The same convention applies to other VLANs with the corresponding third octet. **VLAN 100 has no HSRP virtual address.**
 
-### 3.2 Server Farm Address Allocation
-
-The Server Farm VLAN uses static IP allocation for infrastructure services.
+### 3.2 Server Farm Address Allocation — VLAN 70
 
 | Device / Service | IPv4 Address | Allocation |
 |---|---|---|
 | HSRP Gateway | 10.30.70.1 | Virtual |
 | CORE-SW1 | 10.30.70.2 | Static |
 | CORE-SW2 | 10.30.70.3 | Static |
-| DHCP Server | 10.30.70.10 | Static |
-| DNS Server | 10.30.70.11 | Reserved |
-| Additional Servers | 10.30.70.12 – 10.30.70.20 | Reserved |
+| DHCP-DNS-SRV (DHCPv4 + DNS) | 10.30.70.10 | Static |
+| Dedicated DNS | 10.30.70.11 | Reserved (not built) |
+| WEB-SRV (HTTPS portal) | 10.30.70.12 | Static |
+| OPS-SRV (AAA/Syslog/NTP) | 10.30.70.13 | Reserved |
+| Additional servers | 10.30.70.14 – 10.30.70.20 | Reserved |
 
-The DNS address is reserved for future implementation. It must not be configured as a working DNS service until an actual DNS server has been deployed and tested.
+- **DNS is active on `.10`.** Clients use `10.30.70.10` as DNS.
+- `.11` remains reserved for a future dedicated DNS server.
+- `.13` is the OPS-SRV expansion slot.
+- The dedicated DNS address must not be configured as a working DNS service until an actual DNS server is deployed and tested.
 
 ### 3.3 DHCPv4 Allocation
 
-IPv4 client devices obtain their network configuration through a centralized DHCP server located in VLAN 70.
+IPv4 client devices obtain their configuration from the centralized DHCP server in VLAN 70 (`10.30.70.10`).
 
-| VLAN | DHCP Network | Gateway Option | Reserved Range |
-|---|---|---|---|
-| 10 | 10.30.10.0/24 | 10.30.10.1 | .1 – .20 |
-| 20 | 10.30.20.0/24 | 10.30.20.1 | .1 – .20 |
-| 30 | 10.30.30.0/24 | 10.30.30.1 | .1 – .20 |
-| 40 | 10.30.40.0/24 | 10.30.40.1 | .1 – .20 |
-| 50 | 10.30.50.0/24 | 10.30.50.1 | .1 – .20 |
-| 60 | 10.30.60.0/24 | 10.30.60.1 | .1 – .20 |
-| 80 | 10.30.80.0/24 | 10.30.80.1 | .1 – .20 |
-| 90 | 10.30.90.0/24 | 10.30.90.1 | .1 – .20 |
+**Server-PT Start-IP method:** Server-PT has no exclusion list, so the pool Start IP is `.21`.
 
-VLAN 70 and VLAN 99 primarily use static addressing for servers and infrastructure devices.
+| VLAN | DHCP Network | Gateway Option | DNS Option | Start IP | Reserved |
+|---|---|---|---|---|---|
+| 10 | 10.30.10.0/24 | 10.30.10.1 | 10.30.70.10 | .21 | .1 – .20 |
+| 20 | 10.30.20.0/24 | 10.30.20.1 | 10.30.70.10 | .21 | .1 – .20 |
+| 30 | 10.30.30.0/24 | 10.30.30.1 | 10.30.70.10 | .21 | .1 – .20 |
+| 40 | 10.30.40.0/24 | 10.30.40.1 | 10.30.70.10 | .21 | .1 – .20 |
+| 50 | 10.30.50.0/24 | 10.30.50.1 | 10.30.70.10 | .21 | .1 – .20 |
+| 60 | 10.30.60.0/24 | 10.30.60.1 | 10.30.70.10 | .21 | .1 – .20 |
+| 80 | 10.30.80.0/24 | 10.30.80.1 | 10.30.70.10 | .21 | .1 – .20 |
+| 90 | 10.30.90.0/24 | 10.30.90.1 | 10.30.70.10 | .21 | .1 – .20 |
 
-The Layer 3 gateway interfaces must relay DHCP requests to:
+**IOS DHCP pool on CORE-SW2 — `MGMT_AP`** (demonstrates real `ip dhcp excluded-address` and AP autodiscovery):
 
-`10.30.70.10`
+```text
+ip dhcp excluded-address 10.30.99.1 10.30.99.99
+ip dhcp excluded-address 10.30.99.120 10.30.99.254
+ip dhcp pool MGMT_AP
+ network 10.30.99.0 255.255.255.0
+ default-router 10.30.99.1
+ option 43 ip 10.30.99.20
+```
 
-Example configuration:
+Pool range `.100–.119`. **No `ip helper-address` on the VLAN 99 SVI** (pool is local). VLAN 70 and VLAN 99 use static addressing for servers and infrastructure.
+
+Relay to the centralized server on client SVIs (both cores):
 
 ```cisco
 interface vlan 10
  ip helper-address 10.30.70.10
 ```
 
-The same DHCP relay configuration must be applied to other VLAN interfaces that use the centralized DHCP server.
+Apply to VLAN 10, 20, 30, 40, 50, 60, 80, 90. Do **not** apply to VLAN 99 or VLAN 70.
 
 ## 4. IPv6 Addressing Plan
 
-The campus IPv6 addressing scheme uses the documentation prefix:
-
-`2001:db8:3000::/48`
-
-Each designated VLAN receives a `/64` subnet.
+Campus IPv6 uses `2001:db8:3000::/48`. Each designated VLAN receives a `/64`.
 
 | VLAN ID | VLAN Name | IPv6 Prefix |
 |---:|---|---|
@@ -164,73 +188,115 @@ Each designated VLAN receives a `/64` subnet.
 | 90 | WLAN_CORP | 2001:db8:3000:90::/64 |
 | 99 | MANAGEMENT | 2001:db8:3000:99::/64 |
 
-VLAN 998 and VLAN 999 are reserved for Layer 2 functions and do not require IPv6 client addressing.
+**VLAN 100, VLAN 998 and VLAN 999 have no IPv6 configuration.** VLAN 100 is a routed transit with no hosts.
 
 ### 4.1 IPv6 Address Configuration Methods
-
-The project demonstrates both IPv6 configuration methods required by the SRWE curriculum.
 
 | VLAN | Segment | IPv6 Method | Prefix |
 |---:|---|---|---|
 | 10 | FACULTY_A | SLAAC | 2001:db8:3000:10::/64 |
-| 20 | FACULTY_B | DHCPv6 | 2001:db8:3000:20::/64 |
+| 20 | FACULTY_B | DHCPv6 (stateful, local pool on CORE-SW2, no relay) | 2001:db8:3000:20::/64 |
 
-**SLAAC – VLAN 10**
+**SLAAC — VLAN 10:** RA provides the prefix, sent by the designated core (CORE-SW1 for VLAN 10). Clients generate their own addresses. Verify address acquisition and default-router information.
 
-- Router Advertisement (RA) provides the network prefix.
-- Clients generate their own IPv6 addresses.
-- Verify address acquisition and default-router information on the client.
+**DHCPv6 — VLAN 20:** DHCPv6 provides the configuration per the selected mode. Planned: stateful, local pool on CORE-SW2 (designated router for VLAN 20), no relay. See `ipv6-plan.md` v1.2 section 6.4.
 
-**DHCPv6 – VLAN 20**
+The non-designated core suppresses RA on each IPv6 VLAN. IPv6 first-hop redundancy is not claimed. **IPv6 ACL parity** (`V6_CLIENT_IN`: ICMPv6 + DHCPv6 only) is applied inbound on VLAN 10 and 20 on both cores (FR-22; see `network-architecture.md` §11.3 and `ipv6-plan.md` §8.1).
 
-- DHCPv6 provides the IPv6 configuration according to the selected DHCPv6 mode.
-- The implementation must specify whether it uses stateful or stateless DHCPv6.
-- Verify client address and configuration acquisition.
-
-Other VLAN IPv6 prefixes are reserved in the addressing plan. Their implementation status must be documented separately and must not be reported as operational until configured and tested.
+Other VLAN IPv6 prefixes are reserved. Their implementation status must be documented separately and must not be reported as operational until configured and tested.
 
 ## 5. Network Infrastructure Addressing
 
-The infrastructure addressing range is reserved for routed connections and network infrastructure.
+### 5.1 Routed Links and Transit Networks
 
-### 5.1 Core-to-Edge Transit Network
-
-The transit allocation uses:
-
-`10.30.100.0/24`
-
-The network is divided into `/30` point-to-point subnets.
+Transit block: `10.30.100.0/24`, subdivided into `/30` subnets.
 
 | Link | Subnet | Endpoint A | Endpoint B |
 |---|---|---|---|
-| CORE-SW1 – EDGE-R1 | 10.30.100.0/30 | 10.30.100.1 | 10.30.100.2 |
-| CORE-SW2 – EDGE-R1 | 10.30.100.4/30 | 10.30.100.5 | 10.30.100.6 |
+| CORE-SW1 F0/24 ↔ EDGE-R1 G0/0 | 10.30.100.0/30 | 10.30.100.1 (CORE-SW1) | 10.30.100.2 (EDGE-R1) |
+| CORE-SW2 F0/24 ↔ EDGE-R1 G0/1 | 10.30.100.4/30 | 10.30.100.5 (CORE-SW2) | 10.30.100.6 (EDGE-R1) |
+| **CORE-SW1 SVI 100 ↔ CORE-SW2 SVI 100 (Po1)** | **10.30.100.8/30** | **10.30.100.9 (CORE-SW1)** | **10.30.100.10 (CORE-SW2)** |
+| EDGE-R1 G0/2 ↔ ISP-R1 G0/0 | 203.0.113.0/30 | 203.0.113.1 (ISP-R1) | 203.0.113.2 (EDGE-R1) |
+| ISP-R1 G0/1 ↔ INET-SRV | 198.51.100.0/24 | 198.51.100.1 (ISP-R1) | 198.51.100.10 (INET-SRV) |
 
-These are planned address allocations. Final interface assignments must be confirmed against the actual Packet Tracer topology.
+- **VLAN 100** is carried only on Po1; not allowed on any access trunk. No hosts.
+- `203.0.113.0/24` and `198.51.100.0/24` are RFC 5737 documentation ranges outside the campus supernet.
+- **PAT on EDGE-R1:** inside G0/0, G0/1; outside G0/2; `ip nat inside source list 1 interface g0/2 overload` with `permit 10.30.0.0 0.0.255.255`.
+- **EDGE-R1 return routes per HSRP group:** VLAN 10/30/50/70/90 primary via `10.30.100.1`, backup `10.30.100.5` (AD 5); VLAN 20/40/60/80/99 primary via `10.30.100.5`, backup `10.30.100.1` (AD 5).
+- A single EDGE-R1 remains a single point of failure. Dual core connections alone do not provide edge-router redundancy. **Known behaviour:** if both Core-to-Edge links fail, the two floating defaults loop to TTL expiry.
 
-A single EDGE-R1 remains a potential single point of failure. Dual core connections alone do not provide complete edge-router redundancy.
+### 5.2 Management Addressing — VLAN 99
 
-### 5.2 Management Addressing
+| Device | Management Address | Notes |
+|---|---|---|
+| CORE-SW1 | 10.30.99.2 | VLAN 99 SVI |
+| CORE-SW2 | 10.30.99.3 | VLAN 99 SVI |
+| ACC-F1 | 10.30.99.10 | Static |
+| ACC-F2 | 10.30.99.11 | Static |
+| ACC-F3 | 10.30.99.12 | Static |
+| ACC-F4 | 10.30.99.13 | Static |
+| ACC-SHARED | 10.30.99.14 | Static |
+| WLC | 10.30.99.20 | Static |
+| AP-1, AP-2 | 10.30.99.100–119 (or .21/.22 static) | DHCP `MGMT_AP` on CORE-SW2 |
+| **PC-MGMT** | **10.30.99.30** | **Static; authorized SSH source** |
+| Reserved | 10.30.99.21–29, .120–254 | Future management allocation |
 
-Management interfaces and infrastructure devices use VLAN 99.
+- **PC-MGMT `.30`** is the only permitted VTY source (`access-class`). The policy matrix denies VLAN 99 from all other VLANs.
+- EDGE-R1 is managed through `10.30.100.2` / `.6` from PC-MGMT; return path is the `10.30.99.0/24` route via `10.30.100.5` (section 5.1). ISP-R1 is console-only.
+- Final addresses should be adjusted if the selected Packet Tracer devices require different interface arrangements.
 
-| Device | Management Address |
-|---|---|
-| CORE-SW1 | 10.30.99.2 |
-| CORE-SW2 | 10.30.99.3 |
-| ACC-F1 | 10.30.99.11 |
-| ACC-F2 | 10.30.99.12 |
-| ACC-F3 | 10.30.99.13 |
-| ACC-F4 | 10.30.99.14 |
-| ACC-SHARED | 10.30.99.15 |
-| WLC | 10.30.99.20 |
-| Access Points | 10.30.99.21 onward |
+### 5.3 External Addressing
 
-The management addresses are static assignments. Final addresses should be adjusted if the selected Packet Tracer devices require different interface arrangements.
+| Device | Address | Gateway | Notes |
+|---|---|---|---|
+| ISP-R1 G0/0 | 203.0.113.1/30 | — | Toward EDGE-R1 G0/2 |
+| ISP-R1 G0/1 | 198.51.100.1/24 | — | Toward INET-SRV |
+| EDGE-R1 G0/2 | 203.0.113.2/30 | 203.0.113.1 | PAT outside |
+| INET-SRV | 198.51.100.10/24 | 198.51.100.1 | External web server (HTTP + HTTPS) |
 
-## 6. VLAN Deployment Mapping
+ISP-R1 needs no route to `10.30.0.0/16` because PAT replies go to `203.0.113.2`.
 
-The campus uses five access switches.
+## 6. Complete Address Register
+
+### 6.1 Routed Links
+
+| Link | Subnet | Endpoint A | Endpoint B |
+|---|---|---|---|
+| CORE-SW1 F0/24 ↔ EDGE-R1 G0/0 | 10.30.100.0/30 | 10.30.100.1 | 10.30.100.2 |
+| CORE-SW2 F0/24 ↔ EDGE-R1 G0/1 | 10.30.100.4/30 | 10.30.100.5 | 10.30.100.6 |
+| CORE-SW1 ↔ CORE-SW2 (VLAN 100 over Po1) | 10.30.100.8/30 | 10.30.100.9 | 10.30.100.10 |
+| EDGE-R1 G0/2 ↔ ISP-R1 G0/0 | 203.0.113.0/30 | 203.0.113.1 (ISP) | 203.0.113.2 (EDGE) |
+| ISP-R1 G0/1 ↔ INET-SRV | 198.51.100.0/24 | 198.51.100.1 (ISP) | 198.51.100.10 (INET-SRV) |
+
+### 6.2 Core SVIs
+
+| VLAN | Name | HSRP VIP | CORE-SW1 | CORE-SW2 | IPv6 SW1 / SW2 |
+|---:|---|---|---|---|---|
+| 10 | FACULTY_A | .1 | .2 | .3 | `2001:db8:3000:10::1` / `::2` (RA from SW1) |
+| 20 | FACULTY_B | .1 | .2 | .3 | `2001:db8:3000:20::1` / `::2` (RA + DHCPv6 from SW2) |
+| 30, 40, 50, 60, 70, 80, 90, 99 | per section 3 | .1 | .2 | .3 | Reserved, not configured |
+| 100 | CORE_TRANSIT | none | 10.30.100.9 | 10.30.100.10 | None |
+
+All IPv4 addresses follow `10.30.<VLAN>.x`.
+
+### 6.3 Infrastructure and Endpoints
+
+| Device | Address | VLAN | Allocation |
+|---|---|---|---|
+| ACC-F1 … ACC-F4 | 10.30.99.10 … .13 | 99 | Static |
+| ACC-SHARED | 10.30.99.14 | 99 | Static |
+| WLC | 10.30.99.20 | 99 | Static |
+| AP-1, AP-2 | 10.30.99.100–.119 (or .21, .22) | 99 | DHCP `MGMT_AP` (CORE-SW2) or static |
+| PC-MGMT | 10.30.99.30 | 99 | Static |
+| DHCP-DNS-SRV | 10.30.70.10 | 70 | Static |
+| DNS (dedicated) | 10.30.70.11 | 70 | Reserved |
+| WEB-SRV | 10.30.70.12 | 70 | Static |
+| OPS-SRV | 10.30.70.13 | 70 | Reserved |
+| INET-SRV | 198.51.100.10 | — | Static (external) |
+| EDGE-R1 management | 10.30.100.2 / .6 | — | Transit addresses |
+| Clients | `.21–.254` of the VLAN | per VLAN | DHCP |
+
+## 7. VLAN Deployment Mapping
 
 | Access Switch | Primary Deployment Area | VLANs Required |
 |---|---|---|
@@ -238,62 +304,71 @@ The campus uses five access switches.
 | ACC-F2 | Faculty B | 20, 99 |
 | ACC-F3 | Faculty C | 30, 99 |
 | ACC-F4 | Faculty D | 40, 99 |
-| ACC-SHARED | Administration, Library, Server Farm, Guest and WLAN | 50, 60, 70, 80, 90, 99 |
+| ACC-SHARED | Administration, Library, Server Farm, Guest, WLAN, Management | 50, 60, 70, 80, 90, 99 |
 
-VLAN 998 and VLAN 999 are configured where required for unused ports and trunk native VLAN settings.
+- VLAN 998 and VLAN 999 are configured where required for unused ports and trunk native VLAN settings.
+- **VLAN 100 is carried only on Po1 and is never allowed on any access trunk.**
+- ACC-SHARED F0/2 is a trunk to the WLC (native 999, allowed 80, 90, 99).
+- AP-1 and AP-2 connect to ACC-SHARED F0/5 and F0/6 (access VLAN 99). ACC-F1 to ACC-F4 carry no AP-related VLANs.
+- The VLANs allowed on each trunk must be restricted to those required by the connected devices.
 
-The VLANs allowed on each trunk must be restricted to those required by the connected devices.
-
-## 7. Addressing and Security Standards
-
-The following standards apply to the entire campus network:
+## 8. Addressing and Security Standards
 
 1. Use the assigned subnet for each VLAN.
 2. Do not assign duplicate IP addresses.
 3. Reserve gateway and infrastructure addresses.
 4. Use static addressing for network infrastructure and servers.
-5. Use centralized DHCPv4 for designated client VLANs.
-6. Configure DHCP relay on the appropriate Layer 3 interfaces.
+5. Use centralized DHCPv4 for designated client VLANs; Server-PT Start-IP `.21`; IOS `MGMT_AP` pool for APs.
+6. Configure DHCP relay on the appropriate Layer 3 interfaces (not on VLAN 70 or VLAN 99).
 7. Use `/64` prefixes for IPv6 LAN segments.
-8. Verify IPv6 RA and DHCPv6 behavior on actual clients.
+8. Verify IPv6 RA and DHCPv6 behavior on actual clients; only the designated core sends RA.
 9. Do not use VLAN 1 for normal user access.
 10. Use VLAN 999 as the native VLAN on trunk links.
 11. Place unused switch ports in VLAN 998 and administratively shut them down.
-12. Restrict management access to authorized devices and users.
-13. Restrict guest network access to internal campus resources through appropriate ACLs.
+12. Restrict management access to PC-MGMT `10.30.99.30`; VTY `access-class`; SSH v2.
+13. Restrict guest network access to internal campus resources through the inter-VLAN policy matrix (identical ACLs inbound on both cores).
+14. Apply PAT on EDGE-R1 so `10.30.0.0/16` does not leak to the ISP; verify with `show ip nat translations`.
+15. Apply IPv6 ACL parity (`V6_CLIENT_IN`) on VLAN 10 and 20, or record the limitation.
 
-## 8. Verification and Validation
-
-The addressing plan must be validated during implementation.
+## 9. Verification and Validation
 
 | Test ID | Verification | Command / Action | Expected Result |
 |---|---|---|---|
-| IP-01 | Verify VLAN creation | `show vlan brief` | All required VLANs exist |
-| IP-02 | Verify SVI addresses | `show ip interface brief` | SVI addresses match the IPv4 plan |
-| IP-03 | Verify subnet allocation | Inspect client IP configuration | Clients use the correct subnet |
-| IP-04 | Verify default gateway | `ipconfig /all` | Correct gateway is assigned |
-| IP-05 | Verify DHCPv4 | Renew client DHCP lease | Client receives valid IPv4 configuration |
-| IP-06 | Verify DHCP relay | Inspect SVI configuration | Correct DHCP server address is configured |
-| IP-07 | Verify IPv6 addressing | `show ipv6 interface brief` | Configured interfaces use the assigned prefixes |
-| IP-08 | Verify SLAAC | Inspect VLAN 10 client | Client obtains an IPv6 address through SLAAC |
-| IP-09 | Verify DHCPv6 | Inspect VLAN 20 client | Client obtains the required DHCPv6 configuration |
-| IP-10 | Verify management connectivity | Ping management addresses | Authorized management endpoints are reachable |
-| IP-11 | Verify guest isolation | Guest-to-internal access test | Restricted internal access is blocked |
+| IP-01 | VLAN creation | `show vlan brief` | All required VLANs exist (including 100 on cores) |
+| IP-02 | SVI addresses | `show ip interface brief` | SVI addresses match the plan |
+| IP-03 | Subnet allocation | Inspect client IP configuration | Clients use the correct subnet |
+| IP-04 | Default gateway | `ipconfig /all` | Correct HSRP gateway assigned |
+| IP-05 | DHCPv4 | Renew client lease | Client receives valid IPv4 configuration with DNS `10.30.70.10` |
+| IP-06 | DHCP relay | Inspect SVI configuration | Correct DHCP server address configured |
+| IP-07 | IPv6 addressing | `show ipv6 interface brief` | Interfaces use assigned prefixes |
+| IP-08 | SLAAC | Inspect VLAN 10 client | Client obtains IPv6 address via SLAAC |
+| IP-09 | DHCPv6 | Inspect VLAN 20 client | Client obtains required DHCPv6 configuration |
+| IP-10 | Management connectivity | Ping management addresses | Authorized management endpoints reachable |
+| IP-11 | Guest isolation | Guest-to-internal test | Restricted access blocked per matrix |
+| **IP-12** | **VLAN 100 transit** | **`show interfaces trunk` on Po1** | **VLAN 100 carried on Po1; not on any access trunk** |
+| **IP-13** | **AP pool** | **`show ip dhcp binding`, `show running-config \| include excluded`** | **APs lease `.100–.119`; exclusions present** |
+| **IP-14** | **PAT** | **`show ip nat translations` during external ping** | **Translations 10.30.x.x → 203.0.113.2** |
+| **IP-15** | **External test destination** | **Browser/ping `198.51.100.10`** | **INET-SRV reachable through PAT** |
+| **IP-16** | **PC-MGMT SSH** | **SSH from PC-MGMT; SSH from other VLAN** | **Succeeds from `.30`; fails from non-MGMT VLAN** |
 
-## 9. Implementation Notes and Limitations
+## 10. Implementation Notes and Limitations
 
-- This document defines the planned addressing scheme. It does not prove that all services are operational.
+- This document defines the planned addressing scheme; it does not prove services are operational.
 - HSRP support and behavior must be verified on the selected Packet Tracer Layer 3 devices.
-- IPv6 first-hop redundancy is not assumed from IPv4 HSRP configuration.
-- DHCPv6 server placement and service configuration must be finalized according to Packet Tracer capabilities.
-- DNS services must only be referenced after deployment and testing.
+- IPv6 first-hop redundancy is not assumed from IPv4 HSRP.
+- DHCPv6 server placement and configuration must be finalized per Packet Tracer capabilities.
+- DNS is active on `10.30.70.10`; the dedicated DNS address `.11` stays reserved.
+- Server-PT has no exclusion list — Start-IP `.21` is used; IOS `MGMT_AP` demonstrates `ip dhcp excluded-address`.
+- PT HTTPS is simulated without certificates; do not claim TLS security.
+- PT ACLs are not stateful; the Guest ACL deliberately has no `established` line.
+- The transit links to EDGE-R1 do not eliminate the edge router as a single point of failure. If both Core-to-Edge links fail, the floating defaults loop to TTL expiry (documented).
 - Final interface-to-address assignments must be recorded in the implementation configuration.
-- The transit links to EDGE-R1 do not eliminate the edge router as a single point of failure.
 
-## 10. Document Control
+## 11. Document Control
 
 | Version | Date | Description |
 |---|---|---|
 | 1.0 | 18 November 2026 | Initial VLAN and IP addressing plan |
+| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 and double-check review corrections; adds VLAN 100; complete address register; external addressing and PAT; updated server farm, management and DHCP sections. Version 1.1 was not issued separately for this document. |
 
 **End of Document**

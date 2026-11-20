@@ -4,10 +4,20 @@
 |---|---|
 | Project | SRWE Final Project — Class A |
 | Document | IPv4 Addressing Plan |
-| Version | 1.0 |
-| Date | 18 November 2026 |
-| Status | Approved Addressing Baseline — pending interface validation |
-| Reference | `project-requirements.md`, `network-architecture.md` |
+| Version | 1.2 |
+| Date | 19 November 2026 |
+| Status | Approved Addressing Baseline v1.2 — incorporates Design Improvement Pack v1.1 and double-check review corrections; pending interface validation |
+| Supersedes | Version 1.0 (18 November 2026) |
+| Reference | `project-requirements.md` v1.1, `network-architecture.md` v1.2, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md` |
+
+---
+
+## Revision History
+
+| Version | Date | Summary |
+|---|---|---|
+| 1.0 | 18 November 2026 | Initial addressing plan. |
+| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16 affecting IPv4 addressing) and double-check review corrections; aligns with `network-architecture.md` v1.2. Version 1.1 was not issued separately for this document. |
 
 ---
 
@@ -15,9 +25,11 @@
 
 This document defines the IPv4 addressing strategy for the 3TIMA Campus Network.
 
-It covers campus address space, VLAN subnet allocation, HSRP gateway addresses, Core SVI addresses, infrastructure addressing, DHCPv4 allocation, routed transit links, and verification requirements.
+It covers campus address space, VLAN subnet allocation, HSRP gateway addresses, Core SVI addresses, infrastructure addressing, DHCPv4 allocation, routed transit links, the external test network, and verification requirements.
 
-The detailed per-device IP register is maintained separately in `vlan-ip-plan.xlsx`.
+The complete per-device IP register is in `vlan-ip-plan.md` (v1.2).
+
+**v1.1/v1.2 changes:** DNS active on `10.30.70.10`; WEB-SRV `10.30.70.12`; OPS-SRV `.13` reserved; PC-MGMT `10.30.99.30`; AP pool `10.30.99.100–119` via IOS `MGMT_AP`; Server-PT Start-IP DHCP method; IOS `ip dhcp excluded-address` demonstration; VLAN 100 transit `10.30.100.8/30`; ISP LAN `198.51.100.0/24` and INET-SRV; PAT on EDGE-R1; per-group EDGE return routes.
 
 ## 2. Addressing Strategy
 
@@ -32,8 +44,10 @@ The detailed per-device IP register is maintained separately in `vlan-ip-plan.xl
 | Default Gateway Convention | `.1` |
 | CORE-SW1 SVI Convention | `.2` |
 | CORE-SW2 SVI Convention | `.3` |
+| Routed Transit Block | `10.30.100.0/24` (subdivided into `/30`) |
+| External Documentation Ranges | `203.0.113.0/24`, `198.51.100.0/24` (RFC 5737) |
 
-Each routed VLAN receives a unique `/24` subnet.
+Each routed VLAN receives a unique `/24` subnet. Point-to-point routed links use `/30` subnets. The external (ISP-side) addressing uses the RFC 5737 documentation ranges and is outside the campus supernet.
 
 ### 2.2 Address Allocation Principles
 
@@ -41,9 +55,10 @@ Each routed VLAN receives a unique `/24` subnet.
 2. The first usable address `.1` is reserved for the HSRP virtual gateway where HSRP is configured.
 3. Core SVI addresses use `.2` and `.3`.
 4. Infrastructure devices and servers use static addresses or documented reservations.
-5. DHCP pools must exclude gateway and infrastructure addresses.
-6. Routed transit links use separate subnets.
-7. All final assignments must be recorded in `vlan-ip-plan.xlsx`.
+5. DHCP pools must exclude gateway and infrastructure addresses. Server-PT has no exclusion list, so the pool Start IP is set to `.21` (Start-IP method). IOS pools on CORE-SW2 use real `ip dhcp excluded-address`.
+6. Routed transit links use separate `/30` subnets. VLAN 100 (`10.30.100.8/30`) is carried only on Po1.
+7. PAT is configured on EDGE-R1 so the private supernet does not leak to the simulated ISP.
+8. All final assignments are recorded in `vlan-ip-plan.md` v1.2.
 
 ## 3. VLAN IPv4 Subnet Allocation
 
@@ -60,7 +75,7 @@ Each routed VLAN receives a unique `/24` subnet.
 | 90 | WLAN_CORP | 10.30.90.0/24 | 255.255.255.0 | 10.30.90.1–10.30.90.254 | 10.30.90.255 |
 | 99 | MANAGEMENT | 10.30.99.0/24 | 255.255.255.0 | 10.30.99.1–10.30.99.254 | 10.30.99.255 |
 
-VLAN 998 (`PARKING`) and VLAN 999 (`NATIVE`) do not have user IPv4 subnets or SVIs in the baseline.
+**VLAN 100 (CORE_TRANSIT) is not a `/24` user subnet.** It is a routed `/30` transit (`10.30.100.8/30`) carried only on Po1; see section 7.2. VLAN 998 (`PARKING`) and VLAN 999 (`NATIVE`) have no IPv4 subnet or SVI in the baseline.
 
 ## 4. Default Gateway and HSRP Addressing
 
@@ -72,35 +87,25 @@ VLAN 998 (`PARKING`) and VLAN 999 (`NATIVE`) do not have user IPv4 subnets or SV
 | `10.30.X.2` | CORE-SW1 SVI |
 | `10.30.X.3` | CORE-SW2 SVI |
 
-Example — VLAN 10:
+Example — VLAN 10: HSRP `.1`; CORE-SW1 `.2`; CORE-SW2 `.3`.
+Example — VLAN 70: HSRP `.1`; CORE-SW1 `.2`; CORE-SW2 `.3`.
 
-| Device | IPv4 Address |
-|---|---|
-| HSRP Virtual Gateway | `10.30.10.1` |
-| CORE-SW1 | `10.30.10.2` |
-| CORE-SW2 | `10.30.10.3` |
-
-Example — VLAN 70:
-
-| Device | IPv4 Address |
-|---|---|
-| HSRP Virtual Gateway | `10.30.70.1` |
-| CORE-SW1 | `10.30.70.2` |
-| CORE-SW2 | `10.30.70.3` |
-
-The same convention applies to routed VLANs using HSRP.
+The same convention applies to every routed VLAN using HSRP.
 
 ### 4.2 HSRP Roles
 
-| Device | Intended Role |
-|---|---|
-| CORE-SW1 | Active |
-| CORE-SW2 | Standby |
-| Virtual IP | Client default gateway |
+| VLAN | HSRP Active (priority 110) | HSRP Standby (priority 100) | STP Root Primary | STP Root Secondary |
+|---|---|---|---|---|
+| 10, 30, 50, 70, 90 | CORE-SW1 | CORE-SW2 | CORE-SW1 | CORE-SW2 |
+| 20, 40, 60, 80, 99 | CORE-SW2 | CORE-SW1 | CORE-SW2 | CORE-SW1 |
+| 100 (CORE_TRANSIT) | None | None | None | None |
 
-CORE-SW1 is planned with a higher HSRP priority than CORE-SW2.
+Rules:
 
-Preemption may be enabled so CORE-SW1 can resume the Active role after recovery, subject to the tested design.
+- HSRP group number equals the VLAN ID. Preemption is enabled on both Core switches.
+- The STP root for each VLAN is the same switch as the HSRP Active router, so Layer 2 and Layer 3 forwarding paths coincide.
+- The virtual IP remains `.1` in every VLAN; `.2` is CORE-SW1 and `.3` is CORE-SW2 regardless of the Active role.
+- **VLAN 100 has no HSRP virtual IP.** The transit subnet is point-to-point only.
 
 HSRP must be verified using active/standby status and a gateway continuity test.
 
@@ -115,15 +120,18 @@ Network: `10.30.70.0/24`.
 | 10.30.70.1 | HSRP Virtual Gateway | Virtual |
 | 10.30.70.2 | CORE-SW1 SVI | Static |
 | 10.30.70.3 | CORE-SW2 SVI | Static |
-| 10.30.70.10 | DHCPv4 Server | Static |
-| 10.30.70.11 | DNS Server reservation | Reserved |
-| 10.30.70.12–19 | Additional server reservations | Reserved |
-| 10.30.70.20 | End of reserved infrastructure range | Reserved |
+| 10.30.70.10 | **DHCP-DNS-SRV** — DHCPv4 server + active DNS service | Static |
+| 10.30.70.11 | Dedicated DNS server reservation | Reserved (not built) |
+| 10.30.70.12 | **WEB-SRV** — HTTPS campus portal | Static |
+| 10.30.70.13 | **OPS-SRV** — AAA/Syslog/NTP reservation | Reserved |
+| 10.30.70.14–20 | Additional server reservations | Reserved |
 | 10.30.70.21–254 | Remaining usable addresses | DHCP or documented static allocation |
 
-The DHCPv4 server address is planned as `10.30.70.10/24`, with default gateway `10.30.70.1` where HSRP is configured.
-
-The DNS address is a reservation only. Do not configure DHCP clients to use it unless a DNS service is actually deployed and tested.
+- **DNS is active on `.10`** (co-located with DHCP on a Server-PT). Clients are configured with DNS `10.30.70.10`.
+- **WEB-SRV `.12`** hosts the HTTPS portal (HTTP off).
+- **OPS-SRV `.13`** is a reserved expansion slot (AAA/RADIUS, Syslog, NTP). Not built.
+- **Dedicated DNS `.11`** remains reserved; address stays allocated for future split.
+- `.14–.20` reserved infrastructure range ends at `.20` per convention.
 
 ### 5.2 Management — VLAN 99
 
@@ -139,23 +147,25 @@ Network: `10.30.99.0/24`.
 | 10.30.99.12 | ACC-F3 | Static |
 | 10.30.99.13 | ACC-F4 | Static |
 | 10.30.99.14 | ACC-SHARED | Static |
-| 10.30.99.20 | WLC reservation | Reserved |
+| 10.30.99.20 | WLC | Static |
 | 10.30.99.21–29 | Additional infrastructure | Reserved |
-| 10.30.99.30–254 | Future management allocation | Available |
+| 10.30.99.30 | **PC-MGMT** — authorized SSH source | Static |
+| 10.30.99.100–119 | **AP-1, AP-2** (LAP-PT) | DHCP `MGMT_AP` on CORE-SW2 (static `.21`/`.22` if LAP-PT requires) |
+| 10.30.99.120–254 | Future management allocation | Available |
 
-Actual management interface addresses depend on device support and final port/interface mapping.
+- **PC-MGMT `.30`** is the authorized management source. The policy matrix denies VLAN 99 from all other VLANs; VTY `access-class` permits only `host 10.30.99.30`.
+- AP management addresses come from the IOS DHCP pool `MGMT_AP` on CORE-SW2 (section 6.3). Pool range `.100–.119`.
+- EDGE-R1 is managed through its transit interfaces `10.30.100.2` / `10.30.100.6` from PC-MGMT (return path is the `10.30.99.0/24` route via `10.30.100.5` per section 7.3). ISP-R1 is console-only.
 
-### 5.3 Other VLANs
+### 5.3 Other Client VLANs
 
-For VLANs 10, 20, 30, 40, 50, 60, 80, and 90, use the following planned convention:
+For VLANs 10, 20, 30, 40, 50, 60, 80, 90:
 
-- `.1`: HSRP Virtual IP.
-- `.2`: CORE-SW1 SVI.
-- `.3`: CORE-SW2 SVI.
-- `.4–.20`: Reserved for infrastructure or static assignments.
-- `.21–.254`: DHCP client range, subject to exclusions and actual requirements.
-
-If a VLAN does not require HSRP or a Core SVI on both devices, document the actual implementation rather than assuming the convention is active.
+- `.1`: HSRP Virtual IP
+- `.2`: CORE-SW1 SVI
+- `.3`: CORE-SW2 SVI
+- `.4–.20`: reserved for infrastructure or static assignments
+- `.21–.254`: DHCP client range
 
 ## 6. DHCPv4 Design
 
@@ -163,59 +173,71 @@ If a VLAN does not require HSRP or a Core SVI on both devices, document the actu
 
 | Parameter | Value |
 |---|---|
+| Server device | DHCP-DNS-SRV (`10.30.70.10`) |
 | Server VLAN | 70 — SERVER_FARM |
-| Server IP | `10.30.70.10` |
 | Subnet Mask | `255.255.255.0` |
 | Default Gateway | `10.30.70.1` |
-| Service | Centralized DHCPv4 |
+| Service | Centralized DHCPv4 + DNS |
+| Pool method | Server-PT: **Start IP `.21`** (no exclusion list) |
+| IOS pool | CORE-SW2 `MGMT_AP` (demonstrates `ip dhcp excluded-address`) |
 
-### 6.2 DHCP Pool Plan
+### 6.2 Server-PT DHCP Pool Plan (Start-IP method)
 
-| Pool Name | Network | Default Gateway | Planned Client Range |
-|---|---|---|---|
-| FACULTY_A | 10.30.10.0/24 | 10.30.10.1 | 10.30.10.21–254 |
-| FACULTY_B | 10.30.20.0/24 | 10.30.20.1 | 10.30.20.21–254 |
-| FACULTY_C | 10.30.30.0/24 | 10.30.30.1 | 10.30.30.21–254 |
-| FACULTY_D | 10.30.40.0/24 | 10.30.40.1 | 10.30.40.21–254 |
-| ADMIN | 10.30.50.0/24 | 10.30.50.1 | 10.30.50.21–254 |
-| LIBRARY | 10.30.60.0/24 | 10.30.60.1 | 10.30.60.21–254 |
-| GUEST | 10.30.80.0/24 | 10.30.80.1 | 10.30.80.21–254 |
-| WLAN_CORP | 10.30.90.0/24 | 10.30.90.1 | 10.30.90.21–254 |
+Server-PT has no exclusion list. Set the pool Start IP to `.21` so gateway, SVI and infrastructure addresses are never handed out.
 
-These are planned pool ranges. The actual DHCP configuration must match the deployed client VLANs and infrastructure reservations.
+| Pool Name | Network | Default Gateway | DNS | Start IP | Mask | Max Users |
+|---|---|---|---|---|---|---|
+| FACULTY_A | 10.30.10.0/24 | 10.30.10.1 | 10.30.70.10 | 10.30.10.21 | 255.255.255.0 | 234 |
+| FACULTY_B | 10.30.20.0/24 | 10.30.20.1 | 10.30.70.10 | 10.30.20.21 | 255.255.255.0 | 234 |
+| FACULTY_C | 10.30.30.0/24 | 10.30.30.1 | 10.30.70.10 | 10.30.30.21 | 255.255.255.0 | 234 |
+| FACULTY_D | 10.30.40.0/24 | 10.30.40.1 | 10.30.70.10 | 10.30.40.21 | 255.255.255.0 | 234 |
+| ADMIN | 10.30.50.0/24 | 10.30.50.1 | 10.30.70.10 | 10.30.50.21 | 255.255.255.0 | 234 |
+| LIBRARY | 10.30.60.0/24 | 10.30.60.1 | 10.30.70.10 | 10.30.60.21 | 255.255.255.0 | 234 |
+| GUEST | 10.30.80.0/24 | 10.30.80.1 | 10.30.70.10 | 10.30.80.21 | 255.255.255.0 | 234 |
+| WLAN_CORP | 10.30.90.0/24 | 10.30.90.1 | 10.30.70.10 | 10.30.90.21 | 255.255.255.0 | 234 |
+
+Leave the default `serverPool` unused. If PT matches pools by relay address (`giaddr`), the pool whose network matches the SVI is chosen; confirm in validation item V10.
 
 VLAN 70 and VLAN 99 use static addressing for servers and infrastructure in the baseline.
 
-### 6.3 DHCP Exclusions
+### 6.3 IOS DHCP Pool on CORE-SW2 — `MGMT_AP`
 
-Exclude `.1–.20` from each DHCP pool where those addresses are reserved.
+Demonstrates real `ip dhcp excluded-address` and AP autodiscovery via option 43:
 
-Do not allocate HSRP, SVI, server, router, switch-management, WLC, or other reserved infrastructure addresses dynamically.
+```text
+ip dhcp excluded-address 10.30.99.1 10.30.99.99
+ip dhcp excluded-address 10.30.99.120 10.30.99.254
+ip dhcp pool MGMT_AP
+ network 10.30.99.0 255.255.255.0
+ default-router 10.30.99.1
+ option 43 ip 10.30.99.20
+```
+
+The pool is local to VLAN 99 on CORE-SW2. **No `ip helper-address` on the VLAN 99 SVI.** Pool range `.100–.119` matches section 5.2.
+
+Evidence: `show ip dhcp binding`, `show running-config | include excluded`.
 
 ### 6.4 DHCP Relay
 
-Remote VLANs must relay DHCP requests to the centralized server.
-
-Planned SVI command:
+Remote client VLANs relay to the centralized server via `ip helper-address 10.30.70.10` on the SVI (both cores):
 
 ```text
-ip helper-address 10.30.70.10
+interface vlan 10
+ ip helper-address 10.30.70.10
 ```
 
-Apply it to the relevant client VLAN SVIs on the Layer 3 gateway design. Verify relay behavior from each required client segment.
+Apply to VLAN 10, 20, 30, 40, 50, 60, 80, 90. **Do not** apply to VLAN 99 (local pool) or VLAN 70 (server subnet).
 
 ### 6.5 DHCP Verification
-
-Useful verification:
 
 ```text
 show ip dhcp binding
 show ip dhcp pool
 show ip interface brief
-show running-config
+show running-config | include excluded
 ```
 
-Client verification:
+Client:
 
 ```text
 ipconfig /all
@@ -223,55 +245,54 @@ ping <default-gateway>
 ping 10.30.70.10
 ```
 
-Acceptance criteria:
+Acceptance: correct subnet, mask, gateway (HSRP VIP), DNS `10.30.70.10`; reserved addresses not leased; relay works from every client VLAN; `MGMT_AP` pool leases only `.100–.119`.
 
-- Client receives an address from the correct VLAN subnet.
-- Subnet mask is correct.
-- Default gateway is the intended HSRP Virtual IP.
-- Reserved addresses are not leased to clients.
-- DHCP relay works for remote VLANs.
+## 7. Routed Links, External Network and Routing
 
-## 7. Core-to-Edge Transit Addressing
+### 7.1 Transit Block
 
-### 7.1 Reserved Transit Block
+`10.30.100.0/24` is subdivided into `/30` point-to-point subnets.
 
-`10.30.100.0/24`
-
-Point-to-point routed links use `/30` subnets.
-
-### 7.2 Planned Routed Links
+### 7.2 Routed Links
 
 | Link | Network | Endpoint A | Endpoint B |
 |---|---|---|---|
-| CORE-SW1 ↔ EDGE-R1 | 10.30.100.0/30 | CORE-SW1: 10.30.100.1 | EDGE-R1: 10.30.100.2 |
-| CORE-SW2 ↔ EDGE-R1 | 10.30.100.4/30 | CORE-SW2: 10.30.100.5 | EDGE-R1: 10.30.100.6 |
+| CORE-SW1 F0/24 ↔ EDGE-R1 G0/0 | 10.30.100.0/30 | CORE-SW1: 10.30.100.1 | EDGE-R1: 10.30.100.2 |
+| CORE-SW2 F0/24 ↔ EDGE-R1 G0/1 | 10.30.100.4/30 | CORE-SW2: 10.30.100.5 | EDGE-R1: 10.30.100.6 |
+| CORE-SW1 SVI VLAN 100 ↔ CORE-SW2 SVI VLAN 100 (Po1) | 10.30.100.8/30 | CORE-SW1: 10.30.100.9 | CORE-SW2: 10.30.100.10 |
+| EDGE-R1 G0/2 ↔ ISP-R1 G0/0 | 203.0.113.0/30 | ISP-R1: 203.0.113.1 | EDGE-R1: 203.0.113.2 |
+| ISP-R1 G0/1 ↔ INET-SRV | 198.51.100.0/24 | ISP-R1: 198.51.100.1 | INET-SRV: 198.51.100.10 |
 
-These are planned addressing examples, not confirmed interface assignments. Final interface names and link availability must be validated against the selected Packet Tracer devices.
-
-Two physical links to the same edge router do not automatically constitute independent end-to-end backup paths.
+- **VLAN 100** is carried only on Po1 and is not allowed on any access trunk. No hosts.
+- `203.0.113.0/24` and `198.51.100.0/24` are RFC 5737 documentation ranges outside the campus supernet.
+- **INET-SRV** is the external test destination (HTTP + HTTPS on, `index.html` "Simulated Internet").
 
 ### 7.3 Routing Requirements
 
-- Core devices require routes toward external destinations.
-- EDGE-R1 requires return routes toward campus networks.
-- ISP-R1 requires return routing where applicable.
-- Default route next hops must be reachable.
-- A floating static route is valid only when an alternate path exists and can carry traffic.
-- NAT/PAT is configured if required by the chosen external simulation.
+- **Core default routes:**
+  - CORE-SW1: primary via EDGE-R1 G0/0 (`10.30.100.2`, AD 1); floating via CORE-SW2 SVI VLAN 100 (`10.30.100.10`, AD 10).
+  - CORE-SW2: primary via EDGE-R1 G0/1 (`10.30.100.6`, AD 1); floating via CORE-SW1 SVI VLAN 100 (`10.30.100.9`, AD 10).
+- **EDGE-R1 return routes per HSRP group** (primary AD 1, floating backup AD 5):
+  - VLAN 10, 30, 50, 70, 90 → primary via `10.30.100.1`; backup via `10.30.100.5`.
+  - VLAN 20, 40, 60, 80, 99 → primary via `10.30.100.5`; backup via `10.30.100.1`.
+  - Default route to ISP-R1 G0/0 (`203.0.113.1`).
+- **PAT** on EDGE-R1: inside G0/0, G0/1; outside G0/2; `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.30.0.0 0.0.255.255`. Evidence: `show ip nat translations` while pinging `198.51.100.10` from a campus client.
+- ISP-R1 needs no route to `10.30.0.0/16` because PAT replies go to `203.0.113.2`. Fallback if PT NAT unsupported: `ip route 10.30.0.0 255.255.0.0 203.0.113.2` on ISP-R1 and record the limitation.
+- **Known behaviour:** if both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry. Documented; not an EDGE failure recovery.
 
 ## 8. Address Reservation Policy
 
-The following addresses must be documented and protected from unintended DHCP allocation:
+Documented and protected from unintended DHCP allocation:
 
 - HSRP virtual addresses.
 - Core SVI addresses.
-- Router transit addresses.
-- Server static addresses.
-- Management addresses.
-- WLC/AP management addresses.
-- Other infrastructure reservations.
+- Router transit addresses (including VLAN 100).
+- Server static addresses (DHCP-DNS-SRV `.10`, WEB-SRV `.12`).
+- Reserved server slots (DNS `.11`, OPS-SRV `.13`).
+- Management addresses (switches `.10–.14`, WLC `.20`, PC-MGMT `.30`, AP pool `.100–.119`).
+- External addresses (ISP LAN, INET-SRV).
 
-Every static assignment must be recorded in `vlan-ip-plan.xlsx`.
+Every static assignment is recorded in `vlan-ip-plan.md` v1.2.
 
 ## 9. IPv4 Verification Plan
 
@@ -280,13 +301,17 @@ Every static assignment must be recorded in `vlan-ip-plan.xlsx`.
 | IP-001 | VLAN subnet allocation | Correct subnet per VLAN |
 | IP-002 | HSRP gateway | Virtual IP uses `.1` |
 | IP-003 | Core SVI addresses | CORE-SW1 `.2`, CORE-SW2 `.3` |
-| IP-004 | DHCP allocation | Correct subnet and options |
-| IP-005 | DHCP exclusions | Infrastructure addresses are not leased |
+| IP-004 | DHCP allocation | Correct subnet and options (gateway, DNS `10.30.70.10`) |
+| IP-005 | DHCP exclusions | Infrastructure addresses not leased; `MGMT_AP` leases only `.100–.119` |
 | IP-006 | DHCP relay | Remote VLAN client obtains an address |
-| IP-007 | Inter-VLAN connectivity | Authorized traffic succeeds |
-| IP-008 | Static/default routing | Required routes exist |
-| IP-009 | External reachability | External test destination is reachable |
+| IP-007 | Inter-VLAN connectivity | Authorized traffic succeeds; policy matrix enforced |
+| IP-008 | Static/default routing | Core defaults (AD 1 + AD 10) and EDGE per-group return routes present |
+| IP-009 | External reachability | **INET-SRV `198.51.100.10` reachable through PAT** (ping + browser) |
 | IP-010 | Gateway failover | Client retains gateway reachability |
+| **IP-011** | **PAT translations** | **`show ip nat translations` shows 10.30.x.x → 203.0.113.2 while pinging INET-SRV** |
+| **IP-012** | **DNS by name** | **`nslookup portal.3tima.test` returns 10.30.70.12; `www.internet.test` returns 198.51.100.10** |
+| **IP-013** | **VLAN 100 transit** | **Po1 carries VLAN 100; SVI `.9`/`.10` reachable; not on any access trunk** |
+| **IP-014** | **AP pool** | **LAP-PT receives address `.100–.119` via `MGMT_AP`; option 43 points to WLC `.20`** |
 
 Useful device commands:
 
@@ -296,31 +321,36 @@ show ip route
 show standby brief
 show ip dhcp binding
 show ip dhcp pool
-show running-config
+show ip nat translations
+show running-config | include excluded
 ```
 
 ## 10. Assumptions and Constraints
 
 1. Campus IPv4 supernet is `10.30.0.0/16`.
-2. Each user/service VLAN uses a `/24` subnet.
-3. HSRP uses `.1` as the virtual gateway where implemented.
-4. Core SVI convention is `.2` and `.3`.
-5. DHCPv4 server uses static address `10.30.70.10`.
-6. Management devices use documented static addresses.
-7. Core-to-edge transit uses `/30` subnets.
-8. VLAN 998 and VLAN 999 have no user SVI.
-9. Final interface assignments depend on the selected devices.
-10. All addresses must be checked against the final Packet Tracer topology before implementation.
+2. Each user/service VLAN uses `/24`; routed transit links use `/30`.
+3. HSRP uses `.1` as the virtual gateway where implemented. VLAN 100 has no HSRP.
+4. Core SVI convention is `.2` and `.3`. VLAN 100 uses `.9` and `.10`.
+5. DHCPv4 + DNS server is `10.30.70.10`; WEB-SRV is `10.30.70.12`.
+6. Management devices use documented static addresses; PC-MGMT is `10.30.99.30`.
+7. Core-to-edge transit uses `/30` subnets; VLAN 100 is carried only on Po1.
+8. External ranges are RFC 5737 documentation ranges; PAT is configured on EDGE-R1.
+9. VLAN 998 and VLAN 999 have no user SVI; VLAN 100 has no hosts.
+10. Final interface assignments depend on the selected Packet Tracer devices.
+11. All addresses must be checked against the final Packet Tracer topology before implementation.
 
 ## 11. Related Documents
 
-- `project-requirements.md`
-- `network-architecture.md`
-- `ipv6-plan.md`
-- `vlan-ip-plan.xlsx`
-- `traceability-matrix.xlsx`
-- `test-matrix.xlsx`
+- `project-requirements.md` v1.1
+- `design-v1.1-improvements.md`
+- `network-architecture.md` v1.2
+- `logical-topology.md` v1.2
+- `physical-topology.md` v1.2
+- `ipv6-plan.md` v1.2
+- `vlan-ip-plan.md` v1.2
+- `traceability-matrix.xlsx` (v1.1 delivered)
+- `test-matrix.xlsx` (v1.1 delivered)
 
 ---
 
-**Document Status:** Version 1.0 — Approved Addressing Baseline, pending implementation validation.
+**Document Status:** Version 1.2 — Approved Addressing Baseline incorporating Design Improvement Pack v1.1 and double-check review corrections, pending implementation validation.

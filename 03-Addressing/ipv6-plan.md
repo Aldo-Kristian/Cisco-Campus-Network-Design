@@ -4,10 +4,20 @@
 |---|---|
 | Project | SRWE Final Project — Class A |
 | Document | IPv6 Addressing Plan |
-| Version | 1.0 |
-| Date | 18 November 2026 |
-| Status | Mandatory Project Requirement — pending implementation validation |
-| Reference | `project-requirements.md`, `network-architecture.md` |
+| Version | 1.2 |
+| Date | 19 November 2026 |
+| Status | Mandatory Project Requirement — v1.2 incorporates Design Improvement Pack v1.1 and double-check review corrections; pending implementation validation |
+| Supersedes | Version 1.0 (18 November 2026) |
+| Reference | `project-requirements.md` v1.1, `network-architecture.md` v1.2, `logical-topology.md` v1.2, `design-v1.1-improvements.md` |
+
+---
+
+## Revision History
+
+| Version | Date | Summary |
+|---|---|---|
+| 1.0 | 18 November 2026 | Initial IPv6 plan. |
+| 1.2 | 19 November 2026 | Aligns with Design Improvement Pack v1.1 and `network-architecture.md` v1.2: VLAN 100 has no IPv6; IPv6 ACL parity (FR-22) reference added; V6-011 ACL test added. Version 1.1 was not issued separately for this document. |
 
 ---
 
@@ -23,6 +33,7 @@ IPv6 is a mandatory project requirement. The implementation must demonstrate:
 - Router Advertisement and IPv6 gateway behavior.
 - IPv6 client address verification.
 - IPv6 routing and endpoint connectivity where required by the topology.
+- **IPv6 ACL parity with the IPv4 policy on VLAN 10 and VLAN 20 (FR-22).**
 
 The implementation must be verified on the selected Cisco Packet Tracer device models.
 
@@ -30,17 +41,11 @@ The implementation must be verified on the selected Cisco Packet Tracer device m
 
 ### 2.1 Campus Prefix
 
-Campus documentation prefix:
-
-`2001:db8:3000::/48`
-
-This prefix is part of the IPv6 documentation address space. It is intended for examples, documentation, and simulation, not public Internet production deployment.
+`2001:db8:3000::/48` — IPv6 documentation prefix. Intended for examples, documentation, and simulation, not public Internet production deployment.
 
 ### 2.2 Subnet Allocation
 
-Each routed IPv6 VLAN uses a `/64` subnet.
-
-The VLAN identifier is reflected in the subnet identifier to make addressing consistent and easier to troubleshoot.
+Each routed IPv6 VLAN uses a `/64` subnet. The VLAN identifier is reflected in the subnet identifier.
 
 | Parameter | Value |
 |---|---|
@@ -49,7 +54,8 @@ The VLAN identifier is reflected in the subnet identifier to make addressing con
 | Address Type | Documentation prefix |
 | SLAAC Segment | VLAN 10 |
 | DHCPv6 Segment | VLAN 20 |
-| IPv6 Routing | Required where inter-VLAN connectivity is part of the topology |
+| IPv6 Routing | Required for the implemented segments |
+| IPv6 ACL Parity | Required on VLAN 10 and VLAN 20 (FR-22) |
 
 ## 3. IPv6 VLAN Prefix Allocation
 
@@ -66,15 +72,13 @@ The VLAN identifier is reflected in the subnet identifier to make addressing con
 | 90 | WLAN_CORP | `2001:db8:3000:90::/64` | Reserved for dual-stack |
 | 99 | MANAGEMENT | `2001:db8:3000:99::/64` | Reserved for dual-stack |
 
-VLAN 10 and VLAN 20 are the mandatory demonstration segments.
+VLAN 10 and VLAN 20 are the mandatory demonstration segments. Prefixes reserved for other VLANs do not count as implemented IPv6 services until configured and verified.
 
-Prefixes reserved for other VLANs do not count as implemented IPv6 services until they are configured and verified.
-
-VLAN 998 (`PARKING`) and VLAN 999 (`NATIVE`) do not have IPv6 user subnets or SVIs in the baseline.
+**VLAN 100 (CORE_TRANSIT), VLAN 998 (PARKING) and VLAN 999 (NATIVE) have no IPv6 configuration.** VLAN 100 is a routed transit with no hosts and no IPv6 SVI.
 
 ## 4. IPv6 Interface Addressing
 
-### 4.1 Planned Core SVI Convention
+### 4.1 Core SVI Convention
 
 For VLANs configured with IPv6 on both Core switches:
 
@@ -83,48 +87,30 @@ For VLANs configured with IPv6 on both Core switches:
 | CORE-SW1 | `2001:db8:3000:XX::1/64` |
 | CORE-SW2 | `2001:db8:3000:XX::2/64` |
 
-Example — VLAN 10:
-
-| Device | IPv6 Address |
-|---|---|
-| CORE-SW1 | `2001:db8:3000:10::1/64` |
-| CORE-SW2 | `2001:db8:3000:10::2/64` |
-
-Example — VLAN 20:
-
-| Device | IPv6 Address |
-|---|---|
-| CORE-SW1 | `2001:db8:3000:20::1/64` |
-| CORE-SW2 | `2001:db8:3000:20::2/64` |
-
-These addresses are the planned interface assignments. Actual assignments must be recorded in the VLAN/IP register after device and interface validation.
+Examples: VLAN 10 — `::1` / `::2`; VLAN 20 — `::1` / `::2`. These offsets are intentionally independent of the IPv4 HSRP convention because there is no IPv6 virtual address. Only the designated router in section 4.2 sends RAs.
 
 ### 4.2 IPv6 Default Gateway
 
-IPv6 clients learn their default router through Router Advertisement (RA) behavior.
+IPv6 clients learn their default router through Router Advertisement (RA). The designated IPv6 router for each VLAN is the HSRP Active core for that VLAN (see `logical-topology.md` section 3), keeping IPv4 and IPv6 forwarding paths of a VLAN on the same core.
 
-For the initial demonstration:
+| VLAN | Designated IPv6 Router (sends RA) | Other Core |
+|---:|---|---|
+| 10 | CORE-SW1 | CORE-SW2: addressed, RA suppressed |
+| 20 | CORE-SW2 | CORE-SW1: addressed, RA suppressed |
+| 100 | — | — (no IPv6) |
 
-- CORE-SW1 is the planned IPv6 router advertising the required prefix.
-- CORE-SW2 may participate in IPv6 routing if supported and configured.
-- IPv6 first-hop redundancy is not assumed.
+The non-designated core keeps its IPv6 address on the SVI for routing and reachability but suppresses RAs (`ipv6 nd ra suppress`, or `ipv6 nd suppress-ra` depending on IOS version). Otherwise clients receive two default routers with no defined preference.
+
+- IPv6 first-hop redundancy is not assumed. If the designated core fails, IPv6 clients of that VLAN lose their default router even though IPv4 HSRP continues to work. Documented limitation, not a tested failover.
 - IPv4 HSRP does not automatically provide IPv6 gateway redundancy.
-
-The actual default router and RA behavior must be verified on the client.
 
 ## 5. SLAAC Implementation — VLAN 10
 
 ### 5.1 Target Prefix
 
-`2001:db8:3000:10::/64`
-
-VLAN: `10 — FACULTY_A`.
+`2001:db8:3000:10::/64` — VLAN 10 (FACULTY_A).
 
 ### 5.2 SLAAC Requirement
-
-SLAAC allows an IPv6 host to generate an IPv6 address using prefix information received through Router Advertisement messages.
-
-Required operation:
 
 1. IPv6 client joins VLAN 10.
 2. Client performs IPv6 Neighbor Discovery.
@@ -136,15 +122,13 @@ Required operation:
 
 ### 5.3 Configuration Requirements
 
-- IPv6 must be enabled on the Layer 3 device.
-- The VLAN 10 SVI must have the correct `/64` prefix.
-- Router Advertisement must be available.
-- The client must be configured for automatic IPv6 addressing.
-- The client must receive a valid default-router indication.
+- IPv6 enabled on the Layer 3 device.
+- VLAN 10 SVI has the correct `/64` prefix.
+- RAs sent by **CORE-SW1** (designated router for VLAN 10) and suppressed on CORE-SW2.
+- Client configured for automatic IPv6 addressing.
+- Client receives a valid default-router indication.
 
 ### 5.4 SLAAC Verification
-
-Device commands:
 
 ```text
 show ipv6 interface brief
@@ -152,66 +136,66 @@ show ipv6 interface
 show ipv6 neighbors
 ```
 
-Client verification:
+Client:
 
 ```text
 ipconfig /all
 ping <ipv6-gateway-address>
 ```
 
-Acceptance criteria:
-
-- Client has an IPv6 address within `2001:db8:3000:10::/64`.
-- Client has valid IPv6 default-router information.
-- Client can reach the IPv6 gateway.
-- No duplicate-address issue prevents connectivity.
+Acceptance: client address within `2001:db8:3000:10::/64`; valid default-router information; gateway reachable; no DAD conflict.
 
 ## 6. DHCPv6 Implementation — VLAN 20
 
 ### 6.1 Target Prefix
 
-`2001:db8:3000:20::/64`
-
-VLAN: `20 — FACULTY_B`.
+`2001:db8:3000:20::/64` — VLAN 20 (FACULTY_B).
 
 ### 6.2 DHCPv6 Requirement
 
-VLAN 20 must demonstrate DHCPv6 address configuration.
-
-The official brief permits stateful or stateless DHCPv6 where supported.
-
-The selected method must be documented, configured, and verified. Do not describe a client as using stateful DHCPv6 if it only receives supplementary information through stateless DHCPv6.
+VLAN 20 must demonstrate DHCPv6 address configuration. The official brief permits stateful or stateless DHCPv6 where supported. The selected method must be documented, configured, and verified. Do not describe a client as using stateful DHCPv6 if it only receives supplementary information through stateless DHCPv6.
 
 ### 6.3 Planned Address Allocation
 
 | Address / Range | Purpose |
 |---|---|
-| `2001:db8:3000:20::1/64` | CORE-SW1 |
-| `2001:db8:3000:20::2/64` | CORE-SW2 |
+| `2001:db8:3000:20::1/64` | CORE-SW1 (RA suppressed) |
+| `2001:db8:3000:20::2/64` | CORE-SW2 (designated router: RA and DHCPv6 server) |
 | `2001:db8:3000:20::10–::ff` | Reserved infrastructure |
 | `2001:db8:3000:20::100–::ffff` | Planned DHCPv6 client allocation range |
 
-The exact DHCPv6 pool syntax and allocation range must be validated against the selected Packet Tracer server/device capabilities.
+Exact pool syntax and range must be validated against the selected Packet Tracer device capabilities.
 
 ### 6.4 DHCPv6 Server and Relay Placement
 
-The DHCPv6 service location must be recorded before configuration.
+**Planned decision (subject to Packet Tracer validation):**
 
-The implementation must identify:
+| Item | Decision |
+|---|---|
+| DHCPv6 server device | CORE-SW2 (local pool on the VLAN 20 designated router) |
+| Server address | `2001:db8:3000:20::2` |
+| Pool prefix | `2001:db8:3000:20::/64` |
+| Mode | Stateful: RA Managed flag set, autoconfiguration flag cleared so the address comes from DHCPv6 |
+| Relay | None. Server and clients are on the same segment |
+| Client | PC-F2 in VLAN 20, IPv6 set to DHCPv6 |
+| Alternative not selected | DHCPv6 on `DHCP-DNS-SRV` (VLAN 70). Would require IPv6 on VLAN 70 and a relay on the VLAN 20 SVI |
+| Fallback | If stateful DHCPv6 is unsupported, use stateless DHCPv6 (RA Other flag, SLAAC address) and document it as stateless per section 6.2 |
 
-- DHCPv6 server device.
-- Server IPv6 address.
-- DHCPv6 pool prefix.
-- Address assignment mode.
-- Router Advertisement flags and behavior.
-- Relay configuration if the server is on another segment.
-- Client VLAN and expected client configuration.
+Planned configuration sketch on CORE-SW2 (syntax to be validated):
 
-Do not assume that the IPv4 DHCP server automatically provides DHCPv6 service. IPv4 DHCP and DHCPv6 are separate services and require separate configuration and verification.
+```text
+ipv6 dhcp pool V20_DHCPV6
+ address prefix 2001:DB8:3000:20::/64
+interface vlan 20
+ ipv6 address 2001:DB8:3000:20::2/64
+ ipv6 nd managed-config-flag
+ ipv6 nd prefix 2001:DB8:3000:20::/64 no-autoconfig
+ ipv6 dhcp server V20_DHCPV6
+```
+
+An IOS DHCPv6 pool may not enforce the `::100`–`::ffff` client range. After the client leases an address, verify that it does not collide with `::1` or `::2` and record the actual result.
 
 ### 6.5 DHCPv6 Verification
-
-Useful commands, where supported:
 
 ```text
 show ipv6 dhcp pool
@@ -220,38 +204,22 @@ show ipv6 interface brief
 show ipv6 neighbors
 ```
 
-Client verification:
+Client:
 
 ```text
 ipconfig /all
 ping <ipv6-gateway-address>
 ```
 
-Acceptance criteria:
-
-- Client receives the expected IPv6 configuration.
-- The assigned address belongs to `2001:db8:3000:20::/64` where stateful address assignment is used.
-- The client receives the required additional configuration for the selected DHCPv6 mode.
-- The client can reach its IPv6 gateway.
-- Address allocation does not conflict with reserved infrastructure addresses.
+Acceptance: client receives the expected configuration; address belongs to `2001:db8:3000:20::/64` where stateful; required additional configuration for the selected mode; gateway reachable; no conflict with reserved addresses.
 
 ## 7. IPv6 Routing
 
 ### 7.1 Inter-VLAN Routing
 
-IPv6 inter-VLAN routing is required where communication between IPv6 VLANs is part of the implemented topology.
-
-The Layer 3 Core switches must:
-
-- Support IPv6 routing.
-- Have IPv6 enabled.
-- Have correctly addressed SVIs.
-- Have required IPv6 routes.
-- Advertise the intended client prefixes.
+The Layer 3 Core switches must: support IPv6 routing; have IPv6 enabled; have correctly addressed SVIs; have required IPv6 routes; advertise the intended client prefixes.
 
 ### 7.2 Routing Verification
-
-Useful commands:
 
 ```text
 show ipv6 interface brief
@@ -259,44 +227,43 @@ show ipv6 route
 show ipv6 neighbors
 ```
 
-Client connectivity:
+Client:
 
 ```text
 ping <ipv6-address>
 tracert -6 <ipv6-address>
 ```
 
-Acceptance criteria:
+Acceptance: required prefixes in the routing table; clients reach their default router; authorized IPv6 communication works; IPv6 failures distinguishable from IPv4 failures.
 
-- Required IPv6 prefixes appear in the routing table.
-- Clients reach their default router.
-- Authorized IPv6 communication works between required segments.
-- IPv6 routing failures can be distinguished from IPv4 routing failures.
-
-IPv6 static routing may be added where an external IPv6 destination is included in the topology. OSPFv3 is not part of the baseline.
+IPv6 static routing may be added where an external IPv6 destination is included. OSPFv3 is not in the baseline.
 
 ## 8. IPv6 Security Considerations
 
-IPv6 security must be considered separately from IPv4.
+IPv6 security must be considered separately from IPv4. The design considers: IPv6 ACLs where supported; unauthorized access between IPv6 VLANs; Neighbor Discovery behavior; RA trust and security; management access restrictions; IPv6 traffic that might bypass IPv4-only filtering. Do not claim that IPv4 ACLs automatically protect IPv6 traffic.
 
-The design must consider:
+### 8.1 IPv6 ACL Parity (FR-22)
 
-- IPv6 ACLs where supported.
-- Unauthorized access between IPv6 VLANs.
-- Neighbor Discovery behavior.
-- Router Advertisement trust and security.
-- Management access restrictions.
-- IPv6 traffic that might bypass IPv4-only filtering.
+Only VLAN 10 and VLAN 20 have IPv6. Policy: **ICMPv6 and DHCPv6 only; everything else denied.** Applied inbound on both cores with the same ACL name and content, mirroring the IPv4 policy intent (identical on both cores survives failover):
 
-Do not claim that IPv4 ACLs automatically protect IPv6 traffic.
+```text
+ipv6 access-list V6_CLIENT_IN
+ permit icmp any any
+ permit udp any eq 546 any eq 547
+ deny ipv6 any any
+interface vlan 10
+ ipv6 traffic-filter V6_CLIENT_IN in
+interface vlan 20
+ ipv6 traffic-filter V6_CLIENT_IN in
+```
+
+- Apply on **both** CORE-SW1 and CORE-SW2 (same ACL, same direction).
+- Validate that `ipv6 traffic-filter` exists on 3560-24PS (validation item V13). If unsupported, record as a limitation — do not claim IPv6 filtering is enforced.
+- Test: from VLAN 10 and VLAN 20 clients, IPv6 ping and DHCPv6 must work; IPv6 TCP/UDP to another VLAN must be denied (V6-011).
 
 Unsupported IPv6 security features must be recorded as simulator limitations.
 
 ## 9. Dual-Stack Design
-
-Dual-stack means IPv4 and IPv6 operate on the same network infrastructure.
-
-The mandatory demonstration segments are:
 
 | Feature | VLAN 10 | VLAN 20 |
 |---|---|---|
@@ -304,9 +271,9 @@ The mandatory demonstration segments are:
 | IPv6 Prefix | `2001:db8:3000:10::/64` | `2001:db8:3000:20::/64` |
 | IPv4 Client Method | DHCPv4 | DHCPv4 |
 | IPv6 Client Method | SLAAC | DHCPv6 |
-| IPv6 Verification | RA and client address | DHCPv6 client configuration |
+| IPv6 ACL | `V6_CLIENT_IN` on both cores | `V6_CLIENT_IN` on both cores |
 
-IPv4 remains mandatory across the campus. IPv6 is also mandatory for the two required demonstrations and their associated verification.
+IPv4 remains mandatory across the campus. IPv6 is mandatory for the two required demonstrations and their verification.
 
 ## 10. IPv6 Verification Matrix
 
@@ -321,6 +288,8 @@ IPv4 remains mandatory across the campus. IPv6 is also mandatory for the two req
 | V6-007 | IPv6 routing table | Required IPv6 routes are present |
 | V6-008 | IPv6 inter-VLAN connectivity | Authorized IPv6 traffic reaches destination |
 | V6-009 | IPv6 security | Restricted traffic is denied where configured |
+| V6-010 | RA source per VLAN | Only the designated core sends RA (CORE-SW1 for VLAN 10, CORE-SW2 for VLAN 20); client shows one default router |
+| **V6-011** | **IPv6 ACL parity** | **`V6_CLIENT_IN` applied inbound on VLAN 10 and 20 on both cores; ICMPv6 + DHCPv6 pass, other IPv6 traffic denied (or limitation recorded if unsupported)** |
 
 ## 11. Assumptions and Limitations
 
@@ -334,33 +303,38 @@ IPv4 remains mandatory across the campus. IPv6 is also mandatory for the two req
 8. IPv6 default-router behavior is verified through RA.
 9. IPv6 gateway redundancy is not assumed to match IPv4 HSRP.
 10. IPv6 routing must be enabled and tested separately.
-11. IPv6 security controls must be considered independently of IPv4.
+11. IPv6 security controls must be considered independently of IPv4; IPv6 ACL parity on VLAN 10 and 20 is required (FR-22).
 12. Unsupported features must be documented as limitations, not claimed as implemented.
+13. The designated IPv6 router for each VLAN is the HSRP Active core for that VLAN.
+14. DHCPv6 for VLAN 20 is planned as a stateful local pool on CORE-SW2 with no relay.
+15. **VLAN 100, VLAN 998 and VLAN 999 have no IPv6 configuration.**
 
 ## 12. Completion Criteria
-
-The mandatory IPv6 work is complete when:
 
 - [ ] IPv6 prefix allocation is documented.
 - [ ] VLAN 10 has a working SLAAC demonstration.
 - [ ] VLAN 10 client receives valid Router Advertisement information.
 - [ ] VLAN 20 has a working DHCPv6 demonstration.
 - [ ] DHCPv6 mode is identified and verified.
+- [ ] Only the designated core sends RA on each IPv6 VLAN.
 - [ ] IPv6 gateway connectivity passes.
 - [ ] Required IPv6 routes are verified.
 - [ ] Required IPv6 endpoint connectivity is tested.
+- [ ] IPv6 ACL parity on VLAN 10 and 20 is implemented and tested, or the limitation is recorded.
 - [ ] Evidence is collected.
 - [ ] Packet Tracer limitations are recorded.
 
 ## 13. Related Documents
 
-- `project-requirements.md`
-- `network-architecture.md`
-- `ipv4-plan.md`
-- `vlan-ip-plan.xlsx`
-- `traceability-matrix.xlsx`
-- `test-matrix.xlsx`
+- `project-requirements.md` v1.1
+- `design-v1.1-improvements.md`
+- `network-architecture.md` v1.2
+- `logical-topology.md` v1.2
+- `ipv4-plan.md` v1.2
+- `vlan-ip-plan.md` v1.2
+- `traceability-matrix.xlsx` (v1.1 delivered)
+- `test-matrix.xlsx` (v1.1 delivered)
 
 ---
 
-**Document Status:** Version 1.0 — Mandatory Project Requirement, pending implementation validation.
+**Document Status:** Version 1.2 — Mandatory Project Requirement incorporating Design Improvement Pack v1.1 and double-check review corrections, pending implementation validation.

@@ -5,33 +5,62 @@
 | Project | SRWE Final Project — Class A |
 | Scenario | 3TIMA Campus Network |
 | Document | Packet Tracer Build Map |
-| Version | 1.0 |
-| Date | 18 November 2026 |
-| Status | Implementation Draft — pending Packet Tracer model validation |
-| Reference | `logical-topology.md`, `physical-topology.md`, `network-architecture.md`, `project-requirements.md` |
+| Version | 1.2 |
+| Date | 19 November 2026 |
+| Status | Implementation Draft v1.2 — incorporates Design Improvement Pack v1.1 and double-check review corrections; pending Packet Tracer model validation |
+| Supersedes | Version 1.0 (18 November 2026) |
+| Reference | `project-requirements.md` v1.1, `design-v1.1-improvements.md`, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `network-architecture.md` v1.2, `ipv4-plan.md` v1.2, `ipv6-plan.md` v1.2, `vlan-ip-plan.md` v1.2 |
+
+---
+
+## Revision History
+
+| Version | Date | Summary |
+|---|---|---|
+| 1.0 | 18 November 2026 | Initial build map. |
+| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16 affecting the build) and double-check review corrections. Adds WEB-SRV, INET-SRV, PC-MGMT; AP-1/AP-2 → LAP-PT; WLC port trunk; VLAN 100 on Po1; ISP-side LAN and INET-SRV; PAT; new connection diagram; extended validation items V7–V17; phased build order A–I; updated implementation notes for floating-static scope, IPv6 ACL parity, Guest ACL echo-reply, port-security scope, DHCP snooping trust, WLC trunk, RSA modulus and baseline hardening. Version 1.1 was not issued separately for this document. |
 
 ---
 
 ## 1. Purpose
 
-This document defines the Packet Tracer device models, exact port assignments, cable types, connection diagram, and build order for the 3TIMA Campus Network.
+This document defines the Packet Tracer device models, exact port assignments, cable types, connection diagram, build order and validation checklist for the 3TIMA Campus Network.
 
 It is the implementation companion to:
 
-- `logical-topology.md` — logical design, VLAN/HSRP/STP roles.
-- `physical-topology.md` — building layout and placeholder port allocation.
-- `network-architecture.md` — architecture principles and device roles.
+- `logical-topology.md` v1.2 — logical design, VLAN/HSRP/STP roles.
+- `physical-topology.md` v1.2 — building layout and port map.
+- `network-architecture.md` v1.2 — architecture principles and device roles.
+- `ipv4-plan.md` v1.2 / `ipv6-plan.md` v1.2 / `vlan-ip-plan.md` v1.2 — addressing registers.
+- `design-v1.1-improvements.md` — controlling change record.
 
 A feature is not considered implemented until it is configured and verified in Packet Tracer with evidence.
 
+**v1.1/v1.2 changes:** WEB-SRV `10.30.70.12` (HTTPS portal); INET-SRV `198.51.100.10` (external test destination); PC-MGMT `10.30.99.30` (authorized SSH source); AP-1/AP-2 are **LAP-PT**; WLC port **F0/2 becomes a trunk** (native 999, allowed 80,90,99); VLAN 100 (`10.30.100.8/30`) on Po1 only; PAT on EDGE-R1; per-group EDGE return routes; ISP-side LAN `198.51.100.0/24`; phased build order.
+
 ## 2. Validation Warning
 
-Before building the full topology, validate the following in your Packet Tracer version:
+Before building the full topology, validate the following in your Packet Tracer version and record each result as implemented, unsupported (with fallback), or a limitation:
 
-1. `Cisco 3560-24PS` supports HSRP (`standby ?` in interface configuration).
-2. `Cisco 3560-24PS` supports `no switchport` on `F0/24` to create a routed port.
-3. `Cisco 2960-24TT` supports trunking, Rapid PVST+, port security, and the required STP behavior.
-4. `WLC-PT` supports the required SSID and VLAN mapping in your PT version.
+| # | Validate | If unsupported |
+|---:|---|---|
+| V1 | `Cisco 3560-24PS` supports HSRP (`standby ?` on the SVI) | Record limitation; no failover claim |
+| V2 | `Cisco 3560-24PS` supports `no switchport` on `F0/24` for a routed port | Use SVI-only routing variant; adjust plan |
+| V3 | `Cisco 2960-24TT` supports trunking, Rapid PVST+, port security | Record limitation |
+| V4 | `WLC-PT` supports the required SSID and VLAN mapping | Standalone AccessPoint-PT fallback |
+| V5 | `3560-24PS` supports `ipv6 unicast-routing`, RA options (`ipv6 nd ra suppress`, `managed-config-flag`, prefix flags), local DHCPv6 pool (`ipv6 dhcp pool`, `ipv6 dhcp server`) | Use `ipv6-plan.md` §6.4 fallback (stateless DHCPv6) or record limitation |
+| V6 | `PC-PT` supports SLAAC (automatic) and DHCPv6 client mode | Use static IPv6; record limitation |
+| **V7** | **LAP-PT joins WLC-PT and obtains an address in VLAN 99** | **Standalone AccessPoint-PT; record limitation** |
+| **V8** | **WLC-PT tags VLAN 99, 80, 90 on the F0/2 trunk; DHCP Offers reach LAP-CORP and LAP-GUEST (F0/2 is DHCP-snooping trusted)** | **Standalone AP; record limitation** |
+| **V9** | **Server-PT: HTTP off and HTTPS on independently; client browser opens `https://`** | **HTTP only; record limitation** |
+| **V10** | **Server-PT DHCP selects pool by relay address (`giaddr`) and returns the DNS option** | **One pool per VLAN not feasible; document workaround** |
+| **V11** | **Server-PT DNS answers A and CNAME queries** | **Use IP addresses in tests; record** |
+| **V12** | **2911 supports NAT overload (`ip nat inside source list ... interface ... overload`)** | **Fallback static return route on ISP-R1; record limitation** |
+| **V13** | **3560 supports named extended ACL and `ipv6 traffic-filter` on the SVI** | **Record IPv6 ACL limitation; do not claim IPv6 filtering** |
+| **V14** | **2960/3560 support `spanning-tree portfast bpduguard default`, `spanning-tree guard root`, DHCP snooping, `switchport nonegotiate`; check DAI** | **Record each missing feature; do not claim** |
+| **V15** | **SSH (`crypto key generate rsa`) and VTY `access-class`** | **Telnet is not acceptable; use console and record** |
+| **V16** | **SVI VLAN 100 over Po1; floating statics with AD 5/10** | **Document limitation; do not claim transit-based recovery** |
+| **V17** | **`ip dhcp excluded-address` and `option 43` on the 3560** | **Static AP addressing; record limitation** |
 
 If a feature is unsupported, record it as a limitation and document the production-design alternative. Do not claim a feature is implemented unless it is verified.
 
@@ -39,19 +68,22 @@ If a feature is unsupported, record it as a limitation and document the producti
 
 | PT Device Name | Packet Tracer Model | Role |
 |---|---|---|
-| CORE-SW1 | Cisco 3560-24PS | Layer 3 Core / HSRP / SVI |
-| CORE-SW2 | Cisco 3560-24PS | Layer 3 Core / HSRP / SVI |
+| CORE-SW1 | Cisco 3560-24PS | L3 Core / HSRP / SVI / SVI VLAN 100 |
+| CORE-SW2 | Cisco 3560-24PS | L3 Core / HSRP / SVI / SVI VLAN 100 / IOS DHCP `MGMT_AP` |
 | ACC-F1 | Cisco 2960-24TT | Faculty A access |
 | ACC-F2 | Cisco 2960-24TT | Faculty B access |
 | ACC-F3 | Cisco 2960-24TT | Faculty C access |
 | ACC-F4 | Cisco 2960-24TT | Faculty D access |
-| ACC-SHARED | Cisco 2960-24TT | Admin / Library / Server / WLAN access |
-| EDGE-R1 | Cisco 2911 | Campus edge router |
-| ISP-R1 | Cisco 2911 | Simulated ISP |
-| DHCP-DNS-SRV | Server-PT | DHCPv4 server / DNS reservation |
-| WLC | WLC-PT | Wireless LAN Controller |
-| AP-1 | AccessPoint-PT | Faculty A wireless |
-| AP-2 | AccessPoint-PT | Faculty B wireless |
+| ACC-SHARED | Cisco 2960-24TT | Admin / Library / Server / WLAN / PC-MGMT access |
+| EDGE-R1 | Cisco 2911 | Campus edge + **PAT** |
+| ISP-R1 | Cisco 2911 | Simulated ISP + ISP-side LAN `198.51.100.0/24` |
+| DHCP-DNS-SRV | Server-PT | **DHCPv4 + active DNS** (`10.30.70.10`) |
+| **WEB-SRV** | **Server-PT** | **HTTPS campus portal (`10.30.70.12`, HTTP off)** |
+| **INET-SRV** | **Server-PT** | **External web server (`198.51.100.10`)** |
+| WLC | WLC-PT | Wireless controller; **port mode: trunk** |
+| **AP-1** | **LAP-PT** | **Lightweight AP** (ACC-SHARED F0/5, VLAN 99) |
+| **AP-2** | **LAP-PT** | **Lightweight AP** (ACC-SHARED F0/6, VLAN 99) |
+| **PC-MGMT** | **PC-PT** | **Authorized management host (`10.30.99.30`, F0/8)** |
 | PC-F1 | PC-PT | Faculty A endpoint |
 | PC-F2 | PC-PT | Faculty B endpoint |
 | PC-F3 | PC-PT | Faculty C endpoint |
@@ -61,28 +93,30 @@ If a feature is unsupported, record it as a limitation and document the producti
 | LAP-CORP | Laptop-PT | Corporate WLAN client |
 | LAP-GUEST | Laptop-PT | Guest WLAN client |
 
+**New in v1.2:** WEB-SRV, INET-SRV, PC-MGMT (3 items). AP-1/AP-2 changed from `AccessPoint-PT` to `LAP-PT`. Total additions are kept to the minimum the design needs.
+
 ## 4. Packet Tracer Connection Diagram
 
 ```mermaid
 flowchart TB
-    ISP["ISP-R1 2911<br/>G0/0"]
-    EDGE["EDGE-R1 2911<br/>G0/0<br/>G0/1<br/>G0/2"]
+    INET["INET-SRV Server-PT<br/>198.51.100.10/24"]
+    ISP["ISP-R1 2911<br/>G0/0 203.0.113.1/30<br/>G0/1 198.51.100.1/24"]
+    EDGE["EDGE-R1 2911<br/>G0/0 10.30.100.2/30<br/>G0/1 10.30.100.6/30<br/>G0/2 203.0.113.2/30<br/>PAT inside G0/0,G0/1; outside G0/2"]
 
-    C1["CORE-SW1 3560-24PS<br/>G0/1-G0/2 = Po1 LACP<br/>F0/1-F0/5 = access trunks<br/>F0/24 = routed to EDGE"]
-    C2["CORE-SW2 3560-24PS<br/>G0/1-G0/2 = Po1 LACP<br/>F0/1-F0/5 = access trunks<br/>F0/24 = routed to EDGE"]
+    C1["CORE-SW1 3560-24PS<br/>G0/1-G0/2 = Po1 LACP<br/>F0/1-F0/5 access trunks<br/>F0/24 routed to EDGE<br/>SVI 100 10.30.100.9/30"]
+    C2["CORE-SW2 3560-24PS<br/>G0/1-G0/2 = Po1 LACP<br/>F0/1-F0/5 access trunks<br/>F0/24 routed to EDGE<br/>SVI 100 10.30.100.10/30<br/>IOS DHCP MGMT_AP"]
 
-    C1 ---|"G0/1 <-> G0/1<br/>LACP member"| C2
-    C1 ---|"G0/2 <-> G0/2<br/>LACP member"| C2
-
+    INET ---|"Copper cross-over<br/>198.51.100.0/24"| ISP
+    ISP ---|"G0/0 <-> G0/2<br/>Routed /30<br/>203.0.113.0/30"| EDGE
+    C1 ---|"G0/1<->G0/1, G0/2<->G0/2<br/>LACP Po1<br/>native 999<br/>allowed 10-99, 100<br/>carries VLAN 100"| C2
     C1 ---|"F0/24 <-> G0/0<br/>Routed /30<br/>10.30.100.0/30"| EDGE
     C2 ---|"F0/24 <-> G0/1<br/>Routed /30<br/>10.30.100.4/30"| EDGE
-    EDGE ---|"G0/2 <-> G0/0<br/>10.30.200.0/30"| ISP
 
-    A1["ACC-F1 2960-24TT<br/>G0/1,G0/2 uplinks"]
-    A2["ACC-F2 2960-24TT<br/>G0/1,G0/2 uplinks"]
-    A3["ACC-F3 2960-24TT<br/>G0/1,G0/2 uplinks"]
-    A4["ACC-F4 2960-24TT<br/>G0/1,G0/2 uplinks"]
-    AS["ACC-SHARED 2960-24TT<br/>G0/1,G0/2 uplinks"]
+    A1["ACC-F1 2960-24TT<br/>G0/1, G0/2 uplinks"]
+    A2["ACC-F2 2960-24TT<br/>G0/1, G0/2 uplinks"]
+    A3["ACC-F3 2960-24TT<br/>G0/1, G0/2 uplinks"]
+    A4["ACC-F4 2960-24TT<br/>G0/1, G0/2 uplinks"]
+    AS["ACC-SHARED 2960-24TT<br/>G0/1, G0/2 uplinks<br/>F0/2 WLC trunk<br/>F0/7 WEB-SRV<br/>F0/8 PC-MGMT"]
 
     C1 ---|"F0/1"| A1
     C2 ---|"F0/1"| A1
@@ -100,13 +134,17 @@ flowchart TB
     A3 --- PC3["PC-F3<br/>F0/1 VLAN 30"]
     A4 --- PC4["PC-F4<br/>F0/1 VLAN 40"]
 
-    AS --- SRV["DHCP-DNS-SRV<br/>F0/1 VLAN 70"]
-    AS --- WLC["WLC<br/>Port VLAN 99"]
+    AS --- SRV["DHCP-DNS-SRV Server-PT<br/>F0/1 VLAN 70<br/>10.30.70.10<br/>DHCP + DNS"]
+    AS --- WEB["WEB-SRV Server-PT<br/>F0/7 VLAN 70<br/>10.30.70.12<br/>HTTPS (HTTP off)"]
+    AS --- MGMT["PC-MGMT PC-PT<br/>F0/8 VLAN 99<br/>10.30.99.30"]
+    AS ---|"Trunk native 999<br/>allowed 80,90,99"| WLC["WLC-PT<br/>F0/2 trunk<br/>10.30.99.20"]
     AS --- PADM["PC-ADMIN<br/>F0/3 VLAN 50"]
     AS --- PLIB["PC-LIB<br/>F0/4 VLAN 60"]
-    AS --- AP1["AP-1<br/>F0/5 VLAN 99"]
-    AS --- AP2["AP-2<br/>F0/6 VLAN 99"]
+    AS --- AP1["AP-1 LAP-PT<br/>F0/5 VLAN 99"]
+    AS --- AP2["AP-2 LAP-PT<br/>F0/6 VLAN 99"]
 
+    WLC -.->|"CAPWAP control"| AP1
+    WLC -.->|"CAPWAP control"| AP2
     AP1 -.-> LAPC["LAP-CORP<br/>SSID VLAN 90"]
     AP1 -.-> LAPG["LAP-GUEST<br/>SSID VLAN 80"]
     AP2 -.-> LAPC
@@ -117,24 +155,26 @@ flowchart TB
 
 | Local Device | Local Port | Remote Device | Remote Port | Link Type | Notes |
 |---|---|---|---|---|---|
-| CORE-SW1 | G0/1 | CORE-SW2 | G0/1 | LACP member | Port-Channel 1 |
-| CORE-SW1 | G0/2 | CORE-SW2 | G0/2 | LACP member | Port-Channel 1 |
+| CORE-SW1 | G0/1 | CORE-SW2 | G0/1 | LACP member | Po1; native 999; allowed 10-99, **100** |
+| CORE-SW1 | G0/2 | CORE-SW2 | G0/2 | LACP member | Po1 |
 | CORE-SW1 | F0/24 | EDGE-R1 | G0/0 | Routed `/30` | CORE `10.30.100.1/30`, EDGE `.2` |
 | CORE-SW2 | F0/24 | EDGE-R1 | G0/1 | Routed `/30` | CORE `10.30.100.5/30`, EDGE `.6` |
-| EDGE-R1 | G0/2 | ISP-R1 | G0/0 | Routed | Example `10.30.200.0/30` |
-| CORE-SW1 | F0/1 | ACC-F1 | G0/1 | Trunk | Native VLAN 999 |
-| CORE-SW1 | F0/2 | ACC-F2 | G0/1 | Trunk | Native VLAN 999 |
-| CORE-SW1 | F0/3 | ACC-F3 | G0/1 | Trunk | Native VLAN 999 |
-| CORE-SW1 | F0/4 | ACC-F4 | G0/1 | Trunk | Native VLAN 999 |
-| CORE-SW1 | F0/5 | ACC-SHARED | G0/1 | Trunk | Native VLAN 999 |
-| CORE-SW2 | F0/1 | ACC-F1 | G0/2 | Trunk | Native VLAN 999 |
-| CORE-SW2 | F0/2 | ACC-F2 | G0/2 | Trunk | Native VLAN 999 |
-| CORE-SW2 | F0/3 | ACC-F3 | G0/2 | Trunk | Native VLAN 999 |
-| CORE-SW2 | F0/4 | ACC-F4 | G0/2 | Trunk | Native VLAN 999 |
-| CORE-SW2 | F0/5 | ACC-SHARED | G0/2 | Trunk | Native VLAN 999 |
+| EDGE-R1 | G0/2 | ISP-R1 | G0/0 | Routed `/30` | ISP `.1`, EDGE `.2` (`203.0.113.0/30`) |
+| **ISP-R1** | **G0/1** | **INET-SRV** | **NIC** | **Copper cross-over** | **`198.51.100.0/24` (ISP `.1`, INET `.10`)** |
+| CORE-SW1 | F0/1 | ACC-F1 | G0/1 | Trunk | Native 999 |
+| CORE-SW1 | F0/2 | ACC-F2 | G0/1 | Trunk | Native 999 |
+| CORE-SW1 | F0/3 | ACC-F3 | G0/1 | Trunk | Native 999 |
+| CORE-SW1 | F0/4 | ACC-F4 | G0/1 | Trunk | Native 999 |
+| CORE-SW1 | F0/5 | ACC-SHARED | G0/1 | Trunk | Native 999 |
+| CORE-SW2 | F0/1 | ACC-F1 | G0/2 | Trunk | Native 999 |
+| CORE-SW2 | F0/2 | ACC-F2 | G0/2 | Trunk | Native 999 |
+| CORE-SW2 | F0/3 | ACC-F3 | G0/2 | Trunk | Native 999 |
+| CORE-SW2 | F0/4 | ACC-F4 | G0/2 | Trunk | Native 999 |
+| CORE-SW2 | F0/5 | ACC-SHARED | G0/2 | Trunk | Native 999 |
 
-**Why `F0/24` for Edge?**  
-The `Cisco 3560-24PS` has only two Gigabit ports, and both are used for the Core-to-Core LACP EtherChannel. Use `F0/24` as a routed port with `no switchport`.
+**Why `F0/24` for Edge?** The `Cisco 3560-24PS` has only two Gigabit ports, and both are used for the Core-to-Core LACP EtherChannel. Use `F0/24` as a routed port with `no switchport`.
+
+**Po1 VLAN list (v1.2):** allowed VLANs now include **100** (`switchport trunk allowed vlan 10-99,100`). VLAN 100 is carried only on Po1 and is **not** allowed on any access trunk.
 
 ## 6. Access Switch Port Map
 
@@ -178,19 +218,31 @@ The `Cisco 3560-24PS` has only two Gigabit ports, and both are used for the Core
 | F0/2–F0/20 | Faculty D endpoints | Access | VLAN 40, port security |
 | F0/21–F0/24 | Unused | Access | VLAN 998, shutdown |
 
-### 6.5 ACC-SHARED — Shared Services and WLAN
+### 6.5 ACC-SHARED — Shared Services and WLAN (v1.2)
 
 | Port | Connect To | Mode | VLAN / Notes |
 |---|---|---|---|
-| G0/1 | CORE-SW1 F0/5 | Trunk | Native 999 |
-| G0/2 | CORE-SW2 F0/5 | Trunk | Native 999 |
-| F0/1 | DHCP-DNS-SRV | Access | VLAN 70 |
-| F0/2 | WLC management port | Access | VLAN 99 |
-| F0/3 | PC-ADMIN | Access | VLAN 50 |
-| F0/4 | PC-LIB | Access | VLAN 60 |
-| F0/5 | AP-1 Ethernet port | Access | VLAN 99 |
-| F0/6 | AP-2 Ethernet port | Access | VLAN 99 |
-| F0/7–F0/24 | Unused / future | Access | VLAN 998, shutdown |
+| G0/1 | CORE-SW1 F0/5 | Trunk | Native 999, allowed 50,60,70,80,90,99 |
+| G0/2 | CORE-SW2 F0/5 | Trunk | Native 999, allowed 50,60,70,80,90,99 |
+| F0/1 | DHCP-DNS-SRV | Access | VLAN 70, **DHCP snooping trust** |
+| **F0/2** | **WLC** | **Trunk** | **Native 999, allowed 80,90,99** (was access VLAN 99) — **DHCP snooping trust** |
+| F0/3 | PC-ADMIN | Access | VLAN 50, port security |
+| F0/4 | PC-LIB | Access | VLAN 60, port security |
+| F0/5 | AP-1 (LAP-PT) | Access | VLAN 99 |
+| F0/6 | AP-2 (LAP-PT) | Access | VLAN 99 |
+| **F0/7** | **WEB-SRV** | **Access** | **VLAN 70** |
+| **F0/8** | **PC-MGMT** | **Access** | **VLAN 99, port security** |
+| F0/9 | OPS-SRV (reserved) | Access | VLAN 70, shutdown until used |
+| F0/10–F0/12 | AP-3, PC-ADMIN2, PC-LIB2 (reserved) | — | VLAN 998, shutdown until used |
+| F0/13–F0/24 | Unused | Access | VLAN 998, shutdown |
+
+**Why the WLC port is a trunk:** The WLC tags its management interface (VLAN 99) and the dynamic interfaces for the SSIDs (VLAN 80 and 90). Wireless client traffic is tunneled (CAPWAP) to the WLC and leaves the WLC tagged. An access-mode port in VLAN 99 would drop VLAN 80/90 traffic. Validate in item V8.
+
+**Port security scope (v1.2):** Applied to end-user ports only — **F0/3, F0/4, F0/8**. **F0/1** (DHCP-DNS-SRV) and **F0/7** (WEB-SRV) are servers (multi-MAC by design); **F0/2** (WLC trunk) is a trunk; AP ports are infrastructure — all excluded. Sticky, max 1, violation shutdown.
+
+**PortFast + BPDU Guard scope (v1.2):** Applied to endpoint access ports only — on ACC-SHARED that is **F0/3, F0/4, F0/5, F0/6, F0/7, F0/8**. **F0/1** is left per-port (server; decide based on observed behavior). **F0/2 (WLC trunk) and G0/1–G0/2 (uplinks) are excluded** — PortFast or BPDU Guard on the WLC trunk risks err-disabling F0/2.
+
+**DHCP snooping scope (v1.2):** Enabled on ACC switches with VLAN list `10,20,30,40,50,60,70,80,90,99`. On ACC-SHARED, trust **G0/1, G0/2** (uplinks), **F0/1** (DHCP server) and **F0/2** (WLC trunk). Untrusted F0/2 would drop the DHCP Offer returning from the core relay to the WLC → wireless clients never get an address. `no ip dhcp snooping information option` is required because the core relay does not accept packets carrying option 82 inserted at the access switch.
 
 ## 7. Cable Types in Packet Tracer
 
@@ -199,39 +251,53 @@ The `Cisco 3560-24PS` has only two Gigabit ports, and both are used for the Core
 | Switch ↔ Switch | Copper cross-over |
 | Switch ↔ Router | Copper straight-through |
 | Router ↔ Router | Copper cross-over |
+| **Router ↔ Server (ISP-R1 ↔ INET-SRV)** | **Copper cross-over** |
 | Switch ↔ PC / Server | Copper straight-through |
 | AP ↔ Laptop | Wireless |
 
 If a link does not come up in Packet Tracer, try the other copper cable type. Some PT versions behave inconsistently with auto-MDIX.
 
-## 8. Build Order in Packet Tracer
+## 8. Build Order in Packet Tracer (Phased)
 
-1. Place **CORE-SW1**, **CORE-SW2**, **EDGE-R1**, **ISP-R1**.
-2. Connect Core-to-Core LACP:
-   - `CORE-SW1 G0/1 ↔ CORE-SW2 G0/1`
-   - `CORE-SW1 G0/2 ↔ CORE-SW2 G0/2`
-3. Connect Core-to-Edge routed links:
-   - `CORE-SW1 F0/24 ↔ EDGE-R1 G0/0`
-   - `CORE-SW2 F0/24 ↔ EDGE-R1 G0/1`
-4. Connect `EDGE-R1 G0/2 ↔ ISP-R1 G0/0`.
-5. Add **ACC-F1**:
-   - `ACC-F1 G0/1 ↔ CORE-SW1 F0/1`
-   - `ACC-F1 G0/2 ↔ CORE-SW2 F0/1`
-6. Add **PC-F1** to `ACC-F1 F0/1`.
-7. Verify link lights and basic reachability before adding the remaining access switches.
-8. Add **ACC-F2–F4**, **ACC-SHARED**, server, WLC, APs, and remaining endpoints using the tables above.
+| Phase | Steps | Backup file |
+|---|---|---|
+| **A. Physical** | Core ↔ Core LACP (G0/1–G0/2); Core ↔ Edge routed (F0/24 ↔ G0/0, G0/1); Edge ↔ ISP (G0/2 ↔ G0/0); ISP G0/1 ↔ INET-SRV (copper cross-over); ACC-F1 test → remaining access switches; ACC-SHARED devices (DHCP-DNS-SRV F0/1, WLC F0/2 trunk, AP-1 F0/5, AP-2 F0/6, WEB-SRV F0/7, PC-MGMT F0/8, PC-ADMIN F0/3, PC-LIB F0/4). Verify link lights and that no port shows err-disabled before proceeding. | `v1.2-A-physical.pkt` |
+| **B. Base** | Baseline template (hostname, `no ip domain-lookup`, `ip domain-name`, `service password-encryption`, `enable secret`, `username admin secret`, `banner motd`, `ACL_VTY_MGMT`, `crypto key generate rsa modulus 1024`, `ip ssh version 2`, `line con/vty` with `login local` + `access-class`, `service timestamps debug/log`, `exec-timeout 5 0`, `vtp mode transparent`, `spanning-tree mode rapid-pvst`) on all managed devices; management IPs (VLAN 99 SVIs / static addresses). | `B-base.pkt` |
+| **C. Layer 2** | VLANs (add **100** on cores only); trunks (native 999, explicit allowed lists; Po1 adds 100); LACP Po1; Rapid PVST+; root per VLAN group (per `logical-topology.md` §3); hardening — PortFast + BPDU Guard on endpoint ports (section 6.5 scope); Root Guard on CORE-SW1/2 F0/1–F0/5; DTP off (`switchport nonegotiate`); DHCP snooping (VLAN list; trust list); port security scope; unused ports → VLAN 998 shutdown. | `C-l2.pkt` |
+| **D. Layer 3** | SVIs on both cores; HSRP (group = VLAN ID; priority 110/100; preempt; VIP `.1`); `ip helper-address 10.30.70.10` on client SVIs (not VLAN 99 or 70); routed ports F0/24; transit VLAN 100 over Po1 (SVI `10.30.100.9`/`.10`); floating statics per `ipv4-plan.md` §7.3. | `D-l3.pkt` |
+| **E. External** | CORE primary default via local EDGE link (AD 1) + floating backup via peer core SVI 100 (AD 10); EDGE-R1 per-group return routes (primary AD 1 + backup AD 5); **PAT** (ACL 1 `permit 10.30.0.0 0.0.255.255`; `ip nat inside` on G0/0, G0/1; `ip nat outside` on G0/2; `ip nat inside source list 1 interface g0/2 overload`); ISP-R1 G0/0 + G0/1; INET-SRV static config (HTTP + HTTPS on, `index.html` "Simulated Internet"). Verify `show ip nat translations` while pinging `198.51.100.10` from a campus client (V12; fallback documented). | `E-external.pkt` |
+| **F. Services** | Server-PT DHCP pools (one per client VLAN, Start IP `.21`, DNS `10.30.70.10`); Server-PT DNS records (`portal.3tima.test` A `10.30.70.12`; `www.3tima.test` CNAME `portal.3tima.test`; `dns.3tima.test` A `10.30.70.10`; `www.internet.test` A `198.51.100.10`); WEB-SRV HTTPS On / HTTP Off, portal `index.html`; IOS `MGMT_AP` pool on CORE-SW2 with `excluded-address` and `option 43 ip 10.30.99.20`. | `F-services.pkt` |
+| **G. IPv6** | VLAN 10 SVI `2001:db8:3000:10::1`/`::2`; RA from CORE-SW1, suppressed on CORE-SW2. VLAN 20 SVI `2001:db8:3000:20::1`/`::2`; DHCPv6 pool on CORE-SW2 (stateful; managed-config-flag; no-autoconfig; no relay); RA suppressed on CORE-SW1 for VLAN 20. IPv6 ACL `V6_CLIENT_IN` applied inbound on VLAN 10 and 20 on both cores (V13; record limitation if unsupported). | `G-ipv6.pkt` |
+| **H. Wireless** | WLC-PT static `10.30.99.20` (gw `10.30.99.1`); SSIDs `3TIMA-Corporate` (VLAN 90) and `3TIMA-Guest` (VLAN 80), WPA2-PSK; LAP-PT join (DHCP `MGMT_AP` `.100–.119` or static `.21`/`.22`); option 43 / controller address; verify LAP join (V7), WLC trunk tagging (V8), and DHCP Offers reach LAP-CORP / LAP-GUEST. Fallback: standalone AccessPoint-PT with WPA2-PSK + record limitation. | `H-wlan.pkt` |
+| **I. Policy** | Inter-VLAN ACLs on both cores (identical names/content; inbound on each client SVI; **Guest ACL includes `permit icmp any any echo-reply` immediately after DHCP**); VTY `access-class ACL_VTY_MGMT` on all devices; PC-MGMT is the only permitted source. Run the full test matrix (`test-matrix.xlsx`), collect evidence; then inject faults FLT-01…FLT-06. | `I-final.pkt` |
 
-Do not configure VLANs, HSRP, DHCP, or security until all physical links are connected and the port map matches this document.
+**Do not apply ACLs (phase I) before connectivity and services pass**, otherwise a failure cannot be isolated.
 
 ## 9. Implementation Notes
 
-- Do not copy this matrix blindly. Confirm interface counts and supported features on your Packet Tracer device models.
+- Do not copy this matrix blindly. Confirm interface counts and supported features on your Packet Tracer device models (section 2).
 - If a switch has only FastEthernet uplinks, adjust the uplink ports and update this document.
 - Do not combine uplinks from one Access switch to two independent Core switches into one EtherChannel.
-- The Core-to-Core EtherChannel is a Layer 2 trunk in the baseline design.
+- The Core-to-Core EtherChannel is a Layer 2 trunk in the baseline design; its allowed VLAN list now includes **100** (`10-99,100`). VLAN 100 is not allowed on any access trunk.
 - HSRP, SVI, DHCP relay, IPv6, WLAN, and security features must be validated before being claimed as implemented.
-- Preserve working backups before major topology changes and fault injection.
+- AP-1 and AP-2 are **LAP-PT** on ACC-SHARED F0/5 and F0/6 (access VLAN 99). WLC **F0/2 is a trunk** (native 999, allowed 80,90,99). This matches `physical-topology.md` v1.2 and `logical-topology.md` v1.2.
+- HSRP/STP roles follow the per-VLAN table in `logical-topology.md` §3. Configure `standby <VLAN-ID> priority 110` on the Active switch and `100` on Standby, with `preempt`, and set `spanning-tree vlan <list> root primary/secondary` to match. **VLAN 100 has no HSRP/STP root role.**
+- **Floating static scope:** with a single EDGE-R1 and ISP-R1, the floating statics (Core floating default via the peer core's SVI 100 at AD 10; EDGE per-group return routes with AD 5 backup) only demonstrate recovery from **the loss of one Core-to-Edge link or one Core switch**. They do **not** demonstrate EDGE-R1 or ISP-R1 failure and must not be claimed as such. If both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry — documented, not a recovery path.
+- IPv6 first-hop roles follow `ipv6-plan.md` §4.2: CORE-SW1 sends RA on VLAN 10 and CORE-SW2 on VLAN 20, with RA suppressed on the other core. DHCPv6 for VLAN 20 is a local stateful pool on CORE-SW2 with no relay. If V5 or V6 fails, use the fallback in `ipv6-plan.md` §6.4 and record the limitation.
+- **IPv6 ACL parity (FR-22):** `V6_CLIENT_IN` (permit ICMPv6 + DHCPv6; deny all) applied inbound on VLAN 10 and 20 on **both** cores. If `ipv6 traffic-filter` is unsupported (V13), record as a limitation — do not claim IPv6 filtering is enforced.
+- **Guest ACL echo-reply (double-check fix):** the Guest ACL (`ACL_GUEST_IN`) must include `permit icmp any any echo-reply` immediately after the DHCP permit and before the `deny ip ... 10.30.0.0 0.0.255.255` line. Without it, MGMT-initiated pings to Guest are dropped, contradicting the policy matrix.
+- **DHCP snooping on the WLC trunk (double-check fix):** F0/2 must be trusted. Verify DHCP Offers reach LAP-CORP and LAP-GUEST (V8/V10) before claiming wireless DHCP works.
+- **PortFast / BPDU Guard on the WLC trunk (double-check fix):** do not enable either on F0/2 or on the uplinks; doing so risks err-disabling a critical trunk.
+- **Baseline hardening:** `service timestamps debug/log datetime msec`, `exec-timeout 5 0`, `vtp mode transparent`, `spanning-tree mode rapid-pvst` on all managed switches; `no ip dhcp snooping information option` on all DHCP-snooping switches.
+- **RSA modulus:** use `crypto key generate rsa general-keys modulus 1024` in Packet Tracer (PT ceiling). Production should use ≥2048-bit RSA or ECDSA. Do not publish real passwords in the repository.
+- **HTTPS is simulated** in Packet Tracer without certificates or cipher negotiation. Do not claim TLS security. Production alternative: internal CA certificate, TLS 1.2+, HSTS, HTTP→HTTPS redirect.
+- **PT ACLs are not stateful.** The Guest ACL deliberately omits `established`.
+- **PAT fallback** if PT NAT is unsupported on 2911 (V12): configure a static return route on ISP-R1 (`ip route 10.30.0.0 255.255.0.0 203.0.113.2`) and record the limitation.
+- **Server-PT has no DHCP exclusion list.** Pool Start IP `.21` protects the reserved `.1–.20` range. IOS `MGMT_AP` on CORE-SW2 demonstrates real `ip dhcp excluded-address`.
+- **Port-security scope:** end-user ports only (ACC-SHARED F0/3, F0/4, F0/8). Servers, WLC trunk, and AP ports excluded by design.
+- **Physical placement:** DHCP-DNS-SRV, WEB-SRV, PC-MGMT and WLC are in **IDF Shared** beside ACC-SHARED (short local drops). The MDF holds CORE-SW1/2, EDGE-R1, ISP-R1, INET-SRV, rack/UPS/patch panels. See `physical-topology.md` v1.2 §2.
+- Preserve working backups before major topology changes and fault injection (`v1.2-A-physical.pkt` through `I-final.pkt`).
 
 ---
 
-**Document Status:** Version 1.0 — Packet Tracer Build Map, pending Packet Tracer model validation.
+**Document Status:** Version 1.2 — Packet Tracer Build Map incorporating Design Improvement Pack v1.1 and double-check review corrections, pending Packet Tracer model validation (section 2).

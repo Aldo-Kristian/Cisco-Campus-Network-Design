@@ -7,9 +7,17 @@
 | Course | Switching, Routing, and Wireless Essentials (SRWE) v7.0 |
 | Lecturer | Pak Jhonny |
 | Document Type | Project Requirements Specification |
-| Version | 1.0 |
-| Date | 18 November 2026 |
-| Status | Approved Project Baseline — subject to Packet Tracer validation |
+| Version | 1.1 |
+| Date | 19 November 2026 |
+| Status | Approved Project Baseline v1.1 — incorporates Design Improvement Pack v1.1; subject to Packet Tracer validation |
+| Supersedes | Version 1.0 (18 November 2026) |
+
+## Revision History
+
+| Version | Date | Summary of Changes |
+|---|---|---|
+| 1.0 | 18 November 2026 | Approved project baseline. |
+| 1.1 | 19 November 2026 | Incorporated Design Improvement Pack v1.1 (CHG-01 to CHG-16). Added HTTPS campus portal and DNS service; external web server and simulated ISP LAN; NAT/PAT on EDGE-R1; transit VLAN 100 for floating default routes; EDGE-R1 per-group return routes; LAP-PT and WLC trunk port; DHCP exclusion methods; inter-VLAN policy matrix; PC-MGMT and SSH VTY restriction; Layer 2 hardening; IPv6 ACL parity; SPOF register; complete address register; expansion slots; optional FLT-06. Added FR-17 to FR-23. |
 
 ---
 
@@ -45,6 +53,8 @@ The project designs and simulates a university campus network serving:
 
 The network must provide segmentation, inter-VLAN communication, IPv4 and IPv6 services, routing, redundancy, secure wired and wireless access, and documented troubleshooting and recovery.
 
+The campus also provides a DNS service and an HTTPS-only campus portal. A simulated ISP LAN and external web server provide a realistic external test destination. NAT/PAT on EDGE-R1 prevents private campus addresses from leaking to the simulated ISP.
+
 The implementation and verification environment is Cisco Packet Tracer. Device models, interface availability, and feature support must be confirmed before implementation is finalized.
 
 ## 3. Project Objectives
@@ -62,6 +72,12 @@ The implementation and verification environment is Cisco Packet Tracer. Device m
 11. Verify normal operation and redundant-path behavior.
 12. Diagnose and recover from at least five intentionally introduced network faults.
 13. Produce reproducible technical documentation and evidence.
+14. Provide DNS resolution and an HTTPS-only campus portal.
+15. Simulate an external network with a test destination and NAT/PAT.
+16. Provide a redundant external return path aligned with HSRP groups.
+17. Apply and verify an inter-VLAN access policy matrix.
+18. Restrict management access to an authorized management host using SSH.
+19. Document single points of failure and reserved expansion capacity.
 
 ## 4. Project Scope
 
@@ -84,6 +100,16 @@ The implementation and verification environment is Cisco Packet Tracer. Device m
 - Connectivity, service, security, and redundancy testing.
 - Five controlled troubleshooting and recovery scenarios.
 - Configuration export, evidence collection, final report, and presentation.
+- DNS service and HTTPS campus portal.
+- External web server and simulated ISP LAN.
+- NAT/PAT for external access.
+- Inter-VLAN policy matrix enforced by ACLs on both cores.
+- Authorized management host and SSH-only VTY access.
+- IPv6 ACL parity.
+- Layer 2 hardening (PortFast, BPDU Guard, Root Guard, DTP disable, DHCP snooping).
+- Single-point-of-failure register.
+- Expansion slots for future inventory.
+- Optional sixth fault scenario (services/ACL).
 
 ### 4.2 Out of Scope for the Baseline
 
@@ -96,6 +122,8 @@ Unless explicitly approved through a documented scope change:
 - Real-world Internet connectivity.
 - Advanced multi-chassis EtherChannel technologies such as VSS, StackWise Virtual, or MLAG.
 - Security features unsupported by the selected Packet Tracer devices.
+- Real TLS certificate validation and PKI (Packet Tracer HTTPS is simulated).
+- Production load balancing or server high availability.
 
 These exclusions do not prevent production recommendations from being discussed in the final report.
 
@@ -114,22 +142,27 @@ Access switches provide endpoint connectivity, VLAN assignment, and redundant up
 | Device | Layer / Role | Primary Responsibility |
 |---|---|---|
 | CORE-SW1 | Layer 3 Core | Inter-VLAN routing, SVI, HSRP, STP |
-| CORE-SW2 | Layer 3 Core | Redundant routing, SVI, HSRP, STP |
+| CORE-SW2 | Layer 3 Core | Redundant routing, SVI, HSRP, STP, IOS DHCP pool for APs |
 | ACC-F1 | Layer 2 Access | Faculty A connectivity |
 | ACC-F2 | Layer 2 Access | Faculty B connectivity |
 | ACC-F3 | Layer 2 Access | Faculty C connectivity |
 | ACC-F4 | Layer 2 Access | Faculty D connectivity |
-| ACC-SHARED | Layer 2 Access | Administration, Library, Server Farm, WLAN |
-| EDGE-R1 | Edge Router | Campus external routing |
-| ISP-R1 | ISP Simulation | Simulated external network |
-| Server(s) | Campus Services | DHCPv4 and additional supported services |
-| WLC | WLAN Management | Wireless LAN management, if supported |
-| AP-1, AP-2 | Wireless Access | Wireless client connectivity |
+| ACC-SHARED | Layer 2 Access | Administration, Library, Server Farm, WLAN, management |
+| EDGE-R1 | Edge Router | Campus external routing, NAT/PAT |
+| ISP-R1 | ISP Simulation | Simulated external network, ISP-side LAN |
+| DHCP-DNS-SRV | Campus Services | DHCPv4 and DNS |
+| WEB-SRV | Campus Services | HTTPS campus portal |
+| INET-SRV | External Services | Simulated Internet web server (external test destination) |
+| WLC | WLAN Management | Wireless LAN management (trunk port to ACC-SHARED) |
+| AP-1, AP-2 | Wireless Access | Lightweight APs (LAP-PT) managed by WLC |
+| PC-MGMT | Management Endpoint | Authorized management host (SSH source) |
 | PCs/Laptops | Endpoints | Wired and wireless testing |
 
 The five access switches are the approved baseline. A separate Guest Access switch is not included.
 
 Guest clients use VLAN 80 through the shared access and wireless infrastructure.
+
+Expansion slots are reserved (addresses, ports, device names) for OPS-SRV (AAA/Syslog/NTP), AP-3, additional PCs, and a second shared access switch. These are not part of the current build and must not require renumbering when added.
 
 Exact device models, interface counts, port assignments, and feature support must be documented after Packet Tracer validation.
 
@@ -143,29 +176,50 @@ Exact device models, interface counts, port assignments, and feature support mus
 6. HSRP provides virtual default gateways where supported.
 7. STP root placement and HSRP active-gateway placement should be aligned for the same VLAN groups where practical.
 8. External routing must document forward and return paths. Redundancy must be demonstrated, not assumed.
+9. Transit VLAN 100 is carried only on the Core-to-Core Port-Channel and is not allowed on any access trunk.
+10. The Core-to-Edge links are routed links in `10.30.100.0/30` and `10.30.100.4/30`.
 
 ## 6. Functional Requirements
 
 | ID | Module Area | Functional Requirement |
 |---|---|---|
-| FR-01 | Basic Device Configuration | Configure hostnames, secure local access, management addressing, interface descriptions, configuration saving, and secure remote management where supported. |
+| FR-01 | Basic Device Configuration | Configure hostnames, secure local access, management addressing, interface descriptions, configuration saving, and secure remote management where supported. Restrict VTY access to SSH v2 and to the authorized management source `10.30.99.30` using a standard ACL and `access-class`. |
 | FR-02 | Switching Concepts | Demonstrate MAC learning and frame forwarding; explain collision and broadcast domains. |
-| FR-03 | VLANs | Create and use multiple VLANs, access ports, trunks, native VLAN, and dedicated management VLAN. Do not use VLAN 1 as a user VLAN. |
+| FR-03 | VLANs | Create and use multiple VLANs, access ports, trunks, native VLAN, and dedicated management VLAN. Do not use VLAN 1 as a user VLAN. Add VLAN 100 as a routed transit VLAN carried only on the Core-to-Core Port-Channel. |
 | FR-04 | Inter-VLAN Routing | Implement inter-VLAN routing using Layer 3 SVIs or another justified supported method. |
 | FR-05 | STP | Use redundant Layer 2 links; identify root bridge and port roles; verify the spanning-tree topology. Use Rapid PVST+ where supported. |
-| FR-06 | EtherChannel | Configure at least one LACP or PAgP EtherChannel, verify the Port-Channel, and demonstrate member-link failure behavior. |
-| FR-07 | DHCPv4 | Configure DHCPv4 server functionality, exclusions, pools, gateway information, verification, and DHCP relay using `ip helper-address` where required. |
+| FR-06 | EtherChannel | Configure at least one LACP or PAgP EtherChannel, verify the Port-Channel, and demonstrate member-link failure behavior. The Core-to-Core Port-Channel carries VLAN 100. |
+| FR-07 | DHCPv4 | Configure DHCPv4 server functionality, exclusions, pools, gateway information, verification, and DHCP relay using `ip helper-address` where required. Demonstrate exclusions with the Server-PT Start-IP method and with IOS `ip dhcp excluded-address` on CORE-SW2 (pool `MGMT_AP`). |
 | FR-08 | SLAAC and DHCPv6 | Implement IPv6 addressing; demonstrate SLAAC on one segment and DHCPv6 on another; verify client addressing. |
-| FR-09 | FHRP | Provide first-hop gateway redundancy using HSRP or another supported FHRP; verify active/standby behavior and gateway continuity. |
-| FR-10 | LAN Security Concepts | Address MAC flooding, VLAN hopping, DHCP spoofing/starvation, and ARP spoofing in the design rationale. |
-| FR-11 | Switch Security | Implement port security and secure unused ports. Add DHCP snooping, DAI, or IPSG where supported. |
-| FR-12 | WLAN Concepts | Document AP/WLC roles, SSID design, channel considerations, WLAN threats, and security selection. |
-| FR-13 | WLAN Configuration | Implement at least one secured WLAN and verify client association and connectivity. |
+| FR-09 | FHRP | Provide first-hop gateway redundancy using HSRP or another supported FHRP; verify active/standby behavior and gateway continuity. Align EDGE-R1 return routes with HSRP active groups and provide a floating backup per group. |
+| FR-10 | LAN Security Concepts | Address MAC flooding, VLAN hopping, DHCP spoofing/starvation, and ARP spoofing in the design rationale. Include the inter-VLAN policy matrix rationale. |
+| FR-11 | Switch Security | Implement port security and secure unused ports. Add PortFast, BPDU Guard, Root Guard, DTP disable, and DHCP snooping where supported. Add DAI or IPSG where supported; record unsupported features as limitations. |
+| FR-12 | WLAN Concepts | Document AP/WLC roles, SSID design, channel considerations, WLAN threats, and security selection. Use LAP-PT access points and a WLC trunk port for tagged VLANs. |
+| FR-13 | WLAN Configuration | Implement at least one secured WLAN and verify client association and connectivity. Verify LAP join, WLC trunk tagging, and SSID-to-VLAN mapping. |
 | FR-14 | Routing Concepts | Explain path determination, routing-table entries, longest-prefix match, next hop, and packet forwarding. |
-| FR-15 | Static Routing | Use IPv4 static routes, a default route, and a floating static route for backup where the topology supports it. |
-| FR-16 | Troubleshooting Static/Default Routes | Include an intentionally introduced routing fault and demonstrate isolation, correction, and verification. |
+| FR-15 | Static Routing | Use IPv4 static routes, a default route, and a floating static route for backup where the topology supports it. Use transit VLAN 100 for the floating default between cores. Document the TTL-expiry loop behavior if both Core-to-Edge links fail. |
+| FR-16 | Troubleshooting Static/Default Routes | Include an intentionally introduced routing fault and demonstrate isolation, correction, and verification. Optionally add a services/ACL fault (FLT-06). |
+| FR-17 | DNS Service | Provide a DNS service on `DHCP-DNS-SRV` (`10.30.70.10`). Configure A and CNAME records for the campus portal, the DNS server, and the external test server. Verify name resolution from wired and wireless clients. |
+| FR-18 | HTTPS Campus Portal | Deploy `WEB-SRV` (`10.30.70.12`) with HTTP disabled and HTTPS enabled. Serve a campus portal page. Verify HTTPS access by name and by IP, and verify that HTTP fails. Document that Packet Tracer HTTPS is simulated without certificates or cipher negotiation. |
+| FR-19 | External Network Simulation and NAT/PAT | Deploy `INET-SRV` (`198.51.100.10`) behind ISP-R1. Configure PAT on EDGE-R1 with inside interfaces G0/0 and G0/1 and outside interface G0/2. Verify campus-to-Internet access through PAT and collect `show ip nat translations` evidence. |
+| FR-20 | Inter-VLAN Access Policy Matrix | Define and enforce an inter-VLAN access policy matrix. Apply identical ACLs inbound on each client SVI on both cores. Permit DHCP, DNS, HTTPS, and diagnostic ICMP as specified; deny other inter-client traffic; permit Internet access. Verify policy behavior from each client VLAN. |
+| FR-21 | Management Plane Access Control | Deploy `PC-MGMT` (`10.30.99.30`) as the authorized management source. Restrict VTY access with a standard ACL and `access-class`. Use SSH v2 only. The policy matrix denies VLAN 99 from all other VLANs. |
+| FR-22 | IPv6 Security Parity | Apply IPv6 ACLs that mirror the IPv4 policy intent on IPv6-enabled VLANs (10 and 20). Permit ICMPv6 and DHCPv6 only; deny other IPv6 traffic. Record any platform limitation. |
+| FR-23 | SPOF Register and Expansion Slots | Document single points of failure and their mitigations or accepted risk. Document reserved expansion slots (addresses, ports, device names) so additional inventory can be added without renumbering. |
 
 All 16 module areas must be mapped to implementation or documented evidence, with verification appropriate to the requirement.
+
+**Mapping to Design Improvement Pack v1.1**
+
+| New FR | Change Pack Reference |
+|---|---|
+| FR-17 | CHG-01 (DNS part) |
+| FR-18 | CHG-01 (HTTPS part), AR-16 |
+| FR-19 | CHG-02, CHG-03, AR-18 |
+| FR-20 | CHG-08, AR-17 |
+| FR-21 | CHG-09, AR-09, AR-19 |
+| FR-22 | CHG-11, SRWE-10 |
+| FR-23 | CHG-12, CHG-16, AR-21, AR-22 |
 
 ## 7. VLAN and Addressing Requirements
 
@@ -185,10 +239,13 @@ Campus IPv4 supernet: `10.30.0.0/16`.
 | 80 | GUEST | 10.30.80.0/24 | Guest wireless clients |
 | 90 | WLAN_CORP | 10.30.90.0/24 | Corporate wireless clients |
 | 99 | MANAGEMENT | 10.30.99.0/24 | Network and WLAN management |
+| 100 | CORE_TRANSIT | 10.30.100.8/30 | Core-to-Core floating-default transit (no hosts) |
 | 998 | PARKING | No user subnet | Unused switch ports |
 | 999 | NATIVE | No user subnet | Native VLAN on trunks |
 
 VLAN 1 must not be used as a user VLAN or management VLAN.
+
+VLAN 100 is carried only on the Core-to-Core Port-Channel (Po1). It is not allowed on any access trunk.
 
 ### 7.2 IPv4 Address Assignment Requirements
 
@@ -198,7 +255,14 @@ VLAN 1 must not be used as a user VLAN or management VLAN.
 - Infrastructure devices and servers use documented static addresses or reservations.
 - DHCP pools exclude gateway and infrastructure addresses.
 - DHCP clients receive the correct subnet mask, gateway, and DNS configuration where a DNS service is provided.
-- The complete address assignment is documented in `vlan-ip-plan.xlsx`.
+- The complete address assignment is documented in `vlan-ip-plan.md` (to be updated to v1.1).
+- Routed links:
+  - CORE-SW1 F0/24 ↔ EDGE-R1 G0/0: `10.30.100.0/30` (`.1` / `.2`).
+  - CORE-SW2 F0/24 ↔ EDGE-R1 G0/1: `10.30.100.4/30` (`.5` / `.6`).
+  - CORE-SW1 ↔ CORE-SW2 (VLAN 100 over Po1): `10.30.100.8/30` (`.9` / `.10`).
+  - EDGE-R1 G0/2 ↔ ISP-R1 G0/0: `203.0.113.0/30` (ISP `.1`, EDGE `.2`).
+  - ISP-R1 G0/1 ↔ INET-SRV: `198.51.100.0/24` (ISP `.1`, INET-SRV `.10`).
+- `203.0.113.0/24` and `198.51.100.0/24` are documentation ranges (RFC 5737) outside the campus supernet.
 
 ### 7.3 IPv6 Addressing Requirements
 
@@ -215,21 +279,25 @@ Mandatory IPv6 demonstrations:
 
 The IPv6 plan must specify per-VLAN prefixes, interface addresses, gateway behavior, SLAAC segment, DHCPv6 segment, and DHCPv6 server or relay placement.
 
+IPv6 ACLs must mirror the IPv4 policy intent on VLAN 10 and VLAN 20 (see FR-22). Permit ICMPv6 and DHCPv6 only; deny other IPv6 traffic. Record any platform limitation.
+
 The `2001:db8::/32` prefix is reserved for documentation and simulation, not public production addressing.
 
 ## 8. Routing and Gateway Requirements
 
 1. Inter-VLAN routing is performed by the Layer 3 Core switches using SVIs.
 2. HSRP virtual addresses provide client default gateways where supported.
-3. Core-to-Edge connectivity must use explicitly documented routed links or another validated design.
-4. Static and default routing must provide the intended campus-to-external path.
-5. A floating static route must have a higher administrative distance than the preferred route.
-6. ISP-side return routing must provide reachability to campus networks.
-7. NAT/PAT is included if required by the selected external-network simulation.
-8. The design must identify behavior when the primary external path fails.
-9. The active route and end-to-end reachability must be verified during failover.
-
-OSPF and BGP are not baseline requirements.
+3. Core-to-Edge connectivity uses routed links: `10.30.100.0/30` (CORE-SW1 to EDGE-R1) and `10.30.100.4/30` (CORE-SW2 to EDGE-R1).
+4. A routed transit VLAN 100 (`10.30.100.8/30`) over Po1 carries the floating-default hop between the cores. It is not allowed on any access trunk.
+5. Core default routes: primary via the local Core-to-Edge link (AD 1); floating backup via the other core's transit SVI (AD 10).
+6. EDGE-R1 return routes are configured per HSRP group with a primary (AD 1) and a floating backup (AD 5). This makes the return path symmetric with the active HSRP gateway and redundant across cores.
+7. Static and default routing must provide the intended campus-to-external path.
+8. A floating static route must have a higher administrative distance than the preferred route.
+9. PAT is configured on EDGE-R1: inside G0/0 and G0/1, outside G0/2, `ip nat inside source list 1 interface g0/2 overload`.
+10. The ISP-side LAN `198.51.100.0/24` and INET-SRV provide the external test destination.
+11. The design must identify behavior when the primary external path fails. Document that if both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry.
+12. The active route and end-to-end reachability must be verified during failover.
+13. OSPF and BGP are not baseline requirements.
 
 ## 9. Wireless Network Requirements
 
@@ -240,6 +308,8 @@ OSPF and BGP are not baseline requirements.
 | Corporate SSID Clients | 90 |
 | Guest SSID Clients | 80 |
 
+APs are LAP-PT models managed by the WLC. The WLC port on ACC-SHARED F0/2 is a trunk carrying VLANs 80, 90, and 99 with native VLAN 999. AP management addresses come from the IOS DHCP pool `MGMT_AP` on CORE-SW2 (`10.30.99.100–119`) or static addresses `.21`/`.22` if LAP-PT requires static.
+
 The implementation must, subject to Packet Tracer support:
 
 - Provide a Corporate SSID and Guest SSID.
@@ -248,20 +318,26 @@ The implementation must, subject to Packet Tracer support:
 - Verify client association and authentication.
 - Verify DHCP addressing and gateway connectivity for both wireless client types.
 - Restrict Guest access to internal campus networks.
+- Use LAP-PT access points and a WLC trunk port.
+- Verify LAP join and WLC trunk tagging.
+- Document WLC-PT limitations and the standalone AP fallback.
 - Document unsupported WLC/AP features and their production-design alternatives.
 
 ## 10. Security Requirements
 
-- Secure device administration using local credentials and SSH where supported.
+- Secure device administration using local credentials and SSH where supported. SSH v2 only on VTY, with `access-class` restricting access to `10.30.99.30`.
 - Port security on endpoint-facing access ports.
 - Unused ports administratively shut down.
 - Unused ports assigned to VLAN 998.
 - Native VLAN 999 on trunks.
 - Explicit trunk allowed-VLAN lists.
 - Disable unnecessary dynamic trunk negotiation where supported.
-- DHCP snooping, DAI, or IPSG where supported.
+- PortFast, BPDU Guard, and Root Guard where supported.
+- DHCP snooping where supported. Record DAI/IPSG as limitations if unsupported.
+- Inter-VLAN policy matrix enforced by identical ACLs inbound on each client SVI on both cores. Permit DHCP, DNS, HTTPS, and diagnostic ICMP as specified; deny other inter-client traffic; permit Internet access.
 - ACLs to restrict Guest access to internal campus networks.
-- Management access restricted to authorized management sources where feasible.
+- Management access restricted to `PC-MGMT` (`10.30.99.30`). The policy matrix denies VLAN 99 from every other VLAN.
+- IPv6 ACL parity on VLAN 10 and VLAN 20.
 - IPv6 security controls considered separately from IPv4 controls.
 
 Unsupported features must be documented as limitations rather than claimed as implemented.
@@ -279,6 +355,8 @@ The fault set must cover all of these categories:
 | DHCP | Incorrect pool, exclusion, gateway option, or missing `ip helper-address` |
 | IPv6 / WLAN | Incorrect IPv6 prefix, RA/DHCPv6 setting, relay issue, SSID, or wireless security |
 | Security / FHRP | Port-security violation, disabled port, ACL issue, or FHRP priority/standby issue |
+
+An optional sixth fault (FLT-06) covers the services/ACL layer: for example, an HTTPS or DNS service failure, or an ACL that blocks the portal. This is recommended but not mandatory.
 
 The official brief requires six core reporting elements. The project documentation standard expands this into eight elements:
 
@@ -310,6 +388,14 @@ The project must collect evidence appropriate to the implemented features, inclu
 - Port-security and supported Layer 2 security evidence.
 - WLAN client association and IP-address evidence.
 - IPv4 and IPv6 end-to-end ping tests.
+- HTTPS portal access evidence (HTTPS success by name and IP; HTTP failure).
+- DNS resolution evidence (`nslookup` from wired and wireless clients).
+- NAT translation evidence (`show ip nat translations`).
+- Inter-VLAN policy evidence (permit/deny tests from each VLAN).
+- VTY access evidence (SSH from PC-MGMT succeeds; SSH from a non-management VLAN fails).
+- DHCP exclusion evidence (`show ip dhcp binding`, `show running-config | include excluded`).
+- IPv6 ACL evidence.
+- SPOF register reference.
 
 The test matrix must record expected result, actual result, pass/fail status, and evidence reference.
 
@@ -324,12 +410,18 @@ The test matrix must record expected result, actual result, pass/fail status, an
 - STP and EtherChannel design decisions.
 - FHRP redundancy design.
 - LAN/WLAN security design and threat considerations.
+- Inter-VLAN policy matrix.
 - Device configuration files or exported configuration evidence.
 - Testing matrix.
-- Five fault reports.
+- Five fault reports (plus optional FLT-06).
 - Known limitations and production recommendations.
 - Requirements Traceability Matrix.
 - Weekly progress records, where required by the project workflow.
+- Single-point-of-failure register.
+- Complete address register (all routed links and infrastructure devices).
+- Expansion slot register.
+- HTTPS portal and DNS evidence.
+- NAT/PAT evidence.
 
 ## 14. Presentation and Individual Defense
 
@@ -365,7 +457,7 @@ Each team member must understand the overall design and be able to explain their
 - CLI syntax may differ between simulated device models and IOS versions.
 - Verify HSRP, SVI routing, EtherChannel, DHCP relay, IPv6, WLAN, and security support on selected devices.
 - Record unsupported features and provide an alternative verification method where possible.
-- Do not claim production behavior based solely on simulation.
+- Do not claim production behavior based solely on simulation. Packet Tracer HTTPS is simulated without certificates or cipher negotiation.
 - Preserve working backups before major topology changes and fault injection.
 - Documentation must reflect the actual tested implementation.
 
@@ -388,6 +480,13 @@ The project is ready for final review when:
 - [ ] Test results include actual outcomes and supporting evidence.
 - [ ] Packet Tracer file, report, and presentation match the tested implementation.
 - [ ] Limitations and deviations are disclosed.
+- [ ] DNS and HTTPS portal services are implemented and verified.
+- [ ] External test destination is reachable through PAT, with translation evidence.
+- [ ] Inter-VLAN policy matrix is enforced identically on both cores and verified.
+- [ ] Management access is restricted to `PC-MGMT` over SSH.
+- [ ] IPv6 ACL parity is implemented or recorded as a limitation.
+- [ ] SPOF register and expansion slots are documented.
+- [ ] Optional FLT-06 is completed or explicitly deferred.
 
 ## 18. Requirement Change and Traceability Control
 
@@ -403,6 +502,8 @@ Change procedure:
 
 The RTM is the control document linking this specification to implementation and test evidence.
 
+Design Improvement Pack v1.1 is the approved change set that updates this baseline. It records the changes (CHG-01 to CHG-16), reasons, and requirement IDs. This document and the affected design artifacts are updated accordingly.
+
 ## 19. Source and Validation Notes
 
 Primary source: `SRWE_Final_Project_Class_A_Final.pdf`, pages 1–6.
@@ -413,4 +514,4 @@ The final topology, interface mapping, and feature support remain subject to Pac
 
 ---
 
-**Document Status:** Version 1.0 — Approved Project Baseline, pending implementation validation.
+**Document Status:** Version 1.1 — Approved Project Baseline incorporating Design Improvement Pack v1.1, pending implementation validation.
