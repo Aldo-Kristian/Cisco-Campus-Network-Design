@@ -7,6 +7,7 @@
 | Project | SRWE Final Project — Class A |
 | Tanggal | 23 November 2026 |
 | Model PT | CORE-SW1/2 = **3560-24PS** · ACC-* = **2960-24TT** · EDGE-R1/ISP-R1 = **2911** |
+| Revisi | 2 — IPv6 dipisah ke Blok 2 sendiri; `ipv6 access-list` dihapus karena ditolak 3560-24PS di PT |
 
 ---
 
@@ -16,7 +17,9 @@
 2. Paste **seluruh blok** device itu (dari `enable` sampai `write memory`). Kalau PT memotong paste yang panjang, paste per bagian. Tiap bagian dipisah komentar `! =====` dan selalu berakhir di mode global config.
 3. Jalankan perintah verifikasi di bagian 10.
 
-Semua perintah global (`errdisable recovery`, `ip dhcp snooping`, `ip route`, `spanning-tree vlan ... root ...`, ACL) sudah ada di **global config**. Setiap sub-mode ditutup dengan `exit`, jadi tidak ada error salah mode.
+Semua perintah global (`errdisable recovery`, `ip dhcp snooping`, `ip route`, `spanning-tree vlan ... root ...`, ACL) sudah ada di **global config**. Setiap sub-mode ditutup dengan `exit`.
+
+> **Aturan darurat:** kalau perintah **pembuka sub-mode** ditolak (contoh: `ipv6 access-list ...`, `ip dhcp pool ...`), `exit` sesudahnya akan membawamu keluar dari config mode, dan semua baris berikutnya dijalankan di mode yang salah. **Berhenti paste**, ketik `end`, lalu `configure terminal` dan lanjutkan dari baris setelah blok yang gagal. Karena itu fitur yang berisiko (IPv6) sengaja dipisah ke Blok 2.
 
 | # | Device | Model | Bagian |
 |---:|---|---|---|
@@ -32,6 +35,8 @@ Semua perintah global (`errdisable recovery`, `ip dhcp snooping`, `ip route`, `s
 
 Urutan paste yang disarankan: **ISP-R1 → EDGE-R1 → CORE-SW1 → CORE-SW2 → ACC-F1…F4 → ACC-SHARED**. Pastikan semua kabel sudah terpasang dulu.
 
+Kalau kamu sudah terlanjur paste versi lama dan kena error `ipv6 access-list`, lihat [Pemulihan](#pemulihan-sudah-terlanjur-paste-versi-lama) di bawah.
+
 Device GUI-only (Server-PT, WLC-PT, LAP-PT, PC, Laptop) tidak punya CLI konfigurasi, jadi tidak dimasukkan di file ini.
 
 ## Catatan Sebelum Paste
@@ -39,13 +44,260 @@ Device GUI-only (Server-PT, WLC-PT, LAP-PT, PC, Laptop) tidak punya CLI konfigur
 - Password lab `class` hanya untuk latihan. Jangan dipakai di jaringan sungguhan.
 - **Asumsi ACL:** `ACL_FACULTY_IN`, `ACL_ADMIN_IN`, dan `ACL_CORP_IN` memuat `deny ip` antar-segmen client setelah baris `permit icmp`. Efeknya antar-VLAN client hanya ICMP yang lolos, sementara internet tetap lewat `permit ip any any` terakhir. Ini mengikuti policy matrix "ICMP only" antar-VLAN client. Kalau matrix proyekmu mengizinkan semua trafik antar-VLAN client, hapus baris `deny ip any 10.30.x.0 ...` itu dari ketiga ACL di **kedua core**. Isi ACL harus tetap identik di CORE-SW1 dan CORE-SW2.
 - ACL dan `access-class` VTY ikut terpasang di paste ini. Kalau konektivitas bermasalah dan kamu perlu mengisolasi penyebabnya, lihat bagian 12 untuk melepas policy sementara.
-- Perintah yang ditolak PT biasanya berarti fiturnya tidak didukung di versimu. Lihat bagian 11 untuk fallback, dan catat sebagai limitasi.
+- **IPv6 ACL tidak ada di paste.** `ipv6 access-list` terbukti ditolak oleh 3560-24PS di PT-mu. Catat sebagai limitasi V13 / FR-22 dan jangan klaim IPv6 filtering aktif.
+- **IPv6 ada di Blok 2** tiap core. Paste setelah Blok 1 selesai dan konektivitas IPv4 lulus.
+- Perintah lain yang ditolak PT biasanya berarti fiturnya tidak didukung di versimu. Lihat bagian 11 untuk fallback, dan catat sebagai limitasi.
+
+---
+
+## Pemulihan (sudah terlanjur paste versi lama)
+
+**Penyebab error `ipv6 access-list`:** 3560-24PS di PT-mu tidak mengenal perintah itu. Karena baris pembukanya ditolak, `exit` sesudahnya mengeluarkanmu dari config mode, sehingga `ip access-list standard ...` dan semua baris sesudahnya dijalankan di mode exec dan **tidak ada yang terpasang**. Bagian sebelum IPv6 ACL (base, VLAN, STP, lima ACL IPv4) kemungkinan besar sudah masuk.
+
+**Opsi A — reset bersih (paling aman, disarankan):**
+
+```text
+enable
+erase startup-config
+```
+
+Tekan Enter untuk konfirmasi, lalu:
+
+```text
+reload
+```
+
+Kalau ditanya *Save?* jawab `no`, lalu Enter untuk konfirmasi reload. Setelah booting, paste **Blok 1** device itu dari bagian 1 atau 2.
+
+**Opsi B — lanjutkan dari titik gagal (khusus CORE-SW1):**
+
+1. Cek dulu bagian awal sudah masuk. `show ip access-lists` harus menampilkan 6 ACL: `ACL_FACULTY_IN`, `ACL_ADMIN_IN`, `ACL_LIBRARY_IN`, `ACL_GUEST_IN`, `ACL_CORP_IN`, `ACL_MGMT_IN`. Kalau tidak lengkap, pakai Opsi A.
+2. Paste blok di bawah ini. Ini lanjutan Blok 1 mulai dari VTY ACL sampai akhir, **tanpa** `crypto key generate` (kalau diulang, IOS bertanya yes/no dan menelan baris berikutnya).
+
+```text
+enable
+configure terminal
+
+ip access-list standard ACL_VTY_MGMT
+ permit host 10.30.99.30
+exit
+
+! ================= LACP ETHERCHANNEL + UPLINK KE ACCESS =================
+interface range GigabitEthernet0/1 - 2
+ description LACP member to CORE-SW2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+ channel-group 1 mode active
+ no shutdown
+exit
+interface Port-channel1
+ description Core-to-Core EtherChannel (carries VLAN 100)
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+exit
+interface FastEthernet0/1
+ description Trunk to ACC-F1 G0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/2
+ description Trunk to ACC-F2 G0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 20,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/3
+ description Trunk to ACC-F3 G0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 30,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/4
+ description Trunk to ACC-F4 G0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 40,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/5
+ description Trunk to ACC-SHARED G0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 50,60,70,80,90,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+
+! ================= UNUSED =================
+interface range FastEthernet0/6 - 23
+ switchport mode access
+ switchport access vlan 998
+ shutdown
+exit
+
+! ================= ROUTED KE EDGE =================
+interface FastEthernet0/24
+ description Routed link to EDGE-R1 G0/0
+ no switchport
+ ip address 10.30.100.1 255.255.255.252
+ no shutdown
+exit
+
+! ================= SVI + HSRP + ACL =================
+interface Vlan10
+ description FACULTY_A - HSRP active
+ ip address 10.30.10.2 255.255.255.0
+ standby 10 ip 10.30.10.1
+ standby 10 priority 110
+ standby 10 preempt
+ ip helper-address 10.30.70.10
+ ip access-group ACL_FACULTY_IN in
+ no shutdown
+exit
+interface Vlan20
+ description FACULTY_B - HSRP standby
+ ip address 10.30.20.2 255.255.255.0
+ standby 20 ip 10.30.20.1
+ standby 20 priority 100
+ standby 20 preempt
+ ip helper-address 10.30.70.10
+ ip access-group ACL_FACULTY_IN in
+ no shutdown
+exit
+interface Vlan30
+ description FACULTY_C - HSRP active
+ ip address 10.30.30.2 255.255.255.0
+ standby 30 ip 10.30.30.1
+ standby 30 priority 110
+ standby 30 preempt
+ ip helper-address 10.30.70.10
+ ip access-group ACL_FACULTY_IN in
+ no shutdown
+exit
+interface Vlan40
+ description FACULTY_D - HSRP standby
+ ip address 10.30.40.2 255.255.255.0
+ standby 40 ip 10.30.40.1
+ standby 40 priority 100
+ standby 40 preempt
+ ip helper-address 10.30.70.10
+ ip access-group ACL_FACULTY_IN in
+ no shutdown
+exit
+interface Vlan50
+ description ADMIN - HSRP active
+ ip address 10.30.50.2 255.255.255.0
+ standby 50 ip 10.30.50.1
+ standby 50 priority 110
+ standby 50 preempt
+ ip helper-address 10.30.70.10
+ ip access-group ACL_ADMIN_IN in
+ no shutdown
+exit
+interface Vlan60
+ description LIBRARY - HSRP standby
+ ip address 10.30.60.2 255.255.255.0
+ standby 60 ip 10.30.60.1
+ standby 60 priority 100
+ standby 60 preempt
+ ip helper-address 10.30.70.10
+ ip access-group ACL_LIBRARY_IN in
+ no shutdown
+exit
+interface Vlan70
+ description SERVER_FARM - HSRP active (no helper)
+ ip address 10.30.70.2 255.255.255.0
+ standby 70 ip 10.30.70.1
+ standby 70 priority 110
+ standby 70 preempt
+ no shutdown
+exit
+interface Vlan80
+ description GUEST - HSRP standby
+ ip address 10.30.80.2 255.255.255.0
+ standby 80 ip 10.30.80.1
+ standby 80 priority 100
+ standby 80 preempt
+ ip helper-address 10.30.70.10
+ ip access-group ACL_GUEST_IN in
+ no shutdown
+exit
+interface Vlan90
+ description WLAN_CORP - HSRP active
+ ip address 10.30.90.2 255.255.255.0
+ standby 90 ip 10.30.90.1
+ standby 90 priority 110
+ standby 90 preempt
+ ip helper-address 10.30.70.10
+ ip access-group ACL_CORP_IN in
+ no shutdown
+exit
+interface Vlan99
+ description MANAGEMENT - HSRP standby (no helper)
+ ip address 10.30.99.2 255.255.255.0
+ standby 99 ip 10.30.99.1
+ standby 99 priority 100
+ standby 99 preempt
+ ip access-group ACL_MGMT_IN in
+ no shutdown
+exit
+interface Vlan100
+ description CORE_TRANSIT - floating default next-hop (Po1 only)
+ ip address 10.30.100.9 255.255.255.252
+ no shutdown
+exit
+
+! ================= ROUTES =================
+ip route 0.0.0.0 0.0.0.0 10.30.100.2
+ip route 0.0.0.0 0.0.0.0 10.30.100.10 10
+
+! ================= VTY ACL APPLY =================
+line vty 0 4
+ access-class ACL_VTY_MGMT in
+exit
+line vty 5 15
+ access-class ACL_VTY_MGMT in
+exit
+
+end
+write memory
+```
+
+3. Lanjut ke Blok 2 (IPv6) di bagian 1.
+
+Kalau CORE-SW2 juga sudah dipaste dengan versi lama, pakai Opsi A.
 
 ---
 
 ## 1. CORE-SW1
 
 3560-24PS · HSRP active VLAN 10,30,50,70,90 · STP root primary 10,30,50,70,90 · F0/24 ke EDGE-R1 G0/0
+
+**Blok 1 — Konfigurasi utama (wajib)**
 
 ```text
 enable
@@ -64,7 +316,6 @@ banner motd # 3TIMA Campus - Authorized Access Only #
 vtp mode transparent
 spanning-tree mode rapid-pvst
 ip routing
-ipv6 unicast-routing
 
 ! ================= SSH + LINES =================
 crypto key generate rsa general-keys modulus 1024
@@ -211,11 +462,6 @@ exit
 ip access-list extended ACL_MGMT_IN
  permit ip any any
 exit
-ipv6 access-list V6_CLIENT_IN
- permit icmp any any
- permit udp any eq 546 any eq 547
- deny ipv6 any any
-exit
 ip access-list standard ACL_VTY_MGMT
  permit host 10.30.99.30
 exit
@@ -305,7 +551,7 @@ interface FastEthernet0/24
  no shutdown
 exit
 
-! ================= SVI + HSRP + ACL + IPv6 =================
+! ================= SVI + HSRP + ACL =================
 interface Vlan10
  description FACULTY_A - HSRP active
  ip address 10.30.10.2 255.255.255.0
@@ -314,8 +560,6 @@ interface Vlan10
  standby 10 preempt
  ip helper-address 10.30.70.10
  ip access-group ACL_FACULTY_IN in
- ipv6 address 2001:DB8:3000:10::1/64
- ipv6 traffic-filter V6_CLIENT_IN in
  no shutdown
 exit
 interface Vlan20
@@ -326,9 +570,6 @@ interface Vlan20
  standby 20 preempt
  ip helper-address 10.30.70.10
  ip access-group ACL_FACULTY_IN in
- ipv6 address 2001:DB8:3000:20::1/64
- ipv6 nd ra suppress
- ipv6 traffic-filter V6_CLIENT_IN in
  no shutdown
 exit
 interface Vlan30
@@ -430,11 +671,37 @@ end
 write memory
 ```
 
+**Blok 2 — IPv6 (paste terpisah setelah Blok 1)**
+
+CORE-SW1 mengirim RA untuk VLAN 10 (SLAAC). RA untuk VLAN 20 di-suppress.
+
+```text
+enable
+configure terminal
+
+ipv6 unicast-routing
+
+interface Vlan10
+ ipv6 address 2001:DB8:3000:10::1/64
+exit
+interface Vlan20
+ ipv6 address 2001:DB8:3000:20::1/64
+ ipv6 nd ra suppress
+exit
+
+end
+write memory
+```
+
+> Kalau `ipv6 unicast-routing` atau `ipv6 nd ra suppress` ditolak, lihat bagian 11.
+
 ---
 
 ## 2. CORE-SW2
 
-3560-24PS · HSRP active VLAN 20,40,60,80,99 · STP root primary 20,40,60,80,99 · F0/24 ke EDGE-R1 G0/1 · DHCP lokal `MGMT_AP` + DHCPv6 VLAN 20
+3560-24PS · HSRP active VLAN 20,40,60,80,99 · STP root primary 20,40,60,80,99 · F0/24 ke EDGE-R1 G0/1 · DHCP lokal `MGMT_AP`
+
+**Blok 1 — Konfigurasi utama (wajib)**
 
 ```text
 enable
@@ -453,7 +720,6 @@ banner motd # 3TIMA Campus - Authorized Access Only #
 vtp mode transparent
 spanning-tree mode rapid-pvst
 ip routing
-ipv6 unicast-routing
 
 ! ================= SSH + LINES =================
 crypto key generate rsa general-keys modulus 1024
@@ -516,11 +782,6 @@ ip dhcp pool MGMT_AP
  default-router 10.30.99.1
  option 43 ip 10.30.99.20
  lease 0 8
-exit
-
-! ================= DHCPv6 POOL VLAN 20 (GLOBAL) =================
-ipv6 dhcp pool V20_DHCPV6
- address prefix 2001:DB8:3000:20::/64
 exit
 
 ! ================= ACL (GLOBAL) =================
@@ -615,11 +876,6 @@ exit
 ip access-list extended ACL_MGMT_IN
  permit ip any any
 exit
-ipv6 access-list V6_CLIENT_IN
- permit icmp any any
- permit udp any eq 546 any eq 547
- deny ipv6 any any
-exit
 ip access-list standard ACL_VTY_MGMT
  permit host 10.30.99.30
 exit
@@ -709,7 +965,7 @@ interface FastEthernet0/24
  no shutdown
 exit
 
-! ================= SVI + HSRP + ACL + IPv6 =================
+! ================= SVI + HSRP + ACL =================
 interface Vlan10
  description FACULTY_A - HSRP standby
  ip address 10.30.10.3 255.255.255.0
@@ -718,24 +974,16 @@ interface Vlan10
  standby 10 preempt
  ip helper-address 10.30.70.10
  ip access-group ACL_FACULTY_IN in
- ipv6 address 2001:DB8:3000:10::2/64
- ipv6 nd ra suppress
- ipv6 traffic-filter V6_CLIENT_IN in
  no shutdown
 exit
 interface Vlan20
- description FACULTY_B - HSRP active + DHCPv6
+ description FACULTY_B - HSRP active
  ip address 10.30.20.3 255.255.255.0
  standby 20 ip 10.30.20.1
  standby 20 priority 110
  standby 20 preempt
  ip helper-address 10.30.70.10
  ip access-group ACL_FACULTY_IN in
- ipv6 address 2001:DB8:3000:20::2/64
- ipv6 nd managed-config-flag
- ipv6 nd prefix 2001:DB8:3000:20::/64 no-autoconfig
- ipv6 dhcp server V20_DHCPV6
- ipv6 traffic-filter V6_CLIENT_IN in
  no shutdown
 exit
 interface Vlan30
@@ -836,6 +1084,41 @@ exit
 end
 write memory
 ```
+
+**Blok 2 — IPv6 (paste terpisah setelah Blok 1)**
+
+CORE-SW2 mengirim RA untuk VLAN 20 (DHCPv6 stateful, pool lokal tanpa relay). RA untuk VLAN 10 di-suppress.
+
+```text
+enable
+configure terminal
+
+ipv6 unicast-routing
+
+interface Vlan10
+ ipv6 address 2001:DB8:3000:10::2/64
+ ipv6 nd ra suppress
+exit
+interface Vlan20
+ ipv6 address 2001:DB8:3000:20::2/64
+ ipv6 nd managed-config-flag
+ ipv6 nd prefix 2001:DB8:3000:20::/64 no-autoconfig
+exit
+
+! Pool DHCPv6 sengaja PALING AKHIR. Kalau 'ipv6 dhcp pool' ditolak, abaikan sisa baris
+! di bawah ini (cukup ketik: end) dan catat limitasi V5.
+ipv6 dhcp pool V20_DHCPV6
+ address prefix 2001:DB8:3000:20::/64
+exit
+interface Vlan20
+ ipv6 dhcp server V20_DHCPV6
+exit
+
+end
+write memory
+```
+
+> Kalau `ipv6 dhcp pool` ditolak, VLAN 20 tidak bisa DHCPv6. Pakai fallback stateless/SLAAC atau catat limitasi V5.
 
 ---
 
@@ -1703,11 +1986,11 @@ show ip interface brief
 show ip route
 show interfaces trunk
 show spanning-tree root
-show ipv6 interface brief
 show ip access-lists
-show ipv6 access-list
 show ip dhcp pool
 ```
+
+Setelah Blok 2: `show ipv6 interface brief`.
 
 Yang diharapkan: Po1 berstatus `SU` dengan Gi0/1 dan Gi0/2 berstatus `P`. HSRP Active/Standby sesuai tabel VLAN. Default route AD 1 via EDGE dan AD 10 via peer core.
 
@@ -1759,7 +2042,8 @@ Kalau tes dari PC-F1 masih berhasil, `access-class` VTY belum aktif di device it
 | Perintah | Kemungkinan masalah | Tindakan |
 |---|---|---|
 | `ipv6 nd ra suppress` | Sintaks beda antar image | Coba `ipv6 nd suppress-ra`. Kalau dua-duanya gagal, catat limitasi |
-| `ipv6 traffic-filter V6_CLIENT_IN in` | Tidak didukung 3560 PT | Hapus baris itu di VLAN 10/20 dan catat FR-22 sebagai limitasi |
+| `ipv6 access-list` dan `ipv6 traffic-filter` | **Terkonfirmasi ditolak** di 3560-24PS PT | Sudah dihapus dari file ini. Catat limitasi V13 / FR-22 dan jangan klaim IPv6 filtering |
+| `ipv6 dhcp pool` | Tidak didukung sebagian image | Lewati sisa Blok 2 CORE-SW2, pakai stateless/SLAAC dan catat V5 |
 | `ipv6 unicast-routing` | Tidak didukung | Lewati semua baris `ipv6` dan catat limitasi |
 | `channel-group 1 mode active` | LACP tidak didukung | Coba `mode on` di kedua sisi dan catat bahwa itu bukan LACP |
 | `ip dhcp snooping ...` | Tidak didukung sebagian 2960 PT | Hapus baris snooping dan catat limitasi |
@@ -1781,11 +2065,9 @@ Jalankan di **kedua core**. Ini hanya melepas ACL dari SVI. Definisi ACL tetap a
 configure terminal
 interface Vlan10
  no ip access-group ACL_FACULTY_IN in
- no ipv6 traffic-filter V6_CLIENT_IN in
 exit
 interface Vlan20
  no ip access-group ACL_FACULTY_IN in
- no ipv6 traffic-filter V6_CLIENT_IN in
 exit
 interface Vlan30
  no ip access-group ACL_FACULTY_IN in
@@ -1817,11 +2099,9 @@ Setelah konektivitas lulus, pasang lagi (kedua core):
 configure terminal
 interface Vlan10
  ip access-group ACL_FACULTY_IN in
- ipv6 traffic-filter V6_CLIENT_IN in
 exit
 interface Vlan20
  ip access-group ACL_FACULTY_IN in
- ipv6 traffic-filter V6_CLIENT_IN in
 exit
 interface Vlan30
  ip access-group ACL_FACULTY_IN in
