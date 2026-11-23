@@ -5,11 +5,11 @@
 | Project | SRWE Final Project — Class A |
 | Scenario | 3TIMA Campus Network |
 | Document | Packet Tracer Build Map |
-| Version | 1.2 |
-| Date | 19 November 2026 |
-| Status | Implementation Draft v1.2 — incorporates Design Improvement Pack v1.1 and double-check review corrections; pending Packet Tracer model validation |
-| Supersedes | Version 1.0 (18 November 2026) |
-| Reference | `project-requirements.md` v1.1, `design-v1.1-improvements.md`, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `network-architecture.md` v1.2, `ipv4-plan.md` v1.2, `ipv6-plan.md` v1.2, `vlan-ip-plan.md` v1.2 |
+| Version | 1.3 |
+| Date | 23 November 2026 |
+| Status | Implementation Draft v1.3 — incorporates Design Improvement Pack v1.1; VLAN 20 uses SLAAC (V5); pending Packet Tracer model validation |
+| Supersedes | Version 1.2 (19 November 2026) |
+| Reference | `project-requirements.md` v1.1, `design-v1.1-improvements.md`, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `network-architecture.md` v1.3, `ipv4-plan.md` v1.2, `ipv6-plan.md` (VLAN 20 SLAAC update pending), `vlan-ip-plan.md` v1.2, `campus-network-device-playbook.md` rev. 4, `campus-cli-per-device.md` rev. 4 |
 
 ---
 
@@ -18,7 +18,8 @@
 | Version | Date | Summary |
 |---|---|---|
 | 1.0 | 18 November 2026 | Initial build map. |
-| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16 affecting the build) and double-check review corrections. Adds WEB-SRV, INET-SRV, PC-MGMT; AP-1/AP-2 → LAP-PT; WLC port trunk; VLAN 100 on Po1; ISP-side LAN and INET-SRV; PAT; new connection diagram; extended validation items V7–V17; phased build order A–I; updated implementation notes for floating-static scope, IPv6 ACL parity, Guest ACL echo-reply, port-security scope, DHCP snooping trust, WLC trunk, RSA modulus and baseline hardening. Version 1.1 was not issued separately for this document. |
+| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16 affecting the build). Adds WEB-SRV, INET-SRV, PC-MGMT; AP-1/AP-2 → LAP-PT; WLC port trunk; VLAN 100 on Po1; ISP-side LAN and INET-SRV; PAT; new connection diagram; extended validation items V7–V17; phased build order A–I; implementation notes for floating-static scope, IPv6 ACL parity, Guest ACL echo-reply, port-security scope, DHCP snooping trust, WLC trunk, RSA modulus and baseline hardening. Version 1.1 was not issued separately for this document. |
+| 1.3 | 23 November 2026 | Adds SDM template `dual-ipv4-and-ipv6` for CORE-SW1/2 (phase B). VLAN 20 uses SLAAC because the local DHCPv6 pool is not accepted on CORE-SW2 (V5). Updates V5, V6, phase G and the IPv6 implementation note; adds the IPv6 first-hop dependency note. |
 
 ---
 
@@ -30,13 +31,16 @@ It is the implementation companion to:
 
 - `logical-topology.md` v1.2 — logical design, VLAN/HSRP/STP roles.
 - `physical-topology.md` v1.2 — building layout and port map.
-- `network-architecture.md` v1.2 — architecture principles and device roles.
-- `ipv4-plan.md` v1.2 / `ipv6-plan.md` v1.2 / `vlan-ip-plan.md` v1.2 — addressing registers.
+- `network-architecture.md` v1.3 — architecture principles and device roles.
+- `ipv4-plan.md` v1.2 / `ipv6-plan.md` / `vlan-ip-plan.md` v1.2 — addressing registers.
+- `campus-network-device-playbook.md` and `campus-cli-per-device.md` (revision 4) — device configuration.
 - `design-v1.1-improvements.md` — controlling change record.
 
 A feature is not considered implemented until it is configured and verified in Packet Tracer with evidence.
 
 **v1.1/v1.2 changes:** WEB-SRV `10.30.70.12` (HTTPS portal); INET-SRV `198.51.100.10` (external test destination); PC-MGMT `10.30.99.30` (authorized SSH source); AP-1/AP-2 are **LAP-PT**; WLC port **F0/2 becomes a trunk** (native 999, allowed 80,90,99); VLAN 100 (`10.30.100.8/30`) on Po1 only; PAT on EDGE-R1; per-group EDGE return routes; ISP-side LAN `198.51.100.0/24`; phased build order.
+
+**v1.3 changes:** SDM template `dual-ipv4-and-ipv6` on CORE-SW1/2; VLAN 20 uses SLAAC (V5).
 
 ## 2. Validation Warning
 
@@ -48,8 +52,8 @@ Before building the full topology, validate the following in your Packet Tracer 
 | V2 | `Cisco 3560-24PS` supports `no switchport` on `F0/24` for a routed port | Use SVI-only routing variant; adjust plan |
 | V3 | `Cisco 2960-24TT` supports trunking, Rapid PVST+, port security | Record limitation |
 | V4 | `WLC-PT` supports the required SSID and VLAN mapping | Standalone AccessPoint-PT fallback |
-| V5 | `3560-24PS` supports `ipv6 unicast-routing`, RA options (`ipv6 nd ra suppress`, `managed-config-flag`, prefix flags), local DHCPv6 pool (`ipv6 dhcp pool`, `ipv6 dhcp server`) | Use `ipv6-plan.md` §6.4 fallback (stateless DHCPv6) or record limitation |
-| V6 | `PC-PT` supports SLAAC (automatic) and DHCPv6 client mode | Use static IPv6; record limitation |
+| V5 | `3560-24PS` supports SDM `dual-ipv4-and-ipv6`, `ipv6 unicast-routing`, IPv6 SVI addresses, `ipv6 nd ra suppress`, and a local DHCPv6 pool (`ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`) | Core IPv6 unsupported: record limitation. DHCPv6 pool unsupported: VLAN 20 uses SLAAC; record limitation |
+| V6 | `PC-PT` supports IPv6 Automatic (SLAAC) | Use static IPv6; record limitation |
 | **V7** | **LAP-PT joins WLC-PT and obtains an address in VLAN 99** | **Standalone AccessPoint-PT; record limitation** |
 | **V8** | **WLC-PT tags VLAN 99, 80, 90 on the F0/2 trunk; DHCP Offers reach LAP-CORP and LAP-GUEST (F0/2 is DHCP-snooping trusted)** | **Standalone AP; record limitation** |
 | **V9** | **Server-PT: HTTP off and HTTPS on independently; client browser opens `https://`** | **HTTP only; record limitation** |
@@ -63,6 +67,8 @@ Before building the full topology, validate the following in your Packet Tracer 
 | **V17** | **`ip dhcp excluded-address` and `option 43` on the 3560** | **Static AP addressing; record limitation** |
 
 If a feature is unsupported, record it as a limitation and document the production-design alternative. Do not claim a feature is implemented unless it is verified.
+
+**V5 status (revision 4):** SDM `dual-ipv4-and-ipv6 default`, `ipv6 unicast-routing`, IPv6 SVI addresses and `ipv6 nd ra suppress` are accepted on CORE-SW2; SDM and `ipv6 unicast-routing` are accepted on CORE-SW1 (SVI addresses pending test). `ipv6 dhcp pool` and `ipv6 nd prefix ... no-autoconfig` are rejected on CORE-SW2, so VLAN 20 uses SLAAC (limitation V5). IPv6 clients are pending test.
 
 ## 3. Device Inventory — Packet Tracer Models
 
@@ -262,12 +268,12 @@ If a link does not come up in Packet Tracer, try the other copper cable type. So
 | Phase | Steps | Backup file |
 |---|---|---|
 | **A. Physical** | Core ↔ Core LACP (G0/1–G0/2); Core ↔ Edge routed (F0/24 ↔ G0/0, G0/1); Edge ↔ ISP (G0/2 ↔ G0/0); ISP G0/1 ↔ INET-SRV (copper cross-over); ACC-F1 test → remaining access switches; ACC-SHARED devices (DHCP-DNS-SRV F0/1, WLC F0/2 trunk, AP-1 F0/5, AP-2 F0/6, WEB-SRV F0/7, PC-MGMT F0/8, PC-ADMIN F0/3, PC-LIB F0/4). Verify link lights and that no port shows err-disabled before proceeding. | `v1.2-A-physical.pkt` |
-| **B. Base** | Baseline template (hostname, `no ip domain-lookup`, `ip domain-name`, `service password-encryption`, `enable secret`, `username admin secret`, `banner motd`, `ACL_VTY_MGMT`, `crypto key generate rsa modulus 1024`, `ip ssh version 2`, `line con/vty` with `login local` + `access-class`, `service timestamps debug/log`, `exec-timeout 5 0`, `vtp mode transparent`, `spanning-tree mode rapid-pvst`) on all managed devices; management IPs (VLAN 99 SVIs / static addresses). | `B-base.pkt` |
+| **B. Base** | On CORE-SW1/2 only: `sdm prefer dual-ipv4-and-ipv6 default`, `write memory`, `reload`. Baseline template (hostname, `no ip domain-lookup`, `ip domain-name`, `service password-encryption`, `enable secret`, `username admin secret`, `banner motd`, `ACL_VTY_MGMT`, `crypto key generate rsa modulus 1024`, `ip ssh version 2`, `line con/vty` with `login local` + `access-class`, `service timestamps debug/log`, `exec-timeout 5 0`, `vtp mode transparent`, `spanning-tree mode rapid-pvst`) on all managed devices; management IPs (VLAN 99 SVIs / static addresses). | `B-base.pkt` |
 | **C. Layer 2** | VLANs (add **100** on cores only); trunks (native 999, explicit allowed lists; Po1 adds 100); LACP Po1; Rapid PVST+; root per VLAN group (per `logical-topology.md` §3); hardening — PortFast + BPDU Guard on endpoint ports (section 6.5 scope); Root Guard on CORE-SW1/2 F0/1–F0/5; DTP off (`switchport nonegotiate`); DHCP snooping (VLAN list; trust list); port security scope; unused ports → VLAN 998 shutdown. | `C-l2.pkt` |
 | **D. Layer 3** | SVIs on both cores; HSRP (group = VLAN ID; priority 110/100; preempt; VIP `.1`); `ip helper-address 10.30.70.10` on client SVIs (not VLAN 99 or 70); routed ports F0/24; transit VLAN 100 over Po1 (SVI `10.30.100.9`/`.10`); floating statics per `ipv4-plan.md` §7.3. | `D-l3.pkt` |
 | **E. External** | CORE primary default via local EDGE link (AD 1) + floating backup via peer core SVI 100 (AD 10); EDGE-R1 per-group return routes (primary AD 1 + backup AD 5); **PAT** (ACL 1 `permit 10.30.0.0 0.0.255.255`; `ip nat inside` on G0/0, G0/1; `ip nat outside` on G0/2; `ip nat inside source list 1 interface g0/2 overload`); ISP-R1 G0/0 + G0/1; INET-SRV static config (HTTP + HTTPS on, `index.html` "Simulated Internet"). Verify `show ip nat translations` while pinging `198.51.100.10` from a campus client (V12; fallback documented). | `E-external.pkt` |
 | **F. Services** | Server-PT DHCP pools (one per client VLAN, Start IP `.21`, DNS `10.30.70.10`); Server-PT DNS records (`portal.3tima.test` A `10.30.70.12`; `www.3tima.test` CNAME `portal.3tima.test`; `dns.3tima.test` A `10.30.70.10`; `www.internet.test` A `198.51.100.10`); WEB-SRV HTTPS On / HTTP Off, portal `index.html`; IOS `MGMT_AP` pool on CORE-SW2 with `excluded-address` and `option 43 ip 10.30.99.20`. | `F-services.pkt` |
-| **G. IPv6** | VLAN 10 SVI `2001:db8:3000:10::1`/`::2`; RA from CORE-SW1, suppressed on CORE-SW2. VLAN 20 SVI `2001:db8:3000:20::1`/`::2`; DHCPv6 pool on CORE-SW2 (stateful; managed-config-flag; no-autoconfig; no relay); RA suppressed on CORE-SW1 for VLAN 20. IPv6 ACL `V6_CLIENT_IN` applied inbound on VLAN 10 and 20 on both cores (V13; record limitation if unsupported). | `G-ipv6.pkt` |
+| **G. IPv6** | SDM dual verified on both cores (`show sdm prefer`); `ipv6 unicast-routing`. VLAN 10 SVI `2001:db8:3000:10::1` (CORE-SW1) / `::2` (CORE-SW2); RA from CORE-SW1, suppressed on CORE-SW2. VLAN 20 SVI `2001:db8:3000:20::1` / `::2`; **SLAAC** with RA from CORE-SW2, suppressed on CORE-SW1; no DHCPv6 pool and no managed-config-flag (V5). Client test: PC-F1 and PC-F2 with IPv6 Automatic, then `ping 2001:db8:3000:20::2` from PC-F2. IPv6 ACL `V6_CLIENT_IN` applied inbound on VLAN 10 and 20 on both cores (V13; record limitation if unsupported). | `G-ipv6.pkt` |
 | **H. Wireless** | WLC-PT static `10.30.99.20` (gw `10.30.99.1`); SSIDs `3TIMA-Corporate` (VLAN 90) and `3TIMA-Guest` (VLAN 80), WPA2-PSK; LAP-PT join (DHCP `MGMT_AP` `.100–.119` or static `.21`/`.22`); option 43 / controller address; verify LAP join (V7), WLC trunk tagging (V8), and DHCP Offers reach LAP-CORP / LAP-GUEST. Fallback: standalone AccessPoint-PT with WPA2-PSK + record limitation. | `H-wlan.pkt` |
 | **I. Policy** | Inter-VLAN ACLs on both cores (identical names/content; inbound on each client SVI; **Guest ACL includes `permit icmp any any echo-reply` immediately after DHCP**); VTY `access-class ACL_VTY_MGMT` on all devices; PC-MGMT is the only permitted source. Run the full test matrix (`test-matrix.xlsx`), collect evidence; then inject faults FLT-01…FLT-06. | `I-final.pkt` |
 
@@ -283,11 +289,11 @@ If a link does not come up in Packet Tracer, try the other copper cable type. So
 - AP-1 and AP-2 are **LAP-PT** on ACC-SHARED F0/5 and F0/6 (access VLAN 99). WLC **F0/2 is a trunk** (native 999, allowed 80,90,99). This matches `physical-topology.md` v1.2 and `logical-topology.md` v1.2.
 - HSRP/STP roles follow the per-VLAN table in `logical-topology.md` §3. Configure `standby <VLAN-ID> priority 110` on the Active switch and `100` on Standby, with `preempt`, and set `spanning-tree vlan <list> root primary/secondary` to match. **VLAN 100 has no HSRP/STP root role.**
 - **Floating static scope:** with a single EDGE-R1 and ISP-R1, the floating statics (Core floating default via the peer core's SVI 100 at AD 10; EDGE per-group return routes with AD 5 backup) only demonstrate recovery from **the loss of one Core-to-Edge link or one Core switch**. They do **not** demonstrate EDGE-R1 or ISP-R1 failure and must not be claimed as such. If both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry — documented, not a recovery path.
-- IPv6 first-hop roles follow `ipv6-plan.md` §4.2: CORE-SW1 sends RA on VLAN 10 and CORE-SW2 on VLAN 20, with RA suppressed on the other core. DHCPv6 for VLAN 20 is a local stateful pool on CORE-SW2 with no relay. If V5 or V6 fails, use the fallback in `ipv6-plan.md` §6.4 and record the limitation.
+- IPv6 first-hop roles: CORE-SW1 sends RA on VLAN 10 and CORE-SW2 on VLAN 20, with RA suppressed on the other core. Both VLANs use SLAAC; no DHCPv6 pool is configured (V5). IPv6 does not use HSRP, so each VLAN depends on its RA-sending core for IPv6 and has no IPv6 failover; IPv4 remains protected by HSRP. Record this in the SPOF register. CORE-SW1/2 require SDM `dual-ipv4-and-ipv6 default` (phase B) before any IPv6 command.
 - **IPv6 ACL parity (FR-22):** `V6_CLIENT_IN` (permit ICMPv6 + DHCPv6; deny all) applied inbound on VLAN 10 and 20 on **both** cores. If `ipv6 traffic-filter` is unsupported (V13), record as a limitation — do not claim IPv6 filtering is enforced.
-- **Guest ACL echo-reply (double-check fix):** the Guest ACL (`ACL_GUEST_IN`) must include `permit icmp any any echo-reply` immediately after the DHCP permit and before the `deny ip ... 10.30.0.0 0.0.255.255` line. Without it, MGMT-initiated pings to Guest are dropped, contradicting the policy matrix.
-- **DHCP snooping on the WLC trunk (double-check fix):** F0/2 must be trusted. Verify DHCP Offers reach LAP-CORP and LAP-GUEST (V8/V10) before claiming wireless DHCP works.
-- **PortFast / BPDU Guard on the WLC trunk (double-check fix):** do not enable either on F0/2 or on the uplinks; doing so risks err-disabling a critical trunk.
+- **Guest ACL echo-reply:** the Guest ACL (`ACL_GUEST_IN`) must include `permit icmp any any echo-reply` immediately after the DHCP permit and before the `deny ip ... 10.30.0.0 0.0.255.255` line. Without it, MGMT-initiated pings to Guest are dropped, contradicting the policy matrix.
+- **DHCP snooping on the WLC trunk:** F0/2 must be trusted. Verify DHCP Offers reach LAP-CORP and LAP-GUEST (V8/V10) before claiming wireless DHCP works.
+- **PortFast / BPDU Guard on the WLC trunk:** do not enable either on F0/2 or on the uplinks; doing so risks err-disabling a critical trunk.
 - **Baseline hardening:** `service timestamps debug/log datetime msec`, `exec-timeout 5 0`, `vtp mode transparent`, `spanning-tree mode rapid-pvst` on all managed switches; `no ip dhcp snooping information option` on all DHCP-snooping switches.
 - **RSA modulus:** use `crypto key generate rsa general-keys modulus 1024` in Packet Tracer (PT ceiling). Production should use ≥2048-bit RSA or ECDSA. Do not publish real passwords in the repository.
 - **HTTPS is simulated** in Packet Tracer without certificates or cipher negotiation. Do not claim TLS security. Production alternative: internal CA certificate, TLS 1.2+, HSTS, HTTP→HTTPS redirect.
@@ -300,4 +306,4 @@ If a link does not come up in Packet Tracer, try the other copper cable type. So
 
 ---
 
-**Document Status:** Version 1.2 — Packet Tracer Build Map incorporating Design Improvement Pack v1.1 and double-check review corrections, pending Packet Tracer model validation (section 2).
+**Document Status:** Version 1.3 — Packet Tracer Build Map incorporating Design Improvement Pack v1.1, pending Packet Tracer model validation (section 2).

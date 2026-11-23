@@ -7,17 +7,18 @@
 | Course | Switching, Routing, and Wireless Essentials (SRWE) v7.0 |
 | Lecturer | Pak Jhonny |
 | Document Type | Project Requirements Specification |
-| Version | 1.1 |
-| Date | 19 November 2026 |
-| Status | Approved Project Baseline v1.1 — incorporates Design Improvement Pack v1.1; subject to Packet Tracer validation |
-| Supersedes | Version 1.0 (18 November 2026) |
+| Version | 1.2 |
+| Date | 23 November 2026 |
+| Status | Approved Project Baseline v1.2 — incorporates Design Improvement Pack v1.1; IPv6 client addressing by SLAAC on VLAN 10 and VLAN 20 (limitation V5); subject to Packet Tracer validation |
+| Supersedes | Version 1.1 (19 November 2026) |
 
 ## Revision History
 
 | Version | Date | Summary of Changes |
 |---|---|---|
 | 1.0 | 18 November 2026 | Approved project baseline. |
-| 1.1 | 19 November 2026 | Incorporated Design Improvement Pack v1.1 (CHG-01 to CHG-16). Added HTTPS campus portal and DNS service; external web server and simulated ISP LAN; NAT/PAT on EDGE-R1; transit VLAN 100 for floating default routes; EDGE-R1 per-group return routes; LAP-PT and WLC trunk port; DHCP exclusion methods; inter-VLAN policy matrix; PC-MGMT and SSH VTY restriction; Layer 2 hardening; IPv6 ACL parity; SPOF register; complete address register; expansion slots; optional FLT-06. Added FR-17 to FR-23. |
+| 1.1 | 19 November 2026 | Incorporated Design Improvement Pack v1.1 (CHG-01 to CHG-16): DNS and HTTPS portal; external web server and NAT/PAT; transit VLAN 100; EDGE-R1 per-group return routes; LAP-PT and WLC trunk; DHCP exclusion methods; inter-VLAN policy matrix; PC-MGMT and SSH VTY restriction; Layer 2 hardening; IPv6 ACL parity; SPOF register; expansion slots; optional FLT-06. Added FR-17 to FR-23. |
+| 1.2 | 23 November 2026 | IPv6 client addressing by SLAAC on VLAN 10 and VLAN 20 (DHCPv6 recorded as limitation V5); SDM template `dual-ipv4-and-ipv6` on the Core switches; IPv6 first-hop dependency recorded. Updates FR-08 and related sections. |
 
 ---
 
@@ -65,7 +66,7 @@ The implementation and verification environment is Cisco Packet Tracer. Device m
 4. Implement Layer 2 switching, trunking, loop prevention, and link aggregation.
 5. Provide Layer 3 inter-VLAN routing.
 6. Provide first-hop gateway redundancy.
-7. Implement centralized DHCPv4 and IPv6 addressing using SLAAC and DHCPv6.
+7. Implement centralized DHCPv4 and IPv6 addressing using SLAAC (DHCPv6 recorded as limitation V5).
 8. Implement campus-to-external-network routing.
 9. Configure secure corporate and guest wireless access.
 10. Apply Layer 2 and access-layer security controls.
@@ -90,7 +91,7 @@ The implementation and verification environment is Cisco Packet Tracer. Device m
 - Rapid PVST+ where supported.
 - LACP or PAgP EtherChannel.
 - Centralized DHCPv4 and DHCP relay.
-- IPv6 addressing using SLAAC and DHCPv6.
+- IPv6 addressing using SLAAC on VLAN 10 and VLAN 20; DHCPv6 recorded as limitation V5.
 - HSRP or another supported FHRP.
 - IPv4 static, default, and floating static routing.
 - WLAN architecture and secured SSID configuration.
@@ -190,7 +191,7 @@ Exact device models, interface counts, port assignments, and feature support mus
 | FR-05 | STP | Use redundant Layer 2 links; identify root bridge and port roles; verify the spanning-tree topology. Use Rapid PVST+ where supported. |
 | FR-06 | EtherChannel | Configure at least one LACP or PAgP EtherChannel, verify the Port-Channel, and demonstrate member-link failure behavior. The Core-to-Core Port-Channel carries VLAN 100. |
 | FR-07 | DHCPv4 | Configure DHCPv4 server functionality, exclusions, pools, gateway information, verification, and DHCP relay using `ip helper-address` where required. Demonstrate exclusions with the Server-PT Start-IP method and with IOS `ip dhcp excluded-address` on CORE-SW2 (pool `MGMT_AP`). |
-| FR-08 | SLAAC and DHCPv6 | Implement IPv6 addressing; demonstrate SLAAC on one segment and DHCPv6 on another; verify client addressing. |
+| FR-08 | SLAAC and DHCPv6 | Implement IPv6 addressing; demonstrate SLAAC on VLAN 10 and VLAN 20; verify client addressing and Router Advertisement behavior. A local DHCPv6 pool is not accepted on CORE-SW2, so DHCPv6 is not demonstrated and is recorded as limitation V5. Set SDM template `dual-ipv4-and-ipv6` on both cores. |
 | FR-09 | FHRP | Provide first-hop gateway redundancy using HSRP or another supported FHRP; verify active/standby behavior and gateway continuity. Align EDGE-R1 return routes with HSRP active groups and provide a floating backup per group. |
 | FR-10 | LAN Security Concepts | Address MAC flooding, VLAN hopping, DHCP spoofing/starvation, and ARP spoofing in the design rationale. Include the inter-VLAN policy matrix rationale. |
 | FR-11 | Switch Security | Implement port security and secure unused ports. Add PortFast, BPDU Guard, Root Guard, DTP disable, and DHCP snooping where supported. Add DAI or IPSG where supported; record unsupported features as limitations. |
@@ -255,7 +256,7 @@ VLAN 100 is carried only on the Core-to-Core Port-Channel (Po1). It is not allow
 - Infrastructure devices and servers use documented static addresses or reservations.
 - DHCP pools exclude gateway and infrastructure addresses.
 - DHCP clients receive the correct subnet mask, gateway, and DNS configuration where a DNS service is provided.
-- The complete address assignment is documented in `vlan-ip-plan.md` (to be updated to v1.1).
+- The complete address assignment is documented in `vlan-ip-plan.md` (v1.3).
 - Routed links:
   - CORE-SW1 F0/24 ↔ EDGE-R1 G0/0: `10.30.100.0/30` (`.1` / `.2`).
   - CORE-SW2 F0/24 ↔ EDGE-R1 G0/1: `10.30.100.4/30` (`.5` / `.6`).
@@ -272,12 +273,13 @@ Each routed IPv6 VLAN uses a `/64` prefix.
 
 Mandatory IPv6 demonstrations:
 
-- SLAAC operation on at least one designated client segment.
-- DHCPv6 operation on another designated client segment.
+- SLAAC operation on VLAN 10 and VLAN 20.
 - IPv6 gateway and Router Advertisement behavior.
 - IPv6 routing and endpoint connectivity where required by the topology.
 
-The IPv6 plan must specify per-VLAN prefixes, interface addresses, gateway behavior, SLAAC segment, DHCPv6 segment, and DHCPv6 server or relay placement.
+The IPv6 plan specifies per-VLAN prefixes, interface addresses, designated Router Advertisement sender per VLAN, and SLAAC segments. DHCPv6 is not used (limitation V5).
+
+IPv6 does not use HSRP. VLAN 10 depends on CORE-SW1 and VLAN 20 on CORE-SW2 for IPv6; there is no IPv6 failover, and this is recorded in the SPOF register.
 
 IPv6 ACLs must mirror the IPv4 policy intent on VLAN 10 and VLAN 20 (see FR-22). Permit ICMPv6 and DHCPv6 only; deny other IPv6 traffic. Record any platform limitation.
 
@@ -353,7 +355,7 @@ The fault set must cover all of these categories:
 | Layer 2 | VLAN assignment, trunk mismatch, native VLAN mismatch, STP, or EtherChannel |
 | Layer 3 / IPv4 Routing | Wrong gateway, missing static route, wrong next hop, or default-route issue |
 | DHCP | Incorrect pool, exclusion, gateway option, or missing `ip helper-address` |
-| IPv6 / WLAN | Incorrect IPv6 prefix, RA/DHCPv6 setting, relay issue, SSID, or wireless security |
+| IPv6 / WLAN | Incorrect IPv6 prefix, RA/SLAAC setting, SSID, or wireless security |
 | Security / FHRP | Port-security violation, disabled port, ACL issue, or FHRP priority/standby issue |
 
 An optional sixth fault (FLT-06) covers the services/ACL layer: for example, an HTTPS or DNS service failure, or an ACL that blocks the portal. This is recommended but not mandatory.
@@ -383,7 +385,7 @@ The project must collect evidence appropriate to the implemented features, inclu
 - `show ip interface brief`.
 - `show ip route`.
 - DHCP binding and client addressing evidence.
-- `show ipv6 interface` and IPv6 routing/DHCPv6 evidence.
+- `show ipv6 interface` and IPv6 routing/SLAAC evidence.
 - FHRP active/standby and gateway-failover evidence.
 - Port-security and supported Layer 2 security evidence.
 - WLAN client association and IP-address evidence.
@@ -406,7 +408,7 @@ The test matrix must record expected result, actual result, pass/fail status, an
 - Physical topology diagram.
 - VLAN and IP addressing tables.
 - IPv4 and IPv6 routing design.
-- DHCPv4, DHCPv6, and SLAAC design.
+- DHCPv4 and SLAAC design (DHCPv6 limitation V5).
 - STP and EtherChannel design decisions.
 - FHRP redundancy design.
 - LAN/WLAN security design and threat considerations.
@@ -455,7 +457,7 @@ Each team member must understand the overall design and be able to explain their
 - Record the actual Packet Tracer version and device models.
 - Validate feature support before finalizing configuration.
 - CLI syntax may differ between simulated device models and IOS versions.
-- Verify HSRP, SVI routing, EtherChannel, DHCP relay, IPv6, WLAN, and security support on selected devices.
+- Verify HSRP, SVI routing, EtherChannel, DHCP relay, IPv6, WLAN, and security support on selected devices. IPv6 requires SDM template `dual-ipv4-and-ipv6` on the Core switches.
 - Record unsupported features and provide an alternative verification method where possible.
 - Do not claim production behavior based solely on simulation. Packet Tracer HTTPS is simulated without certificates or cipher negotiation.
 - Preserve working backups before major topology changes and fault injection.
@@ -471,7 +473,7 @@ The project is ready for final review when:
 - [ ] Topology and port allocation are complete and consistent.
 - [ ] VLAN and IP addressing plans contain no unintended overlap.
 - [ ] IPv4 and IPv6 addressing are implemented and tested.
-- [ ] SLAAC and DHCPv6 demonstrations pass.
+- [ ] SLAAC demonstrations pass on VLAN 10 and VLAN 20; DHCPv6 limitation V5 is recorded.
 - [ ] Layer 2 and Layer 3 functions operate as designed.
 - [ ] DHCPv4, WLAN, and routing services pass their tests.
 - [ ] HSRP, STP, EtherChannel, and external routing failover are demonstrated where supported and required.
@@ -514,4 +516,4 @@ The final topology, interface mapping, and feature support remain subject to Pac
 
 ---
 
-**Document Status:** Version 1.1 — Approved Project Baseline incorporating Design Improvement Pack v1.1, pending implementation validation.
+**Document Status:** Version 1.2 — Approved Project Baseline incorporating Design Improvement Pack v1.1, pending implementation validation.

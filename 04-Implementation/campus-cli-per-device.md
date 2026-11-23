@@ -7,7 +7,7 @@
 | Project | SRWE Final Project — Class A |
 | Tanggal | 23 November 2026 |
 | Model PT | CORE-SW1/2 = **3560-24PS** · ACC-* = **2960-24TT** · EDGE-R1/ISP-R1 = **2911** |
-| Revisi | 3 — Tambah **Blok 0 (SDM `dual-ipv4-and-ipv6`)** untuk CORE-SW1/2. Penolakan perintah IPv6 di 3560-24PS ternyata disebabkan template SDM `desktop default`, bukan fitur yang tidak didukung |
+| Revisi | 4 — Blok 0 (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. VLAN 20 memakai SLAAC (limitasi V5: `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di CORE-SW2) |
 
 ---
 
@@ -20,7 +20,7 @@
 
 Semua perintah global (`errdisable recovery`, `ip dhcp snooping`, `ip route`, `spanning-tree vlan ... root ...`, ACL) sudah ada di **global config**. Setiap sub-mode ditutup dengan `exit`.
 
-> **Aturan darurat:** kalau perintah **pembuka sub-mode** ditolak (contoh: `ipv6 access-list ...`, `ip dhcp pool ...`), `exit` sesudahnya akan membawamu keluar dari config mode, dan semua baris berikutnya dijalankan di mode yang salah. **Berhenti paste**, ketik `end`, lalu `configure terminal` dan lanjutkan dari baris setelah blok yang gagal. Karena itu fitur yang berisiko (IPv6) sengaja dipisah ke Blok 2.
+IPv6 dipisah ke Blok 2 supaya konektivitas IPv4 bisa diuji lebih dulu.
 
 | # | Device | Model | Bagian |
 |---:|---|---|---|
@@ -36,8 +36,6 @@ Semua perintah global (`errdisable recovery`, `ip dhcp snooping`, `ip route`, `s
 
 Urutan paste yang disarankan: **ISP-R1 → EDGE-R1 → CORE-SW1 (Blok 0 + reload, Blok 1) → CORE-SW2 (Blok 0 + reload, Blok 1) → ACC-F1…F4 → ACC-SHARED → Blok 2 (IPv6) di kedua core**. Pastikan semua kabel sudah terpasang dulu. Access switch 2960 tidak butuh Blok 0 karena tidak menjalankan IPv6 routing.
 
-Kalau kamu sudah terlanjur paste versi lama dan kena error `ipv6 access-list`, lihat [Pemulihan](#pemulihan-sudah-terlanjur-paste-versi-lama) di bawah.
-
 Device GUI-only (Server-PT, WLC-PT, LAP-PT, PC, Laptop) tidak punya CLI konfigurasi, jadi tidak dimasukkan di file ini.
 
 ## Catatan Sebelum Paste
@@ -45,263 +43,24 @@ Device GUI-only (Server-PT, WLC-PT, LAP-PT, PC, Laptop) tidak punya CLI konfigur
 - Password lab `class` hanya untuk latihan. Jangan dipakai di jaringan sungguhan.
 - **Asumsi ACL:** `ACL_FACULTY_IN`, `ACL_ADMIN_IN`, dan `ACL_CORP_IN` memuat `deny ip` antar-segmen client setelah baris `permit icmp`. Efeknya antar-VLAN client hanya ICMP yang lolos, sementara internet tetap lewat `permit ip any any` terakhir. Ini mengikuti policy matrix "ICMP only" antar-VLAN client. Kalau matrix proyekmu mengizinkan semua trafik antar-VLAN client, hapus baris `deny ip any 10.30.x.0 ...` itu dari ketiga ACL di **kedua core**. Isi ACL harus tetap identik di CORE-SW1 dan CORE-SW2.
 - ACL dan `access-class` VTY ikut terpasang di paste ini. Kalau konektivitas bermasalah dan kamu perlu mengisolasi penyebabnya, lihat bagian 12 untuk melepas policy sementara.
-- **SDM template (Blok 0).** 3560-24PS di PT memakai template `desktop default` secara bawaan, dan template itu menolak konfigurasi IPv6. Ganti ke `dual-ipv4-and-ipv6 default` lalu `reload`. Tanpa ini Blok 2 pasti gagal.
-- **IPv6 ACL tidak ada di Blok 1.** `ipv6 access-list` ditolak saat template masih `desktop default`. Itu **belum diuji ulang** setelah SDM diganti. Uji lewat Blok 3 (opsional). Sebelum lulus, jangan klaim IPv6 filtering aktif (limitasi V13 / FR-22).
+- **SDM template (Blok 0).** 3560-24PS di PT memakai template `desktop default` secara bawaan, yang tidak mengalokasikan sumber daya IPv6. Ganti ke `dual-ipv4-and-ipv6 default` lalu `reload` sebelum Blok 2.
+- **IPv6 ACL ada di Blok 3 (opsional)**, belum diuji dengan template dual. Jangan klaim IPv6 filtering aktif sebelum lulus verifikasi (V13 / FR-22).
 - **IPv6 ada di Blok 2** tiap core. Paste setelah Blok 0 (+ reload) dan Blok 1 selesai, dan konektivitas IPv4 lulus.
-- Perintah lain yang ditolak PT biasanya berarti fiturnya tidak didukung di versimu. Lihat bagian 11 untuk fallback, dan catat sebagai limitasi.
+- Fitur yang tidak didukung PT dicatat sebagai limitasi. Fallback ada di bagian 11.
 
-### Status pengujian IPv6 (per revisi 3)
+### Status IPv6 (revisi 4)
 
 | Item | Status |
 |---|---|
 | SDM `dual-ipv4-and-ipv6` di CORE-SW1 | **Berhasil.** `ipv6 unicast-routing` diterima |
-| SDM `dual-ipv4-and-ipv6` di CORE-SW2 | **Belum.** Jalankan Blok 0 di bagian 2 |
-| Alamat IPv6 SVI VLAN 10 dan 20 (Blok 2) | **Belum diuji ulang** |
-| DHCPv6 VLAN 20 (pool `V20_DHCPV6` di CORE-SW2) | **Belum diuji ulang** |
-| `ipv6 access-list` / `ipv6 traffic-filter` (Blok 3) | Ditolak saat `desktop default`. **Belum diuji ulang** dengan template dual |
-
----
-
-## Pemulihan (sudah terlanjur paste versi lama)
-
-**Penyebab error `ipv6 access-list`:** CORE-SW1 masih memakai template SDM `desktop default`, yang menolak konfigurasi IPv6 (lihat Blok 0 di bagian 1). Karena baris pembukanya ditolak, `exit` sesudahnya mengeluarkanmu dari config mode, sehingga `ip access-list standard ...` dan semua baris sesudahnya dijalankan di mode exec dan **tidak ada yang terpasang**. Bagian sebelum IPv6 ACL (base, VLAN, STP, lima ACL IPv4) kemungkinan besar sudah masuk.
-
-**Opsi A — reset bersih (paling aman, disarankan):**
-
-```text
-enable
-erase startup-config
-```
-
-Tekan Enter untuk konfirmasi, lalu:
-
-```text
-reload
-```
-
-Kalau ditanya *Save?* jawab `no`, lalu Enter untuk konfirmasi reload. Setelah booting, jalankan `show sdm prefer`. Kalau yang tampil bukan `dual-ipv4-and-ipv6`, jalankan **Blok 0** dulu (lalu `reload` lagi). Sesudah itu paste **Blok 1** device itu dari bagian 1 atau 2.
-
-**Opsi B — lanjutkan dari titik gagal (khusus CORE-SW1):**
-
-1. Cek dulu bagian awal sudah masuk. `show ip access-lists` harus menampilkan 6 ACL: `ACL_FACULTY_IN`, `ACL_ADMIN_IN`, `ACL_LIBRARY_IN`, `ACL_GUEST_IN`, `ACL_CORP_IN`, `ACL_MGMT_IN`. Kalau tidak lengkap, pakai Opsi A.
-2. Paste blok di bawah ini. Ini lanjutan Blok 1 mulai dari VTY ACL sampai akhir, **tanpa** `crypto key generate` (kalau diulang, IOS bertanya yes/no dan menelan baris berikutnya).
-
-```text
-enable
-configure terminal
-
-ip access-list standard ACL_VTY_MGMT
- permit host 10.30.99.30
-exit
-
-! ================= LACP ETHERCHANNEL + UPLINK KE ACCESS =================
-interface range GigabitEthernet0/1 - 2
- description LACP member to CORE-SW2
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
- switchport nonegotiate
- channel-group 1 mode active
- no shutdown
-exit
-interface Port-channel1
- description Core-to-Core EtherChannel (carries VLAN 100)
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
- switchport nonegotiate
-exit
-interface FastEthernet0/1
- description Trunk to ACC-F1 G0/1
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10,99
- switchport nonegotiate
- spanning-tree guard root
- no shutdown
-exit
-interface FastEthernet0/2
- description Trunk to ACC-F2 G0/1
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 20,99
- switchport nonegotiate
- spanning-tree guard root
- no shutdown
-exit
-interface FastEthernet0/3
- description Trunk to ACC-F3 G0/1
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 30,99
- switchport nonegotiate
- spanning-tree guard root
- no shutdown
-exit
-interface FastEthernet0/4
- description Trunk to ACC-F4 G0/1
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 40,99
- switchport nonegotiate
- spanning-tree guard root
- no shutdown
-exit
-interface FastEthernet0/5
- description Trunk to ACC-SHARED G0/1
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 50,60,70,80,90,99
- switchport nonegotiate
- spanning-tree guard root
- no shutdown
-exit
-
-! ================= UNUSED =================
-interface range FastEthernet0/6 - 23
- switchport mode access
- switchport access vlan 998
- shutdown
-exit
-
-! ================= ROUTED KE EDGE =================
-interface FastEthernet0/24
- description Routed link to EDGE-R1 G0/0
- no switchport
- ip address 10.30.100.1 255.255.255.252
- no shutdown
-exit
-
-! ================= SVI + HSRP + ACL =================
-interface Vlan10
- description FACULTY_A - HSRP active
- ip address 10.30.10.2 255.255.255.0
- standby 10 ip 10.30.10.1
- standby 10 priority 110
- standby 10 preempt
- ip helper-address 10.30.70.10
- ip access-group ACL_FACULTY_IN in
- no shutdown
-exit
-interface Vlan20
- description FACULTY_B - HSRP standby
- ip address 10.30.20.2 255.255.255.0
- standby 20 ip 10.30.20.1
- standby 20 priority 100
- standby 20 preempt
- ip helper-address 10.30.70.10
- ip access-group ACL_FACULTY_IN in
- no shutdown
-exit
-interface Vlan30
- description FACULTY_C - HSRP active
- ip address 10.30.30.2 255.255.255.0
- standby 30 ip 10.30.30.1
- standby 30 priority 110
- standby 30 preempt
- ip helper-address 10.30.70.10
- ip access-group ACL_FACULTY_IN in
- no shutdown
-exit
-interface Vlan40
- description FACULTY_D - HSRP standby
- ip address 10.30.40.2 255.255.255.0
- standby 40 ip 10.30.40.1
- standby 40 priority 100
- standby 40 preempt
- ip helper-address 10.30.70.10
- ip access-group ACL_FACULTY_IN in
- no shutdown
-exit
-interface Vlan50
- description ADMIN - HSRP active
- ip address 10.30.50.2 255.255.255.0
- standby 50 ip 10.30.50.1
- standby 50 priority 110
- standby 50 preempt
- ip helper-address 10.30.70.10
- ip access-group ACL_ADMIN_IN in
- no shutdown
-exit
-interface Vlan60
- description LIBRARY - HSRP standby
- ip address 10.30.60.2 255.255.255.0
- standby 60 ip 10.30.60.1
- standby 60 priority 100
- standby 60 preempt
- ip helper-address 10.30.70.10
- ip access-group ACL_LIBRARY_IN in
- no shutdown
-exit
-interface Vlan70
- description SERVER_FARM - HSRP active (no helper)
- ip address 10.30.70.2 255.255.255.0
- standby 70 ip 10.30.70.1
- standby 70 priority 110
- standby 70 preempt
- no shutdown
-exit
-interface Vlan80
- description GUEST - HSRP standby
- ip address 10.30.80.2 255.255.255.0
- standby 80 ip 10.30.80.1
- standby 80 priority 100
- standby 80 preempt
- ip helper-address 10.30.70.10
- ip access-group ACL_GUEST_IN in
- no shutdown
-exit
-interface Vlan90
- description WLAN_CORP - HSRP active
- ip address 10.30.90.2 255.255.255.0
- standby 90 ip 10.30.90.1
- standby 90 priority 110
- standby 90 preempt
- ip helper-address 10.30.70.10
- ip access-group ACL_CORP_IN in
- no shutdown
-exit
-interface Vlan99
- description MANAGEMENT - HSRP standby (no helper)
- ip address 10.30.99.2 255.255.255.0
- standby 99 ip 10.30.99.1
- standby 99 priority 100
- standby 99 preempt
- ip access-group ACL_MGMT_IN in
- no shutdown
-exit
-interface Vlan100
- description CORE_TRANSIT - floating default next-hop (Po1 only)
- ip address 10.30.100.9 255.255.255.252
- no shutdown
-exit
-
-! ================= ROUTES =================
-ip route 0.0.0.0 0.0.0.0 10.30.100.2
-ip route 0.0.0.0 0.0.0.0 10.30.100.10 10
-
-! ================= VTY ACL APPLY =================
-line vty 0 4
- access-class ACL_VTY_MGMT in
-exit
-line vty 5 15
- access-class ACL_VTY_MGMT in
-exit
-
-end
-write memory
-```
-
-3. Pastikan SDM sudah `dual-ipv4-and-ipv6` (`show sdm prefer`, Blok 0). Setelah itu lanjut ke Blok 2 (IPv6) di bagian 1.
-
-Kalau CORE-SW2 juga sudah dipaste dengan versi lama, pakai Opsi A.
+| SDM `dual-ipv4-and-ipv6` di CORE-SW2 | **Berhasil.** `ipv6 unicast-routing` diterima |
+| Alamat IPv6 SVI VLAN 10 dan 20 di CORE-SW2 | **Berhasil.** `ipv6 address` dan `ipv6 nd ra suppress` diterima |
+| Alamat IPv6 SVI VLAN 10 dan 20 di CORE-SW1 | **Belum diuji ulang** |
+| `ipv6 dhcp pool` | **Ditolak** di CORE-SW2 |
+| `ipv6 nd prefix 2001:DB8:3000:20::/64 no-autoconfig` | **Ditolak** di CORE-SW2 |
+| DHCPv6 stateful VLAN 20 | **Tidak dipakai.** Fallback: SLAAC. Catat sebagai limitasi V5 |
+| Klien IPv6 (PC-F1 dan PC-F2 dapat alamat otomatis) | **Belum diuji** |
+| `ipv6 access-list` / `ipv6 traffic-filter` (Blok 3) | **Belum diuji** dengan template dual |
 
 ---
 
@@ -311,9 +70,7 @@ Kalau CORE-SW2 juga sudah dipaste dengan versi lama, pakai Opsi A.
 
 **Blok 0 — SDM template (wajib untuk IPv6, sekali saja, butuh reload)**
 
-> **Status CORE-SW1: sudah selesai.** SDM `dual-ipv4-and-ipv6` aktif dan `ipv6 unicast-routing` diterima. Lewati Blok 0 ini kalau `show sdm prefer` sudah benar, dan lanjut ke Blok 2.
->
-> **Penyebab:** template SDM `desktop default` tidak mengalokasikan sumber daya untuk IPv6, sehingga perintah `ipv6 ...` ditolak.
+Template SDM `desktop default` tidak mengalokasikan sumber daya IPv6, jadi core memakai `dual-ipv4-and-ipv6` sebelum konfigurasi IPv6. Lewati blok ini kalau `show sdm prefer` sudah menampilkan `dual-ipv4-and-ipv6`.
 
 1. Cek template aktif (prompt `#`). Kalau tidak tertulis `dual-ipv4-and-ipv6`, lanjut ke langkah 2. Lihat juga pilihan yang tersedia:
 
@@ -331,8 +88,6 @@ Kalau CORE-SW2 juga sudah dipaste dengan versi lama, pakai Opsi A.
    end
    write memory
    ```
-
-   Kalau `default` ditolak, pilih varian lain berawalan `dual-ipv4-and-ipv6` dari output `sdm prefer ?`.
 
 3. Reload. Ketik `reload`, lalu Enter untuk konfirmasi. Konfigurasi aman karena sudah `write memory` di langkah 2.
 
@@ -754,13 +509,11 @@ end
 write memory
 ```
 
-> Kalau `ipv6 unicast-routing` ditolak, cek `show sdm prefer` (Blok 0). Kalau `ipv6 nd ra suppress` ditolak, lihat bagian 11.
->
-> **Status:** `ipv6 unicast-routing` sudah diterima. Alamat IPv6 SVI VLAN 10/20 **belum diuji ulang**. Setelah paste, cek `show ipv6 interface brief`.
+> **Status:** `ipv6 unicast-routing` diterima. Alamat IPv6 SVI VLAN 10/20 menunggu pengujian. Cek dengan `show ipv6 interface brief`.
 
 **Blok 3 — IPv6 ACL (opsional, uji ulang setelah SDM)**
 
-Sebelumnya `ipv6 access-list` ditolak karena template `desktop default`. Coba lagi **hanya setelah** Blok 0 dan Blok 2 berhasil. Paste di **kedua core** dengan isi identik.
+Belum diuji dengan template dual. Jalankan **hanya setelah** Blok 0 dan Blok 2 berhasil. Paste di **kedua core** dengan isi identik.
 
 ```text
 enable
@@ -782,7 +535,7 @@ end
 write memory
 ```
 
-> Kalau baris `ipv6 access-list` ditolak, **berhenti paste** dan ketik `end` (lihat aturan darurat di atas). Lalu catat limitasi V13 / FR-22. Kalau hanya `ipv6 traffic-filter` yang ditolak, hapus baris itu dan catat hal yang sama. Jangan klaim IPv6 filtering aktif sebelum `show ipv6 access-list` menampilkan ACL-nya dan `show ipv6 interface vlan 10` menunjukkan filter terpasang.
+> Catat hasilnya untuk V13 / FR-22. Jangan klaim IPv6 filtering aktif sebelum `show ipv6 access-list` menampilkan ACL-nya dan `show ipv6 interface vlan 10` menunjukkan filter terpasang.
 
 ---
 
@@ -792,9 +545,7 @@ write memory
 
 **Blok 0 — SDM template (wajib untuk IPv6, sekali saja, butuh reload)**
 
-> **Status CORE-SW2: belum dikerjakan.** Jalankan seluruh langkah di bawah dengan prosedur yang sama seperti CORE-SW1.
->
-> **Penyebab:** template SDM `desktop default` tidak mengalokasikan sumber daya untuk IPv6, sehingga perintah `ipv6 ...` ditolak.
+Template SDM `desktop default` tidak mengalokasikan sumber daya IPv6, jadi core memakai `dual-ipv4-and-ipv6` sebelum konfigurasi IPv6. Lewati blok ini kalau `show sdm prefer` sudah menampilkan `dual-ipv4-and-ipv6`.
 
 1. Cek template aktif (prompt `#`). Kalau tidak tertulis `dual-ipv4-and-ipv6`, lanjut ke langkah 2. Lihat juga pilihan yang tersedia:
 
@@ -812,8 +563,6 @@ write memory
    end
    write memory
    ```
-
-   Kalau `default` ditolak, pilih varian lain berawalan `dual-ipv4-and-ipv6` dari output `sdm prefer ?`.
 
 3. Reload. Ketik `reload`, lalu Enter untuk konfirmasi. Konfigurasi aman karena sudah `write memory` di langkah 2.
 
@@ -1225,7 +974,7 @@ write memory
 
 Prasyarat: `show sdm prefer` menampilkan `dual-ipv4-and-ipv6`.
 
-CORE-SW2 mengirim RA untuk VLAN 20 (DHCPv6 stateful, pool lokal tanpa relay). RA untuk VLAN 10 di-suppress.
+CORE-SW2 mengirim RA untuk VLAN 20 (**SLAAC**). RA untuk VLAN 10 di-suppress. DHCPv6 stateful tidak dipakai karena `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di PT-mu (limitasi V5).
 
 ```text
 enable
@@ -1239,30 +988,23 @@ interface Vlan10
 exit
 interface Vlan20
  ipv6 address 2001:DB8:3000:20::2/64
- ipv6 nd managed-config-flag
- ipv6 nd prefix 2001:DB8:3000:20::/64 no-autoconfig
-exit
-
-! Pool DHCPv6 sengaja PALING AKHIR. Kalau 'ipv6 dhcp pool' ditolak, abaikan sisa baris
-! di bawah ini (cukup ketik: end) dan catat limitasi V5.
-ipv6 dhcp pool V20_DHCPV6
- address prefix 2001:DB8:3000:20::/64
-exit
-interface Vlan20
- ipv6 dhcp server V20_DHCPV6
 exit
 
 end
 write memory
 ```
 
-> Kalau `ipv6 dhcp pool` ditolak, VLAN 20 tidak bisa DHCPv6. Pakai fallback stateless/SLAAC atau catat limitasi V5.
-
-> **Status:** DHCPv6 VLAN 20 dan alamat IPv6 SVI **belum diuji ulang**. Setelah Blok 0 (+ reload) dan Blok 2, cek `show ipv6 interface brief`, `show ipv6 dhcp pool`, lalu uji dari PC-F2 (IPv6 Configuration → Automatic).
+> Prefix `/64` dari `ipv6 address` otomatis diiklankan RA, jadi VLAN 20 memakai SLAAC tanpa `ipv6 nd prefix` dan tanpa `ipv6 nd managed-config-flag`.
+>
+> **Catatan desain:** IPv6 tidak memakai HSRP. Klien memakai link-local router pengirim RA. VLAN 10 bergantung ke CORE-SW1 dan VLAN 20 ke CORE-SW2 untuk IPv6. Kalau salah satu core mati, IPv6 di VLAN itu tidak punya failover, sedangkan IPv4 tetap aman karena HSRP. Catat di SPOF register.
+>
+> **Bukti limitasi V5 (opsional):** jalankan `ipv6 dhcp ?` dan, di `interface Vlan20`, `ipv6 nd ?`. Kalau tidak ada `pool` dan `prefix`, catat "tidak didukung di image PT". Sampai bukti ada, dicatat "ditolak".
+>
+> **Status:** alamat IPv6 SVI di CORE-SW2 berhasil. Klien IPv6 menunggu pengujian. Cek `show ipv6 interface brief` dan `show ipv6 interface vlan 20`, lalu uji dari PC-F1 dan PC-F2 (IPv6 Configuration → Automatic).
 
 **Blok 3 — IPv6 ACL (opsional, uji ulang setelah SDM)**
 
-Sebelumnya `ipv6 access-list` ditolak karena template `desktop default`. Coba lagi **hanya setelah** Blok 0 dan Blok 2 berhasil. Isi harus identik dengan CORE-SW1.
+Belum diuji dengan template dual. Jalankan **hanya setelah** Blok 0 dan Blok 2 berhasil. Isi harus identik dengan CORE-SW1.
 
 ```text
 enable
@@ -1284,7 +1026,7 @@ end
 write memory
 ```
 
-> Kalau baris `ipv6 access-list` ditolak, **berhenti paste** dan ketik `end` (lihat aturan darurat di atas). Lalu catat limitasi V13 / FR-22. Kalau hanya `ipv6 traffic-filter` yang ditolak, hapus baris itu dan catat hal yang sama. Jangan klaim IPv6 filtering aktif sebelum `show ipv6 access-list` menampilkan ACL-nya dan `show ipv6 interface vlan 10` menunjukkan filter terpasang.
+> Catat hasilnya untuk V13 / FR-22. Jangan klaim IPv6 filtering aktif sebelum `show ipv6 access-list` menampilkan ACL-nya dan `show ipv6 interface vlan 10` menunjukkan filter terpasang.
 
 ---
 
@@ -2158,9 +1900,9 @@ show ip dhcp pool
 
 Setelah Blok 0: `show sdm prefer` (harus `dual-ipv4-and-ipv6`).
 
-Setelah Blok 2: `show ipv6 interface brief`. Di CORE-SW2 tambah `show ipv6 dhcp pool`. Setelah Blok 3 (kalau dipakai): `show ipv6 access-list`.
+Setelah Blok 2: `show ipv6 interface brief` dan `show ipv6 interface vlan 20`. Setelah Blok 3 (kalau dipakai): `show ipv6 access-list`.
 
-Uji klien IPv6 (hanya setelah Blok 2): di PC-F1 (VLAN 10, SLAAC) dan PC-F2 (VLAN 20, DHCPv6) buka **Desktop → IP Configuration → IPv6 Configuration → Automatic**, lalu `ipconfig`. Alamat harus berawalan `2001:DB8:3000:10::` (PC-F1) atau `2001:DB8:3000:20::` (PC-F2). Opsi DHCPv6 di PC-PT tergantung versi PT. Kalau tidak ada atau tidak jalan, catat limitasi V5.
+Uji klien IPv6 (hanya setelah Blok 2): di PC-F1 (VLAN 10, SLAAC dari CORE-SW1) dan PC-F2 (VLAN 20, SLAAC dari CORE-SW2) buka **Desktop → IP Configuration → IPv6 Configuration → Automatic**, lalu `ipconfig`. Alamat harus berawalan `2001:DB8:3000:10::` (PC-F1) atau `2001:DB8:3000:20::` (PC-F2). Setelah itu `ping 2001:DB8:3000:20::2` dari PC-F2 (SVI CORE-SW2, pengirim RA untuk VLAN 20). Kalau klien tidak dapat alamat otomatis, catat limitasi V5.
 
 Yang diharapkan: Po1 berstatus `SU` dengan Gi0/1 dan Gi0/2 berstatus `P`. HSRP Active/Standby sesuai tabel VLAN. Default route AD 1 via EDGE dan AD 10 via peer core.
 
@@ -2207,24 +1949,20 @@ Kalau tes dari PC-F1 masih berhasil, `access-class` VTY belum aktif di device it
 
 ---
 
-## 11. Perintah Ditolak? Fallback CLI
+## 11. Limitasi dan Fallback Fitur
 
-| Perintah | Kemungkinan masalah | Tindakan |
+| Fitur | Kondisi | Fallback |
 |---|---|---|
-| `ipv6 ...` apa pun ditolak di CORE (termasuk `ipv6 unicast-routing`) | Template SDM masih `desktop default` | Jalankan Blok 0, `reload`, cek `show sdm prefer`, lalu ulangi Blok 2. Catat limitasi hanya kalau tetap ditolak |
-| `ipv6 nd ra suppress` | Sintaks beda antar image | Coba `ipv6 nd suppress-ra`. Kalau dua-duanya gagal, catat limitasi |
-| `ipv6 access-list` dan `ipv6 traffic-filter` | Ditolak saat SDM `desktop default`. **Belum diuji ulang** dengan template dual | Dikeluarkan dari Blok 1. Coba Blok 3 (opsional). Kalau tetap ditolak, catat limitasi V13 / FR-22 dan jangan klaim IPv6 filtering |
-| `ipv6 dhcp pool` | Template SDM belum dual, atau tidak didukung image | Pastikan Blok 0 sudah aktif dulu. Kalau tetap ditolak, lewati sisa Blok 2 CORE-SW2, pakai stateless/SLAAC dan catat V5 |
-| `ipv6 unicast-routing` masih ditolak setelah Blok 0 + reload | Image PT tidak mendukung | Lewati semua baris `ipv6` dan catat limitasi |
-| `channel-group 1 mode active` | LACP tidak didukung | Coba `mode on` di kedua sisi dan catat bahwa itu bukan LACP |
+| `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` | Ditolak di CORE-SW2 walau SDM sudah dual | VLAN 20 memakai SLAAC. Catat V5 |
+| `ipv6 access-list`, `ipv6 traffic-filter` | Belum diuji dengan template dual | Coba Blok 3 (opsional). Jika tidak tersedia, catat V13 / FR-22 dan jangan klaim IPv6 filtering |
+| `ipv6 unicast-routing` setelah Blok 0 + reload | Image PT tidak mendukung | Lewati semua baris `ipv6` dan catat limitasi |
+| `channel-group 1 mode active` | LACP tidak didukung | `mode on` di kedua sisi. Catat bahwa itu bukan LACP |
 | `ip dhcp snooping ...` | Tidak didukung sebagian 2960 PT | Hapus baris snooping dan catat limitasi |
-| `spanning-tree guard root` | Ditolak beberapa model | Hapus dan catat |
-| `errdisable recovery ...` | Ditolak image 2960 tertentu | Hapus. Pulihkan port manual dengan `shutdown` lalu `no shutdown` |
-| `ip nat inside source list 1 ... overload` | NAT tidak didukung | Di ISP-R1: `ip route 10.30.0.0 255.255.0.0 203.0.113.2` dan catat |
-| `option 43 ip 10.30.99.20` | Tidak didukung | Beri IP statis ke LAP dan isi controller address manual |
-| `crypto key generate ...` minta ukuran | Prompt muncul | Ketik `1024` lalu Enter |
-
-Kalau `% Invalid input` muncul di prompt global config `(config)#`, berarti perintahnya memang tidak dikenali image itu. Itu bukan salah mode.
+| `spanning-tree guard root` | Tidak tersedia di beberapa model | Hapus dan catat |
+| `errdisable recovery ...` | Tidak tersedia di image 2960 tertentu | Hapus. Pulihkan port manual dengan `shutdown` lalu `no shutdown` |
+| `ip nat inside source list 1 ... overload` | NAT tidak didukung | Di ISP-R1: `ip route 10.30.0.0 255.255.0.0 203.0.113.2`, lalu catat |
+| `option 43 ip 10.30.99.20` | Tidak didukung | IP statis untuk LAP dan controller address manual |
+| `crypto key generate ...` | Meminta ukuran modulus | Ketik `1024` lalu Enter |
 
 ---
 
@@ -2316,4 +2054,4 @@ Untuk memasangnya lagi, ganti `no access-class ACL_VTY_MGMT in` dengan `access-c
 
 ---
 
-*Akhir dokumen — 3TIMA Campus Network Full CLI per Device, baseline v1.2, revisi 3.*
+*Akhir dokumen — 3TIMA Campus Network Full CLI per Device, baseline v1.2, revisi 4.*

@@ -2,13 +2,13 @@
 
 **Project:** 3TIMA Campus Network  
 **Document ID:** NET-ADDR-001  
-**Version:** 1.2  
-**Date:** 19 November 2026  
+**Version:** 1.3  
+**Date:** 23 November 2026  
 **Architecture:** Collapsed Core / Two-Tier Enterprise Campus  
 **IPv4 Supernet:** `10.30.0.0/16`  
 **IPv6 Prefix:** `2001:db8:3000::/48`  
-**Status:** Approved Addressing Baseline v1.2 — incorporates Design Improvement Pack v1.1 and double-check review corrections; pending implementation validation  
-**Reference:** `project-requirements.md` v1.1, `network-architecture.md` v1.2, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md`
+**Status:** Approved Addressing Baseline v1.3 — incorporates Design Improvement Pack v1.1; pending implementation validation  
+**Reference:** `project-requirements.md` v1.1, `network-architecture.md` v1.3, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md`
 
 ---
 
@@ -17,7 +17,8 @@
 | Version | Date | Description |
 |---|---|---|
 | 1.0 | 18 November 2026 | Initial VLAN and IP addressing plan |
-| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16) and double-check review corrections; adds VLAN 100; replaces address register with complete routed-link, SVI and endpoint register; adds external addressing and PAT; updates server farm, management and DHCP sections. Version 1.1 was not issued separately for this document. |
+| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16); adds VLAN 100, complete address register, external addressing and PAT. |
+| 1.3 | 23 November 2026 | Aligned with `network-architecture.md` v1.3: IPv6 on VLAN 10 and VLAN 20 uses SLAAC (limitation V5); SDM template `dual-ipv4-and-ipv6`; IPv6 first-hop dependency recorded. No IPv4 address changes. |
 
 ---
 
@@ -31,15 +32,13 @@ It provides:
 - Consistent IPv4 and IPv6 addressing.
 - Standardized default gateway allocation.
 - Centralized IPv4 DHCP addressing with DNS service.
-- IPv6 SLAAC and DHCPv6 implementation.
+- IPv6 SLAAC on VLAN 10 and VLAN 20.
 - Dedicated network management and infrastructure segments.
 - Routed transit, external test network and NAT/PAT.
 - Complete address register (every routed link and device).
 - Address allocation guidelines for future expansion.
 
 All network devices and endpoints must follow this addressing plan.
-
-**v1.1/v1.2 changes:** Adds VLAN 100 (CORE_TRANSIT); DNS active on `10.30.70.10`; WEB-SRV `10.30.70.12`; OPS-SRV `.13` reserved; PC-MGMT `10.30.99.30`; AP pool `.100–.119`; Server-PT Start-IP method and IOS `MGMT_AP` demonstration; ISP LAN `198.51.100.0/24` and INET-SRV; PAT on EDGE-R1; complete address register.
 
 ## 2. Network Segmentation Overview
 
@@ -192,16 +191,16 @@ Campus IPv6 uses `2001:db8:3000::/48`. Each designated VLAN receives a `/64`.
 
 ### 4.1 IPv6 Address Configuration Methods
 
-| VLAN | Segment | IPv6 Method | Prefix |
-|---:|---|---|---|
-| 10 | FACULTY_A | SLAAC | 2001:db8:3000:10::/64 |
-| 20 | FACULTY_B | DHCPv6 (stateful, local pool on CORE-SW2, no relay) | 2001:db8:3000:20::/64 |
+| VLAN | Segment | IPv6 Method | Prefix | Designated Router (RA) |
+|---:|---|---|---|---|
+| 10 | FACULTY_A | SLAAC | 2001:db8:3000:10::/64 | CORE-SW1 |
+| 20 | FACULTY_B | SLAAC (V5) | 2001:db8:3000:20::/64 | CORE-SW2 |
 
-**SLAAC — VLAN 10:** RA provides the prefix, sent by the designated core (CORE-SW1 for VLAN 10). Clients generate their own addresses. Verify address acquisition and default-router information.
+**SLAAC — VLAN 10 and VLAN 20:** RA provides the prefix, sent by the designated core (CORE-SW1 for VLAN 10, CORE-SW2 for VLAN 20). Clients generate their own addresses. Verify address acquisition and default-router information on PC-F1 and PC-F2.
 
-**DHCPv6 — VLAN 20:** DHCPv6 provides the configuration per the selected mode. Planned: stateful, local pool on CORE-SW2 (designated router for VLAN 20), no relay. See `ipv6-plan.md` v1.2 section 6.4.
+**DHCPv6 — not used (limitation V5):** a local DHCPv6 pool and `ipv6 nd prefix ... no-autoconfig` are not accepted on CORE-SW2. See `ipv6-plan.md` v1.3 sections 6 and 11.
 
-The non-designated core suppresses RA on each IPv6 VLAN. IPv6 first-hop redundancy is not claimed. **IPv6 ACL parity** (`V6_CLIENT_IN`: ICMPv6 + DHCPv6 only) is applied inbound on VLAN 10 and 20 on both cores (FR-22; see `network-architecture.md` §11.3 and `ipv6-plan.md` §8.1).
+The non-designated core suppresses RA on each IPv6 VLAN. IPv6 does not use HSRP: VLAN 10 depends on CORE-SW1 and VLAN 20 on CORE-SW2 for IPv6, with no failover (SPOF register). Both cores use SDM template `dual-ipv4-and-ipv6 default`. **IPv6 ACL parity** (`V6_CLIENT_IN`: ICMPv6 + DHCPv6 only) is applied inbound on VLAN 10 and 20 on both cores (FR-22; see `network-architecture.md` §11.3 and `ipv6-plan.md` §8.1).
 
 Other VLAN IPv6 prefixes are reserved. Their implementation status must be documented separately and must not be reported as operational until configured and tested.
 
@@ -273,7 +272,7 @@ ISP-R1 needs no route to `10.30.0.0/16` because PAT replies go to `203.0.113.2`.
 | VLAN | Name | HSRP VIP | CORE-SW1 | CORE-SW2 | IPv6 SW1 / SW2 |
 |---:|---|---|---|---|---|
 | 10 | FACULTY_A | .1 | .2 | .3 | `2001:db8:3000:10::1` / `::2` (RA from SW1) |
-| 20 | FACULTY_B | .1 | .2 | .3 | `2001:db8:3000:20::1` / `::2` (RA + DHCPv6 from SW2) |
+| 20 | FACULTY_B | .1 | .2 | .3 | `2001:db8:3000:20::1` / `::2` (RA from SW2, SLAAC) |
 | 30, 40, 50, 60, 70, 80, 90, 99 | per section 3 | .1 | .2 | .3 | Reserved, not configured |
 | 100 | CORE_TRANSIT | none | 10.30.100.9 | 10.30.100.10 | None |
 
@@ -321,7 +320,7 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 5. Use centralized DHCPv4 for designated client VLANs; Server-PT Start-IP `.21`; IOS `MGMT_AP` pool for APs.
 6. Configure DHCP relay on the appropriate Layer 3 interfaces (not on VLAN 70 or VLAN 99).
 7. Use `/64` prefixes for IPv6 LAN segments.
-8. Verify IPv6 RA and DHCPv6 behavior on actual clients; only the designated core sends RA.
+8. Verify IPv6 RA and SLAAC behavior on actual clients; only the designated core sends RA.
 9. Do not use VLAN 1 for normal user access.
 10. Use VLAN 999 as the native VLAN on trunk links.
 11. Place unused switch ports in VLAN 998 and administratively shut them down.
@@ -341,8 +340,8 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 | IP-05 | DHCPv4 | Renew client lease | Client receives valid IPv4 configuration with DNS `10.30.70.10` |
 | IP-06 | DHCP relay | Inspect SVI configuration | Correct DHCP server address configured |
 | IP-07 | IPv6 addressing | `show ipv6 interface brief` | Interfaces use assigned prefixes |
-| IP-08 | SLAAC | Inspect VLAN 10 client | Client obtains IPv6 address via SLAAC |
-| IP-09 | DHCPv6 | Inspect VLAN 20 client | Client obtains required DHCPv6 configuration |
+| IP-08 | SLAAC (VLAN 10) | Inspect PC-F1 client | Client obtains IPv6 address via SLAAC |
+| IP-09 | SLAAC (VLAN 20) | Inspect PC-F2; `ping 2001:DB8:3000:20::2` | Client obtains IPv6 address via SLAAC from `2001:db8:3000:20::/64` |
 | IP-10 | Management connectivity | Ping management addresses | Authorized management endpoints reachable |
 | IP-11 | Guest isolation | Guest-to-internal test | Restricted access blocked per matrix |
 | **IP-12** | **VLAN 100 transit** | **`show interfaces trunk` on Po1** | **VLAN 100 carried on Po1; not on any access trunk** |
@@ -355,8 +354,8 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 
 - This document defines the planned addressing scheme; it does not prove services are operational.
 - HSRP support and behavior must be verified on the selected Packet Tracer Layer 3 devices.
-- IPv6 first-hop redundancy is not assumed from IPv4 HSRP.
-- DHCPv6 server placement and configuration must be finalized per Packet Tracer capabilities.
+- IPv6 first-hop redundancy is not assumed from IPv4 HSRP; the IPv6 router per VLAN is a single point of failure.
+- DHCPv6 is not used (limitation V5); IPv6 requires SDM template `dual-ipv4-and-ipv6` on both cores.
 - DNS is active on `10.30.70.10`; the dedicated DNS address `.11` stays reserved.
 - Server-PT has no exclusion list — Start-IP `.21` is used; IOS `MGMT_AP` demonstrates `ip dhcp excluded-address`.
 - PT HTTPS is simulated without certificates; do not claim TLS security.
@@ -369,6 +368,7 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 | Version | Date | Description |
 |---|---|---|
 | 1.0 | 18 November 2026 | Initial VLAN and IP addressing plan |
-| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 and double-check review corrections; adds VLAN 100; complete address register; external addressing and PAT; updated server farm, management and DHCP sections. Version 1.1 was not issued separately for this document. |
+| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1; adds VLAN 100, complete address register, external addressing and PAT. |
+| 1.3 | 23 November 2026 | Aligned with `network-architecture.md` v1.3: VLAN 20 uses SLAAC (V5); SDM template; IPv6 first-hop dependency. |
 
 **End of Document**

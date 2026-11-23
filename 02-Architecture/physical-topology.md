@@ -5,11 +5,11 @@
 | Project | SRWE Final Project — Class A |
 | Scenario | 3TIMA Campus Network |
 | Document | Physical Topology and Port Allocation Specification |
-| Version | 1.2 |
-| Date | 19 November 2026 |
-| Status | Approved Design Baseline v1.2 — incorporates Design Improvement Pack v1.1 and double-check review corrections; pending Packet Tracer validation |
-| Supersedes | Version 1.1 (19 November 2026) |
-| Reference | `project-requirements.md` v1.1, `network-architecture.md` v1.2, `logical-topology.md` v1.2, `design-v1.1-improvements.md` |
+| Version | 1.3 |
+| Date | 23 November 2026 |
+| Status | Approved Design Baseline v1.3 — pending Packet Tracer validation |
+| Supersedes | Version 1.2 (19 November 2026) |
+| Reference | `project-requirements.md`, `network-architecture.md`, `logical-topology.md` v1.3, `design-v1.1-improvements.md` |
 
 ---
 
@@ -18,10 +18,6 @@
 This document defines the physical topology, building and rack layout, cabling requirements, and port allocation matrix for the 3TIMA Campus Network.
 
 Use this document to build the Packet Tracer physical workspace and to draw the physical topology diagram.
-
-**v1.1 changes:** Adds WEB-SRV, INET-SRV, PC-MGMT; changes AP-1/AP-2 to LAP-PT; WLC port becomes a trunk; adds VLAN 100 on Po1 only; adds ISP-side LAN `198.51.100.0/24` and INET-SRV; cable table adds Router ↔ Server cross-over.
-
-**v1.2 changes (double-check review):** DHCP-DNS-SRV, WEB-SRV, PC-MGMT and WLC relocated to the Shared Services IDF beside ACC-SHARED (their drops are local); INET-SRV ↔ ISP-R1 and server edges added to the diagram; port-security scope stated.
 
 ## 2. Physical Layout Specification
 
@@ -105,7 +101,7 @@ flowchart TB
     AS --- AP2
 ```
 
-## 4. Cable Table (v1.1 additions)
+## 4. Cable Table
 
 | Local | Port | Remote | Port | Cable Type | Notes |
 |---|---|---|---|---|---|
@@ -113,19 +109,19 @@ flowchart TB
 | CORE-SW1 | F0/24 | EDGE-R1 | G0/0 | Copper straight-through | Routed `10.30.100.0/30` |
 | CORE-SW2 | F0/24 | EDGE-R1 | G0/1 | Copper straight-through | Routed `10.30.100.4/30` |
 | EDGE-R1 | G0/2 | ISP-R1 | G0/0 | Copper straight-through | Routed `203.0.113.0/30` |
-| ISP-R1 | G0/1 | INET-SRV | NIC | **Copper cross-over** | `198.51.100.0/24` (new) |
+| ISP-R1 | G0/1 | INET-SRV | NIC | **Copper cross-over** | `198.51.100.0/24` |
 | ACC-SHARED | F0/1 | DHCP-DNS-SRV | NIC | Copper straight-through | VLAN 70 (same IDF, short drop) |
-| ACC-SHARED | F0/2 | WLC | F0 | Copper straight-through | **Trunk native 999, allowed 80,90,99** (new) |
+| ACC-SHARED | F0/2 | WLC | F0 | Copper straight-through | **Trunk native 999, allowed 80,90,99** |
 | ACC-SHARED | F0/5 | AP-1 (LAP-PT) | F0 | Copper straight-through | Access VLAN 99 |
 | ACC-SHARED | F0/6 | AP-2 (LAP-PT) | F0 | Copper straight-through | Access VLAN 99 |
-| ACC-SHARED | F0/7 | WEB-SRV | NIC | Copper straight-through | VLAN 70 (new) |
-| ACC-SHARED | F0/8 | PC-MGMT | NIC | Copper straight-through | VLAN 99 (new) |
+| ACC-SHARED | F0/7 | WEB-SRV | NIC | Copper straight-through | VLAN 70 |
+| ACC-SHARED | F0/8 | PC-MGMT | NIC | Copper straight-through | VLAN 99 |
 | ACC-F1…F4 | G0/1 | CORE-SW1 | F0/1–F0/4 | Fiber (backbone) | Trunk, native 999 |
 | ACC-F1…F4 | G0/2 | CORE-SW2 | F0/1–F0/4 | Fiber (backbone) | Trunk, native 999 |
 | ACC-SHARED | G0/1 | CORE-SW1 | F0/5 | Fiber (backbone) | Trunk, native 999 |
 | ACC-SHARED | G0/2 | CORE-SW2 | F0/5 | Fiber (backbone) | Trunk, native 999 |
 
-## 5. ACC-SHARED Port Map (v1.1)
+## 5. ACC-SHARED Port Map
 
 | Port | Connect To | Mode | VLAN / Notes |
 |---|---|---|---|
@@ -144,11 +140,11 @@ flowchart TB
 
 Port security is applied to end-user ports only (F0/3, F0/4, F0/8); F0/1 and F0/7 (servers), F0/2 (WLC trunk) and AP ports are excluded by design. PortFast and BPDU Guard are applied to endpoint access ports only, never to F0/2 or the uplinks.
 
-## 6. Core and Edge Port Changes (v1.1)
+## 6. Core and Edge Port Notes
 
 | Local | Port | Remote | Port | Notes |
 |---|---|---|---|---|
-| CORE-SW1/SW2 | Po1 (G0/1–G0/2) | each other | Po1 | Allowed VLANs now include **100** |
+| CORE-SW1/SW2 | Po1 (G0/1–G0/2) | each other | Po1 | Allowed VLANs include **100** |
 | ISP-R1 | G0/1 | INET-SRV | NIC | `198.51.100.1/24`, copper cross-over |
 | CORE-SW1/SW2 | F0/1–F0/5 | Access | G0/1, G0/2 | Add `spanning-tree guard root` |
 
@@ -166,4 +162,4 @@ Port security is applied to end-user ports only (F0/3, F0/4, F0/8); F0/1 and F0/
 
 ---
 
-**Document Status:** Version 1.2 — Approved Design Baseline incorporating Design Improvement Pack v1.1 and double-check review corrections, pending implementation validation.
+**Document Status:** Version 1.3 — Approved Design Baseline, pending implementation validation.

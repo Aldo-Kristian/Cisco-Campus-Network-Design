@@ -8,7 +8,7 @@
 | Skenario | 3TIMA Campus Network |
 | Baseline | v1.2 (Design Improvement Pack v1.1 + double-check) |
 | Tanggal | 23 November 2026 |
-| Revisi | 3 — Tambah **Blok S (SDM `dual-ipv4-and-ipv6`)** untuk CORE-SW1/2. Penolakan perintah IPv6 di 3560-24PS disebabkan template SDM `desktop default` |
+| Revisi | 4 — Blok S (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. VLAN 20 memakai SLAAC (limitasi V5: `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di CORE-SW2) |
 | Status | Siap dibangun — tetap wajib divalidasi di versi Packet Tracer (PT) kamu |
 
 ---
@@ -42,11 +42,9 @@
 - Blok per device dipaste **berurutan dalam satu sesi config mode**. Hanya Blok V yang menutup dengan `end` + `write memory`. Pengecualian: Blok S punya sesi sendiri karena butuh `reload`.
 - Simpan file `.pkt` di tiap akhir fase (lihat bagian 16).
 - **CORE-SW1/2 wajib ganti template SDM dulu** (Blok S di bagian 4, butuh `reload`). Template bawaan `desktop default` menolak semua konfigurasi IPv6. Access switch 2960 tidak perlu.
-- Fitur yang **ditolak PT** (misalnya DHCP snooping di sebagian image 2960) **jangan diklaim berhasil**. Catat di bagian 15. Untuk IPv6 di core, pastikan dulu SDM sudah dual sebelum menyimpulkan fitur tidak didukung.
+- Fitur yang **ditolak PT** (misalnya DHCP snooping di sebagian image 2960) **jangan diklaim berhasil**. Catat di bagian 15. Untuk IPv6 di core, pastikan SDM sudah dual sebelum menilai dukungan fitur.
 - Password `class` hanya untuk lab. Jangan dipakai di jaringan sungguhan.
 - Model yang diasumsikan: CORE-SW1/2 = **3560-24PS**, ACC-* = **2960-24TT**, EDGE-R1/ISP-R1 = **2911**.
-
-> Kalau PT menolak sebuah perintah, jangan langsung menyimpulkan salah ketik. Cek dulu apakah itu fitur yang tidak didukung (bagian 15), atau prasyaratnya belum aktif (contoh: SDM template untuk IPv6).
 
 ---
 
@@ -138,9 +136,7 @@ end
 
 Yang diharapkan: `show sdm prefer` menampilkan `dual-ipv4-and-ipv6 default`, dan `ipv6 unicast-routing` diterima tanpa `% Invalid input`.
 
-> Kalau `default` ditolak, pilih varian berawalan `dual-ipv4-and-ipv6` dari output `sdm prefer ?`. Kalau `ipv6 unicast-routing` masih ditolak setelah reload, baru catat sebagai limitasi (bagian 15).
->
-> Core yang sudah punya konfigurasi dan sudah `write memory` aman di-reload. Kalau belum disimpan, simpan dulu.
+> Core yang sudah punya konfigurasi dan sudah `write memory` aman di-reload. Kalau belum disimpan, simpan dulu. Jika `ipv6 unicast-routing` tetap tidak diterima setelah reload, catat sebagai limitasi (bagian 15).
 
 ### Blok A — Baseline SWITCH (semua core + access)
 
@@ -322,7 +318,7 @@ exit
 
 ### Blok P-6 — IPv6 ACL (opsional, uji ulang setelah SDM)
 
-`ipv6 access-list` dan `ipv6 traffic-filter` ditolak saat template masih `desktop default`. Itu **belum diuji ulang** setelah Blok S. Coba **hanya setelah** Blok S dan bagian 5.4 / 6.4 berhasil. Isi harus identik di kedua core. Blok ini dipaste di config mode, sesudah Blok P dan sebelum Blok V.
+Belum diuji dengan template dual. Jalankan **hanya setelah** Blok S dan bagian 5.4 / 6.4 berhasil. Isi harus identik di kedua core. Blok ini dipaste di config mode, sesudah Blok P dan sebelum Blok V.
 
 ```text
 ipv6 access-list V6_CLIENT_IN
@@ -338,7 +334,7 @@ interface Vlan20
 exit
 ```
 
-> Baris pembuka `ipv6 access-list` adalah yang berisiko. Kalau ditolak, `exit` sesudahnya mengeluarkanmu dari config mode. **Berhenti paste**, ketik `end`, lalu `configure terminal` dan lanjut ke Blok V. Catat FR-22 / V13 sebagai limitasi. Jangan klaim IPv6 filtering aktif sebelum `show ipv6 access-list` menampilkan ACL-nya.
+> Catat hasilnya untuk FR-22 / V13. Jangan klaim IPv6 filtering aktif sebelum `show ipv6 access-list` menampilkan ACL-nya.
 
 ---
 
@@ -585,9 +581,7 @@ interface Vlan20
 exit
 ```
 
-> Kalau `ipv6 unicast-routing` ditolak, cek `show sdm prefer` dulu. Kalau `ipv6 nd ra suppress` ditolak, coba `ipv6 nd suppress-ra` (sintaks image IOS yang lebih lama). Kalau masih gagal setelah SDM dual, catat sebagai limitasi V5.
->
-> **Status di lab:** SDM dual dan `ipv6 unicast-routing` sudah diterima di CORE-SW1. Alamat IPv6 SVI VLAN 10/20 **belum diuji ulang**. Cek dengan `show ipv6 interface brief`.
+> **Status:** SDM dual dan `ipv6 unicast-routing` diterima di CORE-SW1. Alamat IPv6 SVI VLAN 10/20 menunggu pengujian. Cek dengan `show ipv6 interface brief`.
 
 ---
 
@@ -821,7 +815,7 @@ ip dhcp pool MGMT_AP
 
 ### 6.4 IPv6 (Fase G)
 
-**Prasyarat:** Blok S sudah dijalankan di CORE-SW2 (belum dikerjakan di lab, lakukan sekarang dengan prosedur yang sama seperti CORE-SW1). CORE-SW2 mengirim RA untuk **VLAN 20** (DHCPv6 stateful). RA untuk VLAN 10 di-suppress.
+**Prasyarat:** Blok S sudah aktif di CORE-SW2. CORE-SW2 mengirim RA untuk **VLAN 20** (**SLAAC**). RA untuk VLAN 10 di-suppress. DHCPv6 stateful tidak dipakai karena `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di CORE-SW2 (limitasi V5).
 
 ```text
 ipv6 unicast-routing
@@ -832,23 +826,16 @@ interface Vlan10
 exit
 interface Vlan20
  ipv6 address 2001:DB8:3000:20::2/64
- ipv6 nd managed-config-flag
- ipv6 nd prefix 2001:DB8:3000:20::/64 no-autoconfig
-exit
-
-! Pool DHCPv6 sengaja PALING AKHIR. Kalau 'ipv6 dhcp pool' ditolak, berhenti paste,
-! ketik 'end' lalu 'configure terminal', dan catat limitasi V5.
-ipv6 dhcp pool V20_DHCPV6
- address prefix 2001:DB8:3000:20::/64
-exit
-interface Vlan20
- ipv6 dhcp server V20_DHCPV6
 exit
 ```
 
-> Untuk VLAN 20 tidak ada DHCPv6 relay. Pool-nya lokal di CORE-SW2.
+> Prefix `/64` dari `ipv6 address` otomatis diiklankan RA, jadi VLAN 20 memakai SLAAC tanpa `ipv6 nd prefix` dan tanpa `ipv6 nd managed-config-flag`.
 >
-> **Status di lab:** alamat IPv6 SVI dan DHCPv6 VLAN 20 **belum diuji ulang**. Setelah Blok S dan 6.4, cek `show ipv6 interface brief` dan `show ipv6 dhcp pool`.
+> **Catatan desain:** IPv6 tidak memakai HSRP. VLAN 10 bergantung ke CORE-SW1 dan VLAN 20 ke CORE-SW2 untuk IPv6. Kalau salah satu core mati, IPv6 di VLAN itu tidak punya failover, sedangkan IPv4 tetap aman karena HSRP. Catat di SPOF register.
+>
+> **Bukti limitasi V5 (opsional):** jalankan `ipv6 dhcp ?` dan, di `interface Vlan20`, `ipv6 nd ?`. Kalau tidak ada `pool` dan `prefix`, catat "tidak didukung di image PT". Sampai bukti ada, dicatat "ditolak".
+>
+> **Status:** SDM dual, `ipv6 unicast-routing`, alamat SVI, dan `ipv6 nd ra suppress` berhasil di CORE-SW2. Klien IPv6 menunggu pengujian. Cek `show ipv6 interface brief` dan `show ipv6 interface vlan 20`.
 
 ---
 
@@ -1362,7 +1349,7 @@ Set **Desktop → IP Configuration → DHCP** pada:
 
 Setiap klien harus menerima mask yang benar, gateway = `.1` (VIP HSRP), dan DNS = `10.30.70.10`.
 
-**Uji IPv6 (setelah bagian 5.4 dan 6.4):** di PC-F1 (VLAN 10, SLAAC) dan PC-F2 (VLAN 20, DHCPv6) buka **Desktop → IP Configuration → IPv6 Configuration → Automatic**, lalu `ipconfig`. Alamat harus berawalan `2001:DB8:3000:10::` (PC-F1) atau `2001:DB8:3000:20::` (PC-F2). Opsi DHCPv6 di PC-PT tergantung versi PT. Kalau tidak ada atau tidak jalan, catat limitasi V5.
+**Uji IPv6 (setelah bagian 5.4 dan 6.4):** di PC-F1 (VLAN 10, SLAAC dari CORE-SW1) dan PC-F2 (VLAN 20, SLAAC dari CORE-SW2) buka **Desktop → IP Configuration → IPv6 Configuration → Automatic**, lalu `ipconfig`. Alamat harus berawalan `2001:DB8:3000:10::` (PC-F1) atau `2001:DB8:3000:20::` (PC-F2). Kalau klien mendapat alamat, jalankan `ping 2001:DB8:3000:20::2` dari PC-F2 (SVI CORE-SW2). Kalau klien tidak dapat alamat otomatis, catat limitasi V5.
 
 ### 13.3 LAP-CORP dan LAP-GUEST (Laptop-PT, wireless)
 
@@ -1389,8 +1376,8 @@ show standby brief
 show ip interface brief
 show ip route
 show ipv6 interface brief
+show ipv6 interface vlan 20
 show ipv6 route
-show ipv6 dhcp pool
 show ip dhcp binding
 show ip dhcp pool
 show running-config | include excluded
@@ -1431,6 +1418,8 @@ nslookup portal.3tima.test
 nslookup www.internet.test
 ```
 
+IPv6 (PC-F1 dan PC-F2 dengan IPv6 Automatic): `ipconfig`, lalu `ping 2001:DB8:3000:20::2` dari PC-F2.
+
 | Browser | Hasil yang benar |
 |---|---|
 | `https://portal.3tima.test` | Terbuka |
@@ -1452,9 +1441,12 @@ Catat setiap item ini sebagai *implemented*, *unsupported (+fallback)*, atau *li
 
 | Item | Lokasi | Yang dicatat |
 |---|---|---|
-| SDM template `dual-ipv4-and-ipv6` | CORE-SW1/2 | Wajib untuk IPv6. `desktop default` menolak perintah IPv6. CORE-SW1 sudah berhasil, CORE-SW2 belum |
-| `ipv6 access-list`, `ipv6 traffic-filter` | CORE-SW1/2 VLAN 10/20 | Ditolak saat `desktop default`, belum diuji ulang dengan SDM dual (Blok P-6). Jika tetap ditolak, FR-22 jadi limitasi (V13) |
-| `ipv6 unicast-routing`, RA suppress, DHCPv6 pool | CORE-SW1/2 | Cek SDM dual dulu. `ipv6 unicast-routing` di CORE-SW1 sudah diterima. Alamat SVI dan DHCPv6 belum diuji ulang. Jika tetap ditolak, pakai stateless DHCPv6 atau catat (V5) |
+| SDM template `dual-ipv4-and-ipv6` | CORE-SW1/2 | Wajib untuk IPv6. Diterima di CORE-SW1 dan CORE-SW2 |
+| `ipv6 access-list`, `ipv6 traffic-filter` | CORE-SW1/2 VLAN 10/20 | Belum diuji dengan SDM dual (Blok P-6). Jika tidak diterima, FR-22 jadi limitasi (V13) |
+| `ipv6 unicast-routing`, alamat SVI, RA suppress | CORE-SW1/2 | Diterima di CORE-SW2. Di CORE-SW1 `ipv6 unicast-routing` diterima, alamat SVI menunggu pengujian |
+| `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` | CORE-SW2 VLAN 20 | **Ditolak** walau SDM dual. VLAN 20 memakai SLAAC sebagai fallback. Catat limitasi V5, jangan klaim DHCPv6 aktif. Dicatat "ditolak" sampai `ipv6 dhcp ?` dan `ipv6 nd ?` menunjukkan tanpa `pool` dan `prefix`, lalu diubah jadi "tidak didukung di image PT" |
+| Klien IPv6 (SLAAC) | PC-F1, PC-F2 | Menunggu pengujian |
+| IPv6 tanpa HSRP | CORE-SW1/2 | VLAN 10 bergantung ke CORE-SW1, VLAN 20 ke CORE-SW2. Tidak ada failover IPv6. Catat di SPOF register |
 | `ip dhcp snooping`, `no ip dhcp snooping information option` | ACC-* | Jika tidak didukung, FR-11 jadi limitasi |
 | DAI / IP Source Guard | ACC-* | Bukan baseline; catat jika PT tidak punya |
 | LACP / HSRP / routed port di 3560 | CORE-SW1/2 | Catat hasil V1, V2 |
@@ -1485,4 +1477,4 @@ Catat setiap item ini sebagai *implemented*, *unsupported (+fallback)*, atau *li
 
 ---
 
-*Akhir dokumen — 3TIMA Campus Network Device Configuration Playbook, baseline v1.2, revisi 3.*
+*Akhir dokumen — 3TIMA Campus Network Device Configuration Playbook, baseline v1.2, revisi 4.*

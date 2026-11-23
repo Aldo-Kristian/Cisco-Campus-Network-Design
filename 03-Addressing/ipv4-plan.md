@@ -4,11 +4,11 @@
 |---|---|
 | Project | SRWE Final Project — Class A |
 | Document | IPv4 Addressing Plan |
-| Version | 1.2 |
-| Date | 19 November 2026 |
-| Status | Approved Addressing Baseline v1.2 — incorporates Design Improvement Pack v1.1 and double-check review corrections; pending interface validation |
-| Supersedes | Version 1.0 (18 November 2026) |
-| Reference | `project-requirements.md` v1.1, `network-architecture.md` v1.2, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md` |
+| Version | 1.3 |
+| Date | 23 November 2026 |
+| Status | Approved Addressing Baseline v1.3 — incorporates Design Improvement Pack v1.1; pending interface validation |
+| Supersedes | Version 1.2 (19 November 2026) |
+| Reference | `project-requirements.md` v1.1, `network-architecture.md` v1.3, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md` |
 
 ---
 
@@ -17,7 +17,8 @@
 | Version | Date | Summary |
 |---|---|---|
 | 1.0 | 18 November 2026 | Initial addressing plan. |
-| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16 affecting IPv4 addressing) and double-check review corrections; aligns with `network-architecture.md` v1.2. Version 1.1 was not issued separately for this document. |
+| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16 affecting IPv4 addressing). |
+| 1.3 | 23 November 2026 | Aligned with `network-architecture.md` v1.3 and `ipv6-plan.md` v1.3 (IPv6 on VLAN 10 and VLAN 20 uses SLAAC). No IPv4 address changes. |
 
 ---
 
@@ -27,9 +28,7 @@ This document defines the IPv4 addressing strategy for the 3TIMA Campus Network.
 
 It covers campus address space, VLAN subnet allocation, HSRP gateway addresses, Core SVI addresses, infrastructure addressing, DHCPv4 allocation, routed transit links, the external test network, and verification requirements.
 
-The complete per-device IP register is in `vlan-ip-plan.md` (v1.2).
-
-**v1.1/v1.2 changes:** DNS active on `10.30.70.10`; WEB-SRV `10.30.70.12`; OPS-SRV `.13` reserved; PC-MGMT `10.30.99.30`; AP pool `10.30.99.100–119` via IOS `MGMT_AP`; Server-PT Start-IP DHCP method; IOS `ip dhcp excluded-address` demonstration; VLAN 100 transit `10.30.100.8/30`; ISP LAN `198.51.100.0/24` and INET-SRV; PAT on EDGE-R1; per-group EDGE return routes.
+The complete per-device IP register is in `vlan-ip-plan.md` (v1.3). IPv6 addressing is in `ipv6-plan.md` (v1.3).
 
 ## 2. Addressing Strategy
 
@@ -58,7 +57,7 @@ Each routed VLAN receives a unique `/24` subnet. Point-to-point routed links use
 5. DHCP pools must exclude gateway and infrastructure addresses. Server-PT has no exclusion list, so the pool Start IP is set to `.21` (Start-IP method). IOS pools on CORE-SW2 use real `ip dhcp excluded-address`.
 6. Routed transit links use separate `/30` subnets. VLAN 100 (`10.30.100.8/30`) is carried only on Po1.
 7. PAT is configured on EDGE-R1 so the private supernet does not leak to the simulated ISP.
-8. All final assignments are recorded in `vlan-ip-plan.md` v1.2.
+8. All final assignments are recorded in `vlan-ip-plan.md` v1.3.
 
 ## 3. VLAN IPv4 Subnet Allocation
 
@@ -292,7 +291,7 @@ Documented and protected from unintended DHCP allocation:
 - Management addresses (switches `.10–.14`, WLC `.20`, PC-MGMT `.30`, AP pool `.100–.119`).
 - External addresses (ISP LAN, INET-SRV).
 
-Every static assignment is recorded in `vlan-ip-plan.md` v1.2.
+Every static assignment is recorded in `vlan-ip-plan.md` v1.3.
 
 ## 9. IPv4 Verification Plan
 
@@ -343,14 +342,14 @@ show running-config | include excluded
 
 - `project-requirements.md` v1.1
 - `design-v1.1-improvements.md`
-- `network-architecture.md` v1.2
+- `network-architecture.md` v1.3
 - `logical-topology.md` v1.2
 - `physical-topology.md` v1.2
-- `ipv6-plan.md` v1.2
-- `vlan-ip-plan.md` v1.2
+- `ipv6-plan.md` v1.3
+- `vlan-ip-plan.md` v1.3
 - `traceability-matrix.xlsx` (v1.1 delivered)
 - `test-matrix.xlsx` (v1.1 delivered)
 
 ---
 
-**Document Status:** Version 1.2 — Approved Addressing Baseline incorporating Design Improvement Pack v1.1 and double-check review corrections, pending implementation validation.
+**Document Status:** Version 1.3 — Approved Addressing Baseline incorporating Design Improvement Pack v1.1, pending implementation validation.

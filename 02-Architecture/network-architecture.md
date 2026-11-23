@@ -5,24 +5,27 @@
 | Project | SRWE Final Project — Class A |
 | Scenario | 3TIMA Campus Network |
 | Document | Network Architecture Specification |
-| Version | 1.2 |
-| Date | 19 November 2026 |
-| Status | Approved Design Baseline v1.2 — incorporates Design Improvement Pack v1.1 and double-check review corrections; pending Packet Tracer validation |
-| Supersedes | Version 1.1 (19 November 2026) |
+| Version | 1.3 |
+| Date | 23 November 2026 |
+| Status | Approved Design Baseline v1.3 — incorporates Design Improvement Pack v1.1; VLAN 20 uses SLAAC (V5); pending Packet Tracer validation |
+| Supersedes | Version 1.2 (19 November 2026) |
 | Requirements Reference | `project-requirements.md` v1.1 |
 | Change Record | `design-v1.1-improvements.md` (CHG-01 to CHG-16) |
 
 ---
+
+## Revision History
+
+| Version | Date | Summary |
+|---|---|---|
+| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (VLAN 100, WEB-SRV, INET-SRV, PC-MGMT, LAP-PT, WLC trunk, DNS, PAT, per-group EDGE return routes, policy matrix, Layer 2 hardening, IPv6 ACL parity, SPOF register). |
+| 1.3 | 23 November 2026 | SDM template `dual-ipv4-and-ipv6` on CORE-SW1/2; VLAN 20 uses SLAAC (limitation V5); IPv6 first-hop dependency in the SPOF register. |
 
 ## 1. Purpose
 
 This document defines the logical network architecture, device roles, VLAN segmentation, Layer 2 and Layer 3 design, redundancy, routing, wireless infrastructure, and security boundaries for the 3TIMA Campus Network.
 
 It is the architecture reference for Packet Tracer topology, interface allocation, configuration, and verification.
-
-**v1.1 changes:** Adds VLAN 100 (CORE_TRANSIT) on Po1 only; adds WEB-SRV, INET-SRV, PC-MGMT; changes AP-1/AP-2 to LAP-PT; WLC port becomes a trunk; DNS is now an active service on `10.30.70.10`; PAT on EDGE-R1; EDGE-R1 per-group return routes; inter-VLAN policy matrix enforced on both cores; Layer 2 hardening; IPv6 ACL parity; SPOF register and expansion slots.
-
-**v1.2 changes (double-check review):** Guest ACL echo-reply made explicit; DHCP snooping trust extended to the WLC trunk with an explicit VLAN list; PortFast/BPDU Guard limited to endpoint ports; port-security scope stated; baseline hardening lines and RSA note added; EDGE return path for PC-MGMT cross-referenced. `design-v1.1-improvements.md` sections 8.1 and 10 must be corrected to match.
 
 ## 2. Architecture Principles
 
@@ -35,7 +38,7 @@ It is the architecture reference for Packet Tracer topology, interface allocatio
 - LACP EtherChannel between Core switches.
 - HSRP gateway redundancy.
 - Centralized DHCPv4 with DNS service.
-- Mandatory SLAAC and DHCPv6 demonstrations.
+- IPv6 client addressing by SLAAC on VLAN 10 and VLAN 20 (DHCPv6 recorded as limitation V5).
 - Segmented corporate and guest WLAN.
 - Security controls based on supported Packet Tracer features.
 - Inter-VLAN policy matrix enforced identically on both cores.
@@ -134,6 +137,8 @@ flowchart TB
 ### 4.1 CORE-SW1
 
 - Layer 3 switching.
+- SDM template `dual-ipv4-and-ipv6 default` (reload required) for IPv6.
+- IPv6 router and Router Advertisement sender for VLAN 10; RA suppressed on VLAN 20.
 - SVI configuration for routed VLANs.
 - HSRP Active for VLAN 10, 30, 50, 70, 90; HSRP Standby for VLAN 20, 40, 60, 80, 99.
 - Primary STP root for VLAN 10, 30, 50, 70, 90; secondary root for VLAN 20, 40, 60, 80, 99.
@@ -146,6 +151,8 @@ flowchart TB
 ### 4.2 CORE-SW2
 
 - Layer 3 switching.
+- SDM template `dual-ipv4-and-ipv6 default` (reload required) for IPv6.
+- IPv6 router and Router Advertisement sender for VLAN 20; RA suppressed on VLAN 10.
 - Redundant SVI and gateway services.
 - HSRP Active for VLAN 20, 40, 60, 80, 99; HSRP Standby for VLAN 10, 30, 50, 70, 90.
 - Primary STP root for VLAN 20, 40, 60, 80, 99; secondary root for VLAN 10, 30, 50, 70, 90.
@@ -336,9 +343,9 @@ OSPF and BGP are not part of the baseline.
 
 ### 7.4 IPv6 Routing
 
-IPv6 addressing and routing are mandatory for the SLAAC and DHCPv6 demonstrations.
+IPv6 addressing and routing are mandatory for the SLAAC demonstration on VLAN 10 and VLAN 20.
 
-The Core devices must support IPv6 routing and the selected IPv6 SVI behavior.
+The Core devices use SDM template `dual-ipv4-and-ipv6 default` (reload required) and `ipv6 unicast-routing`.
 
 IPv6 ACLs mirror the IPv4 policy intent on VLAN 10 and VLAN 20 (ICMPv6 + DHCPv6 only; everything else denied). If `ipv6 traffic-filter` is unsupported on 3560-24PS, record as a limitation (validation item V13).
 
@@ -389,12 +396,7 @@ No `ip helper-address` on VLAN 99 SVI (pool is local).
 
 Domain `.test` is reserved (RFC 2606).
 
-IPv6 client addressing is demonstrated separately:
-
-- SLAAC on VLAN 10.
-- DHCPv6 on VLAN 20.
-
-The selected DHCPv6 server/relay placement and Router Advertisement configuration must be specified in `ipv6-plan.md`.
+IPv6 client addressing is SLAAC on VLAN 10 and VLAN 20. DHCPv6 is not used (limitation V5, section 9). Router Advertisement configuration is specified in `ipv6-plan.md`.
 
 ## 9. IPv6 Architecture
 
@@ -404,16 +406,18 @@ Campus documentation prefix: `2001:db8:3000::/48`.
 
 Each routed IPv6 VLAN uses `/64`.
 
-Required demonstrations:
+Client addressing:
 
 | VLAN | Prefix | Method |
 |---:|---|---|
 | 10 | `2001:db8:3000:10::/64` | SLAAC |
-| 20 | `2001:db8:3000:20::/64` | DHCPv6 |
+| 20 | `2001:db8:3000:20::/64` | SLAAC (local DHCPv6 pool not accepted on CORE-SW2; V5) |
 
 IPv6 gateway and Router Advertisement behavior must be documented. Do not claim IPv6 HSRP or first-hop redundancy unless it is actually supported and tested.
 
-The planned IPv6 router for each VLAN is the HSRP Active core for that VLAN (CORE-SW1 for VLAN 10, CORE-SW2 for VLAN 20); the other core does not send Router Advertisements. DHCPv6 for VLAN 20 is planned as a stateful local pool on CORE-SW2 without relay (see `ipv6-plan.md` section 6.4).
+The planned IPv6 router for each VLAN is the HSRP Active core for that VLAN (CORE-SW1 for VLAN 10, CORE-SW2 for VLAN 20); the other core suppresses Router Advertisements (`ipv6 nd ra suppress`). VLAN 20 uses SLAAC from CORE-SW2: `ipv6 dhcp pool` and `ipv6 nd prefix ... no-autoconfig` are not accepted on CORE-SW2 (limitation V5), so no DHCPv6 pool or managed-config flag is configured.
+
+IPv6 does not use HSRP. VLAN 10 depends on CORE-SW1 and VLAN 20 on CORE-SW2 for IPv6; if that core fails, IPv6 on that VLAN has no failover, while IPv4 stays available through HSRP. This is recorded in the SPOF register.
 
 VLAN 100 has no IPv6 configuration.
 
@@ -479,7 +483,7 @@ Echo replies must pass back, so **every client ACL, including `ACL_GUEST_IN`**, 
 
 ### 11.3 IPv6 Security Parity
 
-Only VLAN 10 and 20 have IPv6. Policy: ICMPv6 and DHCPv6 only; everything else denied. Applied inbound on both cores.
+Only VLAN 10 and 20 have IPv6. Policy: ICMPv6 and DHCPv6 only; everything else denied. Applied inbound on both cores. The DHCPv6 permit is kept for parity although VLAN 20 currently uses SLAAC.
 
 ```text
 ipv6 access-list V6_CLIENT_IN
@@ -487,6 +491,8 @@ ipv6 access-list V6_CLIENT_IN
  permit udp any eq 546 any eq 547
  deny ipv6 any any
 interface vlan 10
+ ipv6 traffic-filter V6_CLIENT_IN in
+interface vlan 20
  ipv6 traffic-filter V6_CLIENT_IN in
 ```
 
@@ -527,11 +533,12 @@ RSA keys use `crypto key generate rsa general-keys modulus 1024` in Packet Trace
 | Core floating default | VLAN 100 over Po1 (AD 10 backup) | Core-to-Edge link failure |
 | Access uplinks | Dual uplinks and STP | Uplink failure |
 | IPv4 gateway | HSRP | Active/standby and gateway continuity |
+| IPv6 first hop | RA sender per VLAN, no FHRP | No failover; documented SPOF |
 | External forward path | Static default via EDGE-R1 | Route and end-to-end test |
 | External return path | Per-group EDGE-R1 return routes with AD 5 floating backup | Primary path failure and alternate core recovery |
 | PAT | `show ip nat translations` | Translation evidence during external ping |
 
-**SPOF register** (full version in `design-v1.1-improvements.md` section 13): EDGE-R1, ISP-R1/INET-SRV, DHCP-DNS-SRV, WEB-SRV, ACC-SHARED, WLC, ACC-F1…F4, IPv6 gateway, both Core-to-Edge links, VLAN 99 DHCP pool. Mitigations and production recommendations are recorded per item.
+**SPOF register** (full version in `design-v1.1-improvements.md` section 13): EDGE-R1, ISP-R1/INET-SRV, DHCP-DNS-SRV, WEB-SRV, ACC-SHARED, WLC, ACC-F1…F4, IPv6 first hop (per-VLAN RA sender, no failover), both Core-to-Edge links, VLAN 99 DHCP pool. Mitigations and production recommendations are recorded per item.
 
 **Scope of external return-path redundancy:** recovers from the loss of one Core-to-Edge link or one Core switch. Does not recover from EDGE-R1 or ISP-R1 failure (single device). Do not claim otherwise.
 
@@ -549,8 +556,8 @@ Redundancy must be demonstrated. A second cable or route is not sufficient evide
 | ARC-06 | Inter-VLAN routing | Authorized cross-VLAN tests (per matrix) |
 | ARC-07 | HSRP | `show standby brief` and failover |
 | ARC-08 | DHCPv4 | DHCP binding and client configuration |
-| ARC-09 | SLAAC | IPv6 client address and gateway |
-| ARC-10 | DHCPv6 | DHCPv6 client address and binding |
+| ARC-09 | SLAAC | IPv6 client address and gateway on PC-F1 (VLAN 10) and PC-F2 (VLAN 20); `ping 2001:DB8:3000:20::2` from PC-F2 |
+| ARC-10 | DHCPv6 | Not demonstrated (limitation V5); VLAN 20 addressing is verified under ARC-09 |
 | ARC-11 | IPv6 routing | `show ipv6 route` and connectivity |
 | ARC-12 | WLAN | Client association and IP configuration (LAP join, WLC trunk) |
 | ARC-13 | Guest isolation | Permitted and denied traffic tests |
@@ -602,7 +609,7 @@ Each report uses the eight-element project format:
 - Edge router and ISP simulation with external web server (INET-SRV).
 - VLAN segmentation including VLAN 100 transit.
 - IPv4 and IPv6.
-- DHCPv4, DNS, SLAAC, and DHCPv6.
+- DHCPv4, DNS, and SLAAC (VLAN 10 and VLAN 20).
 - STP and EtherChannel.
 - HSRP.
 - Static/default/floating static routing (including VLAN 100 transit and per-group EDGE return routes).
@@ -630,7 +637,7 @@ Each report uses the eight-element project format:
 
 Feature support depends on selected models and simulator behavior. Unsupported features must be recorded as limitations. A production-design description is not evidence of Packet Tracer implementation.
 
-Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are not stateful; DAI may be absent; WLC-PT features differ from real controllers; Server-PT has no DHCP exclusion list.
+Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are not stateful; DAI may be absent; WLC-PT features differ from real controllers; Server-PT has no DHCP exclusion list; local DHCPv6 pool is not accepted on CORE-SW2 (V5), so VLAN 20 uses SLAAC; IPv6 requires SDM template `dual-ipv4-and-ipv6`.
 
 ## 16. Related Documents
 
@@ -638,10 +645,12 @@ Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are 
 - `design-v1.1-improvements.md`
 - `logical-topology.md` v1.2
 - `physical-topology.md` v1.2
-- `ipv4-plan.md` (to be updated to v1.1)
-- `ipv6-plan.md`
-- `vlan-ip-plan.md` (to be updated to v1.1)
-- `packet-tracer-build-map.md` (to be updated to v1.1)
+- `ipv4-plan.md` v1.3
+- `ipv6-plan.md` v1.3
+- `vlan-ip-plan.md` v1.3
+- `packet-tracer-build-map.md` v1.3
+- `campus-network-device-playbook.md` revision 4
+- `campus-cli-per-device.md` revision 4
 - `traceability-matrix.xlsx` (v1.1 delivered)
 - `logical-topology.drawio`
 - `physical-topology.drawio`
@@ -650,4 +659,4 @@ Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are 
 
 ---
 
-**Document Status:** Version 1.2 — Approved Design Baseline incorporating Design Improvement Pack v1.1 and double-check review corrections, pending implementation validation.
+**Document Status:** Version 1.3 — Approved Design Baseline incorporating Design Improvement Pack v1.1, pending implementation validation.

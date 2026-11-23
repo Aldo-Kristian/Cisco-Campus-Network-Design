@@ -5,11 +5,11 @@
 | Project | SRWE Final Project — Class A |
 | Scenario | 3TIMA Campus Network |
 | Document | Logical Topology Specification |
-| Version | 1.2 |
-| Date | 19 November 2026 |
-| Status | Approved Design Baseline v1.2 — incorporates Design Improvement Pack v1.1 and double-check review corrections; pending Packet Tracer validation |
-| Supersedes | Version 1.1 (19 November 2026) |
-| Reference | `project-requirements.md` v1.1, `network-architecture.md`, `ipv4-plan.md`, `ipv6-plan.md`, `design-v1.1-improvements.md` |
+| Version | 1.3 |
+| Date | 23 November 2026 |
+| Status | Approved Design Baseline v1.3 — pending Packet Tracer validation |
+| Supersedes | Version 1.2 (19 November 2026) |
+| Reference | `project-requirements.md`, `network-architecture.md`, `ipv4-plan.md`, `ipv6-plan.md`, `design-v1.1-improvements.md` |
 
 ---
 
@@ -18,10 +18,6 @@
 This document defines the logical topology for the 3TIMA Campus Network. It specifies device roles, link types, VLAN and subnet labels, redundancy relationships, and the Layer 2 / Layer 3 boundary.
 
 Use this document as the basis for the draw.io logical diagram and for Packet Tracer logical configuration.
-
-**v1.1 changes:** Adds VLAN 100 (CORE_TRANSIT) on Po1 only; adds WEB-SRV, INET-SRV, PC-MGMT; changes AP-1/AP-2 to LAP-PT; WLC port becomes a trunk; DNS is now an active service on `10.30.70.10`; PAT on EDGE-R1; EDGE-R1 per-group return routes.
-
-**v1.2 changes (double-check review):** Guest ACL echo-reply and DHCP snooping trust on the WLC trunk F0/2 noted in the policy and verification sections; see `network-architecture.md` section 11.
 
 ## 2. Logical Topology Diagram
 
@@ -124,15 +120,18 @@ Rules:
 
 ### IPv6 First-Hop Roles
 
-The designated IPv6 router (the core that sends Router Advertisements) is the HSRP Active core of the same VLAN.
+The designated IPv6 router (the core that sends Router Advertisements) is the HSRP Active core of the same VLAN. Both IPv6-enabled VLANs use SLAAC.
 
 | VLAN | Method | Designated IPv6 Router | DHCPv6 Server |
 |---:|---|---|---|
 | 10 | SLAAC | CORE-SW1 | Not applicable |
-| 20 | DHCPv6 (stateful, planned) | CORE-SW2 | CORE-SW2 local pool, no relay |
+| 20 | SLAAC | CORE-SW2 | Not applicable |
 | 100 | None | — | — |
 
-The non-designated core suppresses RA on the VLAN. No IPv6 first-hop redundancy is claimed. VLAN 100 has no IPv6 configuration.
+- The non-designated core suppresses RA on the VLAN.
+- IPv6 does not use HSRP. VLAN 10 depends on CORE-SW1 and VLAN 20 depends on CORE-SW2 for IPv6 first-hop service. If the designated core fails, IPv6 in that VLAN has no failover; IPv4 remains protected by HSRP.
+- This dependency is recorded in the SPOF register.
+- VLAN 100 has no IPv6 configuration.
 
 ## 4. External Path and NAT
 
@@ -181,6 +180,7 @@ The following items are validated against this topology:
 
 | # | Validate |
 |---:|---|
+| V5 | PC-F1 (VLAN 10) and PC-F2 (VLAN 20) obtain IPv6 addresses by SLAAC; PC-F2 pings `2001:DB8:3000:20::2` |
 | V7 | LAP-PT joins WLC-PT; obtains address in VLAN 99 |
 | V8 | WLC-PT tags VLAN 99, 80, 90 on trunk F0/2; F0/2 is DHCP-snooping trusted and DHCP Offers reach LAP-CORP / LAP-GUEST |
 | V9 | WEB-SRV HTTPS On, HTTP Off |
@@ -195,4 +195,4 @@ The following items are validated against this topology:
 
 ---
 
-**Document Status:** Version 1.2 — Approved Design Baseline incorporating Design Improvement Pack v1.1 and double-check review corrections, pending implementation validation.
+**Document Status:** Version 1.3 — Approved Design Baseline, pending implementation validation.
