@@ -5,9 +5,9 @@
 | Item | Nilai |
 |---|---|
 | Project | SRWE Final Project — Class A |
-| Tanggal | 23 November 2026 |
+| Tanggal | 24 November 2026 |
 | Model PT | CORE-SW1/2 = **3560-24PS** · ACC-* = **2960-24TT** · EDGE-R1/ISP-R1 = **2911** |
-| Revisi | 4 — Blok 0 (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. VLAN 20 memakai SLAAC (limitasi V5: `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di CORE-SW2) |
+| Revisi | 5 — Perbaikan EtherChannel (Port-channel dibuat dulu, member `shutdown` dulu), tabel kabel, dan troubleshooting Po1 `SD` / native VLAN mismatch / Root Guard / HSRP flapping (bagian 13). Revisi 4: Blok 0 (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. VLAN 20 memakai SLAAC (limitasi V5: `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di CORE-SW2) |
 
 ---
 
@@ -17,6 +17,7 @@
 2. **Khusus CORE-SW1 dan CORE-SW2:** jalankan **Blok 0 (SDM template)** dulu, lalu `reload`. Cukup sekali per switch, dan wajib sebelum Blok 2 (IPv6).
 3. Paste **seluruh blok** device itu (dari `enable` sampai `write memory`). Kalau PT memotong paste yang panjang, paste per bagian. Tiap bagian dipisah komentar `! =====` dan selalu berakhir di mode global config.
 4. Jalankan perintah verifikasi di bagian 10.
+5. Kalau muncul `Po1(SD)`, log `NATIVE_VLAN_MISMATCH`, port `root-inconsistent`, atau HSRP flapping, lihat bagian 13.
 
 Semua perintah global (`errdisable recovery`, `ip dhcp snooping`, `ip route`, `spanning-tree vlan ... root ...`, ACL) sudah ada di **global config**. Setiap sub-mode ditutup dengan `exit`.
 
@@ -34,7 +35,7 @@ IPv6 dipisah ke Blok 2 supaya konektivitas IPv4 bisa diuji lebih dulu.
 | 8 | EDGE-R1 | 2911 | [8](#8-edge-r1) |
 | 9 | ISP-R1 | 2911 | [9](#9-isp-r1) |
 
-Urutan paste yang disarankan: **ISP-R1 → EDGE-R1 → CORE-SW1 (Blok 0 + reload, Blok 1) → CORE-SW2 (Blok 0 + reload, Blok 1) → ACC-F1…F4 → ACC-SHARED → Blok 2 (IPv6) di kedua core**. Pastikan semua kabel sudah terpasang dulu. Access switch 2960 tidak butuh Blok 0 karena tidak menjalankan IPv6 routing.
+Urutan paste yang disarankan: **ISP-R1 → EDGE-R1 → CORE-SW1 (Blok 0 + reload, Blok 1) → CORE-SW2 (Blok 0 + reload, Blok 1) → ACC-F1…F4 → ACC-SHARED → Blok 2 (IPv6) di kedua core**. Pastikan semua kabel sudah terpasang dulu dan **cocok dengan tabel kabel** di bawah. Po1, Root Guard, dan HSRP baru bisa dinilai setelah **kedua core dan kelima access switch** dipaste. Access switch 2960 tidak butuh Blok 0 karena tidak menjalankan IPv6 routing.
 
 Device GUI-only (Server-PT, WLC-PT, LAP-PT, PC, Laptop) tidak punya CLI konfigurasi, jadi tidak dimasukkan di file ini.
 
@@ -47,6 +48,37 @@ Device GUI-only (Server-PT, WLC-PT, LAP-PT, PC, Laptop) tidak punya CLI konfigur
 - **IPv6 ACL ada di Blok 3 (opsional)**, belum diuji dengan template dual. Jangan klaim IPv6 filtering aktif sebelum lulus verifikasi (V13 / FR-22).
 - **IPv6 ada di Blok 2** tiap core. Paste setelah Blok 0 (+ reload) dan Blok 1 selesai, dan konektivitas IPv4 lulus.
 - Fitur yang tidak didukung PT dicatat sebagai limitasi. Fallback ada di bagian 11.
+
+### Tabel kabel (wajib cocok)
+
+Salah colok adalah penyebab umum log `NATIVE_VLAN_MISMATCH` dan port `root-inconsistent`. Uplink access switch **harus** masuk ke port **GigabitEthernet** (Gi0/1 ke CORE-SW1, Gi0/2 ke CORE-SW2). Port FastEthernet access switch adalah port endpoint (access VLAN, PortFast, BPDU Guard), jadi kalau uplink tercolok ke sana, port bisa err-disabled.
+
+| Dari | Port | Ke | Port |
+|---|---|---|---|
+| CORE-SW1 | Gi0/1 | CORE-SW2 | Gi0/1 |
+| CORE-SW1 | Gi0/2 | CORE-SW2 | Gi0/2 |
+| CORE-SW1 | F0/1 | ACC-F1 | **Gi0/1** |
+| CORE-SW1 | F0/2 | ACC-F2 | **Gi0/1** |
+| CORE-SW1 | F0/3 | ACC-F3 | **Gi0/1** |
+| CORE-SW1 | F0/4 | ACC-F4 | **Gi0/1** |
+| CORE-SW1 | F0/5 | ACC-SHARED | **Gi0/1** |
+| CORE-SW2 | F0/1 | ACC-F1 | **Gi0/2** |
+| CORE-SW2 | F0/2 | ACC-F2 | **Gi0/2** |
+| CORE-SW2 | F0/3 | ACC-F3 | **Gi0/2** |
+| CORE-SW2 | F0/4 | ACC-F4 | **Gi0/2** |
+| CORE-SW2 | F0/5 | ACC-SHARED | **Gi0/2** |
+| CORE-SW1 | F0/24 | EDGE-R1 | G0/0 |
+| CORE-SW2 | F0/24 | EDGE-R1 | G0/1 |
+| EDGE-R1 | G0/2 | ISP-R1 | G0/0 |
+| ISP-R1 | G0/1 | INET-SRV | NIC |
+| ACC-F1 / F2 / F3 / F4 | F0/1 | PC-F1 / F2 / F3 / F4 | NIC |
+| ACC-SHARED | F0/1 | DHCP-DNS-SRV | NIC |
+| ACC-SHARED | F0/2 | WLC-PT | trunk |
+| ACC-SHARED | F0/3 / F0/4 | PC-ADMIN / PC-LIB | NIC |
+| ACC-SHARED | F0/5 / F0/6 | AP-1 / AP-2 | NIC |
+| ACC-SHARED | F0/7 / F0/8 | WEB-SRV / PC-MGMT | NIC |
+
+Cek cepat di tiap core dengan `show cdp neighbors`: kolom *Local Intrfce* dan *Port ID* harus sama dengan tabel ini.
 
 ### Status IPv6 (revisi 4)
 
@@ -280,17 +312,7 @@ ip access-list standard ACL_VTY_MGMT
  permit host 10.30.99.30
 exit
 
-! ================= LACP ETHERCHANNEL + UPLINK KE ACCESS =================
-interface range GigabitEthernet0/1 - 2
- description LACP member to CORE-SW2
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
- switchport nonegotiate
- channel-group 1 mode active
- no shutdown
-exit
+! ================= LACP ETHERCHANNEL (Po1 dulu, baru member) =================
 interface Port-channel1
  description Core-to-Core EtherChannel (carries VLAN 100)
  switchport trunk encapsulation dot1q
@@ -299,6 +321,19 @@ interface Port-channel1
  switchport trunk allowed vlan 10-99,100
  switchport nonegotiate
 exit
+interface range GigabitEthernet0/1 - 2
+ description LACP member to CORE-SW2
+ shutdown
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+ channel-group 1 mode active
+ no shutdown
+exit
+
+! ================= UPLINK KE ACCESS (Root Guard) =================
 interface FastEthernet0/1
  description Trunk to ACC-F1 G0/1
  switchport trunk encapsulation dot1q
@@ -765,17 +800,7 @@ ip access-list standard ACL_VTY_MGMT
  permit host 10.30.99.30
 exit
 
-! ================= LACP ETHERCHANNEL + UPLINK KE ACCESS =================
-interface range GigabitEthernet0/1 - 2
- description LACP member to CORE-SW1
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
- switchport nonegotiate
- channel-group 1 mode active
- no shutdown
-exit
+! ================= LACP ETHERCHANNEL (Po1 dulu, baru member) =================
 interface Port-channel1
  description Core-to-Core EtherChannel (carries VLAN 100)
  switchport trunk encapsulation dot1q
@@ -784,6 +809,19 @@ interface Port-channel1
  switchport trunk allowed vlan 10-99,100
  switchport nonegotiate
 exit
+interface range GigabitEthernet0/1 - 2
+ description LACP member to CORE-SW1
+ shutdown
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+ channel-group 1 mode active
+ no shutdown
+exit
+
+! ================= UPLINK KE ACCESS (Root Guard) =================
 interface FastEthernet0/1
  description Trunk to ACC-F1 G0/2
  switchport trunk encapsulation dot1q
@@ -1889,11 +1927,13 @@ write memory
 
 ```text
 show etherchannel summary
+show cdp neighbors
 show standby brief
 show ip interface brief
 show ip route
 show interfaces trunk
 show spanning-tree root
+show spanning-tree inconsistentports
 show ip access-lists
 show ip dhcp pool
 ```
@@ -1904,13 +1944,14 @@ Setelah Blok 2: `show ipv6 interface brief` dan `show ipv6 interface vlan 20`. S
 
 Uji klien IPv6 (hanya setelah Blok 2): di PC-F1 (VLAN 10, SLAAC dari CORE-SW1) dan PC-F2 (VLAN 20, SLAAC dari CORE-SW2) buka **Desktop → IP Configuration → IPv6 Configuration → Automatic**, lalu `ipconfig`. Alamat harus berawalan `2001:DB8:3000:10::` (PC-F1) atau `2001:DB8:3000:20::` (PC-F2). Setelah itu `ping 2001:DB8:3000:20::2` dari PC-F2 (SVI CORE-SW2, pengirim RA untuk VLAN 20). Kalau klien tidak dapat alamat otomatis, catat limitasi V5.
 
-Yang diharapkan: Po1 berstatus `SU` dengan Gi0/1 dan Gi0/2 berstatus `P`. HSRP Active/Standby sesuai tabel VLAN. Default route AD 1 via EDGE dan AD 10 via peer core.
+Yang diharapkan: Po1 berstatus `SU` dengan Gi0/1 dan Gi0/2 berstatus `P` (bukan `SD` dan `s`). Native VLAN **999** di Po1, F0/1–5 core, dan Gi0/1–2 access switch. `show cdp neighbors` menampilkan uplink di port **Gig** access switch. `show spanning-tree inconsistentports` kosong. Tidak ada log `NATIVE_VLAN_MISMATCH` atau Root Guard. HSRP Active/Standby sesuai tabel VLAN. Default route AD 1 via EDGE dan AD 10 via peer core.
 
 **Access switch (ACC-F1…F4, ACC-SHARED)**
 
 ```text
 show vlan brief
 show interfaces trunk
+show cdp neighbors
 show ip dhcp snooping
 show ip dhcp snooping binding
 show port-security
@@ -1956,7 +1997,7 @@ Kalau tes dari PC-F1 masih berhasil, `access-class` VTY belum aktif di device it
 | `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` | Ditolak di CORE-SW2 walau SDM sudah dual | VLAN 20 memakai SLAAC. Catat V5 |
 | `ipv6 access-list`, `ipv6 traffic-filter` | Belum diuji dengan template dual | Coba Blok 3 (opsional). Jika tidak tersedia, catat V13 / FR-22 dan jangan klaim IPv6 filtering |
 | `ipv6 unicast-routing` setelah Blok 0 + reload | Image PT tidak mendukung | Lewati semua baris `ipv6` dan catat limitasi |
-| `channel-group 1 mode active` | LACP tidak didukung | `mode on` di kedua sisi. Catat bahwa itu bukan LACP |
+| `channel-group 1 mode active` | LACP tidak didukung, atau Po1 tetap `SD` setelah reset (bagian 13, T1) | `mode on` di kedua sisi. Catat bahwa itu bukan LACP |
 | `ip dhcp snooping ...` | Tidak didukung sebagian 2960 PT | Hapus baris snooping dan catat limitasi |
 | `spanning-tree guard root` | Tidak tersedia di beberapa model | Hapus dan catat |
 | `errdisable recovery ...` | Tidak tersedia di image 2960 tertentu | Hapus. Pulihkan port manual dengan `shutdown` lalu `no shutdown` |
@@ -2054,4 +2095,90 @@ Untuk memasangnya lagi, ganti `no access-class ACL_VTY_MGMT in` dengan `access-c
 
 ---
 
-*Akhir dokumen — 3TIMA Campus Network Full CLI per Device, baseline v1.2, revisi 4.*
+## 13. Troubleshooting: Po1 SD, Native VLAN Mismatch, Root Guard, HSRP Flapping
+
+Tiga gejala di bawah ini biasanya muncul bersamaan dan saling memicu. Perbaiki **berurutan**: T1, lalu T2, lalu T3.
+
+### T1. `Po1(SD)` dan Gi0/1–2 berstatus `s` (suspended)
+
+`show etherchannel summary` seharusnya menampilkan `Po1(SU)` dengan Gi0/1 dan Gi0/2 berstatus `(P)`. Status `SD` berarti Po1 down dan port anggotanya di-suspend.
+
+Cek dulu, berurutan:
+
+1. **Kedua core sudah dipaste** dan kabel cocok dengan tabel kabel (Gi0/1 ke Gi0/1, Gi0/2 ke Gi0/2). Po1 tidak akan naik kalau sisi lawan belum dikonfigurasi.
+2. **Konfigurasi identik** di Po1 dan port fisik, serta identik antar kedua core. Bandingkan `show running-config interface Port-channel1` dan `show running-config interface GigabitEthernet0/1`. Encapsulation, mode, native VLAN (999), dan allowed VLAN (`10-99,100`) harus sama persis.
+3. **Urutan konfigurasi.** Blok LACP sekarang membuat `Port-channel1` lebih dulu, lalu port anggota (dalam keadaan `shutdown`), lalu `channel-group 1 mode active` dan `no shutdown`. Kalau Po1 sudah terlanjur `SD` dengan urutan lama, jalankan reset di bawah.
+
+Reset di **CORE-SW1 dan CORE-SW2** (isi `description` port anggota tidak ikut diulang, tidak masalah):
+
+```text
+enable
+configure terminal
+
+interface range GigabitEthernet0/1 - 2
+ shutdown
+ no channel-group 1
+exit
+no interface Port-channel1
+
+interface Port-channel1
+ description Core-to-Core EtherChannel (carries VLAN 100)
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+exit
+
+interface range GigabitEthernet0/1 - 2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+ channel-group 1 mode active
+ no shutdown
+exit
+end
+```
+
+> Jangan tambahkan `no switchport` pada port anggota. Perintah itu menjadikannya routed port, sehingga semua perintah `switchport` di atasnya ditolak.
+
+Kalau `no interface Port-channel1` ditolak, lewati barisnya. Kalau Po1 masih `SD` setelah reset dan kabel sudah benar, pakai fallback `channel-group 1 mode on` di **kedua** core (lihat tabel limitasi) dan catat bahwa itu bukan LACP.
+
+### T2. `%CDP-4-NATIVE_VLAN_MISMATCH` pada F0/1 sampai F0/5
+
+Contoh log: `Native VLAN mismatch discovered on FastEthernet0/5 (999), with Switch GigabitEthernet0/1 (1)`. Artinya sisi core memakai native VLAN 999, sedangkan perangkat di seberang memakai native VLAN 1 (bawaan, belum dikonfigurasi). Dua kemungkinan penyebab:
+
+1. **Access switch belum dipaste.** Paste ACC-F1, ACC-F2, ACC-F3, ACC-F4, dan ACC-SHARED lengkap (Blok A + konfigurasi uplink). Setelah itu `show interfaces trunk` di access switch harus menampilkan native VLAN **999** di Gi0/1 dan Gi0/2.
+2. **Salah colok.** Lihat `show cdp neighbors` di core. Kalau tetangganya muncul sebagai `Fas 0/x` dan bukan `Gig 0/1` atau `Gig 0/2`, pindahkan kabel sesuai tabel kabel.
+
+### T3. Root Guard `root-inconsistent` dan HSRP flapping
+
+Ini biasanya **akibat** T1 dan T2, bukan masalah terpisah. Access switch yang belum dikonfigurasi dan jalur core-ke-core yang putus membuat STP tidak stabil. Root Guard di F0/1–F0/5 bisa memblokir port, dan paket hello HSRP antar-core terganggu sehingga status Active/Standby berganti-ganti.
+
+1. Selesaikan T1 dan T2 dulu.
+2. Cek port yang diblokir:
+
+   ```text
+   show spanning-tree inconsistentports
+   ```
+
+3. Root Guard biasanya pulih sendiri setelah BPDU yang memicu berhenti. Kalau port masih `root-inconsistent` setelah T1 dan T2 selesai, bounce di **CORE-SW1 dan CORE-SW2**:
+
+   ```text
+   configure terminal
+   interface range FastEthernet0/1 - 5
+    shutdown
+    no shutdown
+   exit
+   end
+   ```
+
+4. Tunggu sekitar 30–50 detik untuk konvergensi STP. Pastikan tidak ada lagi log Root Guard, lalu `show standby brief` harus stabil: satu Active dan satu Standby per VLAN sesuai tabel HSRP.
+
+**Urutan pulih ringkas:** kabel sesuai tabel → kedua core (Po1 `SU`) → semua access switch dipaste (native 999 di kedua sisi, tanpa log mismatch) → bounce F0/1–5 hanya jika perlu → `show standby brief` stabil.
+
+---
+
+*Akhir dokumen — 3TIMA Campus Network Full CLI per Device, baseline v1.2, revisi 5.*
