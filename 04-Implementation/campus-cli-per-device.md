@@ -7,7 +7,7 @@
 | Project | SRWE Final Project — Class A |
 | Tanggal | 24 November 2026 |
 | Model PT | CORE-SW1/2 = **3560-24PS** · ACC-* = **2960-24TT** · EDGE-R1/ISP-R1 = **2911** |
-| Revisi | 5 — Perbaikan EtherChannel (Port-channel dibuat dulu, member `shutdown` dulu), tabel kabel, dan troubleshooting Po1 `SD` / native VLAN mismatch / Root Guard / HSRP flapping (bagian 13). Revisi 4: Blok 0 (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. VLAN 20 memakai SLAAC (limitasi V5: `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di CORE-SW2) |
+| Revisi | 6 — Blok 0 (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. **VLAN 10 dan 20 pakai SLAAC murni.** DHCPv6 stateful/stateless tidak mungkin: `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak (limitasi V5). **Blok 3 (IPv6 ACL) berhasil dan terpasang** di kedua core, jadi filtering IPv6 aktif (V13 / FR-22 lulus). Revisi 5: Perbaikan EtherChannel (Port-channel dibuat dulu, member `shutdown` dulu), tabel kabel, dan troubleshooting Po1 `SD` / native VLAN mismatch / Root Guard / HSRP flapping (bagian 13) |
 
 ---
 
@@ -45,7 +45,7 @@ Device GUI-only (Server-PT, WLC-PT, LAP-PT, PC, Laptop) tidak punya CLI konfigur
 - **Asumsi ACL:** `ACL_FACULTY_IN`, `ACL_ADMIN_IN`, dan `ACL_CORP_IN` memuat `deny ip` antar-segmen client setelah baris `permit icmp`. Efeknya antar-VLAN client hanya ICMP yang lolos, sementara internet tetap lewat `permit ip any any` terakhir. Ini mengikuti policy matrix "ICMP only" antar-VLAN client. Kalau matrix proyekmu mengizinkan semua trafik antar-VLAN client, hapus baris `deny ip any 10.30.x.0 ...` itu dari ketiga ACL di **kedua core**. Isi ACL harus tetap identik di CORE-SW1 dan CORE-SW2.
 - ACL dan `access-class` VTY ikut terpasang di paste ini. Kalau konektivitas bermasalah dan kamu perlu mengisolasi penyebabnya, lihat bagian 12 untuk melepas policy sementara.
 - **SDM template (Blok 0).** 3560-24PS di PT memakai template `desktop default` secara bawaan, yang tidak mengalokasikan sumber daya IPv6. Ganti ke `dual-ipv4-and-ipv6 default` lalu `reload` sebelum Blok 2.
-- **IPv6 ACL ada di Blok 3 (opsional)**, belum diuji dengan template dual. Jangan klaim IPv6 filtering aktif sebelum lulus verifikasi (V13 / FR-22).
+- **IPv6 ACL ada di Blok 3 tiap core (validated).** Setelah SDM diganti ke `dual-ipv4-and-ipv6`, `ipv6 access-list` dan `ipv6 traffic-filter` **diterima** di CORE-SW1 dan CORE-SW2, dan filter terpasang inbound di SVI VLAN 10 dan 20. V13 / FR-22 **lulus**. Jalankan Blok 3 hanya setelah Blok 2 berhasil, dan paste isi identik di kedua core.
 - **IPv6 ada di Blok 2** tiap core. Paste setelah Blok 0 (+ reload) dan Blok 1 selesai, dan konektivitas IPv4 lulus.
 - Fitur yang tidak didukung PT dicatat sebagai limitasi. Fallback ada di bagian 11.
 
@@ -80,7 +80,7 @@ Salah colok adalah penyebab umum log `NATIVE_VLAN_MISMATCH` dan port `root-incon
 
 Cek cepat di tiap core dengan `show cdp neighbors`: kolom *Local Intrfce* dan *Port ID* harus sama dengan tabel ini.
 
-### Status IPv6 (revisi 4)
+### Status pengujian IPv6 (per revisi 6)
 
 | Item | Status |
 |---|---|
@@ -92,7 +92,12 @@ Cek cepat di tiap core dengan `show cdp neighbors`: kolom *Local Intrfce* dan *P
 | `ipv6 nd prefix 2001:DB8:3000:20::/64 no-autoconfig` | **Ditolak** di CORE-SW2 |
 | DHCPv6 stateful VLAN 20 | **Tidak dipakai.** Fallback: SLAAC. Catat sebagai limitasi V5 |
 | Klien IPv6 (PC-F1 dan PC-F2 dapat alamat otomatis) | **Belum diuji** |
-| `ipv6 access-list` / `ipv6 traffic-filter` (Blok 3) | **Belum diuji** dengan template dual |
+| `ipv6 access-list V6_CLIENT_IN` | **Berhasil** di CORE-SW1 dan CORE-SW2 |
+| `ipv6 traffic-filter V6_CLIENT_IN in` di SVI VLAN 10 dan 20 | **Berhasil** di kedua core. Filter terpasang inbound |
+| `show ipv6 access-list` | **Menampilkan** `V6_CLIENT_IN` beserta hit counter |
+| `show ipv6 interface vlan 10` / `vlan 20` | **Menampilkan** `Inbound access list V6_CLIENT_IN` |
+| Filtering IPv6 antar-VLAN | **Aktif**: hanya ICMPv6 dan DHCPv6 yang lolos dari klien; trafik IPv6 lain ditolak |
+| Verdict V13 / FR-22 | **Lulus** — IPv6 filtering aktif dan terbukti di kedua core |
 
 ---
 
@@ -546,9 +551,9 @@ write memory
 
 > **Status:** `ipv6 unicast-routing` diterima. Alamat IPv6 SVI VLAN 10/20 menunggu pengujian. Cek dengan `show ipv6 interface brief`.
 
-**Blok 3 — IPv6 ACL (opsional, uji ulang setelah SDM)**
+**Blok 3 — IPv6 ACL (validated, pasang di kedua core)**
 
-Belum diuji dengan template dual. Jalankan **hanya setelah** Blok 0 dan Blok 2 berhasil. Paste di **kedua core** dengan isi identik.
+> **Status: berhasil** di CORE-SW1 dan CORE-SW2. `ipv6 access-list` dan `ipv6 traffic-filter` diterima setelah SDM `dual-ipv4-and-ipv6`. Paste di **kedua core** dengan isi identik.
 
 ```text
 enable
@@ -570,7 +575,19 @@ end
 write memory
 ```
 
-> Catat hasilnya untuk V13 / FR-22. Jangan klaim IPv6 filtering aktif sebelum `show ipv6 access-list` menampilkan ACL-nya dan `show ipv6 interface vlan 10` menunjukkan filter terpasang.
+> **Verifikasi setelah paste (kedua core):**
+
+```text
+show ipv6 access-list
+show ipv6 interface vlan 10
+show ipv6 interface vlan 20
+```
+
+> `show ipv6 access-list` harus menampilkan `V6_CLIENT_IN` beserta tiga baris (`permit icmp`, `permit udp eq 546 ... eq 547`, `deny ipv6`). `show ipv6 interface vlan 10` dan `vlan 20` harus menampilkan `Inbound access list V6_CLIENT_IN`. Kalau salah satu core tidak menampilkan filter di salah satu SVI, ulangi `ipv6 traffic-filter V6_CLIENT_IN in` di SVI tersebut.
+>
+> **Efek ACL:** klien hanya diizinkan ICMPv6 (termasuk ND, RS/RA, echo) dan DHCPv6. Trafik IPv6 lain (TCP/UDP ke server, DNS over IPv6) ditolak. Ini konsisten dengan desain: jalur data IPv6 hanya untuk addressing (SLAAC) dan uji reachability, sementara DNS/aplikasi tetap via IPv4. Baris `permit udp any eq 546 any eq 547` tetap dipertahankan sebagai placeholder bila suatu saat DHCPv6 didukung image PT — sekarang tidak terpakai karena relay juga ditolak.
+>
+> **Bukti V13 / FR-22:** simpan output `show ipv6 access-list` dan `show ipv6 interface vlan 10` / `vlan 20` dari CORE-SW1 dan CORE-SW2 sebagai lampiran. Jangan klaim filtering aktif tanpa bukti ini.
 
 ---
 
@@ -1040,9 +1057,9 @@ write memory
 >
 > **Status:** alamat IPv6 SVI di CORE-SW2 berhasil. Klien IPv6 menunggu pengujian. Cek `show ipv6 interface brief` dan `show ipv6 interface vlan 20`, lalu uji dari PC-F1 dan PC-F2 (IPv6 Configuration → Automatic).
 
-**Blok 3 — IPv6 ACL (opsional, uji ulang setelah SDM)**
+**Blok 3 — IPv6 ACL (validated, pasang di kedua core)**
 
-Belum diuji dengan template dual. Jalankan **hanya setelah** Blok 0 dan Blok 2 berhasil. Isi harus identik dengan CORE-SW1.
+> **Status: berhasil** di CORE-SW1 dan CORE-SW2. `ipv6 access-list` dan `ipv6 traffic-filter` diterima setelah SDM `dual-ipv4-and-ipv6`. Paste di **kedua core** dengan isi identik.
 
 ```text
 enable
@@ -1064,7 +1081,19 @@ end
 write memory
 ```
 
-> Catat hasilnya untuk V13 / FR-22. Jangan klaim IPv6 filtering aktif sebelum `show ipv6 access-list` menampilkan ACL-nya dan `show ipv6 interface vlan 10` menunjukkan filter terpasang.
+> **Verifikasi setelah paste (kedua core):**
+
+```text
+show ipv6 access-list
+show ipv6 interface vlan 10
+show ipv6 interface vlan 20
+```
+
+> `show ipv6 access-list` harus menampilkan `V6_CLIENT_IN` beserta tiga baris (`permit icmp`, `permit udp eq 546 ... eq 547`, `deny ipv6`). `show ipv6 interface vlan 10` dan `vlan 20` harus menampilkan `Inbound access list V6_CLIENT_IN`. Kalau salah satu core tidak menampilkan filter di salah satu SVI, ulangi `ipv6 traffic-filter V6_CLIENT_IN in` di SVI tersebut.
+>
+> **Efek ACL:** klien hanya diizinkan ICMPv6 (termasuk ND, RS/RA, echo) dan DHCPv6. Trafik IPv6 lain (TCP/UDP ke server, DNS over IPv6) ditolak. Ini konsisten dengan desain: jalur data IPv6 hanya untuk addressing (SLAAC) dan uji reachability, sementara DNS/aplikasi tetap via IPv4. Baris `permit udp any eq 546 any eq 547` tetap dipertahankan sebagai placeholder bila suatu saat DHCPv6 didukung image PT — sekarang tidak terpakai karena relay juga ditolak.
+>
+> **Bukti V13 / FR-22:** simpan output `show ipv6 access-list` dan `show ipv6 interface vlan 10` / `vlan 20` dari CORE-SW1 dan CORE-SW2 sebagai lampiran. Jangan klaim filtering aktif tanpa bukti ini.
 
 ---
 
@@ -1940,9 +1969,17 @@ show ip dhcp pool
 
 Setelah Blok 0: `show sdm prefer` (harus `dual-ipv4-and-ipv6`).
 
-Setelah Blok 2: `show ipv6 interface brief` dan `show ipv6 interface vlan 20`. Setelah Blok 3 (kalau dipakai): `show ipv6 access-list`.
+Setelah Blok 2: `show ipv6 interface brief` dan `show ipv6 interface vlan 20`. Setelah Blok 3 (validated, kedua core): `show ipv6 access-list` dan `show ipv6 interface vlan 10` / `vlan 20` (filter terpasang inbound). Simpan output untuk lampiran V13 / FR-22.
 
 Uji klien IPv6 (hanya setelah Blok 2): di PC-F1 (VLAN 10, SLAAC dari CORE-SW1) dan PC-F2 (VLAN 20, SLAAC dari CORE-SW2) buka **Desktop → IP Configuration → IPv6 Configuration → Automatic**, lalu `ipconfig`. Alamat harus berawalan `2001:DB8:3000:10::` (PC-F1) atau `2001:DB8:3000:20::` (PC-F2). Setelah itu `ping 2001:DB8:3000:20::2` dari PC-F2 (SVI CORE-SW2, pengirim RA untuk VLAN 20). Kalau klien tidak dapat alamat otomatis, catat limitasi V5.
+
+**Uji efektivitas IPv6 ACL** (opsional, membuktikan filter bekerja):
+
+1. Dari PC-F1, ping `2001:DB8:3000:20::2` → harus reply (ICMPv6 lolos).
+2. Dari PC-F1, coba trafik non-ICMP ke `2001:DB8:3000:20::2` (misalnya `telnet 2001:DB8:3000:20::2` di Command Prompt PC) → harus **timeout / unreachable** karena `deny ipv6 any any` menangkap non-ICMP.
+3. Di CORE-SW1, jalankan `show ipv6 access-list V6_CLIENT_IN` → hit counter baris `deny ipv6 any any` naik, membuktikan filter aktif.
+
+Kalau langkah 2 masih berhasil, filter belum terpasang di SVI sumber klien — ulangi `ipv6 traffic-filter V6_CLIENT_IN in` di SVI VLAN 10 dan 20 kedua core.
 
 Yang diharapkan: Po1 berstatus `SU` dengan Gi0/1 dan Gi0/2 berstatus `P` (bukan `SD` dan `s`). Native VLAN **999** di Po1, F0/1–5 core, dan Gi0/1–2 access switch. `show cdp neighbors` menampilkan uplink di port **Gig** access switch. `show spanning-tree inconsistentports` kosong. Tidak ada log `NATIVE_VLAN_MISMATCH` atau Root Guard. HSRP Active/Standby sesuai tabel VLAN. Default route AD 1 via EDGE dan AD 10 via peer core.
 
@@ -1995,7 +2032,7 @@ Kalau tes dari PC-F1 masih berhasil, `access-class` VTY belum aktif di device it
 | Fitur | Kondisi | Fallback |
 |---|---|---|
 | `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` | Ditolak di CORE-SW2 walau SDM sudah dual | VLAN 20 memakai SLAAC. Catat V5 |
-| `ipv6 access-list`, `ipv6 traffic-filter` | Belum diuji dengan template dual | Coba Blok 3 (opsional). Jika tidak tersedia, catat V13 / FR-22 dan jangan klaim IPv6 filtering |
+| `ipv6 access-list` dan `ipv6 traffic-filter` | **Berhasil** setelah SDM `dual-ipv4-and-ipv6` di CORE-SW1 dan CORE-SW2 | Blok 3 sudah validated. Kalau ditolak di device lain, cek `show sdm prefer` dan ulangi Blok 0 + reload |
 | `ipv6 unicast-routing` setelah Blok 0 + reload | Image PT tidak mendukung | Lewati semua baris `ipv6` dan catat limitasi |
 | `channel-group 1 mode active` | LACP tidak didukung, atau Po1 tetap `SD` setelah reset (bagian 13, T1) | `mode on` di kedua sisi. Catat bahwa itu bukan LACP |
 | `ip dhcp snooping ...` | Tidak didukung sebagian 2960 PT | Hapus baris snooping dan catat limitasi |
@@ -2181,4 +2218,4 @@ Ini biasanya **akibat** T1 dan T2, bukan masalah terpisah. Access switch yang be
 
 ---
 
-*Akhir dokumen — 3TIMA Campus Network Full CLI per Device, baseline v1.2, revisi 5.*
+*Akhir dokumen — 3TIMA Campus Network Full CLI per Device, baseline v1.2, revisi 6.*

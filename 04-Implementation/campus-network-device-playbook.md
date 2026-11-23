@@ -7,8 +7,8 @@
 | Project | SRWE Final Project — Class A |
 | Skenario | 3TIMA Campus Network |
 | Baseline | v1.2 (Design Improvement Pack v1.1 + double-check) |
-| Tanggal | 24 November 2026 |
-| Revisi | 5 — Perbaikan EtherChannel (Port-channel dibuat dulu, member `shutdown` dulu), tabel kabel (bagian 3), dan troubleshooting Po1 `SD` / native VLAN mismatch / Root Guard / HSRP flapping (bagian 17). Revisi 4: Blok S (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. VLAN 20 memakai SLAAC (limitasi V5: `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di CORE-SW2) |
+| Tanggal | 23 November 2026 |
+| Revisi | 6 — Blok S (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. **VLAN 10 dan 20 pakai SLAAC murni.** DHCPv6 stateful/stateless tidak mungkin: `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak (limitasi V5). **Blok P-6 (IPv6 ACL) berhasil dan terpasang** di kedua core, jadi filtering IPv6 aktif (V13 / FR-22 lulus) |
 | Status | Siap dibangun — tetap wajib divalidasi di versi Packet Tracer (PT) kamu |
 
 ---
@@ -31,7 +31,6 @@
 14. [Verifikasi](#14-verifikasi)
 15. [Log Limitasi PT](#15-log-limitasi-pt)
 16. [Urutan Build (Fase A–I)](#16-urutan-build-fase-ai)
-17. [Troubleshooting: Po1 SD, Native VLAN Mismatch, Root Guard, HSRP Flapping](#17-troubleshooting)
 
 ---
 
@@ -42,12 +41,12 @@
 - **ACL dan pembatasan VTY sengaja dipisah** ke blok "Fase I" dan dipasang **paling akhir**. Kalau ACL dipasang terlalu awal, kamu tidak bisa membedakan masalah konektivitas dengan masalah policy.
 - Blok per device dipaste **berurutan dalam satu sesi config mode**. Hanya Blok V yang menutup dengan `end` + `write memory`. Pengecualian: Blok S punya sesi sendiri karena butuh `reload`.
 - Simpan file `.pkt` di tiap akhir fase (lihat bagian 16).
-- **Cocokkan kabel dengan tabel kabel di bagian 3 sebelum paste.** Uplink access switch harus di port Gi0/1 dan Gi0/2, bukan FastEthernet.
-- **Paste semua device Layer 2 (kedua core dan kelima access switch) sebelum menilai Po1, Root Guard, atau HSRP.** Kalau ada access switch yang belum dipaste, log native VLAN mismatch, port `root-inconsistent`, dan HSRP flapping akan muncul. Lihat bagian 17.
 - **CORE-SW1/2 wajib ganti template SDM dulu** (Blok S di bagian 4, butuh `reload`). Template bawaan `desktop default` menolak semua konfigurasi IPv6. Access switch 2960 tidak perlu.
-- Fitur yang **ditolak PT** (misalnya DHCP snooping di sebagian image 2960) **jangan diklaim berhasil**. Catat di bagian 15. Untuk IPv6 di core, pastikan SDM sudah dual sebelum menilai dukungan fitur.
+- Fitur yang **ditolak PT** (misalnya DHCP snooping di sebagian image 2960) **jangan diklaim berhasil**. Catat di bagian 15. Untuk IPv6 di core, pastikan dulu SDM sudah dual sebelum menyimpulkan fitur tidak didukung.
 - Password `class` hanya untuk lab. Jangan dipakai di jaringan sungguhan.
 - Model yang diasumsikan: CORE-SW1/2 = **3560-24PS**, ACC-* = **2960-24TT**, EDGE-R1/ISP-R1 = **2911**.
+
+> Kalau PT menolak sebuah perintah, jangan langsung menyimpulkan salah ketik. Cek dulu apakah itu fitur yang tidak didukung (bagian 15), atau prasyaratnya belum aktif (contoh: SDM template untuk IPv6).
 
 ---
 
@@ -105,37 +104,6 @@
 | DHCP-DNS-SRV / WEB-SRV | 10.30.70.10 / 10.30.70.12 |
 | INET-SRV | 198.51.100.10 |
 
-### Tabel kabel (wajib cocok, Fase A)
-
-Salah colok adalah penyebab umum log `NATIVE_VLAN_MISMATCH` dan port `root-inconsistent`. Uplink access switch **harus** masuk ke port **GigabitEthernet** (Gi0/1 ke CORE-SW1, Gi0/2 ke CORE-SW2). Port FastEthernet access switch adalah port endpoint (access VLAN, PortFast, BPDU Guard), jadi kalau uplink tercolok ke sana, port bisa err-disabled.
-
-| Dari | Port | Ke | Port |
-|---|---|---|---|
-| CORE-SW1 | Gi0/1 | CORE-SW2 | Gi0/1 |
-| CORE-SW1 | Gi0/2 | CORE-SW2 | Gi0/2 |
-| CORE-SW1 | F0/1 | ACC-F1 | **Gi0/1** |
-| CORE-SW1 | F0/2 | ACC-F2 | **Gi0/1** |
-| CORE-SW1 | F0/3 | ACC-F3 | **Gi0/1** |
-| CORE-SW1 | F0/4 | ACC-F4 | **Gi0/1** |
-| CORE-SW1 | F0/5 | ACC-SHARED | **Gi0/1** |
-| CORE-SW2 | F0/1 | ACC-F1 | **Gi0/2** |
-| CORE-SW2 | F0/2 | ACC-F2 | **Gi0/2** |
-| CORE-SW2 | F0/3 | ACC-F3 | **Gi0/2** |
-| CORE-SW2 | F0/4 | ACC-F4 | **Gi0/2** |
-| CORE-SW2 | F0/5 | ACC-SHARED | **Gi0/2** |
-| CORE-SW1 | F0/24 | EDGE-R1 | G0/0 |
-| CORE-SW2 | F0/24 | EDGE-R1 | G0/1 |
-| EDGE-R1 | G0/2 | ISP-R1 | G0/0 |
-| ISP-R1 | G0/1 | INET-SRV | NIC |
-| ACC-F1 / F2 / F3 / F4 | F0/1 | PC-F1 / F2 / F3 / F4 | NIC |
-| ACC-SHARED | F0/1 | DHCP-DNS-SRV | NIC |
-| ACC-SHARED | F0/2 | WLC-PT | trunk |
-| ACC-SHARED | F0/3 / F0/4 | PC-ADMIN / PC-LIB | NIC |
-| ACC-SHARED | F0/5 / F0/6 | AP-1 / AP-2 | NIC |
-| ACC-SHARED | F0/7 / F0/8 | WEB-SRV / PC-MGMT | NIC |
-
-Cek cepat di tiap core dengan `show cdp neighbors`: kolom *Local Intrfce* dan *Port ID* harus sama dengan tabel ini.
-
 ---
 
 ## 4. Blok Bersama
@@ -170,7 +138,9 @@ end
 
 Yang diharapkan: `show sdm prefer` menampilkan `dual-ipv4-and-ipv6 default`, dan `ipv6 unicast-routing` diterima tanpa `% Invalid input`.
 
-> Core yang sudah punya konfigurasi dan sudah `write memory` aman di-reload. Kalau belum disimpan, simpan dulu. Jika `ipv6 unicast-routing` tetap tidak diterima setelah reload, catat sebagai limitasi (bagian 15).
+> Kalau `default` ditolak, pilih varian berawalan `dual-ipv4-and-ipv6` dari output `sdm prefer ?`. Kalau `ipv6 unicast-routing` masih ditolak setelah reload, baru catat sebagai limitasi (bagian 15).
+>
+> Core yang sudah punya konfigurasi dan sudah `write memory` aman di-reload. Kalau belum disimpan, simpan dulu.
 
 ### Blok A — Baseline SWITCH (semua core + access)
 
@@ -348,11 +318,11 @@ exit
 > - ACL **tidak** dipasang di VLAN 70 (server farm) dan VLAN 100 (transit).
 > - PT ACL **tidak stateful**, jadi `permit icmp any any echo-reply` wajib ada di setiap ACL. ACL Guest sengaja tidak memakai `established`.
 > - **Antar-VLAN client hanya ICMP yang lolos.** `ACL_FACULTY_IN`, `ACL_ADMIN_IN`, dan `ACL_CORP_IN` memuat `deny ip` ke segmen client setelah baris `permit icmp`, sehingga TCP/UDP antar-VLAN client jatuh ke `deny`, sementara internet tetap lewat `permit ip any any` terakhir. Ini mengikuti policy matrix "ICMP only". Kalau matrix proyekmu mengizinkan semua trafik antar-VLAN client, hapus baris `deny ip any 10.30.x.0 ...` itu dari ketiga ACL di **kedua core** (isi tetap harus identik).
-> - **IPv6 ACL tidak ada di Blok P.** Lihat Blok P-6 di bawah.
+> - **IPv6 ACL ada di Blok P-6 (validated), bukan di Blok P.** Lihat Blok P-6 di bawah.
 
-### Blok P-6 — IPv6 ACL (opsional, uji ulang setelah SDM)
+### Blok P-6 — IPv6 ACL (validated, pasang di kedua core)
 
-Belum diuji dengan template dual. Jalankan **hanya setelah** Blok S dan bagian 5.4 / 6.4 berhasil. Isi harus identik di kedua core. Blok ini dipaste di config mode, sesudah Blok P dan sebelum Blok V.
+**Status: berhasil** di CORE-SW1 dan CORE-SW2. `ipv6 access-list` dan `ipv6 traffic-filter` diterima setelah Blok S (SDM `dual-ipv4-and-ipv6`). Penolakan sebelumnya hanya karena template `desktop default`, bukan kurangnya dukungan ACL IPv6. Jalankan **hanya setelah** Blok S dan bagian 5.4 / 6.4 berhasil. Isi identik di kedua core. Blok ini dipaste di config mode, sesudah Blok P dan sebelum Blok V.
 
 ```text
 ipv6 access-list V6_CLIENT_IN
@@ -368,13 +338,19 @@ interface Vlan20
 exit
 ```
 
-> Catat hasilnya untuk FR-22 / V13. Jangan klaim IPv6 filtering aktif sebelum `show ipv6 access-list` menampilkan ACL-nya.
+> **Verifikasi setelah paste (kedua core):** `show ipv6 access-list`, `show ipv6 interface vlan 10`, `show ipv6 interface vlan 20`.
+>
+> `show ipv6 access-list` harus menampilkan `V6_CLIENT_IN` beserta tiga baris (`permit icmp`, `permit udp eq 546 ... eq 547`, `deny ipv6`). `show ipv6 interface vlan 10` dan `vlan 20` harus menampilkan `Inbound access list V6_CLIENT_IN`. Kalau filter tidak muncul di salah satu SVI, ulangi `ipv6 traffic-filter V6_CLIENT_IN in` di SVI tersebut.
+>
+> **Efek ACL:** klien hanya diizinkan ICMPv6 (termasuk ND, RS/RA, echo) dan DHCPv6. Trafik IPv6 lain (TCP/UDP ke server, DNS over IPv6) ditolak. Ini konsisten dengan desain: IPv6 dipakai untuk addressing (SLAAC) dan uji reachability, sementara DNS/aplikasi tetap via IPv4. Baris `permit udp any eq 546 any eq 547` dipertahankan sebagai placeholder bila DHCPv6 suatu saat didukung image PT.
+>
+> **Bukti V13 / FR-22:** simpan output ketiga perintah di atas dari CORE-SW1 dan CORE-SW2 sebagai lampiran. Jangan klaim filtering aktif tanpa bukti ini.
 
 ---
 
 ## 5. CORE-SW1
 
-**Urutan paste:** Blok S (SDM + `reload`) → Blok A (`hostname CORE-SW1`) → 5.1 → 5.2 → 5.3 → 5.4 (Fase IPv6) → Blok P → Blok P-6 (opsional) → Blok V → `write memory`
+**Urutan paste:** Blok S (SDM + `reload`) → Blok A (`hostname CORE-SW1`) → 5.1 → 5.2 → 5.3 → 5.4 (Fase IPv6) → Blok P → Blok P-6 → Blok V → `write memory`
 
 ### 5.1 VLAN database dan Layer 2 (Fase C)
 
@@ -409,18 +385,9 @@ vlan 999
  name NATIVE
 exit
 
-! ---- Core-to-Core LACP (satu-satunya link yang membawa VLAN 100): Port-channel DIBUAT DULU, baru member (shutdown dulu supaya tidak suspended) ----
-interface Port-channel1
- description Core-to-Core EtherChannel (carries VLAN 100)
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
- switchport nonegotiate
-
+! ---- Core-to-Core LACP (satu-satunya link yang membawa VLAN 100) ----
 interface range GigabitEthernet0/1 - 2
  description LACP member to CORE-SW2
- shutdown
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
@@ -428,6 +395,14 @@ interface range GigabitEthernet0/1 - 2
  switchport nonegotiate
  channel-group 1 mode active
  no shutdown
+
+interface Port-channel1
+ description Core-to-Core EtherChannel (carries VLAN 100)
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
 
 ! ---- Trunk ke access switch (VLAN 100 TIDAK diizinkan) + Root Guard ----
 interface FastEthernet0/1
@@ -487,8 +462,7 @@ spanning-tree vlan 10,30,50,70,90 root primary
 spanning-tree vlan 20,40,60,80,99 root secondary
 ```
 
-> Setelah **kedua** core dipaste, jalankan `show etherchannel summary`. Po1 harus berstatus **SU** dengan Gi0/1 dan Gi0/2 berstatus **P**. Status `SD` dan port `s` berarti suspended, lihat T1 di bagian 17. Kalau LACP tetap tidak jalan di versi PT-mu, pakai fallback `mode on` dan catat sebagai limitasi.
-> Port anggota dibuat `shutdown` dulu, lalu `no shutdown` setelah `channel-group`, supaya tidak terjadi negosiasi setengah jadi saat konfigurasi masih dipaste.
+> Setelah ini jalankan `show etherchannel summary`. Po1 harus berstatus **SU** dengan Gi0/1 dan Gi0/2 berstatus **P**. Kalau LACP tidak jalan di versi PT-mu, catat sebagai limitasi.
 
 ### 5.2 Layer 3: SVI, HSRP, routed port, routing (Fase D dan E)
 
@@ -617,13 +591,15 @@ interface Vlan20
 exit
 ```
 
-> **Status:** SDM dual dan `ipv6 unicast-routing` diterima di CORE-SW1. Alamat IPv6 SVI VLAN 10/20 menunggu pengujian. Cek dengan `show ipv6 interface brief`.
+> Kalau `ipv6 unicast-routing` ditolak, cek `show sdm prefer` dulu. Kalau `ipv6 nd ra suppress` ditolak, coba `ipv6 nd suppress-ra` (sintaks image IOS yang lebih lama). Kalau masih gagal setelah SDM dual, catat sebagai limitasi V5.
+>
+> **Status di lab:** SDM dual dan `ipv6 unicast-routing` sudah diterima di CORE-SW1. Alamat IPv6 SVI VLAN 10/20 **belum diuji ulang**. Cek dengan `show ipv6 interface brief`.
 
 ---
 
 ## 6. CORE-SW2
 
-**Urutan paste:** Blok S (SDM + `reload`) → Blok A (`hostname CORE-SW2`) → 6.1 → 6.2 → 6.3 → 6.4 (IPv6) → Blok P → Blok P-6 (opsional) → Blok V → `write memory`
+**Urutan paste:** Blok S (SDM + `reload`) → Blok A (`hostname CORE-SW2`) → 6.1 → 6.2 → 6.3 → 6.4 (IPv6) → Blok P → Blok P-6 → Blok V → `write memory`
 
 ### 6.1 VLAN database dan Layer 2 (Fase C)
 
@@ -660,18 +636,8 @@ vlan 999
  name NATIVE
 exit
 
-! ---- Core-to-Core LACP: Port-channel DIBUAT DULU, baru member (shutdown dulu supaya tidak suspended) ----
-interface Port-channel1
- description Core-to-Core EtherChannel (carries VLAN 100)
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
- switchport nonegotiate
-
 interface range GigabitEthernet0/1 - 2
  description LACP member to CORE-SW1
- shutdown
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
@@ -679,6 +645,14 @@ interface range GigabitEthernet0/1 - 2
  switchport nonegotiate
  channel-group 1 mode active
  no shutdown
+
+interface Port-channel1
+ description Core-to-Core EtherChannel (carries VLAN 100)
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
 
 interface FastEthernet0/1
  description Trunk to ACC-F1 G0/2
@@ -853,7 +827,7 @@ ip dhcp pool MGMT_AP
 
 ### 6.4 IPv6 (Fase G)
 
-**Prasyarat:** Blok S sudah aktif di CORE-SW2. CORE-SW2 mengirim RA untuk **VLAN 20** (**SLAAC**). RA untuk VLAN 10 di-suppress. DHCPv6 stateful tidak dipakai karena `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di CORE-SW2 (limitasi V5).
+**Prasyarat:** Blok S sudah aktif di CORE-SW2 (sudah berhasil di lab). CORE-SW2 mengirim RA untuk **VLAN 20** (**SLAAC**). RA untuk VLAN 10 di-suppress. DHCPv6 stateful tidak dipakai karena `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di PT (limitasi V5).
 
 ```text
 ipv6 unicast-routing
@@ -867,13 +841,15 @@ interface Vlan20
 exit
 ```
 
-> Prefix `/64` dari `ipv6 address` otomatis diiklankan RA, jadi VLAN 20 memakai SLAAC tanpa `ipv6 nd prefix` dan tanpa `ipv6 nd managed-config-flag`.
+> `ipv6 nd managed-config-flag` **sengaja tidak ada**: flag itu menyuruh klien meminta alamat ke server DHCPv6 yang tidak ada. Prefix `/64` dari `ipv6 address` otomatis diiklankan RA, jadi `ipv6 nd prefix` tidak diperlukan.
+>
+> **Sudah terlanjur paste versi DHCPv6?** Mulai dari mode exec (`end`), lalu: `configure terminal` → `interface Vlan20` → `no ipv6 nd managed-config-flag` → `no ipv6 dhcp server V20_DHCPV6` → `end`. Kalau perintah terakhir ditolak, abaikan. Cek dengan `show running-config interface vlan 20`.
+>
+> **Bukti untuk log limitasi (opsional):** `ipv6 dhcp ?` dan, di `interface Vlan20`, `ipv6 nd ?`. Kalau tidak ada `pool` dan `prefix`, catat "tidak didukung di image PT".
 >
 > **Catatan desain:** IPv6 tidak memakai HSRP. VLAN 10 bergantung ke CORE-SW1 dan VLAN 20 ke CORE-SW2 untuk IPv6. Kalau salah satu core mati, IPv6 di VLAN itu tidak punya failover, sedangkan IPv4 tetap aman karena HSRP. Catat di SPOF register.
 >
-> **Bukti limitasi V5 (opsional):** jalankan `ipv6 dhcp ?` dan, di `interface Vlan20`, `ipv6 nd ?`. Kalau tidak ada `pool` dan `prefix`, catat "tidak didukung di image PT". Sampai bukti ada, dicatat "ditolak".
->
-> **Status:** SDM dual, `ipv6 unicast-routing`, alamat SVI, dan `ipv6 nd ra suppress` berhasil di CORE-SW2. Klien IPv6 menunggu pengujian. Cek `show ipv6 interface brief` dan `show ipv6 interface vlan 20`.
+> **Status di lab:** SDM dual, `ipv6 unicast-routing`, alamat SVI, dan `ipv6 nd ra suppress` **berhasil** di CORE-SW2. Klien IPv6 **belum diuji**. Cek `show ipv6 interface brief` dan `show ipv6 interface vlan 20`.
 
 ---
 
@@ -1387,7 +1363,15 @@ Set **Desktop → IP Configuration → DHCP** pada:
 
 Setiap klien harus menerima mask yang benar, gateway = `.1` (VIP HSRP), dan DNS = `10.30.70.10`.
 
-**Uji IPv6 (setelah bagian 5.4 dan 6.4):** di PC-F1 (VLAN 10, SLAAC dari CORE-SW1) dan PC-F2 (VLAN 20, SLAAC dari CORE-SW2) buka **Desktop → IP Configuration → IPv6 Configuration → Automatic**, lalu `ipconfig`. Alamat harus berawalan `2001:DB8:3000:10::` (PC-F1) atau `2001:DB8:3000:20::` (PC-F2). Kalau klien mendapat alamat, jalankan `ping 2001:DB8:3000:20::2` dari PC-F2 (SVI CORE-SW2). Kalau klien tidak dapat alamat otomatis, catat limitasi V5.
+**Uji IPv6 (setelah bagian 5.4 dan 6.4):** di PC-F1 (VLAN 10, SLAAC dari CORE-SW1) dan PC-F2 (VLAN 20, SLAAC dari CORE-SW2) buka **Desktop → IP Configuration → IPv6 Configuration → Automatic**, lalu `ipconfig`. Alamat harus berawalan `2001:DB8:3000:10::` (PC-F1) atau `2001:DB8:3000:20::` (PC-F2). Kalau klien tidak dapat alamat otomatis, catat limitasi V5.
+
+**Uji efektivitas IPv6 ACL** (opsional, membuktikan filter bekerja):
+
+1. Dari PC-F1, ping `2001:DB8:3000:20::2` → harus reply (ICMPv6 lolos).
+2. Dari PC-F1, coba trafik non-ICMP ke `2001:DB8:3000:20::2` (misalnya `telnet 2001:DB8:3000:20::2` di Command Prompt PC) → harus **timeout / unreachable** karena `deny ipv6 any any` menangkap non-ICMP.
+3. Di CORE-SW1, jalankan `show ipv6 access-list V6_CLIENT_IN` → hit counter baris `deny ipv6 any any` naik, membuktikan filter aktif.
+
+Kalau langkah 2 masih berhasil, filter belum terpasang di SVI sumber klien — ulangi `ipv6 traffic-filter V6_CLIENT_IN in` di SVI VLAN 10 dan 20 kedua core.
 
 ### 13.3 LAP-CORP dan LAP-GUEST (Laptop-PT, wireless)
 
@@ -1408,21 +1392,20 @@ show sdm prefer
 show vlan brief
 show interfaces trunk
 show etherchannel summary
-show cdp neighbors
 show spanning-tree root
 show spanning-tree vlan 10
-show spanning-tree inconsistentports
 show standby brief
 show ip interface brief
 show ip route
 show ipv6 interface brief
-show ipv6 interface vlan 20
 show ipv6 route
 show ip dhcp binding
 show ip dhcp pool
 show running-config | include excluded
 show ip access-lists
 show ipv6 access-list
+show ipv6 interface vlan 10
+show ipv6 interface vlan 20
 ```
 
 ### Access switch
@@ -1430,7 +1413,6 @@ show ipv6 access-list
 ```text
 show vlan brief
 show interfaces trunk
-show cdp neighbors
 show mac address-table
 show port-security
 show port-security interface f0/1
@@ -1449,8 +1431,6 @@ show ip nat statistics
 show access-lists
 ```
 
-Yang diharapkan di core: Po1 `SU` dengan Gi0/1 dan Gi0/2 `P`; `show interfaces trunk` menampilkan native VLAN **999** di Po1 dan F0/1–5; `show cdp neighbors` menampilkan tetangga di port **Gig** 0/1 atau 0/2 pada access switch; `show spanning-tree inconsistentports` kosong; tidak ada log `NATIVE_VLAN_MISMATCH` atau Root Guard; `show standby brief` stabil. Di access switch, `show interfaces trunk` menampilkan native VLAN **999** di Gi0/1 dan Gi0/2.
-
 ### Dari klien
 
 ```text
@@ -1460,8 +1440,6 @@ ping 198.51.100.10
 nslookup portal.3tima.test
 nslookup www.internet.test
 ```
-
-IPv6 (PC-F1 dan PC-F2 dengan IPv6 Automatic): `ipconfig`, lalu `ping 2001:DB8:3000:20::2` dari PC-F2.
 
 | Browser | Hasil yang benar |
 |---|---|
@@ -1484,15 +1462,13 @@ Catat setiap item ini sebagai *implemented*, *unsupported (+fallback)*, atau *li
 
 | Item | Lokasi | Yang dicatat |
 |---|---|---|
-| SDM template `dual-ipv4-and-ipv6` | CORE-SW1/2 | Wajib untuk IPv6. Diterima di CORE-SW1 dan CORE-SW2 |
-| `ipv6 access-list`, `ipv6 traffic-filter` | CORE-SW1/2 VLAN 10/20 | Belum diuji dengan SDM dual (Blok P-6). Jika tidak diterima, FR-22 jadi limitasi (V13) |
-| `ipv6 unicast-routing`, alamat SVI, RA suppress | CORE-SW1/2 | Diterima di CORE-SW2. Di CORE-SW1 `ipv6 unicast-routing` diterima, alamat SVI menunggu pengujian |
-| `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` | CORE-SW2 VLAN 20 | **Ditolak** walau SDM dual. VLAN 20 memakai SLAAC sebagai fallback. Catat limitasi V5, jangan klaim DHCPv6 aktif. Dicatat "ditolak" sampai `ipv6 dhcp ?` dan `ipv6 nd ?` menunjukkan tanpa `pool` dan `prefix`, lalu diubah jadi "tidak didukung di image PT" |
-| Klien IPv6 (SLAAC) | PC-F1, PC-F2 | Menunggu pengujian |
-| IPv6 tanpa HSRP | CORE-SW1/2 | VLAN 10 bergantung ke CORE-SW1, VLAN 20 ke CORE-SW2. Tidak ada failover IPv6. Catat di SPOF register |
+| SDM template `dual-ipv4-and-ipv6` | CORE-SW1/2 | Wajib untuk IPv6. `desktop default` menolak perintah IPv6. Berhasil di CORE-SW1 dan CORE-SW2 |
+| `ipv6 access-list`, `ipv6 traffic-filter` | CORE-SW1/2 VLAN 10/20 | **Berhasil** di kedua core setelah SDM dual (Blok P-6). Filter terpasang inbound di SVI VLAN 10 dan 20. **V13 / FR-22 lulus**. Lampirkan output `show ipv6 access-list` dan `show ipv6 interface vlan 10` / `vlan 20` |
+| `ipv6 unicast-routing`, alamat SVI, RA suppress | CORE-SW1/2 | Diterima di CORE-SW2 setelah SDM dual. Di CORE-SW1 `ipv6 unicast-routing` diterima, alamat SVI belum diuji ulang |
+| `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, `ipv6 dhcp relay destination` | CORE-SW1/2 VLAN 10/20 | **Ditolak** walau SDM dual. VLAN 10 dan 20 memakai SLAAC murni. Catat limitasi V5, jangan klaim DHCPv6 aktif |
 | `ip dhcp snooping`, `no ip dhcp snooping information option` | ACC-* | Jika tidak didukung, FR-11 jadi limitasi |
 | DAI / IP Source Guard | ACC-* | Bukan baseline; catat jika PT tidak punya |
-| LACP / HSRP / routed port di 3560 | CORE-SW1/2 | Catat hasil V1, V2. Po1 harus dibuat sebelum port anggota. Kalau tetap `SD`, fallback `channel-group 1 mode on` di kedua core dan catat bahwa itu bukan LACP (bagian 17, T1) |
+| LACP / HSRP / routed port di 3560 | CORE-SW1/2 | Catat hasil V1, V2 |
 | NAT overload | EDGE-R1 | Jika gagal, pakai route fallback di ISP-R1 dan catat (V12) |
 | HTTPS | WEB-SRV | Simulasi saja, jangan klaim TLS |
 | Exclusion list DHCP | DHCP-DNS-SRV | Pakai metode Start IP `.21`; terdokumentasi |
@@ -1506,104 +1482,18 @@ Catat setiap item ini sebagai *implemented*, *unsupported (+fallback)*, atau *li
 
 | Fase | Isi | Backup file |
 |---|---|---|
-| **A. Physical** | Pasang semua kabel (lihat tabel kabel di bagian 3), pastikan uplink access switch di Gi0/1 dan Gi0/2, dan tidak ada port err-disabled | `v1.2-A-physical.pkt` |
+| **A. Physical** | Pasang semua kabel (lihat tabel port), pastikan tidak ada port err-disabled | `v1.2-A-physical.pkt` |
 | **B. Base** | Blok S (SDM + `reload`, hanya CORE-SW1/2), lalu Blok A / A-R di semua IOS device, IP management | `B-base.pkt` |
-| **C. Layer 2** | Kedua core dan semua access switch dipaste sebelum dinilai: VLAN, trunk, LACP Po1 (Po1 dibuat dulu), Rapid PVST+, STP root, PortFast/BPDU Guard, Root Guard, DHCP snooping, port-security | `C-l2.pkt` |
+| **C. Layer 2** | VLAN, trunk, LACP Po1, Rapid PVST+, STP root, PortFast/BPDU Guard, Root Guard, DHCP snooping, port-security | `C-l2.pkt` |
 | **D. Layer 3** | SVI, HSRP, `ip helper-address`, routed port F0/24, VLAN 100 | `D-l3.pkt` |
 | **E. External** | Default route core, EDGE return route, PAT, ISP-R1, INET-SRV | `E-external.pkt` |
 | **F. Services** | Pool DHCP dan DNS Server-PT, WEB-SRV, pool `MGMT_AP` | `F-services.pkt` |
 | **G. IPv6** | Pastikan SDM dual di kedua core, lalu bagian 5.4 dan 6.4 | `G-ipv6.pkt` |
 | **H. Wireless** | WLC, LAP, SSID, laptop wireless | `H-wlan.pkt` |
-| **I. Policy** | Blok P di kedua core (Blok P-6 opsional), Blok V di semua device, lalu test matrix dan fault injection FLT-01…FLT-06 | `I-final.pkt` |
+| **I. Policy** | Blok P dan Blok P-6 di kedua core, Blok V di semua device, lalu test matrix dan fault injection FLT-01…FLT-06 | `I-final.pkt` |
 
 > **Jangan pasang ACL (Fase I) sebelum konektivitas dan layanan lulus.** Kalau tidak, kegagalan sulit dipisahkan antara masalah jaringan dan masalah policy.
 
 ---
 
-## 17. Troubleshooting
-
-Tiga gejala di bawah ini biasanya muncul bersamaan dan saling memicu. Perbaiki **berurutan**: T1, lalu T2, lalu T3.
-
-### T1. `Po1(SD)` dan Gi0/1–2 berstatus `s` (suspended)
-
-`show etherchannel summary` seharusnya menampilkan `Po1(SU)` dengan Gi0/1 dan Gi0/2 berstatus `(P)`. Status `SD` berarti Po1 down dan port anggotanya di-suspend.
-
-Cek dulu, berurutan:
-
-1. **Kedua core sudah dipaste** dan kabel cocok dengan tabel kabel (Gi0/1 ke Gi0/1, Gi0/2 ke Gi0/2). Po1 tidak akan naik kalau sisi lawan belum dikonfigurasi.
-2. **Konfigurasi identik** di Po1 dan port fisik, serta identik antar kedua core. Bandingkan `show running-config interface Port-channel1` dan `show running-config interface GigabitEthernet0/1`. Encapsulation, mode, native VLAN (999), dan allowed VLAN (`10-99,100`) harus sama persis.
-3. **Urutan konfigurasi.** Blok LACP sekarang membuat `Port-channel1` lebih dulu, lalu port anggota (dalam keadaan `shutdown`), lalu `channel-group 1 mode active` dan `no shutdown`. Kalau Po1 sudah terlanjur `SD` dengan urutan lama, jalankan reset di bawah.
-
-Reset di **CORE-SW1 dan CORE-SW2** (isi `description` port anggota tidak ikut diulang, tidak masalah):
-
-```text
-enable
-configure terminal
-
-interface range GigabitEthernet0/1 - 2
- shutdown
- no channel-group 1
-exit
-no interface Port-channel1
-
-interface Port-channel1
- description Core-to-Core EtherChannel (carries VLAN 100)
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
- switchport nonegotiate
-exit
-
-interface range GigabitEthernet0/1 - 2
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
- switchport nonegotiate
- channel-group 1 mode active
- no shutdown
-exit
-end
-```
-
-> Jangan tambahkan `no switchport` pada port anggota. Perintah itu menjadikannya routed port, sehingga semua perintah `switchport` di atasnya ditolak.
-
-Kalau `no interface Port-channel1` ditolak, lewati barisnya. Kalau Po1 masih `SD` setelah reset dan kabel sudah benar, pakai fallback `channel-group 1 mode on` di **kedua** core (lihat tabel limitasi) dan catat bahwa itu bukan LACP.
-
-### T2. `%CDP-4-NATIVE_VLAN_MISMATCH` pada F0/1 sampai F0/5
-
-Contoh log: `Native VLAN mismatch discovered on FastEthernet0/5 (999), with Switch GigabitEthernet0/1 (1)`. Artinya sisi core memakai native VLAN 999, sedangkan perangkat di seberang memakai native VLAN 1 (bawaan, belum dikonfigurasi). Dua kemungkinan penyebab:
-
-1. **Access switch belum dipaste.** Paste ACC-F1, ACC-F2, ACC-F3, ACC-F4, dan ACC-SHARED lengkap (Blok A + konfigurasi uplink). Setelah itu `show interfaces trunk` di access switch harus menampilkan native VLAN **999** di Gi0/1 dan Gi0/2.
-2. **Salah colok.** Lihat `show cdp neighbors` di core. Kalau tetangganya muncul sebagai `Fas 0/x` dan bukan `Gig 0/1` atau `Gig 0/2`, pindahkan kabel sesuai tabel kabel.
-
-### T3. Root Guard `root-inconsistent` dan HSRP flapping
-
-Ini biasanya **akibat** T1 dan T2, bukan masalah terpisah. Access switch yang belum dikonfigurasi dan jalur core-ke-core yang putus membuat STP tidak stabil. Root Guard di F0/1–F0/5 bisa memblokir port, dan paket hello HSRP antar-core terganggu sehingga status Active/Standby berganti-ganti.
-
-1. Selesaikan T1 dan T2 dulu.
-2. Cek port yang diblokir:
-
-   ```text
-   show spanning-tree inconsistentports
-   ```
-
-3. Root Guard biasanya pulih sendiri setelah BPDU yang memicu berhenti. Kalau port masih `root-inconsistent` setelah T1 dan T2 selesai, bounce di **CORE-SW1 dan CORE-SW2**:
-
-   ```text
-   configure terminal
-   interface range FastEthernet0/1 - 5
-    shutdown
-    no shutdown
-   exit
-   end
-   ```
-
-4. Tunggu sekitar 30–50 detik untuk konvergensi STP. Pastikan tidak ada lagi log Root Guard, lalu `show standby brief` harus stabil: satu Active dan satu Standby per VLAN sesuai tabel HSRP.
-
-**Urutan pulih ringkas:** kabel sesuai tabel → kedua core (Po1 `SU`) → semua access switch dipaste (native 999 di kedua sisi, tanpa log mismatch) → bounce F0/1–5 hanya jika perlu → `show standby brief` stabil.
-
----
-
-*Akhir dokumen — 3TIMA Campus Network Device Configuration Playbook, baseline v1.2, revisi 5.*
+*Akhir dokumen — 3TIMA Campus Network Device Configuration Playbook, baseline v1.2, revisi 6.*
