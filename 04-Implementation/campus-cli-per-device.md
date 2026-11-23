@@ -7,15 +7,16 @@
 | Project | SRWE Final Project — Class A |
 | Tanggal | 23 November 2026 |
 | Model PT | CORE-SW1/2 = **3560-24PS** · ACC-* = **2960-24TT** · EDGE-R1/ISP-R1 = **2911** |
-| Revisi | 2 — IPv6 dipisah ke Blok 2 sendiri; `ipv6 access-list` dihapus karena ditolak 3560-24PS di PT |
+| Revisi | 3 — Tambah **Blok 0 (SDM `dual-ipv4-and-ipv6`)** untuk CORE-SW1/2. Penolakan perintah IPv6 di 3560-24PS ternyata disebabkan template SDM `desktop default`, bukan fitur yang tidak didukung |
 
 ---
 
 ## Cara Pakai
 
 1. Klik device, buka tab **CLI**, tekan Enter.
-2. Paste **seluruh blok** device itu (dari `enable` sampai `write memory`). Kalau PT memotong paste yang panjang, paste per bagian. Tiap bagian dipisah komentar `! =====` dan selalu berakhir di mode global config.
-3. Jalankan perintah verifikasi di bagian 10.
+2. **Khusus CORE-SW1 dan CORE-SW2:** jalankan **Blok 0 (SDM template)** dulu, lalu `reload`. Cukup sekali per switch, dan wajib sebelum Blok 2 (IPv6).
+3. Paste **seluruh blok** device itu (dari `enable` sampai `write memory`). Kalau PT memotong paste yang panjang, paste per bagian. Tiap bagian dipisah komentar `! =====` dan selalu berakhir di mode global config.
+4. Jalankan perintah verifikasi di bagian 10.
 
 Semua perintah global (`errdisable recovery`, `ip dhcp snooping`, `ip route`, `spanning-tree vlan ... root ...`, ACL) sudah ada di **global config**. Setiap sub-mode ditutup dengan `exit`.
 
@@ -33,7 +34,7 @@ Semua perintah global (`errdisable recovery`, `ip dhcp snooping`, `ip route`, `s
 | 8 | EDGE-R1 | 2911 | [8](#8-edge-r1) |
 | 9 | ISP-R1 | 2911 | [9](#9-isp-r1) |
 
-Urutan paste yang disarankan: **ISP-R1 → EDGE-R1 → CORE-SW1 → CORE-SW2 → ACC-F1…F4 → ACC-SHARED**. Pastikan semua kabel sudah terpasang dulu.
+Urutan paste yang disarankan: **ISP-R1 → EDGE-R1 → CORE-SW1 (Blok 0 + reload, Blok 1) → CORE-SW2 (Blok 0 + reload, Blok 1) → ACC-F1…F4 → ACC-SHARED → Blok 2 (IPv6) di kedua core**. Pastikan semua kabel sudah terpasang dulu. Access switch 2960 tidak butuh Blok 0 karena tidak menjalankan IPv6 routing.
 
 Kalau kamu sudah terlanjur paste versi lama dan kena error `ipv6 access-list`, lihat [Pemulihan](#pemulihan-sudah-terlanjur-paste-versi-lama) di bawah.
 
@@ -44,15 +45,26 @@ Device GUI-only (Server-PT, WLC-PT, LAP-PT, PC, Laptop) tidak punya CLI konfigur
 - Password lab `class` hanya untuk latihan. Jangan dipakai di jaringan sungguhan.
 - **Asumsi ACL:** `ACL_FACULTY_IN`, `ACL_ADMIN_IN`, dan `ACL_CORP_IN` memuat `deny ip` antar-segmen client setelah baris `permit icmp`. Efeknya antar-VLAN client hanya ICMP yang lolos, sementara internet tetap lewat `permit ip any any` terakhir. Ini mengikuti policy matrix "ICMP only" antar-VLAN client. Kalau matrix proyekmu mengizinkan semua trafik antar-VLAN client, hapus baris `deny ip any 10.30.x.0 ...` itu dari ketiga ACL di **kedua core**. Isi ACL harus tetap identik di CORE-SW1 dan CORE-SW2.
 - ACL dan `access-class` VTY ikut terpasang di paste ini. Kalau konektivitas bermasalah dan kamu perlu mengisolasi penyebabnya, lihat bagian 12 untuk melepas policy sementara.
-- **IPv6 ACL tidak ada di paste.** `ipv6 access-list` terbukti ditolak oleh 3560-24PS di PT-mu. Catat sebagai limitasi V13 / FR-22 dan jangan klaim IPv6 filtering aktif.
-- **IPv6 ada di Blok 2** tiap core. Paste setelah Blok 1 selesai dan konektivitas IPv4 lulus.
+- **SDM template (Blok 0).** 3560-24PS di PT memakai template `desktop default` secara bawaan, dan template itu menolak konfigurasi IPv6. Ganti ke `dual-ipv4-and-ipv6 default` lalu `reload`. Tanpa ini Blok 2 pasti gagal.
+- **IPv6 ACL tidak ada di Blok 1.** `ipv6 access-list` ditolak saat template masih `desktop default`. Itu **belum diuji ulang** setelah SDM diganti. Uji lewat Blok 3 (opsional). Sebelum lulus, jangan klaim IPv6 filtering aktif (limitasi V13 / FR-22).
+- **IPv6 ada di Blok 2** tiap core. Paste setelah Blok 0 (+ reload) dan Blok 1 selesai, dan konektivitas IPv4 lulus.
 - Perintah lain yang ditolak PT biasanya berarti fiturnya tidak didukung di versimu. Lihat bagian 11 untuk fallback, dan catat sebagai limitasi.
+
+### Status pengujian IPv6 (per revisi 3)
+
+| Item | Status |
+|---|---|
+| SDM `dual-ipv4-and-ipv6` di CORE-SW1 | **Berhasil.** `ipv6 unicast-routing` diterima |
+| SDM `dual-ipv4-and-ipv6` di CORE-SW2 | **Belum.** Jalankan Blok 0 di bagian 2 |
+| Alamat IPv6 SVI VLAN 10 dan 20 (Blok 2) | **Belum diuji ulang** |
+| DHCPv6 VLAN 20 (pool `V20_DHCPV6` di CORE-SW2) | **Belum diuji ulang** |
+| `ipv6 access-list` / `ipv6 traffic-filter` (Blok 3) | Ditolak saat `desktop default`. **Belum diuji ulang** dengan template dual |
 
 ---
 
 ## Pemulihan (sudah terlanjur paste versi lama)
 
-**Penyebab error `ipv6 access-list`:** 3560-24PS di PT-mu tidak mengenal perintah itu. Karena baris pembukanya ditolak, `exit` sesudahnya mengeluarkanmu dari config mode, sehingga `ip access-list standard ...` dan semua baris sesudahnya dijalankan di mode exec dan **tidak ada yang terpasang**. Bagian sebelum IPv6 ACL (base, VLAN, STP, lima ACL IPv4) kemungkinan besar sudah masuk.
+**Penyebab error `ipv6 access-list`:** CORE-SW1 masih memakai template SDM `desktop default`, yang menolak konfigurasi IPv6 (lihat Blok 0 di bagian 1). Karena baris pembukanya ditolak, `exit` sesudahnya mengeluarkanmu dari config mode, sehingga `ip access-list standard ...` dan semua baris sesudahnya dijalankan di mode exec dan **tidak ada yang terpasang**. Bagian sebelum IPv6 ACL (base, VLAN, STP, lima ACL IPv4) kemungkinan besar sudah masuk.
 
 **Opsi A — reset bersih (paling aman, disarankan):**
 
@@ -67,7 +79,7 @@ Tekan Enter untuk konfirmasi, lalu:
 reload
 ```
 
-Kalau ditanya *Save?* jawab `no`, lalu Enter untuk konfirmasi reload. Setelah booting, paste **Blok 1** device itu dari bagian 1 atau 2.
+Kalau ditanya *Save?* jawab `no`, lalu Enter untuk konfirmasi reload. Setelah booting, jalankan `show sdm prefer`. Kalau yang tampil bukan `dual-ipv4-and-ipv6`, jalankan **Blok 0** dulu (lalu `reload` lagi). Sesudah itu paste **Blok 1** device itu dari bagian 1 atau 2.
 
 **Opsi B — lanjutkan dari titik gagal (khusus CORE-SW1):**
 
@@ -287,7 +299,7 @@ end
 write memory
 ```
 
-3. Lanjut ke Blok 2 (IPv6) di bagian 1.
+3. Pastikan SDM sudah `dual-ipv4-and-ipv6` (`show sdm prefer`, Blok 0). Setelah itu lanjut ke Blok 2 (IPv6) di bagian 1.
 
 Kalau CORE-SW2 juga sudah dipaste dengan versi lama, pakai Opsi A.
 
@@ -296,6 +308,53 @@ Kalau CORE-SW2 juga sudah dipaste dengan versi lama, pakai Opsi A.
 ## 1. CORE-SW1
 
 3560-24PS · HSRP active VLAN 10,30,50,70,90 · STP root primary 10,30,50,70,90 · F0/24 ke EDGE-R1 G0/0
+
+**Blok 0 — SDM template (wajib untuk IPv6, sekali saja, butuh reload)**
+
+> **Status CORE-SW1: sudah selesai.** SDM `dual-ipv4-and-ipv6` aktif dan `ipv6 unicast-routing` diterima. Lewati Blok 0 ini kalau `show sdm prefer` sudah benar, dan lanjut ke Blok 2.
+>
+> **Penyebab:** template SDM `desktop default` tidak mengalokasikan sumber daya untuk IPv6, sehingga perintah `ipv6 ...` ditolak.
+
+1. Cek template aktif (prompt `#`). Kalau tidak tertulis `dual-ipv4-and-ipv6`, lanjut ke langkah 2. Lihat juga pilihan yang tersedia:
+
+   ```text
+   show sdm prefer
+   sdm prefer ?
+   ```
+
+2. Ubah template dan simpan:
+
+   ```text
+   enable
+   configure terminal
+   sdm prefer dual-ipv4-and-ipv6 default
+   end
+   write memory
+   ```
+
+   Kalau `default` ditolak, pilih varian lain berawalan `dual-ipv4-and-ipv6` dari output `sdm prefer ?`.
+
+3. Reload. Ketik `reload`, lalu Enter untuk konfirmasi. Konfigurasi aman karena sudah `write memory` di langkah 2.
+
+   ```text
+   reload
+   ```
+
+4. Setelah booting, verifikasi. Yang diharapkan: template `dual-ipv4-and-ipv6 default`.
+
+   ```text
+   show sdm prefer
+   ```
+
+5. Tes cepat bahwa IPv6 routing sekarang diterima (tidak boleh ada `% Invalid input`):
+
+   ```text
+   configure terminal
+   ipv6 unicast-routing
+   end
+   ```
+
+Di device baru, lakukan Blok 0 **sebelum** Blok 1 supaya reload tidak mengganggu apa pun. Kalau Blok 1 sudah terpasang dan tersimpan, reload tetap aman.
 
 **Blok 1 — Konfigurasi utama (wajib)**
 
@@ -671,7 +730,9 @@ end
 write memory
 ```
 
-**Blok 2 — IPv6 (paste terpisah setelah Blok 1)**
+**Blok 2 — IPv6 (paste terpisah setelah Blok 0 + reload dan Blok 1)**
+
+Prasyarat: `show sdm prefer` menampilkan `dual-ipv4-and-ipv6`.
 
 CORE-SW1 mengirim RA untuk VLAN 10 (SLAAC). RA untuk VLAN 20 di-suppress.
 
@@ -693,13 +754,88 @@ end
 write memory
 ```
 
-> Kalau `ipv6 unicast-routing` atau `ipv6 nd ra suppress` ditolak, lihat bagian 11.
+> Kalau `ipv6 unicast-routing` ditolak, cek `show sdm prefer` (Blok 0). Kalau `ipv6 nd ra suppress` ditolak, lihat bagian 11.
+>
+> **Status:** `ipv6 unicast-routing` sudah diterima. Alamat IPv6 SVI VLAN 10/20 **belum diuji ulang**. Setelah paste, cek `show ipv6 interface brief`.
+
+**Blok 3 — IPv6 ACL (opsional, uji ulang setelah SDM)**
+
+Sebelumnya `ipv6 access-list` ditolak karena template `desktop default`. Coba lagi **hanya setelah** Blok 0 dan Blok 2 berhasil. Paste di **kedua core** dengan isi identik.
+
+```text
+enable
+configure terminal
+
+ipv6 access-list V6_CLIENT_IN
+ permit icmp any any
+ permit udp any eq 546 any eq 547
+ deny ipv6 any any
+exit
+interface Vlan10
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan20
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+
+end
+write memory
+```
+
+> Kalau baris `ipv6 access-list` ditolak, **berhenti paste** dan ketik `end` (lihat aturan darurat di atas). Lalu catat limitasi V13 / FR-22. Kalau hanya `ipv6 traffic-filter` yang ditolak, hapus baris itu dan catat hal yang sama. Jangan klaim IPv6 filtering aktif sebelum `show ipv6 access-list` menampilkan ACL-nya dan `show ipv6 interface vlan 10` menunjukkan filter terpasang.
 
 ---
 
 ## 2. CORE-SW2
 
 3560-24PS · HSRP active VLAN 20,40,60,80,99 · STP root primary 20,40,60,80,99 · F0/24 ke EDGE-R1 G0/1 · DHCP lokal `MGMT_AP`
+
+**Blok 0 — SDM template (wajib untuk IPv6, sekali saja, butuh reload)**
+
+> **Status CORE-SW2: belum dikerjakan.** Jalankan seluruh langkah di bawah dengan prosedur yang sama seperti CORE-SW1.
+>
+> **Penyebab:** template SDM `desktop default` tidak mengalokasikan sumber daya untuk IPv6, sehingga perintah `ipv6 ...` ditolak.
+
+1. Cek template aktif (prompt `#`). Kalau tidak tertulis `dual-ipv4-and-ipv6`, lanjut ke langkah 2. Lihat juga pilihan yang tersedia:
+
+   ```text
+   show sdm prefer
+   sdm prefer ?
+   ```
+
+2. Ubah template dan simpan:
+
+   ```text
+   enable
+   configure terminal
+   sdm prefer dual-ipv4-and-ipv6 default
+   end
+   write memory
+   ```
+
+   Kalau `default` ditolak, pilih varian lain berawalan `dual-ipv4-and-ipv6` dari output `sdm prefer ?`.
+
+3. Reload. Ketik `reload`, lalu Enter untuk konfirmasi. Konfigurasi aman karena sudah `write memory` di langkah 2.
+
+   ```text
+   reload
+   ```
+
+4. Setelah booting, verifikasi. Yang diharapkan: template `dual-ipv4-and-ipv6 default`.
+
+   ```text
+   show sdm prefer
+   ```
+
+5. Tes cepat bahwa IPv6 routing sekarang diterima (tidak boleh ada `% Invalid input`):
+
+   ```text
+   configure terminal
+   ipv6 unicast-routing
+   end
+   ```
+
+Di device baru, lakukan Blok 0 **sebelum** Blok 1 supaya reload tidak mengganggu apa pun. Kalau Blok 1 sudah terpasang dan tersimpan, reload tetap aman.
 
 **Blok 1 — Konfigurasi utama (wajib)**
 
@@ -1085,7 +1221,9 @@ end
 write memory
 ```
 
-**Blok 2 — IPv6 (paste terpisah setelah Blok 1)**
+**Blok 2 — IPv6 (paste terpisah setelah Blok 0 + reload dan Blok 1)**
+
+Prasyarat: `show sdm prefer` menampilkan `dual-ipv4-and-ipv6`.
 
 CORE-SW2 mengirim RA untuk VLAN 20 (DHCPv6 stateful, pool lokal tanpa relay). RA untuk VLAN 10 di-suppress.
 
@@ -1119,6 +1257,34 @@ write memory
 ```
 
 > Kalau `ipv6 dhcp pool` ditolak, VLAN 20 tidak bisa DHCPv6. Pakai fallback stateless/SLAAC atau catat limitasi V5.
+
+> **Status:** DHCPv6 VLAN 20 dan alamat IPv6 SVI **belum diuji ulang**. Setelah Blok 0 (+ reload) dan Blok 2, cek `show ipv6 interface brief`, `show ipv6 dhcp pool`, lalu uji dari PC-F2 (IPv6 Configuration → Automatic).
+
+**Blok 3 — IPv6 ACL (opsional, uji ulang setelah SDM)**
+
+Sebelumnya `ipv6 access-list` ditolak karena template `desktop default`. Coba lagi **hanya setelah** Blok 0 dan Blok 2 berhasil. Isi harus identik dengan CORE-SW1.
+
+```text
+enable
+configure terminal
+
+ipv6 access-list V6_CLIENT_IN
+ permit icmp any any
+ permit udp any eq 546 any eq 547
+ deny ipv6 any any
+exit
+interface Vlan10
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan20
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+
+end
+write memory
+```
+
+> Kalau baris `ipv6 access-list` ditolak, **berhenti paste** dan ketik `end` (lihat aturan darurat di atas). Lalu catat limitasi V13 / FR-22. Kalau hanya `ipv6 traffic-filter` yang ditolak, hapus baris itu dan catat hal yang sama. Jangan klaim IPv6 filtering aktif sebelum `show ipv6 access-list` menampilkan ACL-nya dan `show ipv6 interface vlan 10` menunjukkan filter terpasang.
 
 ---
 
@@ -1990,7 +2156,11 @@ show ip access-lists
 show ip dhcp pool
 ```
 
-Setelah Blok 2: `show ipv6 interface brief`.
+Setelah Blok 0: `show sdm prefer` (harus `dual-ipv4-and-ipv6`).
+
+Setelah Blok 2: `show ipv6 interface brief`. Di CORE-SW2 tambah `show ipv6 dhcp pool`. Setelah Blok 3 (kalau dipakai): `show ipv6 access-list`.
+
+Uji klien IPv6 (hanya setelah Blok 2): di PC-F1 (VLAN 10, SLAAC) dan PC-F2 (VLAN 20, DHCPv6) buka **Desktop → IP Configuration → IPv6 Configuration → Automatic**, lalu `ipconfig`. Alamat harus berawalan `2001:DB8:3000:10::` (PC-F1) atau `2001:DB8:3000:20::` (PC-F2). Opsi DHCPv6 di PC-PT tergantung versi PT. Kalau tidak ada atau tidak jalan, catat limitasi V5.
 
 Yang diharapkan: Po1 berstatus `SU` dengan Gi0/1 dan Gi0/2 berstatus `P`. HSRP Active/Standby sesuai tabel VLAN. Default route AD 1 via EDGE dan AD 10 via peer core.
 
@@ -2041,10 +2211,11 @@ Kalau tes dari PC-F1 masih berhasil, `access-class` VTY belum aktif di device it
 
 | Perintah | Kemungkinan masalah | Tindakan |
 |---|---|---|
+| `ipv6 ...` apa pun ditolak di CORE (termasuk `ipv6 unicast-routing`) | Template SDM masih `desktop default` | Jalankan Blok 0, `reload`, cek `show sdm prefer`, lalu ulangi Blok 2. Catat limitasi hanya kalau tetap ditolak |
 | `ipv6 nd ra suppress` | Sintaks beda antar image | Coba `ipv6 nd suppress-ra`. Kalau dua-duanya gagal, catat limitasi |
-| `ipv6 access-list` dan `ipv6 traffic-filter` | **Terkonfirmasi ditolak** di 3560-24PS PT | Sudah dihapus dari file ini. Catat limitasi V13 / FR-22 dan jangan klaim IPv6 filtering |
-| `ipv6 dhcp pool` | Tidak didukung sebagian image | Lewati sisa Blok 2 CORE-SW2, pakai stateless/SLAAC dan catat V5 |
-| `ipv6 unicast-routing` | Tidak didukung | Lewati semua baris `ipv6` dan catat limitasi |
+| `ipv6 access-list` dan `ipv6 traffic-filter` | Ditolak saat SDM `desktop default`. **Belum diuji ulang** dengan template dual | Dikeluarkan dari Blok 1. Coba Blok 3 (opsional). Kalau tetap ditolak, catat limitasi V13 / FR-22 dan jangan klaim IPv6 filtering |
+| `ipv6 dhcp pool` | Template SDM belum dual, atau tidak didukung image | Pastikan Blok 0 sudah aktif dulu. Kalau tetap ditolak, lewati sisa Blok 2 CORE-SW2, pakai stateless/SLAAC dan catat V5 |
+| `ipv6 unicast-routing` masih ditolak setelah Blok 0 + reload | Image PT tidak mendukung | Lewati semua baris `ipv6` dan catat limitasi |
 | `channel-group 1 mode active` | LACP tidak didukung | Coba `mode on` di kedua sisi dan catat bahwa itu bukan LACP |
 | `ip dhcp snooping ...` | Tidak didukung sebagian 2960 PT | Hapus baris snooping dan catat limitasi |
 | `spanning-tree guard root` | Ditolak beberapa model | Hapus dan catat |
@@ -2145,4 +2316,4 @@ Untuk memasangnya lagi, ganti `no access-class ACL_VTY_MGMT in` dengan `access-c
 
 ---
 
-*Akhir dokumen — 3TIMA Campus Network Full CLI per Device, baseline v1.2.*
+*Akhir dokumen — 3TIMA Campus Network Full CLI per Device, baseline v1.2, revisi 3.*
