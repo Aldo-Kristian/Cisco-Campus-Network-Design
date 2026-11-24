@@ -19,7 +19,7 @@
 | 1.0 | 18 November 2026 | Approved project baseline. |
 | 1.1 | 19 November 2026 | Incorporated Design Improvement Pack v1.1 (CHG-01 to CHG-16): DNS and HTTPS portal; external web server and NAT/PAT; transit VLAN 100; EDGE-R1 per-group return routes; LAP-PT and WLC trunk; DHCP exclusion methods; inter-VLAN policy matrix; PC-MGMT and SSH VTY restriction; Layer 2 hardening; IPv6 ACL parity; SPOF register; expansion slots; optional FLT-06. Added FR-17 to FR-23. |
 | 1.2 | 23 November 2026 | IPv6 client addressing by SLAAC on VLAN 10 and VLAN 20 (DHCPv6 recorded as limitation V5); SDM template `dual-ipv4-and-ipv6` on the Core switches; IPv6 first-hop dependency recorded. Updates FR-08 and related sections. |
-| 1.3 | 24 November 2026 | Wireless platform changed from WLC-PT and LAP-PT to Cisco WLC 3504 and Cisco 3702i Aironet Lightweight APs (limitation V14): WLC trunk native VLAN 99 (V15), AP discovery by DHCP option 150 (V16). SLAAC extended as a planned (not yet applied) scope item to VLAN 30, 40, 50 and 60, with IPv6 ACL parity (FR-22) extended to match now that V13 is validated. IPv6 SPOF note and wireless SPOF note updated. Updates FR-07, FR-08, FR-12, FR-13, FR-22 and sections 4.1, 5.2, 7.3, 9, 10, 12, 16, 17. |
+| 1.3 | 24 November 2026 | Wireless platform changed from WLC-PT and LAP-PT to Cisco WLC 3504 and Cisco 3702i Aironet Lightweight APs (limitation V18): WLC trunk native VLAN 99 (V19), AP discovery by DHCP option 150 (V20). SLAAC extended as a planned (not yet applied) scope item to VLAN 30, 40, 50 and 60, with IPv6 ACL parity (FR-22) extended to match now that V13 is validated. IPv6 SPOF note and wireless SPOF note updated. Updates FR-07, FR-08, FR-12, FR-13, FR-22 and sections 4.1, 5.2, 7.3, 9, 10, 12, 16, 17. Wireless limitations are numbered V18–V20 so they do not clash with validation items V14–V17 in `logical-topology.md`. |
 
 ---
 
@@ -257,7 +257,7 @@ VLAN 100 is carried only on the Core-to-Core Port-Channel (Po1). It is not allow
 - Infrastructure devices and servers use documented static addresses or reservations.
 - DHCP pools exclude gateway and infrastructure addresses.
 - DHCP clients receive the correct subnet mask, gateway, and DNS configuration where a DNS service is provided.
-- The complete address assignment is documented in `vlan-ip-plan.md` (v1.3).
+- The complete address assignment is documented in `vlan-ip-plan.md` (v1.4).
 - Routed links:
   - CORE-SW1 F0/24 ↔ EDGE-R1 G0/0: `10.30.100.0/30` (`.1` / `.2`).
   - CORE-SW2 F0/24 ↔ EDGE-R1 G0/1: `10.30.100.4/30` (`.5` / `.6`).
@@ -316,7 +316,7 @@ The `2001:db8::/32` prefix is reserved for documentation and simulation, not pub
 | Corporate SSID Clients | 90 |
 | Guest SSID Clients | 80 |
 
-The WLC is a Cisco WLC 3504 (`WLC-3TIMA`, `10.30.99.20`, administered through its web GUI from PC-MGMT; access from other VLANs is blocked by policy). APs are Cisco 3702i Aironet Lightweight APs managed by the WLC. The WLC port on ACC-SHARED F0/2 is a trunk carrying VLANs 80, 90, and 99 with native VLAN 99, because the WLC 3504 sends management traffic untagged in Packet Tracer (limitation V15). AP management addresses come from the IOS DHCP pool `MGMT_AP` on CORE-SW2 (`10.30.99.100–119`), and the pool carries DHCP option 150 (`10.30.99.20`) so APs discover the WLC; option 43 is not used (limitation V16). Static addresses `.21`/`.22` remain the fallback if an AP needs static.
+The WLC is a Cisco WLC 3504 (`WLC-3TIMA`, `10.30.99.20`, administered through its web GUI from PC-MGMT; access from other VLANs is blocked by policy). APs are Cisco 3702i Aironet Lightweight APs managed by the WLC. The WLC port on ACC-SHARED F0/2 is a trunk carrying VLANs 80, 90, and 99 with native VLAN 99, because the WLC 3504 sends management traffic untagged in Packet Tracer (limitation V19). AP management addresses come from the IOS DHCP pool `MGMT_AP` on CORE-SW2 (`10.30.99.100–119`), and the pool carries DHCP option 150 (`10.30.99.20`) so APs discover the WLC; option 43 is not used (limitation V20). Static addresses `.21`/`.22` remain the fallback if an AP needs static.
 
 Wireless service depends entirely on the WLC 3504: if the WLC fails, all wireless access is lost. This is recorded in the SPOF register (FR-23).
 
@@ -331,7 +331,7 @@ The implementation must, subject to Packet Tracer support:
 - Use Cisco 3702i access points and a WLC 3504 on a trunk port.
 - Create dynamic interfaces `corp-int` (VLAN 90) and `guest-int` (VLAN 80) and map each SSID to its interface.
 - Verify AP join and WLC trunk tagging.
-- Document why WLC-PT and LAP-PT were replaced (limitation V14) and the standalone AP fallback.
+- Document why WLC-PT and LAP-PT were replaced (limitation V18) and the standalone AP fallback.
 - Document unsupported WLC/AP features and their production-design alternatives.
 
 ## 10. Security Requirements
@@ -340,7 +340,7 @@ The implementation must, subject to Packet Tracer support:
 - Port security on endpoint-facing access ports.
 - Unused ports administratively shut down.
 - Unused ports assigned to VLAN 998.
-- Native VLAN 999 on trunks, except ACC-SHARED F0/2 (WLC 3504), which uses native VLAN 99 as a documented exception (limitation V15).
+- Native VLAN 999 on trunks, except ACC-SHARED F0/2 (WLC 3504), which uses native VLAN 99 as a documented exception (limitation V19).
 - Explicit trunk allowed-VLAN lists.
 - Disable unnecessary dynamic trunk negotiation where supported.
 - PortFast, BPDU Guard, and Root Guard where supported.
@@ -498,7 +498,7 @@ The project is ready for final review when:
 - [ ] Inter-VLAN policy matrix is enforced identically on both cores and verified.
 - [ ] Management access is restricted to `PC-MGMT` over SSH.
 - [ ] IPv6 ACL parity is implemented or recorded as a limitation (VLAN 10 and 20; VLAN 30–60 once applied).
-- [ ] WLC 3504 and 3702i AP join, SSID-to-VLAN mapping and limitations V14, V15 and V16 are documented.
+- [ ] WLC 3504 and 3702i AP join, SSID-to-VLAN mapping and limitations V18, V19 and V20 are documented.
 - [ ] SPOF register and expansion slots are documented.
 - [ ] Optional FLT-06 is completed or explicitly deferred.
 
@@ -528,4 +528,4 @@ The final topology, interface mapping, and feature support remain subject to Pac
 
 ---
 
-**Document Status:** Version 1.2 — Approved Project Baseline incorporating Design Improvement Pack v1.1, pending implementation validation.
+**Document Status:** Version 1.3 — Approved Project Baseline incorporating Design Improvement Pack v1.1, pending implementation validation.

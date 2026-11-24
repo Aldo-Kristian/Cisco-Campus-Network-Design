@@ -9,7 +9,7 @@
 | Date | 24 November 2026 |
 | Status | Approved Design Baseline v1.4 — incorporates Design Improvement Pack v1.1; SLAAC on VLAN 10 and 20, expanded to VLAN 30–60 (planned; V5); WLC 3504 + AP 3702i; pending Packet Tracer validation |
 | Supersedes | Version 1.3 (23 November 2026) |
-| Requirements Reference | `project-requirements.md` v1.1 |
+| Requirements Reference | `project-requirements.md` v1.3 |
 | Change Record | `design-v1.1-improvements.md` (CHG-01 to CHG-16) |
 
 ---
@@ -20,7 +20,7 @@
 |---|---|---|
 | 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (VLAN 100, WEB-SRV, INET-SRV, PC-MGMT, LAP-PT, WLC trunk, DNS, PAT, per-group EDGE return routes, policy matrix, Layer 2 hardening, IPv6 ACL parity, SPOF register). |
 | 1.3 | 23 November 2026 | SDM template `dual-ipv4-and-ipv6` on CORE-SW1/2; VLAN 20 uses SLAAC (limitation V5); IPv6 first-hop dependency in the SPOF register. |
-| 1.4 | 24 November 2026 | Aligned with `ipv6-plan.md` v1.4: SLAAC expanded to VLAN 30, 40, 50, 60 (planned); RA sender per VLAN follows the HSRP Active core (CORE-SW1: 10, 30, 50; CORE-SW2: 20, 40, 60); IPv6 ACL parity extended to VLAN 30–60 (planned); V13 recorded as passed for VLAN 10/20. Aligned with `campus-network-device-playbook.md` and `campus-cli-per-device.md` revision 7: WLC 3504 + AP 3702i replace WLC-PT + LAP-PT; WLC trunk ACC-SHARED F0/2 native VLAN 99; `MGMT_AP` uses DHCP option 150; WLC dynamic interfaces `corp-int` / `guest-int`; PortFast and port-security scope on ACC-SHARED corrected. |
+| 1.4 | 24 November 2026 | Aligned with `ipv6-plan.md` v1.4: SLAAC expanded to VLAN 30, 40, 50, 60 (planned); RA sender per VLAN follows the HSRP Active core (CORE-SW1: 10, 30, 50; CORE-SW2: 20, 40, 60); IPv6 ACL parity extended to VLAN 30–60 (planned); V13 recorded as passed for VLAN 10/20. Aligned with `campus-network-device-playbook.md` and `campus-cli-per-device.md` revision 7: WLC 3504 + AP 3702i replace WLC-PT + LAP-PT; WLC trunk ACC-SHARED F0/2 native VLAN 99; `MGMT_AP` uses DHCP option 150; WLC dynamic interfaces `corp-int` / `guest-int`; PortFast and port-security scope on ACC-SHARED corrected; limitations V18, V19, V20 and `project-requirements.md` v1.3 aligned. |
 
 ## 1. Purpose
 
@@ -437,11 +437,11 @@ VLAN 100 has no IPv6 configuration.
 | 3TIMA-Corporate | 90 | `corp-int` `10.30.90.20/24` | Corporate wireless users |
 | 3TIMA-Guest | 80 | `guest-int` `10.30.80.20/24` | Guest wireless users |
 
-APs are **Cisco 3702i Aironet lightweight APs** managed by a **Cisco WLC 3504** (`WLC-3TIMA`, management `10.30.99.20`, gateway `10.30.99.1`). They replaced WLC-PT and LAP-PT in playbook/CLI revision 7 because WLC-PT has no proper web GUI and handles VLAN trunking poorly. AP management belongs to VLAN 99. **WLC port F0/2 on ACC-SHARED is a trunk** (**native 99**, allowed 80,90,99): the WLC 3504 sends management untagged, so VLAN 99 rides the native VLAN, while the dynamic interfaces for the SSIDs (VLAN 80 and 90) are tagged. An access-mode port would drop VLAN 80/90 traffic. This is the only trunk that does not use native VLAN 999; on physical hardware WLC management may be tagged (recorded as a limitation).
+APs are **Cisco 3702i Aironet lightweight APs** managed by a **Cisco WLC 3504** (`WLC-3TIMA`, management `10.30.99.20`, gateway `10.30.99.1`). They replaced WLC-PT and LAP-PT in playbook/CLI revision 7 (limitation V18) because WLC-PT has no proper web GUI and handles VLAN trunking poorly. AP management belongs to VLAN 99. **WLC port F0/2 on ACC-SHARED is a trunk** (**native 99**, allowed 80,90,99): the WLC 3504 sends management untagged, so VLAN 99 rides the native VLAN, while the dynamic interfaces for the SSIDs (VLAN 80 and 90) are tagged. An access-mode port would drop VLAN 80/90 traffic. This is the only trunk that does not use native VLAN 999; on physical hardware WLC management may be tagged (limitation V19).
 
 AP addressing: DHCP from IOS pool `MGMT_AP` on CORE-SW2 (`10.30.99.100–119`); if static addressing is required, use `.21` and `.22`.
 
-WLC discovery: DHCP **option 150** (`option 150 ip 10.30.99.20` in `MGMT_AP`); the 3702i does not join with option 43. If option 150 is not supported, set the controller address `10.30.99.20` manually on each AP. Join is verified in the WLC GUI under Wireless → Access Points.
+WLC discovery: DHCP **option 150** (`option 150 ip 10.30.99.20` in `MGMT_AP`); the 3702i does not join with option 43 (limitation V20). If option 150 is not supported, set the controller address `10.30.99.20` manually on each AP. Join is verified in the WLC GUI under Wireless → Access Points.
 
 WPA2-PSK is the baseline target for both SSIDs. WPA2-Enterprise with WLC/RADIUS is the production recommendation (OPS-SRV slot reserved). Channel planning should consider non-overlapping 2.4 GHz channels 1, 6, and 11 where applicable.
 
@@ -463,7 +463,7 @@ Guest traffic must be restricted from unauthorized internal campus resources (po
 | DTP off | All access and trunk ports | `switchport nonegotiate` |
 | Allowed VLAN lists | Trunks | Explicit, same at both ends (Po1 adds 100) |
 | Unused ports | All switches | VLAN 998, shutdown |
-| Native VLAN | Trunks | 999 (exception: WLC trunk ACC-SHARED F0/2 uses 99) |
+| Native VLAN | Trunks | 999 (exception: WLC trunk ACC-SHARED F0/2 uses 99; limitation V19) |
 | DHCP snooping | ACC switches | `ip dhcp snooping`, `ip dhcp snooping vlan 10,20,30,40,50,60,70,80,90,99`, `no ip dhcp snooping information option`, **trust on uplinks (G0/1, G0/2), and on ACC-SHARED F0/1 (DHCP-DNS-SRV) and F0/2 (WLC trunk)**, `ip dhcp snooping limit rate 15` on endpoints |
 | DAI / IPSG | — | Record as limitation if PT lacks it; do not claim |
 
@@ -558,6 +558,8 @@ RSA keys use `crypto key generate rsa general-keys modulus 1024` in Packet Trace
 **SPOF register** (full version in `design-v1.1-improvements.md` section 13): EDGE-R1, ISP-R1/INET-SRV, DHCP-DNS-SRV, WEB-SRV, ACC-SHARED, WLC, ACC-F1…F4, IPv6 first hop (per-VLAN RA sender, no failover), both Core-to-Edge links, VLAN 99 DHCP pool. Mitigations and production recommendations are recorded per item.
 
 **Scope of external return-path redundancy:** recovers from the loss of one Core-to-Edge link or one Core switch. Does not recover from EDGE-R1 or ISP-R1 failure (single device). Do not claim otherwise.
+
+Wireless service depends entirely on the single WLC 3504: if it fails, all wireless access is lost (SPOF register, FR-23).
 
 Redundancy must be demonstrated. A second cable or route is not sufficient evidence unless traffic actually recovers through it.
 
@@ -654,14 +656,14 @@ Each report uses the eight-element project format:
 
 Feature support depends on selected models and simulator behavior. Unsupported features must be recorded as limitations. A production-design description is not evidence of Packet Tracer implementation.
 
-Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are not stateful; DAI may be absent; WLC 3504 and AP 3702i features differ from real controllers (the WLC sends management untagged, so the F0/2 trunk uses native VLAN 99; AP discovery needs DHCP option 150); Server-PT has no DHCP exclusion list; `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` and `ipv6 dhcp relay destination` are not accepted on the cores (V5), so every IPv6 VLAN uses SLAAC; IPv6 requires SDM template `dual-ipv4-and-ipv6` (template `desktop default` rejects all IPv6 configuration).
+Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are not stateful; DAI may be absent; WLC 3504 and AP 3702i features differ from real controllers (V18); the WLC sends management untagged, so the F0/2 trunk uses native VLAN 99 (V19); AP discovery needs DHCP option 150, not option 43 (V20); Server-PT has no DHCP exclusion list; `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` and `ipv6 dhcp relay destination` are not accepted on the cores (V5), so every IPv6 VLAN uses SLAAC; IPv6 requires SDM template `dual-ipv4-and-ipv6` (template `desktop default` rejects all IPv6 configuration).
 
 ## 16. Related Documents
 
-- `project-requirements.md` v1.1
+- `project-requirements.md` v1.3
 - `design-v1.1-improvements.md`
-- `logical-topology.md` v1.2
-- `physical-topology.md` v1.2
+- `logical-topology.md` v1.4
+- `physical-topology.md` v1.4
 - `ipv4-plan.md` v1.4
 - `ipv6-plan.md` v1.4
 - `vlan-ip-plan.md` v1.4

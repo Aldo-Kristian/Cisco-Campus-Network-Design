@@ -8,7 +8,7 @@
 **IPv4 Supernet:** `10.30.0.0/16`  
 **IPv6 Prefix:** `2001:db8:3000::/48`  
 **Status:** Approved Addressing Baseline v1.4 — incorporates Design Improvement Pack v1.1; IPv6 SLAAC on VLAN 10 and 20, expanded to VLAN 30–60 (planned); aligned with device playbook/CLI revision 7 (WLC 3504 + AP 3702i); pending implementation validation  
-**Reference:** `project-requirements.md` v1.1, `network-architecture.md` v1.4, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md`
+**Reference:** `project-requirements.md` v1.3, `network-architecture.md` v1.4, `logical-topology.md` v1.4, `physical-topology.md` v1.4, `design-v1.1-improvements.md`
 
 ---
 
@@ -63,7 +63,7 @@ All network devices and endpoints must follow this addressing plan.
 
 - VLAN 1 must not be used for normal user access.
 - VLAN 998 is reserved for unused switch ports.
-- VLAN 999 is reserved as the native VLAN on trunks. **Exception:** the WLC trunk (ACC-SHARED F0/2) uses native VLAN 99 because the WLC 3504 sends management untagged.
+- VLAN 999 is reserved as the native VLAN on trunks. **Exception:** the WLC trunk (ACC-SHARED F0/2) uses native VLAN 99 because the WLC 3504 sends management untagged (limitation V19).
 - VLAN 998 and VLAN 999 must not be used for ordinary client communication.
 - VLAN 99 is reserved for infrastructure management.
 - **VLAN 100 is carried only on Po1 and is not allowed on any access trunk.** No hosts, no HSRP, no DHCP, no STP root role.
@@ -161,7 +161,7 @@ ip dhcp pool MGMT_AP
  lease 0 8
 ```
 
-Pool range `.100–.119`. Option 150 replaced option 43 because the Cisco 3702i does not join the WLC 3504 with option 43. **No `ip helper-address` on the VLAN 99 SVI** (pool is local). VLAN 70 and VLAN 99 use static addressing for servers and infrastructure.
+Pool range `.100–.119`. Option 150 replaced option 43 because the Cisco 3702i does not join the WLC 3504 with option 43 (limitation V20). **No `ip helper-address` on the VLAN 99 SVI** (pool is local). VLAN 70 and VLAN 99 use static addressing for servers and infrastructure.
 
 Relay to the centralized server on client SVIs (both cores):
 
@@ -330,7 +330,7 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 
 - VLAN 998 and VLAN 999 are configured where required for unused ports and trunk native VLAN settings.
 - **VLAN 100 is carried only on Po1 and is never allowed on any access trunk.**
-- ACC-SHARED F0/2 is a trunk to the WLC 3504 (**native 99**, allowed 80, 90, 99). This is the only trunk that does not use native VLAN 999; the WLC sends management untagged. On physical hardware, WLC management may be tagged.
+- ACC-SHARED F0/2 is a trunk to the WLC 3504 (**native 99**, allowed 80, 90, 99). This is the only trunk that does not use native VLAN 999; the WLC sends management untagged. On physical hardware, WLC management may be tagged (limitation V19).
 - AP-1 and AP-2 (Cisco 3702i) connect to ACC-SHARED F0/5 and F0/6 (access VLAN 99). ACC-F1 to ACC-F4 carry no AP-related VLANs.
 - The VLANs allowed on each trunk must be restricted to those required by the connected devices.
 
@@ -383,7 +383,7 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 - DHCPv6 is not used (limitation V5); IPv6 requires SDM template `dual-ipv4-and-ipv6` on both cores.
 - DNS is active on `10.30.70.10`; the dedicated DNS address `.11` stays reserved.
 - IPv6 on VLAN 30–60 is planned and must not be reported as operational until a client obtains a SLAAC address and `V6_CLIENT_IN` is evidenced on each SVI.
-- Wireless uses a Cisco WLC 3504 and Cisco 3702i APs (WLC-PT and LAP-PT were replaced in playbook/CLI revision 7). If the WLC cannot manage the APs, fall back to standalone AccessPoint-PT with WPA2-PSK and record limitation V4/V7.
+- Wireless uses a Cisco WLC 3504 and Cisco 3702i APs (WLC-PT and LAP-PT were replaced in playbook/CLI revision 7; limitation V18). If the WLC cannot manage the APs, fall back to standalone AccessPoint-PT with WPA2-PSK and record limitation V4/V7.
 - Server-PT has no exclusion list — Start-IP `.21` is used; IOS `MGMT_AP` demonstrates `ip dhcp excluded-address`.
 - PT HTTPS is simulated without certificates; do not claim TLS security.
 - PT ACLs are not stateful; the Guest ACL deliberately has no `established` line.
@@ -397,6 +397,6 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 | 1.0 | 18 November 2026 | Initial VLAN and IP addressing plan |
 | 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1; adds VLAN 100, complete address register, external addressing and PAT. |
 | 1.3 | 23 November 2026 | Aligned with `network-architecture.md` v1.3: VLAN 20 uses SLAAC (V5); SDM template; IPv6 first-hop dependency. |
-| 1.4 | 24 November 2026 | Aligned with `ipv6-plan.md` v1.4 and playbook/CLI revision 7 (see revision history above). |
+| 1.4 | 24 November 2026 | Aligned with `ipv6-plan.md` v1.4, `project-requirements.md` v1.3 and playbook/CLI revision 7 (see revision history above). |
 
 **End of Document**

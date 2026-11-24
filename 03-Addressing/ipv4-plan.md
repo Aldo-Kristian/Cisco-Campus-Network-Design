@@ -8,7 +8,7 @@
 | Date | 24 November 2026 |
 | Status | Approved Addressing Baseline v1.4 — incorporates Design Improvement Pack v1.1; aligned with `ipv6-plan.md` v1.4 and device playbook/CLI revision 7 (WLC 3504 + AP 3702i); pending interface validation |
 | Supersedes | Version 1.3 (23 November 2026) |
-| Reference | `project-requirements.md` v1.1, `network-architecture.md` v1.4, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md` |
+| Reference | `project-requirements.md` v1.3, `network-architecture.md` v1.4, `logical-topology.md` v1.4, `physical-topology.md` v1.4, `design-v1.1-improvements.md` |
 
 ---
 
@@ -19,7 +19,7 @@
 | 1.0 | 18 November 2026 | Initial addressing plan. |
 | 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16 affecting IPv4 addressing). |
 | 1.3 | 23 November 2026 | Aligned with `network-architecture.md` v1.3 and `ipv6-plan.md` v1.3 (IPv6 on VLAN 10 and VLAN 20 uses SLAAC). No IPv4 address changes. |
-| 1.4 | 24 November 2026 | Aligned with `ipv6-plan.md` v1.4 (SLAAC expanded to VLAN 30–60, planned; IPv6 RA sender follows the HSRP Active core), `campus-network-device-playbook.md` revision 7 and `campus-cli-per-device.md` revision 7. WLC 3504 and AP 3702i replace WLC-PT and LAP-PT; pool `MGMT_AP` uses DHCP option 150 (was option 43) with `lease 0 8`; WLC dynamic-interface addresses `10.30.80.20` and `10.30.90.20` recorded. No subnet changes. |
+| 1.4 | 24 November 2026 | Aligned with `ipv6-plan.md` v1.4 (SLAAC expanded to VLAN 30–60, planned; IPv6 RA sender follows the HSRP Active core), `campus-network-device-playbook.md` revision 7 and `campus-cli-per-device.md` revision 7. WLC 3504 and AP 3702i replace WLC-PT and LAP-PT; pool `MGMT_AP` uses DHCP option 150 (was option 43) with `lease 0 8`; WLC dynamic-interface addresses `10.30.80.20` and `10.30.90.20` recorded. Aligned with `project-requirements.md` v1.3 (limitations V18–V20). No subnet changes. |
 
 ---
 
@@ -155,7 +155,7 @@ Network: `10.30.99.0/24`.
 | 10.30.99.120–254 | Future management allocation | Available |
 
 - **PC-MGMT `.30`** is the authorized management source. The policy matrix denies VLAN 99 from all other VLANs; VTY `access-class` permits only `host 10.30.99.30`.
-- AP management addresses come from the IOS DHCP pool `MGMT_AP` on CORE-SW2 (section 6.3). Pool range `.100–.119`. The pool advertises the WLC (`10.30.99.20`) with DHCP **option 150**; the 3702i does not join with option 43.
+- AP management addresses come from the IOS DHCP pool `MGMT_AP` on CORE-SW2 (section 6.3). Pool range `.100–.119`. The pool advertises the WLC (`10.30.99.20`) with DHCP **option 150**; the 3702i does not join with option 43 (limitation V20).
 - The WLC GUI (`https://10.30.99.20`) is reached from PC-MGMT. PC-ADMIN and other VLANs are denied by the policy matrix (by design, not an error).
 - EDGE-R1 is managed through its transit interfaces `10.30.100.2` / `10.30.100.6` from PC-MGMT (return path is the `10.30.99.0/24` route via `10.30.100.5` per section 7.3). ISP-R1 is console-only.
 
@@ -229,7 +229,7 @@ The pool is local to VLAN 99 on CORE-SW2. **No `ip helper-address` on the VLAN 9
 
 Evidence: `show ip dhcp binding`, `show running-config | include excluded`, `show running-config | section dhcp pool`.
 
-Option 150 replaced option 43 in playbook/CLI revision 7. If option 150 is not supported by the Packet Tracer image, use static AP addresses (`.21`/`.22`) and set the controller address `10.30.99.20` manually on each AP (documented fallback).
+Option 150 replaced option 43 in playbook/CLI revision 7 (limitation V20). If option 150 is not supported by the Packet Tracer image, use static AP addresses (`.21`/`.22`) and set the controller address `10.30.99.20` manually on each AP (documented fallback).
 
 ### 6.4 DHCP Relay
 
@@ -355,15 +355,15 @@ show running-config | include excluded
 10. Final interface assignments depend on the selected Packet Tracer devices.
 11. All addresses must be checked against the final Packet Tracer topology before implementation.
 12. IPv6 SLAAC on VLAN 30–60 (planned, `ipv6-plan.md` v1.4) uses the same VLAN IDs and does not change any IPv4 subnet or gateway.
-13. Wireless uses Cisco WLC 3504 and AP 3702i; AP discovery uses DHCP option 150.
+13. Wireless uses Cisco WLC 3504 and AP 3702i (limitation V18); AP discovery uses DHCP option 150 (limitation V20); the WLC trunk uses native VLAN 99 (limitation V19).
 
 ## 11. Related Documents
 
-- `project-requirements.md` v1.1
+- `project-requirements.md` v1.3
 - `design-v1.1-improvements.md`
 - `network-architecture.md` v1.4
-- `logical-topology.md` v1.2
-- `physical-topology.md` v1.2
+- `logical-topology.md` v1.4
+- `physical-topology.md` v1.4
 - `ipv6-plan.md` v1.4
 - `vlan-ip-plan.md` v1.4
 - `campus-network-device-playbook.md` revision 7
