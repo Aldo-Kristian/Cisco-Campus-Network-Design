@@ -2,13 +2,13 @@
 
 **Project:** 3TIMA Campus Network  
 **Document ID:** NET-ADDR-001  
-**Version:** 1.3  
-**Date:** 23 November 2026  
+**Version:** 1.4  
+**Date:** 24 November 2026  
 **Architecture:** Collapsed Core / Two-Tier Enterprise Campus  
 **IPv4 Supernet:** `10.30.0.0/16`  
 **IPv6 Prefix:** `2001:db8:3000::/48`  
-**Status:** Approved Addressing Baseline v1.3 — incorporates Design Improvement Pack v1.1; pending implementation validation  
-**Reference:** `project-requirements.md` v1.1, `network-architecture.md` v1.3, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md`
+**Status:** Approved Addressing Baseline v1.4 — incorporates Design Improvement Pack v1.1; IPv6 SLAAC on VLAN 10 and 20, expanded to VLAN 30–60 (planned); aligned with device playbook/CLI revision 7 (WLC 3504 + AP 3702i); pending implementation validation  
+**Reference:** `project-requirements.md` v1.1, `network-architecture.md` v1.4, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md`
 
 ---
 
@@ -19,6 +19,7 @@
 | 1.0 | 18 November 2026 | Initial VLAN and IP addressing plan |
 | 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16); adds VLAN 100, complete address register, external addressing and PAT. |
 | 1.3 | 23 November 2026 | Aligned with `network-architecture.md` v1.3: IPv6 on VLAN 10 and VLAN 20 uses SLAAC (limitation V5); SDM template `dual-ipv4-and-ipv6`; IPv6 first-hop dependency recorded. No IPv4 address changes. |
+| 1.4 | 24 November 2026 | Aligned with `ipv6-plan.md` v1.4: SLAAC expanded to VLAN 30, 40, 50, 60 (planned), designated RA router per VLAN follows the HSRP Active core, IPv6 ACL parity extended to VLAN 30–60. Aligned with `campus-network-device-playbook.md` and `campus-cli-per-device.md` revision 7: WLC 3504 + AP 3702i replace WLC-PT + LAP-PT; ACC-SHARED F0/2 (WLC trunk) native VLAN 99 (was 999); pool `MGMT_AP` uses DHCP option 150 (was option 43), `lease 0 8`; WLC dynamic interfaces `10.30.90.20` / `10.30.80.20` recorded. No subnet changes. |
 
 ---
 
@@ -32,7 +33,7 @@ It provides:
 - Consistent IPv4 and IPv6 addressing.
 - Standardized default gateway allocation.
 - Centralized IPv4 DHCP addressing with DNS service.
-- IPv6 SLAAC on VLAN 10 and VLAN 20.
+- IPv6 SLAAC on VLAN 10 and VLAN 20, expanded to VLAN 30, 40, 50 and 60 (planned).
 - Dedicated network management and infrastructure segments.
 - Routed transit, external test network and NAT/PAT.
 - Complete address register (every routed link and device).
@@ -62,7 +63,7 @@ All network devices and endpoints must follow this addressing plan.
 
 - VLAN 1 must not be used for normal user access.
 - VLAN 998 is reserved for unused switch ports.
-- VLAN 999 is reserved as the native VLAN on trunks.
+- VLAN 999 is reserved as the native VLAN on trunks. **Exception:** the WLC trunk (ACC-SHARED F0/2) uses native VLAN 99 because the WLC 3504 sends management untagged.
 - VLAN 998 and VLAN 999 must not be used for ordinary client communication.
 - VLAN 99 is reserved for infrastructure management.
 - **VLAN 100 is carried only on Po1 and is not allowed on any access trunk.** No hosts, no HSRP, no DHCP, no STP root role.
@@ -148,7 +149,7 @@ IPv4 client devices obtain their configuration from the centralized DHCP server 
 | 80 | 10.30.80.0/24 | 10.30.80.1 | 10.30.70.10 | .21 | .1 – .20 |
 | 90 | 10.30.90.0/24 | 10.30.90.1 | 10.30.70.10 | .21 | .1 – .20 |
 
-**IOS DHCP pool on CORE-SW2 — `MGMT_AP`** (demonstrates real `ip dhcp excluded-address` and AP autodiscovery):
+**IOS DHCP pool on CORE-SW2 — `MGMT_AP`** (demonstrates real `ip dhcp excluded-address` and AP autodiscovery via DHCP option 150):
 
 ```text
 ip dhcp excluded-address 10.30.99.1 10.30.99.99
@@ -156,10 +157,11 @@ ip dhcp excluded-address 10.30.99.120 10.30.99.254
 ip dhcp pool MGMT_AP
  network 10.30.99.0 255.255.255.0
  default-router 10.30.99.1
- option 43 ip 10.30.99.20
+ option 150 ip 10.30.99.20
+ lease 0 8
 ```
 
-Pool range `.100–.119`. **No `ip helper-address` on the VLAN 99 SVI** (pool is local). VLAN 70 and VLAN 99 use static addressing for servers and infrastructure.
+Pool range `.100–.119`. Option 150 replaced option 43 because the Cisco 3702i does not join the WLC 3504 with option 43. **No `ip helper-address` on the VLAN 99 SVI** (pool is local). VLAN 70 and VLAN 99 use static addressing for servers and infrastructure.
 
 Relay to the centralized server on client SVIs (both cores):
 
@@ -170,22 +172,24 @@ interface vlan 10
 
 Apply to VLAN 10, 20, 30, 40, 50, 60, 80, 90. Do **not** apply to VLAN 99 or VLAN 70.
 
+The WLC dynamic interfaces `corp-int` (VLAN 90) and `guest-int` (VLAN 80) use `10.30.70.10` as DHCP server (section 5.4).
+
 ## 4. IPv6 Addressing Plan
 
 Campus IPv6 uses `2001:db8:3000::/48`. Each designated VLAN receives a `/64`.
 
-| VLAN ID | VLAN Name | IPv6 Prefix |
-|---:|---|---|
-| 10 | FACULTY_A | 2001:db8:3000:10::/64 |
-| 20 | FACULTY_B | 2001:db8:3000:20::/64 |
-| 30 | FACULTY_C | 2001:db8:3000:30::/64 |
-| 40 | FACULTY_D | 2001:db8:3000:40::/64 |
-| 50 | ADMIN | 2001:db8:3000:50::/64 |
-| 60 | LIBRARY | 2001:db8:3000:60::/64 |
-| 70 | SERVER_FARM | 2001:db8:3000:70::/64 |
-| 80 | GUEST | 2001:db8:3000:80::/64 |
-| 90 | WLAN_CORP | 2001:db8:3000:90::/64 |
-| 99 | MANAGEMENT | 2001:db8:3000:99::/64 |
+| VLAN ID | VLAN Name | IPv6 Prefix | Status |
+|---:|---|---|---|
+| 10 | FACULTY_A | 2001:db8:3000:10::/64 | Implemented (client validation pending) |
+| 20 | FACULTY_B | 2001:db8:3000:20::/64 | Implemented (client validation pending) |
+| 30 | FACULTY_C | 2001:db8:3000:30::/64 | Planned (SLAAC, not yet applied) |
+| 40 | FACULTY_D | 2001:db8:3000:40::/64 | Planned (SLAAC, not yet applied) |
+| 50 | ADMIN | 2001:db8:3000:50::/64 | Planned (SLAAC, not yet applied) |
+| 60 | LIBRARY | 2001:db8:3000:60::/64 | Planned (SLAAC, not yet applied) |
+| 70 | SERVER_FARM | 2001:db8:3000:70::/64 | Reserved |
+| 80 | GUEST | 2001:db8:3000:80::/64 | Reserved |
+| 90 | WLAN_CORP | 2001:db8:3000:90::/64 | Reserved |
+| 99 | MANAGEMENT | 2001:db8:3000:99::/64 | Reserved |
 
 **VLAN 100, VLAN 998 and VLAN 999 have no IPv6 configuration.** VLAN 100 is a routed transit with no hosts.
 
@@ -195,14 +199,18 @@ Campus IPv6 uses `2001:db8:3000::/48`. Each designated VLAN receives a `/64`.
 |---:|---|---|---|---|
 | 10 | FACULTY_A | SLAAC | 2001:db8:3000:10::/64 | CORE-SW1 |
 | 20 | FACULTY_B | SLAAC (V5) | 2001:db8:3000:20::/64 | CORE-SW2 |
+| 30 | FACULTY_C | SLAAC (planned) | 2001:db8:3000:30::/64 | CORE-SW1 |
+| 40 | FACULTY_D | SLAAC (planned) | 2001:db8:3000:40::/64 | CORE-SW2 |
+| 50 | ADMIN | SLAAC (planned) | 2001:db8:3000:50::/64 | CORE-SW1 |
+| 60 | LIBRARY | SLAAC (planned) | 2001:db8:3000:60::/64 | CORE-SW2 |
 
-**SLAAC — VLAN 10 and VLAN 20:** RA provides the prefix, sent by the designated core (CORE-SW1 for VLAN 10, CORE-SW2 for VLAN 20). Clients generate their own addresses. Verify address acquisition and default-router information on PC-F1 and PC-F2.
+**SLAAC — VLAN 10, 20 (implemented) and VLAN 30, 40, 50, 60 (planned):** RA provides the prefix, sent by the designated core, which is the HSRP Active core of that VLAN (CORE-SW1 for VLAN 10, 30, 50; CORE-SW2 for VLAN 20, 40, 60). Clients generate their own addresses. Verify address acquisition and default-router information on PC-F1 and PC-F2, and on PC-F3, PC-F4, PC-ADMIN and PC-LIB after the expansion is applied (`ipv6-plan.md` v1.4 section 6A). VLAN 30–60 count as implemented only after a client obtains a SLAAC address.
 
-**DHCPv6 — not used (limitation V5):** a local DHCPv6 pool and `ipv6 nd prefix ... no-autoconfig` are not accepted on CORE-SW2. See `ipv6-plan.md` v1.3 sections 6 and 11.
+**DHCPv6 — not used (limitation V5):** a local DHCPv6 pool, `ipv6 nd prefix ... no-autoconfig` and `ipv6 dhcp relay destination` are not accepted on the cores. See `ipv6-plan.md` v1.4 sections 6 and 11.
 
-The non-designated core suppresses RA on each IPv6 VLAN. IPv6 does not use HSRP: VLAN 10 depends on CORE-SW1 and VLAN 20 on CORE-SW2 for IPv6, with no failover (SPOF register). Both cores use SDM template `dual-ipv4-and-ipv6 default`. **IPv6 ACL parity** (`V6_CLIENT_IN`: ICMPv6 + DHCPv6 only) is applied inbound on VLAN 10 and 20 on both cores (FR-22; see `network-architecture.md` §11.3 and `ipv6-plan.md` §8.1).
+The non-designated core suppresses RA on each IPv6 VLAN. IPv6 does not use HSRP: VLAN 10, 30 and 50 depend on CORE-SW1 and VLAN 20, 40 and 60 on CORE-SW2 for IPv6, with no failover (SPOF register). Both cores use SDM template `dual-ipv4-and-ipv6 default`. **IPv6 ACL parity** (`V6_CLIENT_IN`: ICMPv6 + DHCPv6 only) is applied inbound on VLAN 10 and 20 on both cores (FR-22, V13 passed) and planned for VLAN 30–60 (V6-017; see `network-architecture.md` §11.3 and `ipv6-plan.md` §8.1).
 
-Other VLAN IPv6 prefixes are reserved. Their implementation status must be documented separately and must not be reported as operational until configured and tested.
+The prefixes for VLAN 70, 80, 90 and 99 are reserved. Their implementation status must be documented separately and must not be reported as operational until configured and tested.
 
 ## 5. Network Infrastructure Addressing
 
@@ -235,12 +243,12 @@ Transit block: `10.30.100.0/24`, subdivided into `/30` subnets.
 | ACC-F3 | 10.30.99.12 | Static |
 | ACC-F4 | 10.30.99.13 | Static |
 | ACC-SHARED | 10.30.99.14 | Static |
-| WLC | 10.30.99.20 | Static |
-| AP-1, AP-2 | 10.30.99.100–119 (or .21/.22 static) | DHCP `MGMT_AP` on CORE-SW2 |
+| WLC 3504 (`WLC-3TIMA`) | 10.30.99.20 | Static; management untagged (native VLAN 99 on ACC-SHARED F0/2) |
+| AP-1, AP-2 (Cisco 3702i) | 10.30.99.100–119 (or .21/.22 static) | DHCP `MGMT_AP` on CORE-SW2, option 150 |
 | **PC-MGMT** | **10.30.99.30** | **Static; authorized SSH source** |
 | Reserved | 10.30.99.21–29, .120–254 | Future management allocation |
 
-- **PC-MGMT `.30`** is the only permitted VTY source (`access-class`). The policy matrix denies VLAN 99 from all other VLANs.
+- **PC-MGMT `.30`** is the only permitted VTY source (`access-class`). The policy matrix denies VLAN 99 from all other VLANs, so the WLC GUI (`https://10.30.99.20`) is reachable from PC-MGMT but not from PC-ADMIN (by design).
 - EDGE-R1 is managed through `10.30.100.2` / `.6` from PC-MGMT; return path is the `10.30.99.0/24` route via `10.30.100.5` (section 5.1). ISP-R1 is console-only.
 - Final addresses should be adjusted if the selected Packet Tracer devices require different interface arrangements.
 
@@ -254,6 +262,15 @@ Transit block: `10.30.100.0/24`, subdivided into `/30` subnets.
 | INET-SRV | 198.51.100.10/24 | 198.51.100.1 | External web server (HTTP + HTTPS) |
 
 ISP-R1 needs no route to `10.30.0.0/16` because PAT replies go to `203.0.113.2`.
+
+### 5.4 WLC Dynamic Interfaces
+
+The WLC 3504 carries SSID traffic on tagged dynamic interfaces over the ACC-SHARED F0/2 trunk (native 99, allowed 80, 90, 99). The addresses sit in the reserved `.4–.20` range, below the DHCP Start IP `.21`.
+
+| Interface | VLAN | Address | Gateway | DHCP Server | SSID |
+|---|---:|---|---|---|---|
+| `corp-int` | 90 | 10.30.90.20/24 | 10.30.90.1 | 10.30.70.10 | `3TIMA-Corporate` |
+| `guest-int` | 80 | 10.30.80.20/24 | 10.30.80.1 | 10.30.70.10 | `3TIMA-Guest` |
 
 ## 6. Complete Address Register
 
@@ -273,7 +290,11 @@ ISP-R1 needs no route to `10.30.0.0/16` because PAT replies go to `203.0.113.2`.
 |---:|---|---|---|---|---|
 | 10 | FACULTY_A | .1 | .2 | .3 | `2001:db8:3000:10::1` / `::2` (RA from SW1) |
 | 20 | FACULTY_B | .1 | .2 | .3 | `2001:db8:3000:20::1` / `::2` (RA from SW2, SLAAC) |
-| 30, 40, 50, 60, 70, 80, 90, 99 | per section 3 | .1 | .2 | .3 | Reserved, not configured |
+| 30 | FACULTY_C | .1 | .2 | .3 | `2001:db8:3000:30::1` / `::2` (RA from SW1, SLAAC, planned) |
+| 40 | FACULTY_D | .1 | .2 | .3 | `2001:db8:3000:40::1` / `::2` (RA from SW2, SLAAC, planned) |
+| 50 | ADMIN | .1 | .2 | .3 | `2001:db8:3000:50::1` / `::2` (RA from SW1, SLAAC, planned) |
+| 60 | LIBRARY | .1 | .2 | .3 | `2001:db8:3000:60::1` / `::2` (RA from SW2, SLAAC, planned) |
+| 70, 80, 90, 99 | per section 3 | .1 | .2 | .3 | Reserved, not configured |
 | 100 | CORE_TRANSIT | none | 10.30.100.9 | 10.30.100.10 | None |
 
 All IPv4 addresses follow `10.30.<VLAN>.x`.
@@ -284,8 +305,10 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 |---|---|---|---|
 | ACC-F1 … ACC-F4 | 10.30.99.10 … .13 | 99 | Static |
 | ACC-SHARED | 10.30.99.14 | 99 | Static |
-| WLC | 10.30.99.20 | 99 | Static |
-| AP-1, AP-2 | 10.30.99.100–.119 (or .21, .22) | 99 | DHCP `MGMT_AP` (CORE-SW2) or static |
+| WLC 3504 | 10.30.99.20 | 99 | Static (untagged, native VLAN 99) |
+| WLC `corp-int` | 10.30.90.20 | 90 | Static (dynamic interface) |
+| WLC `guest-int` | 10.30.80.20 | 80 | Static (dynamic interface) |
+| AP-1, AP-2 (Cisco 3702i) | 10.30.99.100–.119 (or .21, .22) | 99 | DHCP `MGMT_AP` (CORE-SW2, option 150) or static |
 | PC-MGMT | 10.30.99.30 | 99 | Static |
 | DHCP-DNS-SRV | 10.30.70.10 | 70 | Static |
 | DNS (dedicated) | 10.30.70.11 | 70 | Reserved |
@@ -307,8 +330,8 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 
 - VLAN 998 and VLAN 999 are configured where required for unused ports and trunk native VLAN settings.
 - **VLAN 100 is carried only on Po1 and is never allowed on any access trunk.**
-- ACC-SHARED F0/2 is a trunk to the WLC (native 999, allowed 80, 90, 99).
-- AP-1 and AP-2 connect to ACC-SHARED F0/5 and F0/6 (access VLAN 99). ACC-F1 to ACC-F4 carry no AP-related VLANs.
+- ACC-SHARED F0/2 is a trunk to the WLC 3504 (**native 99**, allowed 80, 90, 99). This is the only trunk that does not use native VLAN 999; the WLC sends management untagged. On physical hardware, WLC management may be tagged.
+- AP-1 and AP-2 (Cisco 3702i) connect to ACC-SHARED F0/5 and F0/6 (access VLAN 99). ACC-F1 to ACC-F4 carry no AP-related VLANs.
 - The VLANs allowed on each trunk must be restricted to those required by the connected devices.
 
 ## 8. Addressing and Security Standards
@@ -322,12 +345,12 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 7. Use `/64` prefixes for IPv6 LAN segments.
 8. Verify IPv6 RA and SLAAC behavior on actual clients; only the designated core sends RA.
 9. Do not use VLAN 1 for normal user access.
-10. Use VLAN 999 as the native VLAN on trunk links.
+10. Use VLAN 999 as the native VLAN on trunk links (exception: WLC trunk ACC-SHARED F0/2 uses VLAN 99).
 11. Place unused switch ports in VLAN 998 and administratively shut them down.
 12. Restrict management access to PC-MGMT `10.30.99.30`; VTY `access-class`; SSH v2.
 13. Restrict guest network access to internal campus resources through the inter-VLAN policy matrix (identical ACLs inbound on both cores).
 14. Apply PAT on EDGE-R1 so `10.30.0.0/16` does not leak to the ISP; verify with `show ip nat translations`.
-15. Apply IPv6 ACL parity (`V6_CLIENT_IN`) on VLAN 10 and 20, or record the limitation.
+15. Apply IPv6 ACL parity (`V6_CLIENT_IN`) on VLAN 10 and 20 (validated) and on VLAN 30, 40, 50 and 60 (planned), or record the limitation.
 
 ## 9. Verification and Validation
 
@@ -345,10 +368,12 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 | IP-10 | Management connectivity | Ping management addresses | Authorized management endpoints reachable |
 | IP-11 | Guest isolation | Guest-to-internal test | Restricted access blocked per matrix |
 | **IP-12** | **VLAN 100 transit** | **`show interfaces trunk` on Po1** | **VLAN 100 carried on Po1; not on any access trunk** |
-| **IP-13** | **AP pool** | **`show ip dhcp binding`, `show running-config \| include excluded`** | **APs lease `.100–.119`; exclusions present** |
+| **IP-13** | **AP pool** | **`show ip dhcp binding`, `show running-config \| include excluded`** | **APs lease `.100–.119`; exclusions present; pool advertises option 150** |
 | **IP-14** | **PAT** | **`show ip nat translations` during external ping** | **Translations 10.30.x.x → 203.0.113.2** |
 | **IP-15** | **External test destination** | **Browser/ping `198.51.100.10`** | **INET-SRV reachable through PAT** |
 | **IP-16** | **PC-MGMT SSH** | **SSH from PC-MGMT; SSH from other VLAN** | **Succeeds from `.30`; fails from non-MGMT VLAN** |
+| **IP-17** | **SLAAC (VLAN 30, 40, 50, 60 — planned)** | **Inspect PC-F3, PC-F4, PC-ADMIN, PC-LIB; ping the designated core SVI (`::1` on VLAN 30 and 50, `::2` on VLAN 40 and 60)** | **Client address within its VLAN `/64`; one default router; see V6-013 to V6-016** |
+| **IP-18** | **WLC management and AP join** | **`https://10.30.99.20` from PC-MGMT and from PC-ADMIN; WLC GUI Wireless → Access Points** | **Opens from PC-MGMT, denied from PC-ADMIN; AP-1 and AP-2 joined** |
 
 ## 10. Implementation Notes and Limitations
 
@@ -357,6 +382,8 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 - IPv6 first-hop redundancy is not assumed from IPv4 HSRP; the IPv6 router per VLAN is a single point of failure.
 - DHCPv6 is not used (limitation V5); IPv6 requires SDM template `dual-ipv4-and-ipv6` on both cores.
 - DNS is active on `10.30.70.10`; the dedicated DNS address `.11` stays reserved.
+- IPv6 on VLAN 30–60 is planned and must not be reported as operational until a client obtains a SLAAC address and `V6_CLIENT_IN` is evidenced on each SVI.
+- Wireless uses a Cisco WLC 3504 and Cisco 3702i APs (WLC-PT and LAP-PT were replaced in playbook/CLI revision 7). If the WLC cannot manage the APs, fall back to standalone AccessPoint-PT with WPA2-PSK and record limitation V4/V7.
 - Server-PT has no exclusion list — Start-IP `.21` is used; IOS `MGMT_AP` demonstrates `ip dhcp excluded-address`.
 - PT HTTPS is simulated without certificates; do not claim TLS security.
 - PT ACLs are not stateful; the Guest ACL deliberately has no `established` line.
@@ -370,5 +397,6 @@ All IPv4 addresses follow `10.30.<VLAN>.x`.
 | 1.0 | 18 November 2026 | Initial VLAN and IP addressing plan |
 | 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1; adds VLAN 100, complete address register, external addressing and PAT. |
 | 1.3 | 23 November 2026 | Aligned with `network-architecture.md` v1.3: VLAN 20 uses SLAAC (V5); SDM template; IPv6 first-hop dependency. |
+| 1.4 | 24 November 2026 | Aligned with `ipv6-plan.md` v1.4 and playbook/CLI revision 7 (see revision history above). |
 
 **End of Document**

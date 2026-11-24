@@ -7,8 +7,8 @@
 | Project | SRWE Final Project — Class A |
 | Skenario | 3TIMA Campus Network |
 | Baseline | v1.2 (Design Improvement Pack v1.1 + double-check) |
-| Tanggal | 23 November 2026 |
-| Revisi | 6 — Blok S (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. **VLAN 10 dan 20 pakai SLAAC murni.** DHCPv6 stateful/stateless tidak mungkin: `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak (limitasi V5). **Blok P-6 (IPv6 ACL) berhasil dan terpasang** di kedua core, jadi filtering IPv6 aktif (V13 / FR-22 lulus) |
+| Tanggal | 24 November 2026 |
+| Revisi | 7 — **Wireless diganti ke Cisco WLC 3504 + AP 3702i** (bagian 12): management WLC `10.30.99.20`, dynamic interface `corp-int`/`guest-int`, native VLAN ACC-SHARED F0/2 jadi **99**, pool `MGMT_AP` pakai **option 150**. **IPv6 SLAAC diperluas ke VLAN 30, 40, 50, 60 (status: Planned, belum diterapkan)** di bagian 3, 5.4, 6.4, Blok P-6. Revisi 6: Blok S (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. **VLAN 10 dan 20 pakai SLAAC murni.** DHCPv6 stateful/stateless tidak mungkin: `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak (limitasi V5). **Blok P-6 (IPv6 ACL) berhasil dan terpasang** di kedua core, jadi filtering IPv6 aktif (V13 / FR-22 lulus) |
 | Status | Siap dibangun — tetap wajib divalidasi di versi Packet Tracer (PT) kamu |
 
 ---
@@ -26,7 +26,7 @@
 9. [EDGE-R1](#9-edge-r1)
 10. [ISP-R1](#10-isp-r1)
 11. [Server-PT: DHCP-DNS-SRV, WEB-SRV, INET-SRV (GUI)](#11-server-pt-gui)
-12. [WLC-PT + LAP-PT (GUI)](#12-wlc-pt--lap-pt-gui)
+12. [WLC 3504 + AP 3702i (GUI)](#12-wlc-3504--ap-3702i-gui)
 13. [Endpoint: PC & Laptop (GUI)](#13-endpoint-pc--laptop-gui)
 14. [Verifikasi](#14-verifikasi)
 15. [Log Limitasi PT](#15-log-limitasi-pt)
@@ -58,8 +58,8 @@
 | ACC-F1, ACC-F2, ACC-F3, ACC-F4, ACC-SHARED | Cisco 2960-24TT | **CLI** |
 | EDGE-R1, ISP-R1 | Cisco 2911 | **CLI** |
 | DHCP-DNS-SRV, WEB-SRV, INET-SRV | Server-PT | **GUI saja** (Desktop + Services) |
-| WLC | WLC-PT | **GUI saja** |
-| AP-1, AP-2 | LAP-PT | **GUI saja** |
+| WLC | Cisco WLC 3504 | **GUI saja** (browser HTTPS dari PC-MGMT) |
+| AP-1, AP-2 | Cisco 3702i Aironet Lightweight AP | **GUI saja** (join otomatis via DHCP option 150) |
 | PC-F1…F4, PC-ADMIN, PC-LIB, PC-MGMT | PC-PT | **GUI saja** (Desktop) |
 | LAP-CORP, LAP-GUEST | Laptop-PT | **GUI saja** (Desktop + Config) |
 
@@ -103,6 +103,21 @@
 | LAP (DHCP `MGMT_AP`) | 10.30.99.100 – .119 |
 | DHCP-DNS-SRV / WEB-SRV | 10.30.70.10 / 10.30.70.12 |
 | INET-SRV | 198.51.100.10 |
+
+### Prefix IPv6 (SLAAC)
+
+Campus prefix `2001:DB8:3000::/48`, setiap VLAN memakai `/64`. DHCPv6 tidak dipakai (limitasi V5). IPv6 tidak memakai HSRP, jadi pengirim RA adalah core yang HSRP-Active untuk VLAN tersebut.
+
+| VLAN | Nama | Prefix IPv6 | CORE-SW1 | CORE-SW2 | Pengirim RA | Status |
+|---:|---|---|---|---|---|---|
+| 10 | FACULTY_A | `2001:DB8:3000:10::/64` | `::1` | `::2` | CORE-SW1 | Implemented (verifikasi klien tertunda) |
+| 20 | FACULTY_B | `2001:DB8:3000:20::/64` | `::1` | `::2` | CORE-SW2 | Implemented (verifikasi klien tertunda) |
+| 30 | FACULTY_C | `2001:DB8:3000:30::/64` | `::1` | `::2` | CORE-SW1 | **Planned** |
+| 40 | FACULTY_D | `2001:DB8:3000:40::/64` | `::1` | `::2` | CORE-SW2 | **Planned** |
+| 50 | ADMIN | `2001:DB8:3000:50::/64` | `::1` | `::2` | CORE-SW1 | **Planned** |
+| 60 | LIBRARY | `2001:DB8:3000:60::/64` | `::1` | `::2` | CORE-SW2 | **Planned** |
+
+VLAN 70, 80, 90, 99 hanya prefix cadangan di `ipv6-plan.md` (belum ada konfigurasi). VLAN 100, 998, 999 tanpa IPv6. Status **Planned** diubah jadi **Implemented** hanya setelah konfigurasi diterima dan klien terbukti dapat alamat SLAAC.
 
 ---
 
@@ -336,9 +351,24 @@ exit
 interface Vlan20
  ipv6 traffic-filter V6_CLIENT_IN in
 exit
+! ---- Ekspansi VLAN 30/40/50/60 (Planned, pasang hanya jika SVI IPv6 sudah ada) ----
+interface Vlan30
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan40
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan50
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan60
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
 ```
 
-> **Verifikasi setelah paste (kedua core):** `show ipv6 access-list`, `show ipv6 interface vlan 10`, `show ipv6 interface vlan 20`.
+> **Ekspansi VLAN 30–60 (Planned):** keputusan parity FR-22: ACL yang sama dipasang inbound di SVI VLAN 30, 40, 50, 60 di **kedua core**. Terbukti berhasil hanya untuk VLAN 10/20. Untuk VLAN 30–60 lampirkan bukti baru setelah diterapkan. Kalau ada SVI yang menolak, catat limitasi di bagian 15 dan jangan klaim filtering aktif di VLAN itu. Kalau kamu memutuskan menunda parity, hapus empat blok `interface Vlan30`–`Vlan60` di atas dan catat penundaan di bagian 15.
+>
+> **Verifikasi setelah paste (kedua core):** `show ipv6 access-list`, `show ipv6 interface vlan 10`, `show ipv6 interface vlan 20` (dan `vlan 30` sampai `vlan 60` setelah ekspansi).
 >
 > `show ipv6 access-list` harus menampilkan `V6_CLIENT_IN` beserta tiga baris (`permit icmp`, `permit udp eq 546 ... eq 547`, `deny ipv6`). `show ipv6 interface vlan 10` dan `vlan 20` harus menampilkan `Inbound access list V6_CLIENT_IN`. Kalau filter tidak muncul di salah satu SVI, ulangi `ipv6 traffic-filter V6_CLIENT_IN in` di SVI tersebut.
 >
@@ -577,7 +607,7 @@ show ip route
 
 ### 5.4 IPv6 (Fase G)
 
-**Prasyarat:** Blok S sudah aktif (`show sdm prefer` = `dual-ipv4-and-ipv6`). CORE-SW1 mengirim RA untuk **VLAN 10** (SLAAC). RA untuk VLAN 20 di-suppress.
+**Prasyarat:** Blok S sudah aktif (`show sdm prefer` = `dual-ipv4-and-ipv6`). CORE-SW1 mengirim RA untuk **VLAN 10, 30, dan 50** (SLAAC). RA untuk VLAN 20, 40, dan 60 di-suppress. VLAN 30–60 berstatus **Planned**: paste setelah VLAN 10/20 lulus uji.
 
 ```text
 ipv6 unicast-routing
@@ -589,11 +619,27 @@ interface Vlan20
  ipv6 address 2001:DB8:3000:20::1/64
  ipv6 nd ra suppress
 exit
+
+! ---- Ekspansi SLAAC VLAN 30/40/50/60 (Planned) ----
+interface Vlan30
+ ipv6 address 2001:DB8:3000:30::1/64
+exit
+interface Vlan40
+ ipv6 address 2001:DB8:3000:40::1/64
+ ipv6 nd ra suppress
+exit
+interface Vlan50
+ ipv6 address 2001:DB8:3000:50::1/64
+exit
+interface Vlan60
+ ipv6 address 2001:DB8:3000:60::1/64
+ ipv6 nd ra suppress
+exit
 ```
 
 > Kalau `ipv6 unicast-routing` ditolak, cek `show sdm prefer` dulu. Kalau `ipv6 nd ra suppress` ditolak, coba `ipv6 nd suppress-ra` (sintaks image IOS yang lebih lama). Kalau masih gagal setelah SDM dual, catat sebagai limitasi V5.
 >
-> **Status di lab:** SDM dual dan `ipv6 unicast-routing` sudah diterima di CORE-SW1. Alamat IPv6 SVI VLAN 10/20 **belum diuji ulang**. Cek dengan `show ipv6 interface brief`.
+> **Status di lab:** SDM dual dan `ipv6 unicast-routing` sudah diterima di CORE-SW1. Alamat IPv6 SVI VLAN 10/20 **belum diuji ulang**. SVI VLAN 30–60 **belum diterapkan** (Planned). Cek dengan `show ipv6 interface brief`.
 
 ---
 
@@ -821,13 +867,15 @@ ip dhcp excluded-address 10.30.99.120 10.30.99.254
 ip dhcp pool MGMT_AP
  network 10.30.99.0 255.255.255.0
  default-router 10.30.99.1
- option 43 ip 10.30.99.20
+ option 150 ip 10.30.99.20
  lease 0 8
 ```
 
+> **Perubahan revisi 7:** `option 43` diganti **`option 150`**. AP Cisco 3702i di PT menemukan WLC 3504 lewat option 150, bukan option 43. Cek dengan `show running-config | section dhcp pool`.
+
 ### 6.4 IPv6 (Fase G)
 
-**Prasyarat:** Blok S sudah aktif di CORE-SW2 (sudah berhasil di lab). CORE-SW2 mengirim RA untuk **VLAN 20** (**SLAAC**). RA untuk VLAN 10 di-suppress. DHCPv6 stateful tidak dipakai karena `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di PT (limitasi V5).
+**Prasyarat:** Blok S sudah aktif di CORE-SW2 (sudah berhasil di lab). CORE-SW2 mengirim RA untuk **VLAN 20, 40, dan 60** (**SLAAC**). RA untuk VLAN 10, 30, dan 50 di-suppress. VLAN 30–60 berstatus **Planned**: paste setelah VLAN 10/20 lulus uji. DHCPv6 stateful tidak dipakai karena `ipv6 dhcp pool` dan `ipv6 nd prefix ... no-autoconfig` ditolak di PT (limitasi V5).
 
 ```text
 ipv6 unicast-routing
@@ -839,6 +887,22 @@ exit
 interface Vlan20
  ipv6 address 2001:DB8:3000:20::2/64
 exit
+
+! ---- Ekspansi SLAAC VLAN 30/40/50/60 (Planned) ----
+interface Vlan30
+ ipv6 address 2001:DB8:3000:30::2/64
+ ipv6 nd ra suppress
+exit
+interface Vlan40
+ ipv6 address 2001:DB8:3000:40::2/64
+exit
+interface Vlan50
+ ipv6 address 2001:DB8:3000:50::2/64
+ ipv6 nd ra suppress
+exit
+interface Vlan60
+ ipv6 address 2001:DB8:3000:60::2/64
+exit
 ```
 
 > `ipv6 nd managed-config-flag` **sengaja tidak ada**: flag itu menyuruh klien meminta alamat ke server DHCPv6 yang tidak ada. Prefix `/64` dari `ipv6 address` otomatis diiklankan RA, jadi `ipv6 nd prefix` tidak diperlukan.
@@ -847,9 +911,9 @@ exit
 >
 > **Bukti untuk log limitasi (opsional):** `ipv6 dhcp ?` dan, di `interface Vlan20`, `ipv6 nd ?`. Kalau tidak ada `pool` dan `prefix`, catat "tidak didukung di image PT".
 >
-> **Catatan desain:** IPv6 tidak memakai HSRP. VLAN 10 bergantung ke CORE-SW1 dan VLAN 20 ke CORE-SW2 untuk IPv6. Kalau salah satu core mati, IPv6 di VLAN itu tidak punya failover, sedangkan IPv4 tetap aman karena HSRP. Catat di SPOF register.
+> **Catatan desain:** IPv6 tidak memakai HSRP. VLAN 10, 30, dan 50 bergantung ke CORE-SW1; VLAN 20, 40, dan 60 bergantung ke CORE-SW2 untuk IPv6. Kalau salah satu core mati, IPv6 di VLAN itu tidak punya failover, sedangkan IPv4 tetap aman karena HSRP. Catat di SPOF register.
 >
-> **Status di lab:** SDM dual, `ipv6 unicast-routing`, alamat SVI, dan `ipv6 nd ra suppress` **berhasil** di CORE-SW2. Klien IPv6 **belum diuji**. Cek `show ipv6 interface brief` dan `show ipv6 interface vlan 20`.
+> **Status di lab:** SDM dual, `ipv6 unicast-routing`, alamat SVI, dan `ipv6 nd ra suppress` **berhasil** di CORE-SW2. Klien IPv6 **belum diuji**. SVI VLAN 30–60 **belum diterapkan** (Planned). Cek `show ipv6 interface brief` dan `show ipv6 interface vlan 20` (dan `vlan 30` sampai `vlan 60` setelah ekspansi).
 
 ---
 
@@ -994,12 +1058,13 @@ interface FastEthernet0/1
  ip dhcp snooping trust
  no shutdown
 
-! ---- F0/2 WLC trunk (native 999, allowed 80,90,99) ----
+! ---- F0/2 WLC 3504 trunk (native 99, allowed 80,90,99) ----
 ! TANPA portfast dan TANPA bpduguard. Wajib snooping trust.
+! Revisi 7: WLC 3504 mengirim management UNTAGGED, jadi native VLAN = 99 (sebelumnya 999).
 interface FastEthernet0/2
- description WLC-PT trunk - native 999, allowed 80,90,99
+ description WLC-3504 trunk - native 99, allowed 80,90,99
  switchport mode trunk
- switchport trunk native vlan 999
+ switchport trunk native vlan 99
  switchport trunk allowed vlan 80,90,99
  switchport nonegotiate
  ip dhcp snooping trust
@@ -1035,9 +1100,9 @@ interface FastEthernet0/4
  ip dhcp snooping limit rate 15
  no shutdown
 
-! ---- F0/5 dan F0/6: AP-1 / AP-2 (LAP-PT, VLAN 99, tanpa port-security) ----
+! ---- F0/5 dan F0/6: AP-1 / AP-2 (AP 3702i, VLAN 99, tanpa port-security) ----
 interface FastEthernet0/5
- description AP-1 LAP-PT
+ description AP-1 AP3702i
  switchport mode access
  switchport access vlan 99
  switchport nonegotiate
@@ -1045,7 +1110,7 @@ interface FastEthernet0/5
  spanning-tree bpduguard enable
  no shutdown
 interface FastEthernet0/6
- description AP-2 LAP-PT
+ description AP-2 AP3702i
  switchport mode access
  switchport access vlan 99
  switchport nonegotiate
@@ -1288,48 +1353,54 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 
 ---
 
-## 12. WLC-PT + LAP-PT (GUI)
+## 12. WLC 3504 + AP 3702i (GUI)
 
-> Nama menu bisa sedikit berbeda antar versi PT. Prinsipnya sama.
+> **Revisi 7:** `WLC-PT` + `LAP-PT` diganti **Cisco WLC 3504** + **Cisco 3702i Aironet Lightweight AP**. WLC-PT tidak punya web GUI yang proper dan sulit menangani trunking VLAN (lihat bagian 15). Nama menu bisa sedikit berbeda antar versi PT. Prinsipnya sama.
 
-### 12.1 WLC-PT
+### 12.1 WLC 3504
 
-**Koneksi:** port WLC ke **ACC-SHARED F0/2** (trunk).
+**Koneksi:** port WLC ke **ACC-SHARED F0/2** (trunk, native VLAN 99, allowed 80,90,99).
 
-**Management**
+**Parameter management**
 
 | Field | Nilai |
 |---|---|
+| System Name | `WLC-3TIMA` |
 | Management IP | `10.30.99.20` |
 | Subnet Mask | `255.255.255.0` |
-| Default Gateway | `10.30.99.1` |
-| VLAN ID management | **99 (tagged)** |
+| Default Gateway | `10.30.99.1` (VIP HSRP VLAN 99) |
+| Management VLAN | **Untagged** (native VLAN 99 di F0/2) |
+| Admin Username | `admin` |
+| Admin Password | `3TimaWLC!` |
 
-Kalau PT meminta wizard pembuatan akun admin saat pertama kali masuk GUI, buat akun sendiri dan jangan memakai password yang sama dengan lab lain.
+> Password ini hanya untuk lab. Jangan dipakai di jaringan sungguhan.
+
+**Akses GUI:** dari **PC-MGMT** (`10.30.99.30`) buka **Desktop → Web Browser** → `https://10.30.99.20`, lalu login `admin` / `3TimaWLC!`. Akses dari **PC-ADMIN terblokir** oleh `ACL_ADMIN_IN`. Itu sesuai desain keamanan, bukan error.
 
 **Controller → Interfaces → New** (dynamic interface untuk SSID)
 
-| Interface | VLAN | IP | Gateway |
-|---|---:|---|---|
-| `corp-int` | 90 | `10.30.90.20/24` | `10.30.90.1` |
-| `guest-int` | 80 | `10.30.80.20/24` | `10.30.80.1` |
+| Interface | VLAN | IP | Gateway | DHCP Server |
+|---|---:|---|---|---|
+| `corp-int` | 90 | `10.30.90.20/24` | `10.30.90.1` | `10.30.70.10` |
+| `guest-int` | 80 | `10.30.80.20/24` | `10.30.80.1` | `10.30.70.10` |
 
 **WLANs → Create New**
 
-| WLAN | SSID | Interface | Keamanan |
-|---|---|---|---|
-| WLAN 1 | `3TIMA-Corporate` | `corp-int` (VLAN 90) | WPA2-PSK, contoh passphrase `3timaCorp!` |
-| WLAN 2 | `3TIMA-Guest` | `guest-int` (VLAN 80) | WPA2-PSK, contoh passphrase `3timaGuest!` |
+| WLAN | SSID | Interface | Keamanan | AP Group |
+|---|---|---|---|---|
+| WLAN 1 | `3TIMA-Corporate` | `corp-int` (VLAN 90) | WPA2-PSK (AES), passphrase `3timaCorp!` | `default` |
+| WLAN 2 | `3TIMA-Guest` | `guest-int` (VLAN 80) | WPA2-PSK (AES), passphrase `3timaGuest!` | `default` |
 
-> Management ada di VLAN 99 tetapi interface SSID di VLAN 80/90. Karena itu F0/2 di ACC-SHARED harus **trunk** (native 999, allowed 80,90,99).
+> Management (VLAN 99) masuk **untagged** lewat native VLAN, sedangkan interface SSID di VLAN 80/90 **tagged**. Karena itu F0/2 di ACC-SHARED harus **trunk** (native 99, allowed 80,90,99). Di perangkat fisik, management WLC bisa dibuat tagged. Ini dicatat di bagian 15.
 
-### 12.2 LAP-PT (AP-1 dan AP-2)
+### 12.2 AP 3702i (AP-1 dan AP-2)
 
-1. Tambahkan dua **LAP-PT**. AP-1 ke **ACC-SHARED F0/5**, AP-2 ke **F0/6** (keduanya access VLAN 99).
-2. Kalau tidak ada link light, cek tab **Physical** karena LAP mungkin butuh sumber daya (2960-24TT bukan PoE).
-3. Pastikan CORE-SW2 sudah punya pool `MGMT_AP` (bagian 6.3). LAP seharusnya dapat IP `10.30.99.100–.119` dan menemukan WLC lewat **option 43** (`10.30.99.20`).
-4. Kalau LAP tidak otomatis join, isi controller address `10.30.99.20` secara manual di Config LAP (fallback yang didokumentasikan).
-5. Kalau WLC-PT tetap tidak bisa mengelola LAP-PT di versimu, pakai **AccessPoint-PT standalone** dengan WPA2-PSK dan catat limitasi V4/V7.
+1. Tambahkan dua **Cisco 3702i**. AP-1 ke **ACC-SHARED F0/5**, AP-2 ke **F0/6** (keduanya access VLAN 99).
+2. Kalau tidak ada link light, cek tab **Physical** karena AP mungkin butuh sumber daya (2960-24TT bukan PoE).
+3. Pastikan CORE-SW2 sudah punya pool `MGMT_AP` dengan **option 150** (bagian 6.3). AP seharusnya dapat IP `10.30.99.100–.119` dan menemukan WLC `10.30.99.20` lewat option 150. **Bukan option 43**: 3702i tidak join dengan option 43.
+4. Buka GUI WLC dari PC-MGMT, lalu cek menu **Wireless → Access Points**. AP-1 dan AP-2 harus muncul sebagai terdaftar (joined) di AP Group `default`.
+5. Kalau AP tidak otomatis join, isi controller address `10.30.99.20` secara manual di Config AP (fallback yang didokumentasikan).
+6. Kalau WLC 3504 tetap tidak bisa mengelola AP 3702i di versimu, pakai **AccessPoint-PT standalone** dengan WPA2-PSK dan catat limitasi V4/V7.
 
 ---
 
@@ -1365,13 +1436,22 @@ Setiap klien harus menerima mask yang benar, gateway = `.1` (VIP HSRP), dan DNS 
 
 **Uji IPv6 (setelah bagian 5.4 dan 6.4):** di PC-F1 (VLAN 10, SLAAC dari CORE-SW1) dan PC-F2 (VLAN 20, SLAAC dari CORE-SW2) buka **Desktop → IP Configuration → IPv6 Configuration → Automatic**, lalu `ipconfig`. Alamat harus berawalan `2001:DB8:3000:10::` (PC-F1) atau `2001:DB8:3000:20::` (PC-F2). Kalau klien tidak dapat alamat otomatis, catat limitasi V5.
 
+**Uji IPv6 VLAN 30–60 (Planned, setelah ekspansi 5.4 dan 6.4):** di keempat klien buka **Desktop → IP Configuration → IPv6 Configuration → Automatic**, lalu `ipconfig`. Access switch (ACC-F3, ACC-F4, ACC-SHARED) tidak perlu diubah karena tetap Layer 2 saja.
+
+| Klien | VLAN | Prefix yang diharapkan | Pengirim RA | Ping gateway |
+|---|---:|---|---|---|
+| PC-F3 | 30 | `2001:DB8:3000:30::` | CORE-SW1 | `2001:DB8:3000:30::1` |
+| PC-F4 | 40 | `2001:DB8:3000:40::` | CORE-SW2 | `2001:DB8:3000:40::2` |
+| PC-ADMIN | 50 | `2001:DB8:3000:50::` | CORE-SW1 | `2001:DB8:3000:50::1` |
+| PC-LIB | 60 | `2001:DB8:3000:60::` | CORE-SW2 | `2001:DB8:3000:60::2` |
+
 **Uji efektivitas IPv6 ACL** (opsional, membuktikan filter bekerja):
 
 1. Dari PC-F1, ping `2001:DB8:3000:20::2` → harus reply (ICMPv6 lolos).
 2. Dari PC-F1, coba trafik non-ICMP ke `2001:DB8:3000:20::2` (misalnya `telnet 2001:DB8:3000:20::2` di Command Prompt PC) → harus **timeout / unreachable** karena `deny ipv6 any any` menangkap non-ICMP.
 3. Di CORE-SW1, jalankan `show ipv6 access-list V6_CLIENT_IN` → hit counter baris `deny ipv6 any any` naik, membuktikan filter aktif.
 
-Kalau langkah 2 masih berhasil, filter belum terpasang di SVI sumber klien — ulangi `ipv6 traffic-filter V6_CLIENT_IN in` di SVI VLAN 10 dan 20 kedua core.
+Kalau langkah 2 masih berhasil, filter belum terpasang di SVI sumber klien — ulangi `ipv6 traffic-filter V6_CLIENT_IN in` di SVI VLAN 10 dan 20 (serta VLAN 30–60 setelah ekspansi) kedua core.
 
 ### 13.3 LAP-CORP dan LAP-GUEST (Laptop-PT, wireless)
 
@@ -1406,7 +1486,13 @@ show ip access-lists
 show ipv6 access-list
 show ipv6 interface vlan 10
 show ipv6 interface vlan 20
+show ipv6 interface vlan 30
+show ipv6 interface vlan 40
+show ipv6 interface vlan 50
+show ipv6 interface vlan 60
 ```
+
+**IPv6 VLAN 30–60 (Planned, setelah ekspansi):** `show ipv6 interface brief` harus menampilkan `Vlan30` sampai `Vlan60` berstatus `[up/up]` dengan alamat `2001:DB8:3000:XX::1` di CORE-SW1 dan `::2` di CORE-SW2. `show ipv6 interface vlan XX` harus menampilkan `Inbound access list V6_CLIENT_IN` dan, di core pengirim RA saja, RA tidak ter-suppress (CORE-SW1 untuk VLAN 30 dan 50, CORE-SW2 untuk VLAN 40 dan 60).
 
 ### Access switch
 
@@ -1447,6 +1533,17 @@ nslookup www.internet.test
 | `http://portal.3tima.test` | **Gagal** (HTTP off) |
 | `https://www.internet.test` | Terbuka lewat PAT (cek `show ip nat translations`) |
 
+### Wireless (WLC 3504)
+
+| Dari | Cek | Hasil |
+|---|---|---|
+| PC-MGMT | Browser ke `https://10.30.99.20` | GUI WLC terbuka, login `admin` berhasil |
+| PC-ADMIN | Browser ke `https://10.30.99.20` | **Gagal** (`ACL_ADMIN_IN`, sesuai desain) |
+| GUI WLC | **Wireless → Access Points** | AP-1 dan AP-2 terdaftar (joined) |
+| CORE-SW2 | `show ip dhcp binding` | AP mendapat `10.30.99.100–.119` |
+| ACC-SHARED | `show interfaces trunk` | F0/2 trunk, native VLAN 99, allowed 80,90,99 |
+| LAP-CORP / LAP-GUEST | `ipconfig /all` | VLAN 90 `10.30.90.21+` / VLAN 80 `10.30.80.21+` |
+
 ### Management plane
 
 | Dari | Perintah | Hasil |
@@ -1463,16 +1560,20 @@ Catat setiap item ini sebagai *implemented*, *unsupported (+fallback)*, atau *li
 | Item | Lokasi | Yang dicatat |
 |---|---|---|
 | SDM template `dual-ipv4-and-ipv6` | CORE-SW1/2 | Wajib untuk IPv6. `desktop default` menolak perintah IPv6. Berhasil di CORE-SW1 dan CORE-SW2 |
-| `ipv6 access-list`, `ipv6 traffic-filter` | CORE-SW1/2 VLAN 10/20 | **Berhasil** di kedua core setelah SDM dual (Blok P-6). Filter terpasang inbound di SVI VLAN 10 dan 20. **V13 / FR-22 lulus**. Lampirkan output `show ipv6 access-list` dan `show ipv6 interface vlan 10` / `vlan 20` |
+| `ipv6 access-list`, `ipv6 traffic-filter` | CORE-SW1/2 VLAN 10/20 (30–60 Planned) | **Berhasil** di kedua core setelah SDM dual (Blok P-6). Filter terpasang inbound di SVI VLAN 10 dan 20. **V13 / FR-22 lulus**. Lampirkan output `show ipv6 access-list` dan `show ipv6 interface vlan 10` / `vlan 20` |
 | `ipv6 unicast-routing`, alamat SVI, RA suppress | CORE-SW1/2 | Diterima di CORE-SW2 setelah SDM dual. Di CORE-SW1 `ipv6 unicast-routing` diterima, alamat SVI belum diuji ulang |
-| `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, `ipv6 dhcp relay destination` | CORE-SW1/2 VLAN 10/20 | **Ditolak** walau SDM dual. VLAN 10 dan 20 memakai SLAAC murni. Catat limitasi V5, jangan klaim DHCPv6 aktif |
+| `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, `ipv6 dhcp relay destination` | CORE-SW1/2 VLAN 10–60 | **Ditolak** walau SDM dual. Semua VLAN IPv6 (10 dan 20, serta 30–60 saat diterapkan) memakai SLAAC murni. Catat limitasi V5, jangan klaim DHCPv6 aktif |
 | `ip dhcp snooping`, `no ip dhcp snooping information option` | ACC-* | Jika tidak didukung, FR-11 jadi limitasi |
 | DAI / IP Source Guard | ACC-* | Bukan baseline; catat jika PT tidak punya |
 | LACP / HSRP / routed port di 3560 | CORE-SW1/2 | Catat hasil V1, V2 |
 | NAT overload | EDGE-R1 | Jika gagal, pakai route fallback di ISP-R1 dan catat (V12) |
 | HTTPS | WEB-SRV | Simulasi saja, jangan klaim TLS |
 | Exclusion list DHCP | DHCP-DNS-SRV | Pakai metode Start IP `.21`; terdokumentasi |
-| WLC / LAP join / VLAN tagging | WLC | Catat hasil V4, V7, V8. WPA2-Enterprise hanya rekomendasi produksi |
+| WLC 3504 / AP 3702i join / VLAN tagging | WLC | Catat hasil V4, V7, V8. WPA2-Enterprise hanya rekomendasi produksi |
+| `WLC-PT` vs `WLC 3504` | WLC | `WLC-PT` tidak mendukung web GUI yang proper dan sulit menangani trunking VLAN. Solusi: diganti **Cisco WLC 3504** (web GUI penuh, manajemen terpusat). AP `LAP-PT` diganti **Cisco 3702i** |
+| Native VLAN trunk WLC | ACC-SHARED F0/2 | WLC 3504 di PT mengirim management **untagged**, jadi native VLAN F0/2 diubah dari 999 ke **99**. Di perangkat fisik, WLC bisa memakai VLAN management tagged |
+| DHCP option untuk AP discovery | CORE-SW2 pool `MGMT_AP` | AP 3702i butuh **option 150** (bukan option 43) supaya join ke WLC 3504 |
+| Status V13 (IPv6 filtering) | CORE-SW1/2 | Awalnya ditolak karena template `desktop default`. Berhasil setelah SDM `dual-ipv4-and-ipv6`, jadi **V13 lulus untuk VLAN 10/20**. Untuk VLAN 30–60 (Planned), lampirkan bukti baru setelah diterapkan. Kalau ditolak, catat limitasi dan jangan klaim filtering aktif |
 | `standby` group number | CORE-SW1/2 | HSRP v1 (grup 0–255), VLAN ID dipakai sebagai nomor grup |
 | `switchport trunk encapsulation` di 2960 | ACC-* | Tidak tersedia, hanya 802.1Q. Ini normal |
 
@@ -1487,13 +1588,13 @@ Catat setiap item ini sebagai *implemented*, *unsupported (+fallback)*, atau *li
 | **C. Layer 2** | VLAN, trunk, LACP Po1, Rapid PVST+, STP root, PortFast/BPDU Guard, Root Guard, DHCP snooping, port-security | `C-l2.pkt` |
 | **D. Layer 3** | SVI, HSRP, `ip helper-address`, routed port F0/24, VLAN 100 | `D-l3.pkt` |
 | **E. External** | Default route core, EDGE return route, PAT, ISP-R1, INET-SRV | `E-external.pkt` |
-| **F. Services** | Pool DHCP dan DNS Server-PT, WEB-SRV, pool `MGMT_AP` | `F-services.pkt` |
-| **G. IPv6** | Pastikan SDM dual di kedua core, lalu bagian 5.4 dan 6.4 | `G-ipv6.pkt` |
-| **H. Wireless** | WLC, LAP, SSID, laptop wireless | `H-wlan.pkt` |
-| **I. Policy** | Blok P dan Blok P-6 di kedua core, Blok V di semua device, lalu test matrix dan fault injection FLT-01…FLT-06 | `I-final.pkt` |
+| **F. Services** | Pool DHCP dan DNS Server-PT, WEB-SRV, pool `MGMT_AP` (dengan **option 150**) | `F-services.pkt` |
+| **G. IPv6** | Pastikan SDM dual di kedua core, lalu bagian 5.4 dan 6.4 (VLAN 10/20 dulu, lalu VLAN 30–60 — Planned) | `G-ipv6.pkt` |
+| **H. Wireless** | Prasyarat: ACC-SHARED F0/2 native 99 dan pool `MGMT_AP` option 150. Lalu **WLC 3504** (management `10.30.99.20` via GUI dari PC-MGMT, dynamic interface `corp-int` / `guest-int`, WLAN `3TIMA-Corporate` / `3TIMA-Guest`), **AP 3702i** (join via option 150, cek di **Wireless → Access Points**), laptop wireless | `H-wlan.pkt` |
+| **I. Policy** | Blok P dan Blok P-6 di kedua core (P-6 mencakup VLAN 10–60 bila parity dipakai), Blok V di semua device, lalu test matrix dan fault injection FLT-01…FLT-06 | `I-final.pkt` |
 
 > **Jangan pasang ACL (Fase I) sebelum konektivitas dan layanan lulus.** Kalau tidak, kegagalan sulit dipisahkan antara masalah jaringan dan masalah policy.
 
 ---
 
-*Akhir dokumen — 3TIMA Campus Network Device Configuration Playbook, baseline v1.2, revisi 6.*
+*Akhir dokumen — 3TIMA Campus Network Device Configuration Playbook, baseline v1.2, revisi 7.*

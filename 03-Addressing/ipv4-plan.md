@@ -4,11 +4,11 @@
 |---|---|
 | Project | SRWE Final Project — Class A |
 | Document | IPv4 Addressing Plan |
-| Version | 1.3 |
-| Date | 23 November 2026 |
-| Status | Approved Addressing Baseline v1.3 — incorporates Design Improvement Pack v1.1; pending interface validation |
-| Supersedes | Version 1.2 (19 November 2026) |
-| Reference | `project-requirements.md` v1.1, `network-architecture.md` v1.3, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md` |
+| Version | 1.4 |
+| Date | 24 November 2026 |
+| Status | Approved Addressing Baseline v1.4 — incorporates Design Improvement Pack v1.1; aligned with `ipv6-plan.md` v1.4 and device playbook/CLI revision 7 (WLC 3504 + AP 3702i); pending interface validation |
+| Supersedes | Version 1.3 (23 November 2026) |
+| Reference | `project-requirements.md` v1.1, `network-architecture.md` v1.4, `logical-topology.md` v1.2, `physical-topology.md` v1.2, `design-v1.1-improvements.md` |
 
 ---
 
@@ -19,6 +19,7 @@
 | 1.0 | 18 November 2026 | Initial addressing plan. |
 | 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16 affecting IPv4 addressing). |
 | 1.3 | 23 November 2026 | Aligned with `network-architecture.md` v1.3 and `ipv6-plan.md` v1.3 (IPv6 on VLAN 10 and VLAN 20 uses SLAAC). No IPv4 address changes. |
+| 1.4 | 24 November 2026 | Aligned with `ipv6-plan.md` v1.4 (SLAAC expanded to VLAN 30–60, planned; IPv6 RA sender follows the HSRP Active core), `campus-network-device-playbook.md` revision 7 and `campus-cli-per-device.md` revision 7. WLC 3504 and AP 3702i replace WLC-PT and LAP-PT; pool `MGMT_AP` uses DHCP option 150 (was option 43) with `lease 0 8`; WLC dynamic-interface addresses `10.30.80.20` and `10.30.90.20` recorded. No subnet changes. |
 
 ---
 
@@ -28,7 +29,7 @@ This document defines the IPv4 addressing strategy for the 3TIMA Campus Network.
 
 It covers campus address space, VLAN subnet allocation, HSRP gateway addresses, Core SVI addresses, infrastructure addressing, DHCPv4 allocation, routed transit links, the external test network, and verification requirements.
 
-The complete per-device IP register is in `vlan-ip-plan.md` (v1.3). IPv6 addressing is in `ipv6-plan.md` (v1.3).
+The complete per-device IP register is in `vlan-ip-plan.md` (v1.4). IPv6 addressing is in `ipv6-plan.md` (v1.4).
 
 ## 2. Addressing Strategy
 
@@ -57,7 +58,7 @@ Each routed VLAN receives a unique `/24` subnet. Point-to-point routed links use
 5. DHCP pools must exclude gateway and infrastructure addresses. Server-PT has no exclusion list, so the pool Start IP is set to `.21` (Start-IP method). IOS pools on CORE-SW2 use real `ip dhcp excluded-address`.
 6. Routed transit links use separate `/30` subnets. VLAN 100 (`10.30.100.8/30`) is carried only on Po1.
 7. PAT is configured on EDGE-R1 so the private supernet does not leak to the simulated ISP.
-8. All final assignments are recorded in `vlan-ip-plan.md` v1.3.
+8. All final assignments are recorded in `vlan-ip-plan.md` v1.4.
 
 ## 3. VLAN IPv4 Subnet Allocation
 
@@ -105,6 +106,7 @@ Rules:
 - The STP root for each VLAN is the same switch as the HSRP Active router, so Layer 2 and Layer 3 forwarding paths coincide.
 - The virtual IP remains `.1` in every VLAN; `.2` is CORE-SW1 and `.3` is CORE-SW2 regardless of the Active role.
 - **VLAN 100 has no HSRP virtual IP.** The transit subnet is point-to-point only.
+- The designated IPv6 Router Advertisement sender for each VLAN is the HSRP Active core for that VLAN (CORE-SW1 for VLAN 10, 30, 50; CORE-SW2 for VLAN 20, 40, 60; see `ipv6-plan.md` v1.4 section 4.2). IPv6 does not use HSRP and does not change any IPv4 address.
 
 HSRP must be verified using active/standby status and a gateway continuity test.
 
@@ -146,14 +148,15 @@ Network: `10.30.99.0/24`.
 | 10.30.99.12 | ACC-F3 | Static |
 | 10.30.99.13 | ACC-F4 | Static |
 | 10.30.99.14 | ACC-SHARED | Static |
-| 10.30.99.20 | WLC | Static |
+| 10.30.99.20 | WLC 3504 (`WLC-3TIMA`) management, untagged on ACC-SHARED F0/2 (native VLAN 99) | Static |
 | 10.30.99.21–29 | Additional infrastructure | Reserved |
 | 10.30.99.30 | **PC-MGMT** — authorized SSH source | Static |
-| 10.30.99.100–119 | **AP-1, AP-2** (LAP-PT) | DHCP `MGMT_AP` on CORE-SW2 (static `.21`/`.22` if LAP-PT requires) |
+| 10.30.99.100–119 | **AP-1, AP-2** (Cisco 3702i) | DHCP `MGMT_AP` on CORE-SW2 (static `.21`/`.22` as fallback) |
 | 10.30.99.120–254 | Future management allocation | Available |
 
 - **PC-MGMT `.30`** is the authorized management source. The policy matrix denies VLAN 99 from all other VLANs; VTY `access-class` permits only `host 10.30.99.30`.
-- AP management addresses come from the IOS DHCP pool `MGMT_AP` on CORE-SW2 (section 6.3). Pool range `.100–.119`.
+- AP management addresses come from the IOS DHCP pool `MGMT_AP` on CORE-SW2 (section 6.3). Pool range `.100–.119`. The pool advertises the WLC (`10.30.99.20`) with DHCP **option 150**; the 3702i does not join with option 43.
+- The WLC GUI (`https://10.30.99.20`) is reached from PC-MGMT. PC-ADMIN and other VLANs are denied by the policy matrix (by design, not an error).
 - EDGE-R1 is managed through its transit interfaces `10.30.100.2` / `10.30.100.6` from PC-MGMT (return path is the `10.30.99.0/24` route via `10.30.100.5` per section 7.3). ISP-R1 is console-only.
 
 ### 5.3 Other Client VLANs
@@ -163,8 +166,17 @@ For VLANs 10, 20, 30, 40, 50, 60, 80, 90:
 - `.1`: HSRP Virtual IP
 - `.2`: CORE-SW1 SVI
 - `.3`: CORE-SW2 SVI
-- `.4–.20`: reserved for infrastructure or static assignments
+- `.4–.20`: reserved for infrastructure or static assignments (`.20` on VLAN 80 and VLAN 90 is used by the WLC dynamic interfaces, section 5.4)
 - `.21–.254`: DHCP client range
+
+### 5.4 WLC Dynamic Interfaces — VLAN 80 and VLAN 90
+
+The WLC 3504 carries the SSID traffic on tagged dynamic interfaces over the ACC-SHARED F0/2 trunk (allowed VLAN 80, 90, 99). Their addresses sit inside the reserved `.4–.20` range, below the DHCP Start IP `.21`, so they are never leased to clients.
+
+| Interface | VLAN | Address | Gateway (HSRP VIP) | DHCP Server | SSID |
+|---|---:|---|---|---|---|
+| `corp-int` | 90 | 10.30.90.20/24 | 10.30.90.1 | 10.30.70.10 | `3TIMA-Corporate` |
+| `guest-int` | 80 | 10.30.80.20/24 | 10.30.80.1 | 10.30.70.10 | `3TIMA-Guest` |
 
 ## 6. DHCPv4 Design
 
@@ -201,7 +213,7 @@ VLAN 70 and VLAN 99 use static addressing for servers and infrastructure in the 
 
 ### 6.3 IOS DHCP Pool on CORE-SW2 — `MGMT_AP`
 
-Demonstrates real `ip dhcp excluded-address` and AP autodiscovery via option 43:
+Demonstrates real `ip dhcp excluded-address` and AP autodiscovery via DHCP option 150 (Cisco 3702i):
 
 ```text
 ip dhcp excluded-address 10.30.99.1 10.30.99.99
@@ -209,12 +221,15 @@ ip dhcp excluded-address 10.30.99.120 10.30.99.254
 ip dhcp pool MGMT_AP
  network 10.30.99.0 255.255.255.0
  default-router 10.30.99.1
- option 43 ip 10.30.99.20
+ option 150 ip 10.30.99.20
+ lease 0 8
 ```
 
 The pool is local to VLAN 99 on CORE-SW2. **No `ip helper-address` on the VLAN 99 SVI.** Pool range `.100–.119` matches section 5.2.
 
-Evidence: `show ip dhcp binding`, `show running-config | include excluded`.
+Evidence: `show ip dhcp binding`, `show running-config | include excluded`, `show running-config | section dhcp pool`.
+
+Option 150 replaced option 43 in playbook/CLI revision 7. If option 150 is not supported by the Packet Tracer image, use static AP addresses (`.21`/`.22`) and set the controller address `10.30.99.20` manually on each AP (documented fallback).
 
 ### 6.4 DHCP Relay
 
@@ -289,9 +304,10 @@ Documented and protected from unintended DHCP allocation:
 - Server static addresses (DHCP-DNS-SRV `.10`, WEB-SRV `.12`).
 - Reserved server slots (DNS `.11`, OPS-SRV `.13`).
 - Management addresses (switches `.10–.14`, WLC `.20`, PC-MGMT `.30`, AP pool `.100–.119`).
+- WLC dynamic interfaces (`10.30.90.20` for `corp-int`, `10.30.80.20` for `guest-int`).
 - External addresses (ISP LAN, INET-SRV).
 
-Every static assignment is recorded in `vlan-ip-plan.md` v1.3.
+Every static assignment is recorded in `vlan-ip-plan.md` v1.4.
 
 ## 9. IPv4 Verification Plan
 
@@ -310,7 +326,8 @@ Every static assignment is recorded in `vlan-ip-plan.md` v1.3.
 | **IP-011** | **PAT translations** | **`show ip nat translations` shows 10.30.x.x → 203.0.113.2 while pinging INET-SRV** |
 | **IP-012** | **DNS by name** | **`nslookup portal.3tima.test` returns 10.30.70.12; `www.internet.test` returns 198.51.100.10** |
 | **IP-013** | **VLAN 100 transit** | **Po1 carries VLAN 100; SVI `.9`/`.10` reachable; not on any access trunk** |
-| **IP-014** | **AP pool** | **LAP-PT receives address `.100–.119` via `MGMT_AP`; option 43 points to WLC `.20`** |
+| **IP-014** | **AP pool** | **AP 3702i receives address `.100–.119` via `MGMT_AP`; option 150 points to WLC `.20`; AP-1 and AP-2 show as joined in the WLC GUI** |
+| **IP-015** | **WLC dynamic interfaces** | **`corp-int` `10.30.90.20` and `guest-int` `10.30.80.20` reachable; wireless clients lease `.21+` in VLAN 90 / VLAN 80** |
 
 Useful device commands:
 
@@ -337,19 +354,23 @@ show running-config | include excluded
 9. VLAN 998 and VLAN 999 have no user SVI; VLAN 100 has no hosts.
 10. Final interface assignments depend on the selected Packet Tracer devices.
 11. All addresses must be checked against the final Packet Tracer topology before implementation.
+12. IPv6 SLAAC on VLAN 30–60 (planned, `ipv6-plan.md` v1.4) uses the same VLAN IDs and does not change any IPv4 subnet or gateway.
+13. Wireless uses Cisco WLC 3504 and AP 3702i; AP discovery uses DHCP option 150.
 
 ## 11. Related Documents
 
 - `project-requirements.md` v1.1
 - `design-v1.1-improvements.md`
-- `network-architecture.md` v1.3
+- `network-architecture.md` v1.4
 - `logical-topology.md` v1.2
 - `physical-topology.md` v1.2
-- `ipv6-plan.md` v1.3
-- `vlan-ip-plan.md` v1.3
+- `ipv6-plan.md` v1.4
+- `vlan-ip-plan.md` v1.4
+- `campus-network-device-playbook.md` revision 7
+- `campus-cli-per-device.md` revision 7
 - `traceability-matrix.xlsx` (v1.1 delivered)
 - `test-matrix.xlsx` (v1.1 delivered)
 
 ---
 
-**Document Status:** Version 1.3 — Approved Addressing Baseline incorporating Design Improvement Pack v1.1, pending implementation validation.
+**Document Status:** Version 1.4 — Approved Addressing Baseline incorporating Design Improvement Pack v1.1, aligned with `ipv6-plan.md` v1.4 and playbook/CLI revision 7, pending implementation validation.

@@ -7,10 +7,10 @@
 | Course | Switching, Routing, and Wireless Essentials (SRWE) v7.0 |
 | Lecturer | Pak Jhonny |
 | Document Type | Project Requirements Specification |
-| Version | 1.2 |
-| Date | 23 November 2026 |
-| Status | Approved Project Baseline v1.2 — incorporates Design Improvement Pack v1.1; IPv6 client addressing by SLAAC on VLAN 10 and VLAN 20 (limitation V5); subject to Packet Tracer validation |
-| Supersedes | Version 1.1 (19 November 2026) |
+| Version | 1.3 |
+| Date | 24 November 2026 |
+| Status | Approved Project Baseline v1.3 — incorporates Design Improvement Pack v1.1; IPv6 client addressing by SLAAC on VLAN 10 and VLAN 20 (limitation V5), planned extension to VLAN 30, 40, 50 and 60; wireless on Cisco WLC 3504 and 3702i APs; subject to Packet Tracer validation |
+| Supersedes | Version 1.2 (23 November 2026) |
 
 ## Revision History
 
@@ -19,6 +19,7 @@
 | 1.0 | 18 November 2026 | Approved project baseline. |
 | 1.1 | 19 November 2026 | Incorporated Design Improvement Pack v1.1 (CHG-01 to CHG-16): DNS and HTTPS portal; external web server and NAT/PAT; transit VLAN 100; EDGE-R1 per-group return routes; LAP-PT and WLC trunk; DHCP exclusion methods; inter-VLAN policy matrix; PC-MGMT and SSH VTY restriction; Layer 2 hardening; IPv6 ACL parity; SPOF register; expansion slots; optional FLT-06. Added FR-17 to FR-23. |
 | 1.2 | 23 November 2026 | IPv6 client addressing by SLAAC on VLAN 10 and VLAN 20 (DHCPv6 recorded as limitation V5); SDM template `dual-ipv4-and-ipv6` on the Core switches; IPv6 first-hop dependency recorded. Updates FR-08 and related sections. |
+| 1.3 | 24 November 2026 | Wireless platform changed from WLC-PT and LAP-PT to Cisco WLC 3504 and Cisco 3702i Aironet Lightweight APs (limitation V14): WLC trunk native VLAN 99 (V15), AP discovery by DHCP option 150 (V16). SLAAC extended as a planned (not yet applied) scope item to VLAN 30, 40, 50 and 60, with IPv6 ACL parity (FR-22) extended to match now that V13 is validated. IPv6 SPOF note and wireless SPOF note updated. Updates FR-07, FR-08, FR-12, FR-13, FR-22 and sections 4.1, 5.2, 7.3, 9, 10, 12, 16, 17. |
 
 ---
 
@@ -91,7 +92,7 @@ The implementation and verification environment is Cisco Packet Tracer. Device m
 - Rapid PVST+ where supported.
 - LACP or PAgP EtherChannel.
 - Centralized DHCPv4 and DHCP relay.
-- IPv6 addressing using SLAAC on VLAN 10 and VLAN 20; DHCPv6 recorded as limitation V5.
+- IPv6 addressing using SLAAC on VLAN 10 and VLAN 20; planned extension to VLAN 30, 40, 50 and 60; DHCPv6 recorded as limitation V5.
 - HSRP or another supported FHRP.
 - IPv4 static, default, and floating static routing.
 - WLAN architecture and secured SSID configuration.
@@ -106,7 +107,7 @@ The implementation and verification environment is Cisco Packet Tracer. Device m
 - NAT/PAT for external access.
 - Inter-VLAN policy matrix enforced by ACLs on both cores.
 - Authorized management host and SSH-only VTY access.
-- IPv6 ACL parity.
+- IPv6 ACL parity on every IPv6-enabled VLAN.
 - Layer 2 hardening (PortFast, BPDU Guard, Root Guard, DTP disable, DHCP snooping).
 - Single-point-of-failure register.
 - Expansion slots for future inventory.
@@ -154,8 +155,8 @@ Access switches provide endpoint connectivity, VLAN assignment, and redundant up
 | DHCP-DNS-SRV | Campus Services | DHCPv4 and DNS |
 | WEB-SRV | Campus Services | HTTPS campus portal |
 | INET-SRV | External Services | Simulated Internet web server (external test destination) |
-| WLC | WLAN Management | Wireless LAN management (trunk port to ACC-SHARED) |
-| AP-1, AP-2 | Wireless Access | Lightweight APs (LAP-PT) managed by WLC |
+| WLC | WLAN Management | Cisco WLC 3504 (`WLC-3TIMA`, `10.30.99.20`): web GUI wireless LAN management (trunk port to ACC-SHARED) |
+| AP-1, AP-2 | Wireless Access | Cisco 3702i Aironet Lightweight APs managed by the WLC |
 | PC-MGMT | Management Endpoint | Authorized management host (SSH source) |
 | PCs/Laptops | Endpoints | Wired and wireless testing |
 
@@ -190,13 +191,13 @@ Exact device models, interface counts, port assignments, and feature support mus
 | FR-04 | Inter-VLAN Routing | Implement inter-VLAN routing using Layer 3 SVIs or another justified supported method. |
 | FR-05 | STP | Use redundant Layer 2 links; identify root bridge and port roles; verify the spanning-tree topology. Use Rapid PVST+ where supported. |
 | FR-06 | EtherChannel | Configure at least one LACP or PAgP EtherChannel, verify the Port-Channel, and demonstrate member-link failure behavior. The Core-to-Core Port-Channel carries VLAN 100. |
-| FR-07 | DHCPv4 | Configure DHCPv4 server functionality, exclusions, pools, gateway information, verification, and DHCP relay using `ip helper-address` where required. Demonstrate exclusions with the Server-PT Start-IP method and with IOS `ip dhcp excluded-address` on CORE-SW2 (pool `MGMT_AP`). |
-| FR-08 | SLAAC and DHCPv6 | Implement IPv6 addressing; demonstrate SLAAC on VLAN 10 and VLAN 20; verify client addressing and Router Advertisement behavior. A local DHCPv6 pool is not accepted on CORE-SW2, so DHCPv6 is not demonstrated and is recorded as limitation V5. Set SDM template `dual-ipv4-and-ipv6` on both cores. |
+| FR-07 | DHCPv4 | Configure DHCPv4 server functionality, exclusions, pools, gateway information, verification, and DHCP relay using `ip helper-address` where required. Demonstrate exclusions with the Server-PT Start-IP method and with IOS `ip dhcp excluded-address` on CORE-SW2 (pool `MGMT_AP`, which also carries DHCP option 150 so the 3702i APs find the WLC). |
+| FR-08 | SLAAC and DHCPv6 | Implement IPv6 addressing; demonstrate SLAAC on VLAN 10 and VLAN 20 (mandatory demonstration); extend the same SLAAC method to VLAN 30, 40, 50 and 60 as a planned scope item; verify client addressing and Router Advertisement behavior. A local DHCPv6 pool is not accepted on CORE-SW2, so DHCPv6 is not demonstrated and is recorded as limitation V5. Set SDM template `dual-ipv4-and-ipv6` on both cores. |
 | FR-09 | FHRP | Provide first-hop gateway redundancy using HSRP or another supported FHRP; verify active/standby behavior and gateway continuity. Align EDGE-R1 return routes with HSRP active groups and provide a floating backup per group. |
 | FR-10 | LAN Security Concepts | Address MAC flooding, VLAN hopping, DHCP spoofing/starvation, and ARP spoofing in the design rationale. Include the inter-VLAN policy matrix rationale. |
 | FR-11 | Switch Security | Implement port security and secure unused ports. Add PortFast, BPDU Guard, Root Guard, DTP disable, and DHCP snooping where supported. Add DAI or IPSG where supported; record unsupported features as limitations. |
-| FR-12 | WLAN Concepts | Document AP/WLC roles, SSID design, channel considerations, WLAN threats, and security selection. Use LAP-PT access points and a WLC trunk port for tagged VLANs. |
-| FR-13 | WLAN Configuration | Implement at least one secured WLAN and verify client association and connectivity. Verify LAP join, WLC trunk tagging, and SSID-to-VLAN mapping. |
+| FR-12 | WLAN Concepts | Document AP/WLC roles, SSID design, channel considerations, WLAN threats, and security selection. Use Cisco 3702i lightweight access points and a Cisco WLC 3504 on a trunk port (native VLAN 99, allowed 80, 90 and 99). |
+| FR-13 | WLAN Configuration | Implement at least one secured WLAN and verify client association and connectivity. Verify AP join (DHCP option 150), WLC trunk tagging, WLC web GUI access from PC-MGMT, and SSID-to-VLAN mapping. |
 | FR-14 | Routing Concepts | Explain path determination, routing-table entries, longest-prefix match, next hop, and packet forwarding. |
 | FR-15 | Static Routing | Use IPv4 static routes, a default route, and a floating static route for backup where the topology supports it. Use transit VLAN 100 for the floating default between cores. Document the TTL-expiry loop behavior if both Core-to-Edge links fail. |
 | FR-16 | Troubleshooting Static/Default Routes | Include an intentionally introduced routing fault and demonstrate isolation, correction, and verification. Optionally add a services/ACL fault (FLT-06). |
@@ -205,7 +206,7 @@ Exact device models, interface counts, port assignments, and feature support mus
 | FR-19 | External Network Simulation and NAT/PAT | Deploy `INET-SRV` (`198.51.100.10`) behind ISP-R1. Configure PAT on EDGE-R1 with inside interfaces G0/0 and G0/1 and outside interface G0/2. Verify campus-to-Internet access through PAT and collect `show ip nat translations` evidence. |
 | FR-20 | Inter-VLAN Access Policy Matrix | Define and enforce an inter-VLAN access policy matrix. Apply identical ACLs inbound on each client SVI on both cores. Permit DHCP, DNS, HTTPS, and diagnostic ICMP as specified; deny other inter-client traffic; permit Internet access. Verify policy behavior from each client VLAN. |
 | FR-21 | Management Plane Access Control | Deploy `PC-MGMT` (`10.30.99.30`) as the authorized management source. Restrict VTY access with a standard ACL and `access-class`. Use SSH v2 only. The policy matrix denies VLAN 99 from all other VLANs. |
-| FR-22 | IPv6 Security Parity | Apply IPv6 ACLs that mirror the IPv4 policy intent on IPv6-enabled VLANs (10 and 20). Permit ICMPv6 and DHCPv6 only; deny other IPv6 traffic. Record any platform limitation. |
+| FR-22 | IPv6 Security Parity | Apply IPv6 ACLs that mirror the IPv4 policy intent on IPv6-enabled VLANs (10 and 20, and 30, 40, 50 and 60 once applied). Permit ICMPv6 and DHCPv6 only; deny other IPv6 traffic. Record any platform limitation. `ipv6 traffic-filter` is accepted on both cores after the SDM change (V13 validated for VLAN 10 and VLAN 20). |
 | FR-23 | SPOF Register and Expansion Slots | Document single points of failure and their mitigations or accepted risk. Document reserved expansion slots (addresses, ports, device names) so additional inventory can be added without renumbering. |
 
 All 16 module areas must be mapped to implementation or documented evidence, with verification appropriate to the requirement.
@@ -274,14 +275,19 @@ Each routed IPv6 VLAN uses a `/64` prefix.
 Mandatory IPv6 demonstrations:
 
 - SLAAC operation on VLAN 10 and VLAN 20.
+
+Planned extension (not yet applied): the same SLAAC method on VLAN 30, 40, 50 and 60. These VLANs count as implemented only after a client obtains a SLAAC address and the result is evidenced.
+
+Other mandatory demonstrations:
+
 - IPv6 gateway and Router Advertisement behavior.
 - IPv6 routing and endpoint connectivity where required by the topology.
 
 The IPv6 plan specifies per-VLAN prefixes, interface addresses, designated Router Advertisement sender per VLAN, and SLAAC segments. DHCPv6 is not used (limitation V5).
 
-IPv6 does not use HSRP. VLAN 10 depends on CORE-SW1 and VLAN 20 on CORE-SW2 for IPv6; there is no IPv6 failover, and this is recorded in the SPOF register.
+IPv6 does not use HSRP. The designated Router Advertisement sender for each VLAN is its HSRP Active core: VLAN 10, 30 and 50 depend on CORE-SW1, and VLAN 20, 40 and 60 depend on CORE-SW2. There is no IPv6 failover, and this is recorded in the SPOF register.
 
-IPv6 ACLs must mirror the IPv4 policy intent on VLAN 10 and VLAN 20 (see FR-22). Permit ICMPv6 and DHCPv6 only; deny other IPv6 traffic. Record any platform limitation.
+IPv6 ACLs must mirror the IPv4 policy intent on VLAN 10 and VLAN 20, and on VLAN 30, 40, 50 and 60 once applied (see FR-22). Permit ICMPv6 and DHCPv6 only; deny other IPv6 traffic. Record any platform limitation.
 
 The `2001:db8::/32` prefix is reserved for documentation and simulation, not public production addressing.
 
@@ -310,7 +316,9 @@ The `2001:db8::/32` prefix is reserved for documentation and simulation, not pub
 | Corporate SSID Clients | 90 |
 | Guest SSID Clients | 80 |
 
-APs are LAP-PT models managed by the WLC. The WLC port on ACC-SHARED F0/2 is a trunk carrying VLANs 80, 90, and 99 with native VLAN 999. AP management addresses come from the IOS DHCP pool `MGMT_AP` on CORE-SW2 (`10.30.99.100–119`) or static addresses `.21`/`.22` if LAP-PT requires static.
+The WLC is a Cisco WLC 3504 (`WLC-3TIMA`, `10.30.99.20`, administered through its web GUI from PC-MGMT; access from other VLANs is blocked by policy). APs are Cisco 3702i Aironet Lightweight APs managed by the WLC. The WLC port on ACC-SHARED F0/2 is a trunk carrying VLANs 80, 90, and 99 with native VLAN 99, because the WLC 3504 sends management traffic untagged in Packet Tracer (limitation V15). AP management addresses come from the IOS DHCP pool `MGMT_AP` on CORE-SW2 (`10.30.99.100–119`), and the pool carries DHCP option 150 (`10.30.99.20`) so APs discover the WLC; option 43 is not used (limitation V16). Static addresses `.21`/`.22` remain the fallback if an AP needs static.
+
+Wireless service depends entirely on the WLC 3504: if the WLC fails, all wireless access is lost. This is recorded in the SPOF register (FR-23).
 
 The implementation must, subject to Packet Tracer support:
 
@@ -320,9 +328,10 @@ The implementation must, subject to Packet Tracer support:
 - Verify client association and authentication.
 - Verify DHCP addressing and gateway connectivity for both wireless client types.
 - Restrict Guest access to internal campus networks.
-- Use LAP-PT access points and a WLC trunk port.
-- Verify LAP join and WLC trunk tagging.
-- Document WLC-PT limitations and the standalone AP fallback.
+- Use Cisco 3702i access points and a WLC 3504 on a trunk port.
+- Create dynamic interfaces `corp-int` (VLAN 90) and `guest-int` (VLAN 80) and map each SSID to its interface.
+- Verify AP join and WLC trunk tagging.
+- Document why WLC-PT and LAP-PT were replaced (limitation V14) and the standalone AP fallback.
 - Document unsupported WLC/AP features and their production-design alternatives.
 
 ## 10. Security Requirements
@@ -331,7 +340,7 @@ The implementation must, subject to Packet Tracer support:
 - Port security on endpoint-facing access ports.
 - Unused ports administratively shut down.
 - Unused ports assigned to VLAN 998.
-- Native VLAN 999 on trunks.
+- Native VLAN 999 on trunks, except ACC-SHARED F0/2 (WLC 3504), which uses native VLAN 99 as a documented exception (limitation V15).
 - Explicit trunk allowed-VLAN lists.
 - Disable unnecessary dynamic trunk negotiation where supported.
 - PortFast, BPDU Guard, and Root Guard where supported.
@@ -339,7 +348,7 @@ The implementation must, subject to Packet Tracer support:
 - Inter-VLAN policy matrix enforced by identical ACLs inbound on each client SVI on both cores. Permit DHCP, DNS, HTTPS, and diagnostic ICMP as specified; deny other inter-client traffic; permit Internet access.
 - ACLs to restrict Guest access to internal campus networks.
 - Management access restricted to `PC-MGMT` (`10.30.99.30`). The policy matrix denies VLAN 99 from every other VLAN.
-- IPv6 ACL parity on VLAN 10 and VLAN 20.
+- IPv6 ACL parity on VLAN 10 and VLAN 20, and on VLAN 30, 40, 50 and 60 once applied.
 - IPv6 security controls considered separately from IPv4 controls.
 
 Unsupported features must be documented as limitations rather than claimed as implemented.
@@ -389,6 +398,7 @@ The project must collect evidence appropriate to the implemented features, inclu
 - FHRP active/standby and gateway-failover evidence.
 - Port-security and supported Layer 2 security evidence.
 - WLAN client association and IP-address evidence.
+- WLC 3504 evidence: web GUI access from PC-MGMT, AP join list (Wireless → Access Points), and `MGMT_AP` pool showing option 150.
 - IPv4 and IPv6 end-to-end ping tests.
 - HTTPS portal access evidence (HTTPS success by name and IP; HTTP failure).
 - DNS resolution evidence (`nslookup` from wired and wireless clients).
@@ -454,7 +464,7 @@ Each team member must understand the overall design and be able to explain their
 ## 16. Technical and Implementation Constraints
 
 - Cisco Packet Tracer is the target simulation environment.
-- Record the actual Packet Tracer version and device models.
+- Record the actual Packet Tracer version and device models, including the Cisco WLC 3504 and Cisco 3702i APs.
 - Validate feature support before finalizing configuration.
 - CLI syntax may differ between simulated device models and IOS versions.
 - Verify HSRP, SVI routing, EtherChannel, DHCP relay, IPv6, WLAN, and security support on selected devices. IPv6 requires SDM template `dual-ipv4-and-ipv6` on the Core switches.
@@ -474,6 +484,7 @@ The project is ready for final review when:
 - [ ] VLAN and IP addressing plans contain no unintended overlap.
 - [ ] IPv4 and IPv6 addressing are implemented and tested.
 - [ ] SLAAC demonstrations pass on VLAN 10 and VLAN 20; DHCPv6 limitation V5 is recorded.
+- [ ] Planned SLAAC extension to VLAN 30, 40, 50 and 60 is applied and evidenced, or explicitly deferred.
 - [ ] Layer 2 and Layer 3 functions operate as designed.
 - [ ] DHCPv4, WLAN, and routing services pass their tests.
 - [ ] HSRP, STP, EtherChannel, and external routing failover are demonstrated where supported and required.
@@ -486,7 +497,8 @@ The project is ready for final review when:
 - [ ] External test destination is reachable through PAT, with translation evidence.
 - [ ] Inter-VLAN policy matrix is enforced identically on both cores and verified.
 - [ ] Management access is restricted to `PC-MGMT` over SSH.
-- [ ] IPv6 ACL parity is implemented or recorded as a limitation.
+- [ ] IPv6 ACL parity is implemented or recorded as a limitation (VLAN 10 and 20; VLAN 30–60 once applied).
+- [ ] WLC 3504 and 3702i AP join, SSID-to-VLAN mapping and limitations V14, V15 and V16 are documented.
 - [ ] SPOF register and expansion slots are documented.
 - [ ] Optional FLT-06 is completed or explicitly deferred.
 
