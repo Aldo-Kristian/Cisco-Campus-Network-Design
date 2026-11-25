@@ -309,7 +309,7 @@ Addressing convention:
 | `10.30.X.2` | CORE-SW1 SVI |
 | `10.30.X.3` | CORE-SW2 SVI |
 
-HSRP uses per-VLAN load-sharing between the two Core switches. Each Core switch is Active for one VLAN group and Standby for the other (see `logical-topology.md` section 3):
+HSRP uses per-VLAN load-sharing between the two Core switches. Each Core switch is Active for one VLAN group and Standby for the other (see `logical-topology.tex` section 3):
 
 | VLAN | HSRP Active (priority 110) | HSRP Standby (priority 100) | STP Root Primary | STP Root Secondary |
 |---|---|---|---|---|
@@ -662,17 +662,15 @@ Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are 
 
 - `project-requirements.md` v1.3
 - `design-v1.1-improvements.md`
-- `logical-topology.md` v1.4
-- `physical-topology.md` v1.4
+- `logical-topology.tex` (edition 1.4)
+- `physical-topology.tex` (edition 1.4)
 - `ipv4-plan.md` v1.4
 - `ipv6-plan.md` v1.4
 - `vlan-ip-plan.md` v1.4
-- `packet-tracer-build-map.md` v1.3
+- `packet-tracer-build-map.md` v1.4
 - `campus-network-device-playbook.md` revision 7
 - `campus-cli-per-device.md` revision 7
 - `traceability-matrix.xlsx` (v1.1 delivered)
-- `logical-topology.drawio`
-- `physical-topology.drawio`
 - `test-matrix.xlsx` (v1.1 delivered)
 - `fault-reports/`
 

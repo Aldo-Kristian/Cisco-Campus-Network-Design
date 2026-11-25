@@ -1,0 +1,1540 @@
+{
+  "width": 1700,
+  "height": 1201,
+  "devices": [
+    {
+      "id": "INTERNET",
+      "icon": "cloud.svg",
+      "screen": [
+        300,
+        240
+      ],
+      "w": 90,
+      "h": 90,
+      "label_pref": "none"
+    },
+    {
+      "id": "ISP-R1",
+      "icon": "router.svg",
+      "screen": [
+        300,
+        320
+      ],
+      "w": 64,
+      "h": 64,
+      "label_pref": "right"
+    },
+    {
+      "id": "EDGE-R1",
+      "icon": "router.svg",
+      "screen": [
+        300,
+        430
+      ],
+      "w": 70,
+      "h": 70,
+      "label_pref": "left"
+    },
+    {
+      "id": "CORE-SW1",
+      "icon": "l3-switch.svg",
+      "screen": [
+        650,
+        500
+      ],
+      "w": 90,
+      "h": 90,
+      "label_pref": "left"
+    },
+    {
+      "id": "CORE-SW2",
+      "icon": "l3-switch.svg",
+      "screen": [
+        950,
+        500
+      ],
+      "w": 90,
+      "h": 90,
+      "label_pref": "right"
+    },
+    {
+      "id": "ACC-F1",
+      "icon": "l2-switch.svg",
+      "screen": [
+        250,
+        710
+      ],
+      "w": 64,
+      "h": 64,
+      "label_pref": "right"
+    },
+    {
+      "id": "ACC-F2",
+      "icon": "l2-switch.svg",
+      "screen": [
+        500,
+        710
+      ],
+      "w": 64,
+      "h": 64,
+      "label_pref": "right"
+    },
+    {
+      "id": "ACC-F3",
+      "icon": "l2-switch.svg",
+      "screen": [
+        750,
+        710
+      ],
+      "w": 64,
+      "h": 64,
+      "label_pref": "right"
+    },
+    {
+      "id": "ACC-F4",
+      "icon": "l2-switch.svg",
+      "screen": [
+        1000,
+        710
+      ],
+      "w": 64,
+      "h": 64,
+      "label_pref": "right"
+    },
+    {
+      "id": "ACC-SHARED",
+      "icon": "l2-switch.svg",
+      "screen": [
+        1310,
+        710
+      ],
+      "w": 64,
+      "h": 64,
+      "label_pref": "right"
+    },
+    {
+      "id": "PC-F1A",
+      "icon": "pc.svg",
+      "screen": [
+        210,
+        900
+      ],
+      "w": 46,
+      "h": 46,
+      "label_pref": "below"
+    },
+    {
+      "id": "PC-F1B",
+      "icon": "pc.svg",
+      "screen": [
+        310,
+        900
+      ],
+      "w": 46,
+      "h": 46,
+      "label_pref": "below"
+    },
+    {
+      "id": "PC-F2A",
+      "icon": "pc.svg",
+      "screen": [
+        460,
+        900
+      ],
+      "w": 46,
+      "h": 46,
+      "label_pref": "below"
+    },
+    {
+      "id": "PC-F2B",
+      "icon": "pc.svg",
+      "screen": [
+        560,
+        900
+      ],
+      "w": 46,
+      "h": 46,
+      "label_pref": "below"
+    },
+    {
+      "id": "PC-F3A",
+      "icon": "pc.svg",
+      "screen": [
+        710,
+        900
+      ],
+      "w": 46,
+      "h": 46,
+      "label_pref": "below"
+    },
+    {
+      "id": "PC-F3B",
+      "icon": "pc.svg",
+      "screen": [
+        810,
+        900
+      ],
+      "w": 46,
+      "h": 46,
+      "label_pref": "below"
+    },
+    {
+      "id": "PC-F4A",
+      "icon": "pc.svg",
+      "screen": [
+        960,
+        900
+      ],
+      "w": 46,
+      "h": 46,
+      "label_pref": "below"
+    },
+    {
+      "id": "PC-F4B",
+      "icon": "pc.svg",
+      "screen": [
+        1060,
+        900
+      ],
+      "w": 46,
+      "h": 46,
+      "label_pref": "below"
+    },
+    {
+      "id": "DHCP-DNS-SRV",
+      "icon": "server.svg",
+      "screen": [
+        1260,
+        950
+      ],
+      "w": 56,
+      "h": 56,
+      "label_pref": "above"
+    },
+    {
+      "id": "WEB-SRV",
+      "icon": "server.svg",
+      "screen": [
+        1370,
+        950
+      ],
+      "w": 56,
+      "h": 56,
+      "label_pref": "above"
+    },
+    {
+      "id": "PC-MGMT",
+      "icon": "pc.svg",
+      "screen": [
+        1480,
+        950
+      ],
+      "w": 46,
+      "h": 46,
+      "label_pref": "above"
+    },
+    {
+      "id": "WLC",
+      "icon": "wlc.svg",
+      "screen": [
+        1290,
+        1040
+      ],
+      "w": 56,
+      "h": 56,
+      "label_pref": "below"
+    },
+    {
+      "id": "AP-1",
+      "icon": "ap.svg",
+      "screen": [
+        1400,
+        1040
+      ],
+      "w": 44,
+      "h": 44,
+      "label_pref": "below"
+    },
+    {
+      "id": "AP-2",
+      "icon": "ap.svg",
+      "screen": [
+        1510,
+        1040
+      ],
+      "w": 44,
+      "h": 44,
+      "label_pref": "below"
+    }
+  ],
+  "links": [
+    {
+      "id": "internet-isp",
+      "from": "INTERNET",
+      "to": "ISP-R1",
+      "kind": "routed",
+      "label": ""
+    },
+    {
+      "id": "isp-edge",
+      "from": "ISP-R1",
+      "to": "EDGE-R1",
+      "kind": "routed",
+      "label": "203.0.113.0/30"
+    },
+    {
+      "id": "edge-core1",
+      "from": "EDGE-R1",
+      "to": "CORE-SW1",
+      "kind": "routed",
+      "label": "10.30.100.0/30",
+      "from_anchor": "bottom",
+      "to_anchor": "bottom",
+      "route": {
+        "conduits": [
+          "edge-core1"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "edge-core2",
+      "from": "EDGE-R1",
+      "to": "CORE-SW2",
+      "kind": "routed",
+      "label": "10.30.100.4/30",
+      "route": {
+        "conduits": [
+          "edge-core2"
+        ],
+        "lane": 0
+      },
+      "from_anchor": "right",
+      "to_anchor": "top"
+    },
+    {
+      "id": "po1",
+      "from": "CORE-SW1",
+      "to": "CORE-SW2",
+      "kind": "trunk",
+      "label": ""
+    },
+    {
+      "id": "trunk-f1-1",
+      "from": "CORE-SW1",
+      "to": "ACC-F1",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core1-trunk",
+          "access-trunk",
+          "access-drop-f1"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-f1-2",
+      "from": "CORE-SW2",
+      "to": "ACC-F1",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core2-trunk",
+          "access-trunk",
+          "access-drop-f1"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-f2-1",
+      "from": "CORE-SW1",
+      "to": "ACC-F2",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core1-trunk",
+          "access-trunk",
+          "access-drop-f2"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-f2-2",
+      "from": "CORE-SW2",
+      "to": "ACC-F2",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core2-trunk",
+          "access-trunk",
+          "access-drop-f2"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-f3-1",
+      "from": "CORE-SW1",
+      "to": "ACC-F3",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core1-trunk",
+          "access-trunk",
+          "access-drop-f3"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-f3-2",
+      "from": "CORE-SW2",
+      "to": "ACC-F3",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core2-trunk",
+          "access-trunk",
+          "access-drop-f3"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-f4-1",
+      "from": "CORE-SW1",
+      "to": "ACC-F4",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core1-trunk",
+          "access-trunk",
+          "access-drop-f4"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-f4-2",
+      "from": "CORE-SW2",
+      "to": "ACC-F4",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core2-trunk",
+          "access-trunk",
+          "access-drop-f4"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-shared-1",
+      "from": "CORE-SW1",
+      "to": "ACC-SHARED",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core1-trunk",
+          "access-trunk",
+          "access-drop-shared"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-shared-2",
+      "from": "CORE-SW2",
+      "to": "ACC-SHARED",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core2-trunk",
+          "access-trunk",
+          "access-drop-shared"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-f1a",
+      "from": "ACC-F1",
+      "to": "PC-F1A",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-f1a"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-f1b",
+      "from": "ACC-F1",
+      "to": "PC-F1B",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-f1b"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-f2a",
+      "from": "ACC-F2",
+      "to": "PC-F2A",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-f2a"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-f2b",
+      "from": "ACC-F2",
+      "to": "PC-F2B",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-f2b"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-f3a",
+      "from": "ACC-F3",
+      "to": "PC-F3A",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-f3a"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-f3b",
+      "from": "ACC-F3",
+      "to": "PC-F3B",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-f3b"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-f4a",
+      "from": "ACC-F4",
+      "to": "PC-F4A",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-f4a"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-f4b",
+      "from": "ACC-F4",
+      "to": "PC-F4B",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-f4b"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-dhcp",
+      "from": "ACC-SHARED",
+      "to": "DHCP-DNS-SRV",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-dhcp"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-web",
+      "from": "ACC-SHARED",
+      "to": "WEB-SRV",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-web"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-mgmt",
+      "from": "ACC-SHARED",
+      "to": "PC-MGMT",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-mgmt"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-wlc",
+      "from": "ACC-SHARED",
+      "to": "WLC",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-wlc"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-ap1",
+      "from": "ACC-SHARED",
+      "to": "AP-1",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-ap1"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-ap2",
+      "from": "ACC-SHARED",
+      "to": "AP-2",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-ap2"
+        ],
+        "lane": 0
+      }
+    }
+  ],
+  "pipes": [
+    {
+      "id": "trunk-bus",
+      "points": [
+        [
+          180,
+          620
+        ],
+        [
+          1500,
+          620
+        ]
+      ],
+      "label": "",
+      "font_size": 22
+    },
+    {
+      "id": "vlan-f1",
+      "points": [
+        [
+          160,
+          840
+        ],
+        [
+          340,
+          840
+        ]
+      ],
+      "label": "VLAN 10\n10.30.10.0/24",
+      "font_size": 22
+    },
+    {
+      "id": "vlan-f2",
+      "points": [
+        [
+          410,
+          840
+        ],
+        [
+          590,
+          840
+        ]
+      ],
+      "label": "VLAN 20\n10.30.20.0/24",
+      "font_size": 22
+    },
+    {
+      "id": "vlan-f3",
+      "points": [
+        [
+          660,
+          840
+        ],
+        [
+          840,
+          840
+        ]
+      ],
+      "label": "VLAN 30\n10.30.30.0/24",
+      "font_size": 22
+    },
+    {
+      "id": "vlan-f4",
+      "points": [
+        [
+          910,
+          840
+        ],
+        [
+          1090,
+          840
+        ]
+      ],
+      "label": "VLAN 40\n10.30.40.0/24",
+      "font_size": 22
+    },
+    {
+      "id": "vlan-shared",
+      "points": [
+        [
+          1240,
+          840
+        ],
+        [
+          1540,
+          840
+        ]
+      ],
+      "label": "Shared services\nVLAN 50/60/70\n80/90/99",
+      "font_size": 22
+    }
+  ],
+  "annotations": [
+    {
+      "id": "title",
+      "text": "3TIMA CAMPUS NETWORK — LOGICAL TOPOLOGY",
+      "pos": [
+        70,
+        40
+      ],
+      "font_size": 38,
+      "color": "#0B3D91",
+      "bold": true
+    },
+    {
+      "id": "subtitle",
+      "text": "Design Baseline v1.4 · Document Edition 1.4 · 24 November 2026",
+      "pos": [
+        72,
+        92
+      ],
+      "font_size": 22,
+      "color": "#52606D"
+    },
+    {
+      "id": "hsrp",
+      "text": "HSRP Active: SW1 10,30,50,70,90 · SW2 20,40,60,80,99 · STP root = HSRP Active.",
+      "pos": [
+        80,
+        1088
+      ],
+      "font_size": 22,
+      "color": "#334155"
+    },
+    {
+      "id": "ipv6",
+      "text": "IPv6: VLAN 10–60 SLAAC (30–60 planned) · DHCPv6 not used (V5) · RA sender = HSRP Active (SW1 10/30/50, SW2 20/40/60) · no failover.",
+      "pos": [
+        80,
+        1116
+      ],
+      "font_size": 22,
+      "color": "#334155"
+    },
+    {
+      "id": "wlan-pat",
+      "text": "WLAN: WLC 3504 10.30.99.20 · AP-1/AP-2 3702i VLAN 99 · SSIDs 3TIMA-Corporate 90 / 3TIMA-Guest 80 · PAT on EDGE G0/2.",
+      "pos": [
+        80,
+        1144
+      ],
+      "font_size": 22,
+      "color": "#334155"
+    },
+    {
+      "id": "legend",
+      "text": "Legend: blue = 802.1Q trunk (native 999) · teal pipe = L2 segment/bus · orange = routed · gray = access.",
+      "pos": [
+        80,
+        1172
+      ],
+      "font_size": 22,
+      "color": "#52606D"
+    },
+    {
+      "id": "internet-label",
+      "text": "Internet",
+      "pos": [
+        263,
+        121
+      ],
+      "font_size": 22,
+      "color": "#1F2933"
+    },
+    {
+      "id": "po1-note",
+      "text": "Po1 · VLAN 100 · 10.30.100.8/30",
+      "pos": [
+        700,
+        520
+      ],
+      "font_size": 22,
+      "color": "#1F2933"
+    }
+  ],
+  "conduits": {
+    "edge-core1": {
+      "points": [
+        [
+          300,
+          430
+        ],
+        [
+          300,
+          500
+        ],
+        [
+          650,
+          500
+        ]
+      ],
+      "width": 16,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "routed"
+      ]
+    },
+    "edge-core2": {
+      "points": [
+        [
+          335,
+          395
+        ],
+        [
+          950,
+          395
+        ],
+        [
+          950,
+          410
+        ]
+      ],
+      "width": 16,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "routed"
+      ]
+    },
+    "core1-trunk": {
+      "points": [
+        [
+          650,
+          500
+        ],
+        [
+          650,
+          620
+        ]
+      ],
+      "width": 16,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "trunk"
+      ]
+    },
+    "core2-trunk": {
+      "points": [
+        [
+          950,
+          500
+        ],
+        [
+          950,
+          620
+        ]
+      ],
+      "width": 16,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "trunk"
+      ]
+    },
+    "access-trunk": {
+      "points": [
+        [
+          180,
+          620
+        ],
+        [
+          1500,
+          620
+        ]
+      ],
+      "width": 28,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "trunk"
+      ]
+    },
+    "access-drop-f1": {
+      "points": [
+        [
+          250,
+          620
+        ],
+        [
+          250,
+          646
+        ]
+      ],
+      "width": 16,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "trunk"
+      ]
+    },
+    "access-drop-f2": {
+      "points": [
+        [
+          500,
+          620
+        ],
+        [
+          500,
+          646
+        ]
+      ],
+      "width": 16,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "trunk"
+      ]
+    },
+    "access-drop-f3": {
+      "points": [
+        [
+          750,
+          620
+        ],
+        [
+          750,
+          646
+        ]
+      ],
+      "width": 16,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "trunk"
+      ]
+    },
+    "access-drop-f4": {
+      "points": [
+        [
+          1000,
+          620
+        ],
+        [
+          1000,
+          646
+        ]
+      ],
+      "width": 16,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "trunk"
+      ]
+    },
+    "access-drop-shared": {
+      "points": [
+        [
+          1310,
+          620
+        ],
+        [
+          1310,
+          646
+        ]
+      ],
+      "width": 16,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "trunk"
+      ]
+    },
+    "trunk-bus": {
+      "points": [
+        [
+          180,
+          620
+        ],
+        [
+          1500,
+          620
+        ]
+      ],
+      "width": 24,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "vlan"
+      ]
+    },
+    "vlan-10": {
+      "points": [
+        [
+          160,
+          840
+        ],
+        [
+          340,
+          840
+        ]
+      ],
+      "width": 24,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "vlan"
+      ]
+    },
+    "vlan-20": {
+      "points": [
+        [
+          410,
+          840
+        ],
+        [
+          590,
+          840
+        ]
+      ],
+      "width": 24,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "vlan"
+      ]
+    },
+    "vlan-30": {
+      "points": [
+        [
+          660,
+          840
+        ],
+        [
+          840,
+          840
+        ]
+      ],
+      "width": 24,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "vlan"
+      ]
+    },
+    "vlan-40": {
+      "points": [
+        [
+          910,
+          840
+        ],
+        [
+          1090,
+          840
+        ]
+      ],
+      "width": 24,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "vlan"
+      ]
+    },
+    "vlan-shared": {
+      "points": [
+        [
+          1240,
+          840
+        ],
+        [
+          1540,
+          840
+        ]
+      ],
+      "width": 24,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "vlan"
+      ]
+    },
+    "cat6-f1a": {
+      "points": [
+        [
+          250,
+          710
+        ],
+        [
+          250,
+          840
+        ],
+        [
+          210,
+          840
+        ],
+        [
+          210,
+          854
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-f1b": {
+      "points": [
+        [
+          250,
+          710
+        ],
+        [
+          250,
+          840
+        ],
+        [
+          310,
+          840
+        ],
+        [
+          310,
+          854
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-f2a": {
+      "points": [
+        [
+          500,
+          710
+        ],
+        [
+          500,
+          840
+        ],
+        [
+          460,
+          840
+        ],
+        [
+          460,
+          854
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-f2b": {
+      "points": [
+        [
+          500,
+          710
+        ],
+        [
+          500,
+          840
+        ],
+        [
+          560,
+          840
+        ],
+        [
+          560,
+          854
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-f3a": {
+      "points": [
+        [
+          750,
+          710
+        ],
+        [
+          750,
+          840
+        ],
+        [
+          710,
+          840
+        ],
+        [
+          710,
+          854
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-f3b": {
+      "points": [
+        [
+          750,
+          710
+        ],
+        [
+          750,
+          840
+        ],
+        [
+          810,
+          840
+        ],
+        [
+          810,
+          854
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-f4a": {
+      "points": [
+        [
+          1000,
+          710
+        ],
+        [
+          1000,
+          840
+        ],
+        [
+          960,
+          840
+        ],
+        [
+          960,
+          854
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-f4b": {
+      "points": [
+        [
+          1000,
+          710
+        ],
+        [
+          1000,
+          840
+        ],
+        [
+          1060,
+          840
+        ],
+        [
+          1060,
+          854
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-dhcp": {
+      "points": [
+        [
+          1310,
+          710
+        ],
+        [
+          1310,
+          840
+        ],
+        [
+          1260,
+          840
+        ],
+        [
+          1260,
+          894
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-web": {
+      "points": [
+        [
+          1310,
+          710
+        ],
+        [
+          1310,
+          840
+        ],
+        [
+          1370,
+          840
+        ],
+        [
+          1370,
+          894
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-mgmt": {
+      "points": [
+        [
+          1310,
+          710
+        ],
+        [
+          1310,
+          840
+        ],
+        [
+          1480,
+          840
+        ],
+        [
+          1480,
+          904
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-wlc": {
+      "points": [
+        [
+          1310,
+          710
+        ],
+        [
+          1310,
+          840
+        ],
+        [
+          1290,
+          840
+        ],
+        [
+          1290,
+          984
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-ap1": {
+      "points": [
+        [
+          1310,
+          710
+        ],
+        [
+          1310,
+          840
+        ],
+        [
+          1400,
+          840
+        ],
+        [
+          1400,
+          996
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-ap2": {
+      "points": [
+        [
+          1310,
+          710
+        ],
+        [
+          1310,
+          840
+        ],
+        [
+          1510,
+          840
+        ],
+        [
+          1510,
+          996
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    }
+  }
+}

@@ -163,3 +163,7 @@ Port security is applied to end-user ports only (F0/3, F0/4, F0/8); F0/1 and F0/
 ---
 
 **Document Status:** Version 1.4 — Approved Design Baseline, pending implementation validation.
+
+---
+
+**Canonical submission source:** `physical-topology.tex` (PDF: `physical-topology.pdf`).

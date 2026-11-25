@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="36" viewBox="0 0 320 36">
+  <title>24-port access switch front panel</title>
+  <rect x="1" y="1" width="318" height="34" rx="3" fill="#E5E7EB" stroke="#374151" stroke-width="1.5"/>
+  <g fill="#6B7280">
+    <rect x="8" y="8" width="10" height="7" rx="1"/><rect x="21" y="8" width="10" height="7" rx="1"/><rect x="34" y="8" width="10" height="7" rx="1"/><rect x="47" y="8" width="10" height="7" rx="1"/><rect x="60" y="8" width="10" height="7" rx="1"/><rect x="73" y="8" width="10" height="7" rx="1"/>
+    <rect x="86" y="8" width="10" height="7" rx="1"/><rect x="99" y="8" width="10" height="7" rx="1"/><rect x="112" y="8" width="10" height="7" rx="1"/><rect x="125" y="8" width="10" height="7" rx="1"/><rect x="138" y="8" width="10" height="7" rx="1"/><rect x="151" y="8" width="10" height="7" rx="1"/>
+    <rect x="8" y="21" width="10" height="7" rx="1"/><rect x="21" y="21" width="10" height="7" rx="1"/><rect x="34" y="21" width="10" height="7" rx="1"/><rect x="47" y="21" width="10" height="7" rx="1"/><rect x="60" y="21" width="10" height="7" rx="1"/><rect x="73" y="21" width="10" height="7" rx="1"/>
+    <rect x="86" y="21" width="10" height="7" rx="1"/><rect x="99" y="21" width="10" height="7" rx="1"/><rect x="112" y="21" width="10" height="7" rx="1"/><rect x="125" y="21" width="10" height="7" rx="1"/><rect x="138" y="21" width="10" height="7" rx="1"/><rect x="151" y="21" width="10" height="7" rx="1"/>
+  </g>
+  <g fill="#1F6FEB">
+    <rect x="230" y="13" width="16" height="10" rx="1"/>
+    <rect x="252" y="13" width="16" height="10" rx="1"/>
+  </g>
+  <g fill="#9CA3AF">
+    <circle cx="188" cy="10" r="1.8"/><circle cx="198" cy="10" r="1.8"/><circle cx="208" cy="10" r="1.8"/><circle cx="218" cy="10" r="1.8"/>
+  </g>
+  <text x="180" y="30" font-family="DejaVu Sans, sans-serif" font-size="7" fill="#374151">24×FE · 2×GE</text>
+</svg>

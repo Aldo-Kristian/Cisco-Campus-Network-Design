@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="l3-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B7E4DF"/>
+      <stop offset="1" stop-color="#6BB7B3"/>
+    </linearGradient>
+    <linearGradient id="l3-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5FA9A5"/>
+      <stop offset="1" stop-color="#356F6D"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="108" rx="46" ry="7" fill="#0F172A" opacity="0.12"/>
+  <path d="M20 52 L42 30 L122 30 L100 52 Z" fill="url(#l3-top)" stroke="#254B4B" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="20" y="52" width="80" height="44" rx="3" fill="url(#l3-front)" stroke="#254B4B" stroke-width="2"/>
+  <path d="M100 52 L122 30 L122 74 L100 96 Z" fill="#2F5D5D" stroke="#254B4B" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M28 60 L92 60" stroke="#8FE0D8" stroke-width="2" opacity="0.55"/>
+  <g fill="#153A39">
+    <rect x="28" y="76" width="7" height="6" rx="1"/>
+    <rect x="38" y="76" width="7" height="6" rx="1"/>
+    <rect x="48" y="76" width="7" height="6" rx="1"/>
+    <rect x="58" y="76" width="7" height="6" rx="1"/>
+    <rect x="68" y="76" width="7" height="6" rx="1"/>
+    <rect x="78" y="76" width="7" height="6" rx="1"/>
+    <rect x="28" y="85" width="7" height="4" rx="1"/>
+    <rect x="38" y="85" width="7" height="4" rx="1"/>
+  </g>
+  <g fill="#2F80ED">
+    <rect x="88" y="76" width="8" height="6" rx="1"/>
+    <rect x="88" y="85" width="8" height="4" rx="1"/>
+  </g>
+  <g fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.95">
+    <path d="M52 42 L68 38"/>
+    <path d="M68 38 L65 36"/>
+    <path d="M68 38 L67 41"/>
+    <path d="M76 46 L60 50"/>
+    <path d="M60 50 L63 52"/>
+    <path d="M60 50 L61 47"/>
+  </g>
+  <circle cx="30" cy="67" r="2.5" fill="#F6C343"/>
+</svg>

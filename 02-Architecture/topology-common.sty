@@ -1,0 +1,234 @@
+% Shared style for the 3TIMA topology documents.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{topology-common}[2026/11/22 3TIMA topology document style]
+
+\RequirePackage{fontspec}
+\RequirePackage{geometry}
+\RequirePackage{fancyhdr}
+\RequirePackage{lastpage}
+\RequirePackage{titlesec}
+\RequirePackage[table]{xcolor}
+\RequirePackage{booktabs}
+\RequirePackage{tabularx}
+\RequirePackage{longtable}
+\RequirePackage{array}
+\RequirePackage{makecell}
+\RequirePackage{caption}
+\RequirePackage{float}
+\RequirePackage{pdflscape}
+\RequirePackage{rotating}
+\RequirePackage{enumitem}
+\RequirePackage{graphicx}
+\RequirePackage{microtype}
+\RequirePackage{setspace}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\RequirePackage{listings}
+\RequirePackage{needspace}
+\RequirePackage{url}
+\RequirePackage{hyperref}
+
+\graphicspath{{diagrams/rendered/}{generated/}}
+
+\geometry{
+  a4paper,
+  left=20mm, right=20mm,
+  top=22mm, bottom=22mm,
+  headheight=14pt, headsep=7mm, footskip=10mm
+}
+
+\setmainfont{texgyreheros-regular.otf}[
+  BoldFont=texgyreheros-bold.otf,
+  ItalicFont=texgyreheros-italic.otf,
+  BoldItalicFont=texgyreheros-bolditalic.otf]
+\setsansfont{texgyreheros-regular.otf}[
+  BoldFont=texgyreheros-bold.otf,
+  ItalicFont=texgyreheros-italic.otf,
+  BoldItalicFont=texgyreheros-bolditalic.otf]
+\setmonofont{lmmono10-regular.otf}[Scale=0.85]
+
+\definecolor{3timablue}{HTML}{1F6FEB}
+\definecolor{3timadark}{HTML}{1F2933}
+\definecolor{3timalight}{HTML}{EFF6FF}
+\definecolor{3timaorange}{HTML}{C2410C}
+\definecolor{3timagreen}{HTML}{15803D}
+\definecolor{3timapurple}{HTML}{7E22CE}
+\definecolor{3timagray}{HTML}{52606D}
+\definecolor{3timaamber}{HTML}{D97706}
+\definecolor{3timaamberlight}{HTML}{FFFBEB}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setstretch{1.08}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\setlist{itemsep=2pt, topsep=3pt, parsep=1pt}
+
+\titleformat{\section}[block]
+  {\sffamily\Large\bfseries\color{3timablue}}
+  {\thesection}{0.6em}{}
+  [\vspace{0.25ex}{\color{3timablue}\titlerule[0.7pt]}]
+\titleformat{\subsection}[block]
+  {\sffamily\large\bfseries\color{3timadark}}
+  {\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}[block]
+  {\sffamily\normalsize\bfseries\color{3timadark}}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{1.4ex plus .3ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1.1ex plus .2ex}{0.5ex}
+
+\captionsetup{
+  font=small,
+  labelfont={bf,sf},
+  textfont=sf,
+  justification=raggedright,
+  singlelinecheck=false,
+  skip=6pt
+}
+
+\def\topologydocname{Topology}
+\newcommand{\topologydoctitle}[1]{\def\topologydocname{#1}}
+
+\newcommand{\topologymetadata}[4]{%
+  \hypersetup{
+    pdftitle={#1},
+    pdfauthor={#2},
+    pdfsubject={#3},
+    pdfkeywords={#4},
+    colorlinks=true,
+    linkcolor=3timablue,
+    urlcolor=3timablue,
+    citecolor=3timablue
+  }%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{3timagray}3TIMA Campus Network}
+\fancyhead[R]{\sffamily\footnotesize\color{3timagray}\topologydocname}
+\fancyfoot[C]{\sffamily\footnotesize\color{3timagray}Page \thepage\ of \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\sffamily\footnotesize\color{3timagray}Page \thepage\ of \pageref{LastPage}}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+\newcommand{\code}[1]{\texttt{#1}}
+
+\newcommand{\diagramsource}[1]{%
+  \par\smallskip
+  {\footnotesize\color{3timagray}Source: \texttt{#1}}%
+  \par
+}
+
+\newcommand{\topologyfigure}[4]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio]{#1}
+    \caption{#2}
+    \label{#3}
+    \diagramsource{#4}
+  \end{figure}%
+}
+
+
+\newcommand{\topologywidefigure}[4]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=280mm,height=165mm,keepaspectratio]{#1}
+    \caption{#2}
+    \label{#3}
+    \diagramsource{#4}
+  \end{figure}%
+}
+
+
+\newcommand{\topologysidewaysfigure}[4]{%
+  \begin{sidewaysfigure}[p]
+    \centering
+    \includegraphics[width=\textheight,height=\linewidth,keepaspectratio]{#1}
+    \caption{#2}
+    \label{#3}
+    \diagramsource{#4}
+  \end{sidewaysfigure}%
+}
+
+
+\newcommand{\topologyrackfigure}[5]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.82\textheight,keepaspectratio,trim={#5},clip]{#1}
+    \caption{#2}
+    \label{#3}
+    \diagramsource{#4}
+  \end{figure}%
+}
+
+\newcommand{\topologyportraitfigure}[4]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{#1}
+    \caption{#2}
+    \label{#3}
+    \diagramsource{#4}
+  \end{figure}%
+}
+
+\newtcolorbox{designnote}{
+  enhanced, breakable,
+  colback=3timalight, colframe=3timablue,
+  boxrule=0pt, leftrule=3pt, arc=2pt,
+  left=4mm, right=4mm, top=2mm, bottom=2mm,
+  fontupper=\small
+}
+\newtcolorbox{validationwarning}{
+  enhanced, breakable,
+  colback=3timaamberlight, colframe=3timaamber,
+  boxrule=0pt, leftrule=3pt, arc=2pt,
+  left=4mm, right=4mm, top=2mm, bottom=2mm,
+  fontupper=\small
+}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{3timalight},
+  frame=single,
+  rulecolor=\color{3timagray!40},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  xleftmargin=2mm,
+  xrightmargin=2mm,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\newcommand{\maketopologytitlepage}[4]{%
+  \begin{titlepage}
+    \thispagestyle{empty}
+    \noindent{\color{3timablue}\rule{\linewidth}{3pt}}\par
+    \vspace{1.1cm}
+    {\sffamily\small\color{3timagray}SRWE FINAL PROJECT — CLASS A\par}
+    \vspace{0.25cm}
+    {\sffamily\bfseries\fontsize{27}{33}\selectfont\color{3timadark}3TIMA Campus Network\par}
+    \vspace{0.9cm}
+    {\sffamily\bfseries\fontsize{22}{28}\selectfont\color{3timablue}#1\par}
+    \vspace{0.25cm}
+    {\sffamily\large\color{3timagray}#2\par}
+    \vfill
+    \begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
+      Version & #3 \\
+      Date & #4 \\
+      Status & Approved design baseline; pending Packet Tracer validation \\
+      Prepared by & 3TIMA Network Team \\
+    \end{tabularx}
+    \vspace{0.7cm}
+    \noindent{\color{3timablue}\rule{\linewidth}{1pt}}
+  \end{titlepage}%
+}
+
+\endinput

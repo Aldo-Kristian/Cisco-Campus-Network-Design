@@ -17,7 +17,7 @@
 
 This document defines the logical topology for the 3TIMA Campus Network. It specifies device roles, link types, VLAN and subnet labels, redundancy relationships, and the Layer 2 / Layer 3 boundary.
 
-Use this document as the basis for the draw.io logical diagram and for Packet Tracer logical configuration.
+Use this document as the basis for the logical topology diagram and Packet Tracer logical configuration; the canonical submission figure is generated from `logical-topology.tex`.
 
 ## 2. Logical Topology Diagram
 
@@ -202,3 +202,7 @@ The following items are validated against this topology:
 ---
 
 **Document Status:** Version 1.4 — Approved Design Baseline, pending implementation validation.
+
+---
+
+**Canonical submission source:** `logical-topology.tex` (PDF: `logical-topology.pdf`).

@@ -91,7 +91,7 @@ The campus IPv4 addressing uses `10.30.0.0/16`. Each primary user or service VLA
 
 The two Layer 3 Core switches provide redundant default gateways using HSRP, subject to Packet Tracer device support.
 
-HSRP uses per-VLAN load-sharing: CORE-SW1 is Active for VLAN 10, 30, 50, 70, 90 and CORE-SW2 is Active for VLAN 20, 40, 60, 80, 99, each acting as Standby for the other group. Full role and priority table in `logical-topology.md` section 3.
+HSRP uses per-VLAN load-sharing: CORE-SW1 is Active for VLAN 10, 30, 50, 70, 90 and CORE-SW2 is Active for VLAN 20, 40, 60, 80, 99, each acting as Standby for the other group. Full role and priority table in `logical-topology.tex` section 3.
 
 Convention per routed user/service VLAN:
 

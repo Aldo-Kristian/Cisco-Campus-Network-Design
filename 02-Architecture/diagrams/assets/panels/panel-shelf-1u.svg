@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="36" viewBox="0 0 320 36">
+  <title>1U shelf with desktop PC</title>
+  <rect x="1" y="1" width="318" height="34" rx="3" fill="#E5E7EB" stroke="#374151" stroke-width="1.5"/>
+  <rect x="12" y="10" width="34" height="20" rx="2" fill="#6B7280" stroke="#374151" stroke-width="1"/>
+  <rect x="18" y="14" width="22" height="10" rx="1" fill="#D1D5DB"/>
+  <rect x="54" y="22" width="44" height="8" rx="1" fill="#9CA3AF" stroke="#374151" stroke-width="1"/>
+  <g fill="#9CA3AF">
+    <circle cx="250" cy="14" r="2"/><circle cx="260" cy="14" r="2"/>
+  </g>
+  <text x="112" y="23" font-family="DejaVu Sans, sans-serif" font-size="7" fill="#374151">1U SHELF · PC-MGMT</text>
+</svg>

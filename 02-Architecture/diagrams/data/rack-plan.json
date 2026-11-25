@@ -1,0 +1,57 @@
+{
+  "unit_px": 40,
+  "racks": [
+    {
+      "id": "mdf",
+      "title": "MDF Rack — Front (24U)",
+      "height_u": 24,
+      "devices": [
+        {"u": 24, "height_u": 1, "name": "Patch panel 24p", "model": "Backbone · copper PT", "panel": "panel-patch-24.svg", "note": "IDF backbone and horizontal drops"},
+        {"u": 23, "height_u": 1, "name": "Patch panel 24p", "model": "Horizontal copper", "panel": "panel-patch-24.svg", "note": "MDF horizontal drops"},
+        {"u": 22, "height_u": 1, "name": "Cable manager", "model": "1U finger panel", "panel": "panel-cable-mgr.svg", "note": "Cable routing"},
+        {"u": 21, "height_u": 1, "name": "CORE-SW1", "model": "Cisco 3560-24PS", "panel": "panel-switch-24.svg", "note": "L3 core; Po1 G0/1"},
+        {"u": 20, "height_u": 1, "name": "CORE-SW2", "model": "Cisco 3560-24PS", "panel": "panel-switch-24.svg", "note": "L3 core; Po1 G0/2"},
+        {"u": 19, "height_u": 1, "name": "Cable manager", "model": "1U finger panel", "panel": "panel-cable-mgr.svg", "note": "Cable routing"},
+        {"u": 18, "height_u": 1, "name": "EDGE-R1", "model": "Cisco 2911", "panel": "panel-router.svg", "note": "G0/0, G0/1 to cores; G0/2 to ISP"},
+        {"u": 17, "height_u": 1, "name": "ISP-R1", "model": "Cisco 2911 (ISP)", "panel": "panel-router.svg", "note": "G0/0 to EDGE; G0/1 to INET-SRV"},
+        {"u": 16, "height_u": 1, "name": "Cable manager", "model": "1U finger panel", "panel": "panel-cable-mgr.svg", "note": "Cable routing"},
+        {"u": 14, "height_u": 2, "name": "INET-SRV", "model": "Server-PT (external test)", "panel": "panel-server-2u.svg", "note": "198.51.100.10/24"},
+        {"u": 12, "height_u": 2, "name": "UPS", "model": "2U UPS", "panel": "panel-ups-2u.svg", "note": "MDF power"},
+        {"u": 11, "height_u": 1, "name": "PDU", "model": "1U PDU", "panel": "panel-pdu-1u.svg", "note": "MDF power distribution"}
+      ]
+    },
+    {
+      "id": "idf-shared",
+      "title": "IDF Shared Rack — Front (24U)",
+      "height_u": 24,
+      "devices": [
+        {"u": 24, "height_u": 1, "name": "Patch panel 24p", "model": "Backbone · copper PT", "panel": "panel-patch-24.svg", "note": "MDF backbone and local drops"},
+        {"u": 23, "height_u": 1, "name": "Patch panel 24p", "model": "Horizontal copper", "panel": "panel-patch-24.svg", "note": "IDF Shared local drops"},
+        {"u": 22, "height_u": 1, "name": "Cable manager", "model": "1U finger panel", "panel": "panel-cable-mgr.svg", "note": "Cable routing"},
+        {"u": 21, "height_u": 1, "name": "ACC-SHARED", "model": "Cisco 2960-24TT", "panel": "panel-switch-24.svg", "note": "G0/1, G0/2 uplinks"},
+        {"u": 20, "height_u": 1, "name": "Cable manager", "model": "1U finger panel", "panel": "panel-cable-mgr.svg", "note": "Cable routing"},
+        {"u": 19, "height_u": 1, "name": "WLC", "model": "WLC 3504", "panel": "panel-wlc.svg", "note": "F0/2 trunk; 10.30.99.20"},
+        {"u": 17, "height_u": 2, "name": "DHCP-DNS-SRV", "model": "Server-PT", "panel": "panel-server-2u.svg", "note": "10.30.70.10"},
+        {"u": 15, "height_u": 2, "name": "WEB-SRV", "model": "Server-PT", "panel": "panel-server-2u.svg", "note": "10.30.70.12"},
+        {"u": 14, "height_u": 1, "name": "PC-MGMT", "model": "PC-PT · 1U shelf", "panel": "panel-shelf-1u.svg", "note": "10.30.99.30"},
+        {"u": 13, "height_u": 1, "name": "Cable manager", "model": "1U finger panel", "panel": "panel-cable-mgr.svg", "note": "Cable routing"},
+        {"u": 11, "height_u": 2, "name": "UPS", "model": "2U UPS", "panel": "panel-ups-2u.svg", "note": "IDF Shared power"},
+        {"u": 10, "height_u": 1, "name": "PDU", "model": "1U PDU", "panel": "panel-pdu-1u.svg", "note": "IDF Shared power distribution"}
+      ]
+    },
+    {
+      "id": "idf-faculty",
+      "title": "Typical Faculty IDF — Front (12U)",
+      "height_u": 12,
+      "devices": [
+        {"u": 12, "height_u": 1, "name": "Patch panel 24p", "model": "Backbone · copper PT", "panel": "panel-patch-24.svg", "note": "MDF backbone"},
+        {"u": 11, "height_u": 1, "name": "Patch panel 24p", "model": "Horizontal copper", "panel": "panel-patch-24.svg", "note": "Faculty horizontal drops"},
+        {"u": 10, "height_u": 1, "name": "Cable manager", "model": "1U finger panel", "panel": "panel-cable-mgr.svg", "note": "Cable routing"},
+        {"u": 9, "height_u": 1, "name": "ACC-Fx", "model": "Cisco 2960-24TT", "panel": "panel-switch-24.svg", "note": "G0/1, G0/2 uplinks"},
+        {"u": 8, "height_u": 1, "name": "Cable manager", "model": "1U finger panel", "panel": "panel-cable-mgr.svg", "note": "Cable routing"},
+        {"u": 6, "height_u": 2, "name": "UPS", "model": "2U UPS", "panel": "panel-ups-2u.svg", "note": "Faculty IDF power"},
+        {"u": 5, "height_u": 1, "name": "PDU", "model": "1U PDU", "panel": "panel-pdu-1u.svg", "note": "Faculty IDF power distribution"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="wlc-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C7ECE8"/>
+      <stop offset="1" stop-color="#6BB7B3"/>
+    </linearGradient>
+    <linearGradient id="wlc-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5FA9A5"/>
+      <stop offset="1" stop-color="#2F5D5D"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="106" rx="38" ry="7" fill="#0F172A" opacity="0.12"/>
+  <g stroke="#3E7F7C" stroke-width="3" stroke-linecap="round">
+    <path d="M46 34 L38 16"/>
+    <path d="M82 34 L90 16"/>
+  </g>
+  <circle cx="38" cy="15" r="3" fill="#8FE0D8" stroke="#3E7F7C" stroke-width="2"/>
+  <circle cx="90" cy="15" r="3" fill="#8FE0D8" stroke="#3E7F7C" stroke-width="2"/>
+  <path d="M28 44 L42 32 L110 32 L96 44 Z" fill="url(#wlc-top)" stroke="#254B4B" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="28" y="44" width="68" height="44" rx="3" fill="url(#wlc-front)" stroke="#254B4B" stroke-width="2"/>
+  <path d="M96 44 L110 32 L110 76 L96 88 Z" fill="#2F5D5D" stroke="#254B4B" stroke-width="2" stroke-linejoin="round"/>
+  <g fill="#173A39">
+    <rect x="36" y="56" width="52" height="10" rx="2"/>
+    <rect x="36" y="70" width="30" height="5" rx="1"/>
+  </g>
+  <g fill="#6EE7B7">
+    <circle cx="42" cy="61" r="2.5"/>
+    <circle cx="50" cy="61" r="2.5"/>
+    <circle cx="58" cy="61" r="2.5"/>
+  </g>
+  <circle cx="86" cy="61" r="3" fill="#2F80ED"/>
+  <path d="M70 72 L80 72" stroke="#8FE0D8" stroke-width="1.5" opacity="0.7"/>
+</svg>

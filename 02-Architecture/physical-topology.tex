@@ -1,0 +1,365 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{topology-common}
+
+\topologydoctitle{Physical Topology}
+\topologymetadata
+  {Physical Topology — 3TIMA Campus Network}
+  {3TIMA Network Team}
+  {SRWE Final Project — physical topology, rack layout, cabling, and port allocation}
+  {3TIMA, SRWE, campus network, physical topology, MDF, IDF, rack elevation, cabling, Packet Tracer}
+
+\begin{document}
+
+\maketopologytitlepage
+  {Physical Topology}
+  {Physical Topology and Port Allocation Specification}
+  {Design Baseline v1.4 · Document Edition 1.4}
+  {24 November 2026}
+
+\section*{Document Control}
+\addcontentsline{toc}{section}{Document Control}
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
+\toprule
+Document & Physical Topology and Port Allocation Specification \\
+Project & SRWE Final Project — Class A \\
+Scenario & 3TIMA Campus Network \\
+Design baseline & v1.4 (24 November 2026) \\
+Document edition & 1.4 (isometric diagram edition) \\
+Status & Approved design baseline; pending Packet Tracer validation \\
+Owner & 3TIMA Network Team \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Revision History}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Version} & \textbf{Date} & \textbf{Change}\\
+\midrule
+1.0 & 18 Nov 2026 & Initial physical layout, cabling, and port allocation baseline.\\
+1.1 & 19 Nov 2026 & Design Improvement Pack v1.1: WEB-SRV, INET-SRV, PC-MGMT, LAP-PT, WLC trunk, VLAN 100, ISP-side LAN.\\
+1.2 & 19 Nov 2026 & Double-check review corrections: servers/WLC moved to IDF Shared; port-security scope; INET-SRV and server edges added.\\
+1.3 & 22 Nov 2026 & LaTeX edition, campus figure, rack elevations, rack tables, and media/labeling conventions; no change to the v1.2 design baseline.\\
+1.4 & 24 Nov 2026 & Architecture v1.4 alignment and isometric floor figure; Cat6 PT backbone retained, fiber remains the production recommendation; IPv6 SLAAC expansion and wireless changes are documented in the logical and network architecture. Hardware alignment: WLC 3504 + AP 3702i replace WLC-PT/LAP-PT; WLC trunk native 99; AP discovery via DHCP option 150.\\
+\bottomrule
+\end{tabularx}
+
+\subsection*{References}
+\begin{itemize}
+  \item \texttt{project-requirements.md} v1.3
+  \item \texttt{network-architecture.md} v1.4
+  \item \texttt{logical-topology.tex}
+  \item \texttt{vlan-ip-plan.md} v1.4
+  \item \path{packet-tracer-build-map.md} v1.4
+\end{itemize}
+
+\newpage
+\tableofcontents
+\listoffigures
+\newpage
+
+\section{Purpose}
+
+This document defines the physical topology, building and rack layout, cabling
+requirements, and port allocation matrix for the 3TIMA Campus Network.
+
+It is the reference for the Packet Tracer physical workspace, the campus
+physical figure, the rack elevations, and the physical cabling schedule. It
+does not claim that a cable, rack unit, or Packet Tracer feature has been
+installed or tested; the implementation evidence is recorded separately.
+
+\section{Physical Layout Specification}\label{sec:physical-layout}
+
+This section is the authoritative physical-placement reference. The
+Packet Tracer build map cites this section by number.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.29\linewidth} >{\raggedright\arraybackslash}p{0.47\linewidth}@{}}
+\caption{Building, rack, and cabling allocation.}\label{tab:physical-layout}\\
+\toprule
+\textbf{Location} & \textbf{Devices} & \textbf{Cabling / notes}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Location} & \textbf{Devices} & \textbf{Cabling / notes}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Main Building — MDF / Server Room & CORE-SW1, CORE-SW2, EDGE-R1, ISP-R1, INET-SRV, network rack, UPS, patch panels & Core-to-Core LACP EtherChannel using two direct links. Core-to-Edge routed links. Router-to-server copper cross-over from ISP-R1 G0/1 to INET-SRV. Campus servers, WLC 3504, and PC-MGMT are in IDF Shared, not the MDF.\\
+Faculty A — IDF A & ACC-F1, Faculty A endpoints & Backbone from MDF to IDF A. Cat6 horizontal cabling from ACC-F1 to endpoints.\\
+Faculty B — IDF B & ACC-F2, Faculty B endpoints & Backbone from MDF to IDF B. Cat6 horizontal to endpoints.\\
+Faculty C — IDF C & ACC-F3, Faculty C endpoints & Backbone from MDF to IDF C. Cat6 horizontal.\\
+Faculty D — IDF D & ACC-F4, Faculty D endpoints & Backbone from MDF to IDF D. Cat6 horizontal.\\
+Shared Services — IDF Shared & ACC-SHARED, DHCP-DNS-SRV, WEB-SRV, PC-MGMT, WLC 3504, AP-1 (3702i), AP-2 (3702i), Administration endpoints, Library endpoints & Backbone from MDF to IDF Shared (switch uplinks only). Cat6 short drops within the IDF: DHCP-DNS-SRV F0/1, WLC 3504 F0/2 trunk (native 99), AP-1 F0/5, AP-2 F0/6 (access VLAN~99), WEB-SRV F0/7, PC-MGMT F0/8.\\
+Wireless coverage & AP-1 and AP-2 (3702i) in the Shared Services Building, connected to ACC-SHARED F0/5 and F0/6 & AP management VLAN~99. Corporate SSID VLAN~90. Guest SSID VLAN~80. Coverage of Faculty A/B buildings is a future expansion requiring additional AP uplinks on ACC-F1/ACC-F2 and an updated trunk/VLAN list.\\
+\end{longtable}
+\endgroup
+
+\section{Physical Topology Diagram}
+
+The campus figure shows the MDF, the four faculty IDFs, the Shared Services
+IDF, the simulated ISP/external test zone, and the backbone relationships.
+The rack elevations in section~\ref{sec:racks} show the front-panel and U-level
+detail that the campus figure cannot carry at A4.
+
+\subsection{Figure}
+
+Figure~\ref{fig:physical} is placed on its own rotated page before the reading
+notes. It is intentionally after the layout table so the reading text and the
+wide drawing do not compete for the same page. For an A3 print of
+Figure~\ref{fig:physical}, use \path{physical-floor-a3.pdf}.
+
+\topologysidewaysfigure
+  {diagrams/rendered/physical-floor.pdf}
+  {3TIMA physical floor: illustrative MDF/IDF zones; Cat6 backbone, local drops, routed and ISP links.}
+  {fig:physical}
+  {diagrams/scene/physical-floor.json}
+
+\clearpage
+\subsection{How to Read the Figure}
+
+\begin{designnote}
+\textbf{Blocks.} Outlined boxes are physical locations (MDF or IDF). Solid
+device icons are the actual switches, routers, servers, PCs, WLC, and APs.
+
+\textbf{Backbone.} Green lines are the backbone between the MDF and each IDF.
+Each IDF has two logical backbone links, one toward each core; both are active
+for different VLAN groups. Gray lines are local Cat6 drops.
+
+\textbf{Simulated ISP.} ISP-R1 and INET-SRV are physically in the MDF rack but
+are drawn in an adjacent outlined zone because they are logically external.
+
+\textbf{Scale.} The figure is not to scale. Rack U positions and port maps are
+in the tables, not inferred from the drawing.
+\end{designnote}
+
+\section{Cable Table}
+
+The cable schedule is split into the \textbf{Packet Tracer build media}
+and the \textbf{production recommendation}. The PT column is what the selected
+models can actually accept; the production column records the recommended
+campus media. Do not claim a fiber link on a copper port.
+
+\begingroup\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.17\linewidth} >{\raggedright\arraybackslash}p{0.10\linewidth} >{\raggedright\arraybackslash}p{0.13\linewidth} >{\raggedright\arraybackslash}p{0.10\linewidth} >{\raggedright\arraybackslash}p{0.13\linewidth} >{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\caption{Cable and media schedule.}\label{tab:cable-table}\\
+\toprule
+\textbf{Local} & \textbf{Port} & \textbf{Remote} & \textbf{Port} & \textbf{Media (PT build)} & \textbf{Production / notes}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Local} & \textbf{Port} & \textbf{Remote} & \textbf{Port} & \textbf{Media (PT build)} & \textbf{Production / notes}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+CORE-SW1 & G0/1--G0/2 & CORE-SW2 & G0/1--G0/2 & Cat6 UTP, RJ-45 & LACP Po1; carries VLAN~100 (\code{10.30.100.8/30}); production could use DAC/fiber if supported\\
+CORE-SW1 & F0/24 & EDGE-R1 & G0/0 & Cat6 UTP, RJ-45 & Routed \code{10.30.100.0/30}\\
+CORE-SW2 & F0/24 & EDGE-R1 & G0/1 & Cat6 UTP, RJ-45 & Routed \code{10.30.100.4/30}\\
+EDGE-R1 & G0/2 & ISP-R1 & G0/0 & Cat6 UTP, RJ-45 & Routed \code{203.0.113.0/30}\\
+ISP-R1 & G0/1 & INET-SRV & NIC & Cat6 UTP cross-over & \code{198.51.100.0/24}\\
+ACC-SHARED & F0/1 & DHCP-DNS-SRV & NIC & Cat6 UTP, RJ-45 & VLAN~70; DHCP snooping trust\\
+ACC-SHARED & F0/2 & WLC 3504 & F0 & Cat6 UTP, RJ-45 & Trunk native 99, allowed 80,90,99; DHCP snooping trust\\
+ACC-SHARED & F0/5 & AP-1 (3702i) & F0 & Cat6 UTP, RJ-45 & Access VLAN~99\\
+ACC-SHARED & F0/6 & AP-2 (3702i) & F0 & Cat6 UTP, RJ-45 & Access VLAN~99\\
+ACC-SHARED & F0/7 & WEB-SRV & NIC & Cat6 UTP, RJ-45 & VLAN~70\\
+ACC-SHARED & F0/8 & PC-MGMT & NIC & Cat6 UTP, RJ-45 & VLAN~99; port security\\
+ACC-F1--F4 & G0/1 & CORE-SW1 & F0/1--F0/4 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
+ACC-F1--F4 & G0/2 & CORE-SW2 & F0/1--F0/4 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
+ACC-SHARED & G0/1 & CORE-SW1 & F0/5 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
+ACC-SHARED & G0/2 & CORE-SW2 & F0/5 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
+\end{longtable}
+\endgroup
+
+\section{ACC-SHARED Port Map}
+
+\begin{longtable}{@{}p{0.13\linewidth} p{0.28\linewidth} p{0.13\linewidth} p{0.40\linewidth}@{}}
+\caption{ACC-SHARED port allocation.}\label{tab:acc-shared-ports}\\
+\toprule
+\textbf{Port} & \textbf{Connect to} & \textbf{Mode} & \textbf{VLAN / notes}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Port} & \textbf{Connect to} & \textbf{Mode} & \textbf{VLAN / notes}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+G0/1, G0/2 & \makecell[l]{CORE-SW1 F0/5,\\CORE-SW2 F0/5} & Trunk & Native 999; allowed 50,60,70,80,90,99\\
+F0/1 & DHCP-DNS-SRV & Access & VLAN~70; DHCP snooping trust\\
+F0/2 & WLC 3504 & Trunk & Native 99; allowed 80,90,99; DHCP snooping trust\\
+F0/3 & PC-ADMIN & Access & VLAN~50; port security\\
+F0/4 & PC-LIB & Access & VLAN~60; port security\\
+F0/5 & AP-1 (3702i) & Access & VLAN~99\\
+F0/6 & AP-2 (3702i) & Access & VLAN~99\\
+F0/7 & WEB-SRV & Access & VLAN~70\\
+F0/8 & PC-MGMT & Access & VLAN~99; port security\\
+F0/9 & OPS-SRV (reserved) & Access & VLAN~70; shutdown until used\\
+F0/10--F0/12 & AP-3, PC-ADMIN2, PC-LIB2 (reserved) & Access & VLAN~998; shutdown until used\\
+F0/13--F0/24 & Unused & Access & VLAN~998; shutdown\\
+\end{longtable}
+
+Port security is applied to end-user ports only (F0/3, F0/4, F0/8). F0/1 and
+F0/7 (servers), F0/2 (WLC trunk), and AP ports are excluded by design. PortFast
+and BPDU Guard are applied to endpoint access ports only, never to F0/2 or the
+uplinks.
+
+\needspace{12\baselineskip}
+\section{Core and Edge Port Changes}
+
+\begin{tabularx}{\linewidth}{@{}p{0.18\linewidth} p{0.15\linewidth} p{0.22\linewidth} p{0.15\linewidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Local} & \textbf{Port} & \textbf{Remote} & \textbf{Port} & \textbf{Notes}\\
+\midrule
+CORE-SW1/SW2 & Po1 (G0/1--G0/2) & each other & Po1 & Allowed VLANs include 100\\
+ISP-R1 & G0/1 & INET-SRV & NIC & \code{198.51.100.1/24}; copper cross-over\\
+CORE-SW1/SW2 & F0/1--F0/5 & Access & G0/1, G0/2 & Add \code{spanning-tree guard root}\\
+\bottomrule
+\end{tabularx}
+
+\section{Expansion Slots}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Reserved expansion slots.}\label{tab:expansion}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.15\linewidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.23\linewidth} >{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\toprule
+\textbf{Slot} & \textbf{Reserved for} & \textbf{Where} & \textbf{Notes}\\
+\midrule
+OPS-SRV & AAA/RADIUS, syslog, NTP & \code{10.30.70.13}, ACC-SHARED F0/9 & Future fourth Server-PT\\
+AP-3 & Third 3702i & ACC-SHARED F0/10, DHCP pool \code{MGMT\_AP} & Faculty-building coverage needs uplinks on ACC-F1/F2 instead\\
+PC-ADMIN2, PC-LIB2 & More endpoints & ACC-SHARED F0/11, F0/12 & Port-security sticky max 1\\
+Faculty endpoints & More PCs & ACC-F1--F4 F0/2--F0/20 & VLAN + port security already provisioned\\
+DNS-SRV & Dedicated DNS & \code{10.30.70.11} & Address stays reserved\\
+ACC-SHARED2 & Second shared access switch & New trunks on CORE F0/6 & Removes the ACC-SHARED single point of failure\\
+Core spare ports & Future links & CORE-SW1/2 F0/6--F0/23 & Unused; VLAN~998; shutdown\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Rack Elevations}\label{sec:racks}
+
+The rack elevations show the front of each rack, with U1 at the bottom. The
+drawings are illustrative front-panel views; the authoritative U allocation is
+the generated table in section~\ref{sec:rack-tables}. Device heights are planned
+values pending Packet Tracer model validation. Front panels are illustrative;
+status LEDs are not representative of a live rack.
+
+\subsection{MDF Rack}
+
+\topologyrackfigure
+  {rack-mdf.pdf}
+  {MDF rack elevation, front view. The rack carries the two 3560 cores, the Edge and ISP routers, the external test server, the UPS, and the PDU.}
+  {fig:rack-mdf}
+  {diagrams/src/rack-mdf.d2}
+  {100 62 197 111}
+
+\subsection{IDF Shared Rack}
+
+\topologyrackfigure
+  {rack-idf-shared.pdf}
+  {IDF Shared rack elevation, front view. The rack carries ACC-SHARED, the WLC 3504, the two servers, PC-MGMT on a shelf, the UPS, and the PDU.}
+  {fig:rack-idf-shared}
+  {diagrams/src/rack-idf-shared.d2}
+  {98 62 195 111}
+
+\subsection{Typical Faculty IDF}
+
+\topologyrackfigure
+  {rack-faculty.pdf}
+  {Typical faculty IDF rack elevation, front view. ACC-F1 through ACC-F4 use the same 12U layout; only the switch hostname changes.}
+  {fig:rack-faculty}
+  {diagrams/src/rack-faculty.d2}
+  {99 62 211 111}
+
+\clearpage
+\subsection{Rack Allocation Tables}\label{sec:rack-tables}
+
+The tables below are generated from \path{diagrams/data/rack-plan.json}.
+Table~\ref{tab:rack-mdf} covers the MDF, Table~\ref{tab:rack-idf-shared} the
+IDF Shared rack, and Table~\ref{tab:rack-idf-faculty} the typical faculty IDF. The
+same data drives the rack drawings and the U positions, so the figure and the
+table cannot drift without a generator change.
+
+\input{generated/rack-tables.tex}
+
+\needspace{10\baselineskip}
+\section{Cabling, Media, and Labeling Conventions}
+
+\subsection{Cable Labels}
+
+Use the building, device, and port at both ends:
+
+\begin{itemize}
+  \item \code{MDF-CORE-SW1-F0/24} $\leftrightarrow$ \code{MDF-EDGE-R1-G0/0}
+  \item \code{MDF-CORE-SW1-F0/1} $\leftrightarrow$ \code{IDF-A-ACC-F1-G0/1}
+  \item \code{IDF-SHARED-ACC-SHARED-F0/2} $\leftrightarrow$ \code{IDF-SHARED-WLC-F0}
+  \item \code{IDF-A-ACC-F1-F0/1} $\leftrightarrow$ \code{IDF-A-PC-F1-NIC}
+\end{itemize}
+
+\subsection{Media Rules}
+
+\begin{itemize}
+  \item The Packet Tracer build uses Cat6 UTP for the backbone because the
+        selected 2960-24TT and 3560-24PS uplinks are copper. The production
+        recommendation is a fiber backbone with SFP-capable switches.
+  \item Horizontal cabling is Cat6 UTP. Local server, WLC, AP, and PC drops are
+        Cat6 UTP.
+  \item Never label a FastEthernet or copper Gigabit port as fiber. If the
+        production design uses fiber, record the required SFP/uplink change as a
+        design change, not as an as-built claim.
+  \item Rack U positions count from U1 at the bottom. Patch-panel ports are
+        numbered 1--24 left to right, front view.
+  \item UPS and PDU sizing, circuit ratings, and heat load are site tasks and
+        are outside this baseline.
+\end{itemize}
+
+\section{Assumptions and Packet Tracer Limitations}
+
+\begin{itemize}
+  \item Device heights and port counts are planned values until the Packet
+        Tracer model view is validated.
+  \item The rack U plan is a documentation clarification, not a change to the
+        v1.4 design baseline. Update \path{diagrams/data/rack-plan.json} if a
+        validated device height differs.
+  \item ISP-R1 and INET-SRV are physically in the MDF rack but logically
+        external. The campus figure uses an adjacent simulated-ISP zone to show
+        that boundary.
+  \item AP-1 and AP-2 are 3702i on ACC-SHARED F0/5 and F0/6. Faculty-building
+        coverage is a future expansion and is not claimed by this baseline.
+  \item Packet Tracer media behavior can differ from production hardware; the
+        cable table records both the PT build media and the production
+        recommendation.
+\end{itemize}
+
+\clearpage
+\appendix
+
+\section{Diagram Source and Regeneration}
+
+The floor figure is generated from \path{diagrams/scene/physical-floor.json}
+by the Python isometric scene renderer. The rack drawings are generated from
+\path{diagrams/data/rack-plan.json} into \path{diagrams/src/rack-*.d2} and
+rendered with D2/TALA.
+
+\begin{lstlisting}
+make diagrams
+\end{lstlisting}
+
+The vector masters are in \path{diagrams/rendered/}; the PDFs embedded here are
+\path{physical-floor.pdf}, \path{rack-mdf.pdf}, \path{rack-idf-shared.pdf},
+and \path{rack-faculty.pdf}.
+
+\enlargethispage{3\baselineskip}
+\section{Full Port Map Reference}
+
+The complete per-switch port map is maintained in
+\path{packet-tracer-build-map.md} v1.4. This document covers physical placement,
+the cable schedule, ACC-SHARED ports, core/edge changes, expansion slots, rack U
+allocations, and media/labeling conventions.
+
+
+
+\end{document}

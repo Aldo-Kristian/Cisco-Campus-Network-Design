@@ -95,7 +95,7 @@ VLAN 10, 20, 30, 40, 50 and 60 all use `::1` (CORE-SW1) and `::2` (CORE-SW2). Th
 
 ### 4.2 IPv6 Default Gateway
 
-IPv6 clients learn their default router through Router Advertisement (RA). The designated IPv6 router for each VLAN is the HSRP Active core for that VLAN (see `logical-topology.md` section 3), keeping IPv4 and IPv6 forwarding paths of a VLAN on the same core.
+IPv6 clients learn their default router through Router Advertisement (RA). The designated IPv6 router for each VLAN is the HSRP Active core for that VLAN (see `logical-topology.tex` section 3), keeping IPv4 and IPv6 forwarding paths of a VLAN on the same core.
 
 | VLAN | Designated IPv6 Router (sends RA) | Other Core |
 |---:|---|---|

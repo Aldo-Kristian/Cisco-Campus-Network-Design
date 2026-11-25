@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="pc-frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ECBC6"/>
+      <stop offset="1" stop-color="#3E7F7C"/>
+    </linearGradient>
+    <linearGradient id="pc-screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173A4A"/>
+      <stop offset="1" stop-color="#0B2530"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="110" rx="38" ry="7" fill="#0F172A" opacity="0.12"/>
+  <path d="M20 24 L32 12 L116 12 L104 24 Z" fill="#B7E4DF" stroke="#254B4B" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="20" y="24" width="84" height="52" rx="4" fill="url(#pc-frame)" stroke="#254B4B" stroke-width="2"/>
+  <path d="M104 24 L116 12 L116 64 L104 76 Z" fill="#2F5D5D" stroke="#254B4B" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="28" y="32" width="68" height="36" rx="3" fill="url(#pc-screen)" stroke="#153A39" stroke-width="1.5"/>
+  <path d="M38 58 L52 44 L63 55 L74 40 L94 58" fill="none" stroke="#5AC8FA" stroke-width="2" opacity="0.75"/>
+  <path d="M58 76 L58 88 L48 94 L80 94 L70 88 L70 76 Z" fill="#5FA9A5" stroke="#254B4B" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="48" y="94" width="32" height="5" rx="2.5" fill="#3E7F7C" stroke="#254B4B" stroke-width="1.5"/>
+</svg>

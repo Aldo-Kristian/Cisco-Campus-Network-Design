@@ -1,0 +1,63 @@
+# GENERATED from data/rack-plan.json — do not edit by hand.
+...@lib/style
+...@lib/inventory
+
+vars: {d2-config: {layout-engine: tala}}
+
+racks: {
+  width: 800
+  height: 1030
+  grid-columns: 1
+  label: ""
+  style: {fill: "transparent"; stroke-width: 0}
+  idf_shared: {
+    width: 800
+    height: 1030
+    label: ""
+    style: {fill: "transparent"; stroke-width: 0}
+    title: {shape: text; width: 800; height: 30; top: 0; left: 0; label: "IDF Shared Rack — Front (24U)"; style: {font-size: 22; bold: true; font-color: "#0B3D91"}}
+    frame: {shape: rectangle; width: 360; height: 960; top: 50; left: 50; label: ""; style: {fill: "#F9FAFB"; stroke: "#374151"; stroke-width: 2}}
+    u24: {shape: text; width: 45; height: 14; top: 63; left: 0; label: "U24"; style: {font-size: 14; font-color: "#52606D"}}
+    u22: {shape: text; width: 45; height: 14; top: 143; left: 0; label: "U22"; style: {font-size: 14; font-color: "#52606D"}}
+    u20: {shape: text; width: 45; height: 14; top: 223; left: 0; label: "U20"; style: {font-size: 14; font-color: "#52606D"}}
+    u18: {shape: text; width: 45; height: 14; top: 303; left: 0; label: "U18"; style: {font-size: 14; font-color: "#52606D"}}
+    u16: {shape: text; width: 45; height: 14; top: 383; left: 0; label: "U16"; style: {font-size: 14; font-color: "#52606D"}}
+    u14: {shape: text; width: 45; height: 14; top: 463; left: 0; label: "U14"; style: {font-size: 14; font-color: "#52606D"}}
+    u12: {shape: text; width: 45; height: 14; top: 543; left: 0; label: "U12"; style: {font-size: 14; font-color: "#52606D"}}
+    u10: {shape: text; width: 45; height: 14; top: 623; left: 0; label: "U10"; style: {font-size: 14; font-color: "#52606D"}}
+    u8: {shape: text; width: 45; height: 14; top: 703; left: 0; label: "U8"; style: {font-size: 14; font-color: "#52606D"}}
+    u6: {shape: text; width: 45; height: 14; top: 783; left: 0; label: "U6"; style: {font-size: 14; font-color: "#52606D"}}
+    u4: {shape: text; width: 45; height: 14; top: 863; left: 0; label: "U4"; style: {font-size: 14; font-color: "#52606D"}}
+    u2: {shape: text; width: 45; height: 14; top: 943; left: 0; label: "U2"; style: {font-size: 14; font-color: "#52606D"}}
+    u1: {shape: text; width: 45; height: 14; top: 983; left: 0; label: "U1"; style: {font-size: 14; font-color: "#52606D"}}
+    front: {shape: text; width: 80; height: 16; top: 992; left: 160; label: "FRONT"; style: {font-size: 10; font-color: "#52606D"}}
+    spare: {shape: text; width: 300; height: 20; top: 810; left: 80; label: "SPARE U1–U9"; style: {font-size: 12; font-color: "#94A3B8"}}
+    dev0: {shape: image; label: ""; icon: ../assets/panels/panel-patch-24.svg; width: 320; height: 36; top: 52; left: 70}
+    lbl0: {shape: text; width: 340; height: 24; top: 58; left: 430; label: "U24 · Patch panel 24p"; style: {font-size: 18; font-color: "#1F2933"}}
+    dev1: {shape: image; label: ""; icon: ../assets/panels/panel-patch-24.svg; width: 320; height: 36; top: 92; left: 70}
+    lbl1: {shape: text; width: 340; height: 24; top: 98; left: 430; label: "U23 · Patch panel 24p"; style: {font-size: 18; font-color: "#1F2933"}}
+    dev2: {shape: image; label: ""; icon: ../assets/panels/panel-cable-mgr.svg; width: 320; height: 36; top: 132; left: 70}
+    lbl2: {shape: text; width: 340; height: 24; top: 138; left: 430; label: "U22 · Cable manager"; style: {font-size: 18; font-color: "#1F2933"}}
+    dev3: {shape: image; label: ""; icon: ../assets/panels/panel-switch-24.svg; width: 320; height: 36; top: 172; left: 70}
+    lbl3: {shape: text; width: 340; height: 24; top: 178; left: 430; label: "U21 · ACC-SHARED"; style: {font-size: 18; font-color: "#1F2933"}}
+    dev4: {shape: image; label: ""; icon: ../assets/panels/panel-cable-mgr.svg; width: 320; height: 36; top: 212; left: 70}
+    lbl4: {shape: text; width: 340; height: 24; top: 218; left: 430; label: "U20 · Cable manager"; style: {font-size: 18; font-color: "#1F2933"}}
+    dev5: {shape: image; label: ""; icon: ../assets/panels/panel-wlc.svg; width: 320; height: 36; top: 252; left: 70}
+    lbl5: {shape: text; width: 340; height: 24; top: 258; left: 430; label: "U19 · WLC"; style: {font-size: 18; font-color: "#1F2933"}}
+    dev6: {shape: image; label: ""; icon: ../assets/panels/panel-server-2u.svg; width: 320; height: 76; top: 292; left: 70}
+    lbl6a: {shape: text; width: 340; height: 22; top: 308; left: 430; label: "U17-18 · DHCP-DNS-SRV"; style: {font-size: 18; font-color: "#1F2933"}}
+    lbl6b: {shape: text; width: 340; height: 22; top: 330; left: 430; label: "Server-PT"; style: {font-size: 18; font-color: "#1F2933"}}
+    dev7: {shape: image; label: ""; icon: ../assets/panels/panel-server-2u.svg; width: 320; height: 76; top: 372; left: 70}
+    lbl7a: {shape: text; width: 340; height: 22; top: 388; left: 430; label: "U15-16 · WEB-SRV"; style: {font-size: 18; font-color: "#1F2933"}}
+    lbl7b: {shape: text; width: 340; height: 22; top: 410; left: 430; label: "Server-PT"; style: {font-size: 18; font-color: "#1F2933"}}
+    dev8: {shape: image; label: ""; icon: ../assets/panels/panel-shelf-1u.svg; width: 320; height: 36; top: 452; left: 70}
+    lbl8: {shape: text; width: 340; height: 24; top: 458; left: 430; label: "U14 · PC-MGMT"; style: {font-size: 18; font-color: "#1F2933"}}
+    dev9: {shape: image; label: ""; icon: ../assets/panels/panel-cable-mgr.svg; width: 320; height: 36; top: 492; left: 70}
+    lbl9: {shape: text; width: 340; height: 24; top: 498; left: 430; label: "U13 · Cable manager"; style: {font-size: 18; font-color: "#1F2933"}}
+    dev10: {shape: image; label: ""; icon: ../assets/panels/panel-ups-2u.svg; width: 320; height: 76; top: 532; left: 70}
+    lbl10a: {shape: text; width: 340; height: 22; top: 548; left: 430; label: "U11-12 · UPS"; style: {font-size: 18; font-color: "#1F2933"}}
+    lbl10b: {shape: text; width: 340; height: 22; top: 570; left: 430; label: "2U UPS"; style: {font-size: 18; font-color: "#1F2933"}}
+    dev11: {shape: image; label: ""; icon: ../assets/panels/panel-pdu-1u.svg; width: 320; height: 36; top: 612; left: 70}
+    lbl11: {shape: text; width: 340; height: 24; top: 618; left: 430; label: "U10 · PDU"; style: {font-size: 18; font-color: "#1F2933"}}
+  }
+}
