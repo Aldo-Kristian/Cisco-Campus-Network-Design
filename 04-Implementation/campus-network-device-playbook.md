@@ -7,11 +7,13 @@
 | Project | SRWE Final Project — Class A |
 | Skenario | 3TIMA Campus Network |
 | Baseline | v1.2 (Design Improvement Pack v1.1 + double-check) |
-| Tanggal | 24 November 2026 |
-| Revisi | 7 — **Wireless diganti ke Cisco WLC 3504 + AP 3702i** (bagian 12): management WLC `10.30.99.20`, dynamic interface `corp-int`/`guest-int`, native VLAN ACC-SHARED F0/2 jadi **99**, pool `MGMT_AP` pakai **option 150**. **IPv6 SLAAC diperluas ke VLAN 30, 40, 50, 60 (status: Planned, belum diterapkan)** di bagian 3, 5.4, 6.4, Blok P-6. Revisi 6: Blok S (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. **VLAN 10 dan 20 pakai SLAAC murni.** DHCPv6 stateful/stateless tidak mungkin: `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak (limitasi V5). **Blok P-6 (IPv6 ACL) berhasil dan terpasang** di kedua core, jadi filtering IPv6 aktif (V13 / FR-22 lulus) |
+| Tanggal | 26 November 2026 |
+| Revisi | 8 (sinkron dengan Kampus B) — **Bagian 17 (baru): sisi Kampus A untuk link ISP-R1 ↔ ISP-R1-B** (patch ISP-R1, verifikasi, jebakan), ditambah baris tabel link/kabel, limitasi, dan Fase J. EDGE-R1 tidak berubah. Revisi 8 inti — **Blok G2 (baru, bagian 5.4 dan 6.4): delta IPv6 khusus VLAN 30, 40, 50, 60** (SVI SLAAC + `V6_CLIENT_IN` inbound) sebagai blok paste terpisah per core, dengan verifikasi dan status yang diharapkan. VLAN 10/20 dan VLAN 70, 80, 90, 99 tidak disentuh; status VLAN 30–60 tetap **Planned** sampai ada bukti klien. Revisi 7 — **Wireless diganti ke Cisco WLC 3504 + AP 3702i** (bagian 12): management WLC `10.30.99.20`, dynamic interface `corp-int`/`guest-int`, native VLAN ACC-SHARED F0/2 jadi **99**, pool `MGMT_AP` pakai **option 150**. **IPv6 SLAAC diperluas ke VLAN 30, 40, 50, 60 (status: Planned, belum diterapkan)** di bagian 3, 5.4, 6.4, Blok P-6. Revisi 6: Blok S (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. **VLAN 10 dan 20 pakai SLAAC murni.** DHCPv6 stateful/stateless tidak mungkin: `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak (limitasi V5). **Blok P-6 (IPv6 ACL) berhasil dan terpasang** di kedua core, jadi filtering IPv6 aktif (V13 / FR-22 lulus) |
 | Status | Siap dibangun — tetap wajib divalidasi di versi Packet Tracer (PT) kamu |
 
 ---
+
+> **Sinkron dengan Kampus B.** Kampus B (`10.31.x.x`, IPv6 `2001:DB8:3001::/48`, hostname `-B`) punya ISP sendiri (ISP-R1-B) yang disambung ke **ISP-R1 Kampus A** lewat `203.0.113.8/30`. Kampus B keluar ke internet lewat link itu menuju INET-SRV Kampus A. **EDGE-R1 dan seluruh konfigurasi Kampus A di dokumen ini tidak berubah.** Satu-satunya tambahan di sisi A adalah `Gi0/2` dan satu route di ISP-R1 (**bagian 17.2**). Tidak ada akses privat `10.30.x.x` ↔ `10.31.x.x`.
 
 ## Daftar Isi
 
@@ -30,7 +32,8 @@
 13. [Endpoint: PC & Laptop (GUI)](#13-endpoint-pc--laptop-gui)
 14. [Verifikasi](#14-verifikasi)
 15. [Log Limitasi PT](#15-log-limitasi-pt)
-16. [Urutan Build (Fase A–I)](#16-urutan-build-fase-ai)
+16. [Urutan Build (Fase A–J)](#16-urutan-build-fase-aj)
+17. [Inter-Campus Link ke Kampus B](#17-inter-campus-link-ke-kampus-b-isp-r1--isp-r1-b)
 
 ---
 
@@ -93,6 +96,7 @@
 | CORE-SW2 F0/24 ↔ EDGE-R1 G0/1 | 10.30.100.4/30 | CORE `.5`, EDGE `.6` |
 | EDGE-R1 G0/2 ↔ ISP-R1 G0/0 | 203.0.113.0/30 | ISP `.1`, EDGE `.2` |
 | ISP-R1 G0/1 ↔ INET-SRV | 198.51.100.0/24 | ISP `.1`, INET-SRV `.10` |
+| ISP-R1 G0/2 ↔ ISP-R1-B G0/1 (Kampus B) | 203.0.113.8/30 | ISP-R1 `.9`, ISP-R1-B `.10` (bagian 17) |
 
 | Device | IP management |
 |---|---|
@@ -102,7 +106,7 @@
 | PC-MGMT | 10.30.99.30 |
 | LAP (DHCP `MGMT_AP`) | 10.30.99.100 – .119 |
 | DHCP-DNS-SRV / WEB-SRV | 10.30.70.10 / 10.30.70.12 |
-| INET-SRV | 198.51.100.10 |
+| INET-SRV (juga melayani Kampus B) | 198.51.100.10 |
 
 ### Prefix IPv6 (SLAAC)
 
@@ -375,6 +379,8 @@ exit
 > **Efek ACL:** klien hanya diizinkan ICMPv6 (termasuk ND, RS/RA, echo) dan DHCPv6. Trafik IPv6 lain (TCP/UDP ke server, DNS over IPv6) ditolak. Ini konsisten dengan desain: IPv6 dipakai untuk addressing (SLAAC) dan uji reachability, sementara DNS/aplikasi tetap via IPv4. Baris `permit udp any eq 546 any eq 547` dipertahankan sebagai placeholder bila DHCPv6 suatu saat didukung image PT.
 >
 > **Bukti V13 / FR-22:** simpan output ketiga perintah di atas dari CORE-SW1 dan CORE-SW2 sebagai lampiran. Jangan klaim filtering aktif tanpa bukti ini.
+>
+> **Versi delta VLAN 30–60:** blok paste terpisah (SVI + filter, per core) ada di **Blok G2** pada bagian 5.4 (CORE-SW1) dan 6.4 (CORE-SW2).
 
 ---
 
@@ -640,6 +646,117 @@ exit
 > Kalau `ipv6 unicast-routing` ditolak, cek `show sdm prefer` dulu. Kalau `ipv6 nd ra suppress` ditolak, coba `ipv6 nd suppress-ra` (sintaks image IOS yang lebih lama). Kalau masih gagal setelah SDM dual, catat sebagai limitasi V5.
 >
 > **Status di lab:** SDM dual dan `ipv6 unicast-routing` sudah diterima di CORE-SW1. Alamat IPv6 SVI VLAN 10/20 **belum diuji ulang**. SVI VLAN 30–60 **belum diterapkan** (Planned). Cek dengan `show ipv6 interface brief`.
+
+**Blok G2 — Delta IPv6 khusus VLAN 30, 40, 50, 60 (CORE-SW1, siap paste)**
+
+Blok ini hanya menyentuh **VLAN 30, 40, 50, 60**. VLAN 10/20 (sudah terpasang) dan VLAN 70, 80, 90, 99 tidak disentuh. Tidak ada perubahan IPv4, HSRP, STP, EtherChannel, maupun ACL IPv4. Baris di bawah sama persis dengan ekspansi VLAN 30–60 di Blok 2 dan Blok 3 CORE-SW1, hanya dipisah supaya bisa dipaste sendiri. Kalau Blok 2/3 versi lengkap sudah dipaste, mengulang blok ini aman (alamat dan filter yang sama hanya ditimpa).
+
+CORE-SW1 mengirim RA untuk VLAN 30, 50. RA untuk VLAN 40, 60 di-suppress. Pola ini **sengaja kebalikan** dari CORE-SW2: IPv6 tidak memakai HSRP, jadi hanya satu core yang jadi pengirim RA per VLAN.
+
+| VLAN | Alamat SVI | RA | Filter |
+|---:|---|---|---|
+| 30 | `2001:DB8:3000:30::1/64` | aktif (mengirim RA) | `V6_CLIENT_IN` inbound |
+| 40 | `2001:DB8:3000:40::1/64` | `ipv6 nd ra suppress` | `V6_CLIENT_IN` inbound |
+| 50 | `2001:DB8:3000:50::1/64` | aktif (mengirim RA) | `V6_CLIENT_IN` inbound |
+| 60 | `2001:DB8:3000:60::1/64` | `ipv6 nd ra suppress` | `V6_CLIENT_IN` inbound |
+
+*Langkah 1 — cek prasyarat (mode exec):*
+
+```text
+show sdm prefer
+show ipv6 access-list V6_CLIENT_IN
+show standby brief
+```
+
+Yang diharapkan: SDM `dual-ipv4-and-ipv6`. `V6_CLIENT_IN` sudah ada dengan tiga baris (`permit icmp any any`, `permit udp any eq 546 any eq 547`, `deny ipv6 any any`). Di `show standby brief`, HSRP Active untuk VLAN 30 dan 50 = CORE-SW1, VLAN 40 dan 60 = CORE-SW2. Kalau `V6_CLIENT_IN` **sudah ada**, lewati Langkah 2.
+
+*Langkah 2 — hanya jika `V6_CLIENT_IN` belum ada* (jangan dipaste kalau ACL sudah ada, supaya baris tidak dobel):
+
+```text
+enable
+configure terminal
+
+ipv6 access-list V6_CLIENT_IN
+ permit icmp any any
+ permit udp any eq 546 any eq 547
+ deny ipv6 any any
+exit
+
+end
+```
+
+*Langkah 3 — paste utama:*
+
+```text
+enable
+configure terminal
+
+! ---- Blok G2: SVI IPv6 VLAN 30/40/50/60 (CORE-SW1) ----
+ipv6 unicast-routing
+
+interface Vlan30
+ ipv6 address 2001:DB8:3000:30::1/64
+exit
+interface Vlan40
+ ipv6 address 2001:DB8:3000:40::1/64
+ ipv6 nd ra suppress
+exit
+interface Vlan50
+ ipv6 address 2001:DB8:3000:50::1/64
+exit
+interface Vlan60
+ ipv6 address 2001:DB8:3000:60::1/64
+ ipv6 nd ra suppress
+exit
+
+! ---- Blok G2: ACL V6_CLIENT_IN inbound VLAN 30/40/50/60 ----
+interface Vlan30
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan40
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan50
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan60
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+
+end
+write memory
+```
+
+> Kalau `ipv6 nd ra suppress` ditolak, coba `ipv6 nd suppress-ra` (sintaks image lama). Kalau `ipv6 traffic-filter` ditolak di salah satu SVI, catat limitasi dan **jangan klaim** filtering aktif di VLAN itu.
+
+*Langkah 4 — verifikasi (mode exec):*
+
+```text
+show ipv6 interface brief
+show ipv6 interface vlan 30
+show ipv6 interface vlan 40
+show ipv6 interface vlan 50
+show ipv6 interface vlan 60
+show ipv6 access-list V6_CLIENT_IN
+show running-config | include ipv6 address
+show running-config | include ipv6 traffic-filter
+show running-config | include ipv6 nd
+```
+
+Status yang diharapkan di CORE-SW1 (format teks PT bisa sedikit berbeda dari IOS asli):
+
+| Perintah | Yang diharapkan |
+|---|---|
+| `show ipv6 interface brief` | `Vlan30`, `Vlan40`, `Vlan50`, `Vlan60` berstatus `[up/up]`, masing-masing dengan alamat `2001:DB8:3000:XX::1`. Tidak ada alamat IPv6 di Vlan70, Vlan80, Vlan90, Vlan99 |
+| `show ipv6 interface vlan XX` | `IPv6 is enabled`, `Global unicast address(es): 2001:DB8:3000:XX::1, subnet is 2001:DB8:3000:XX::/64`, dan `Inbound access list V6_CLIENT_IN` |
+| `show ipv6 interface vlan 30` dan `vlan 50` | RA **tidak** ter-suppress (muncul baris `ND router advertisements are sent every ...`) |
+| `show ipv6 interface vlan 40` dan `vlan 60` | RA ter-suppress (muncul `ND RAs are suppressed`) |
+| `show ipv6 access-list V6_CLIENT_IN` | Tiga baris ACL; hit counter `permit icmp` naik setelah klien ping SVI |
+| `show running-config \| include ipv6 address` | Tepat **enam** alamat: VLAN 10, 20, 30, 40, 50, 60 |
+| `show running-config \| include ipv6 traffic-filter` | Tepat **enam** baris `ipv6 traffic-filter V6_CLIENT_IN in` (VLAN 10–60), tidak ada di VLAN 70/80/90/99 |
+| `show running-config \| include ipv6 nd` | `ipv6 nd ra suppress` untuk VLAN 40 dan 60 (ditambah VLAN 20 dari konfigurasi lama) |
+
+Status VLAN 30–60 tetap **Planned** sampai klien (PC-F3, PC-F4, PC-ADMIN, PC-LIB) terbukti dapat alamat SLAAC dan output di atas disimpan sebagai lampiran V13 / FR-22. Setelah itu baru ubah menjadi **Implemented**.
 
 ---
 
@@ -914,6 +1031,117 @@ exit
 > **Catatan desain:** IPv6 tidak memakai HSRP. VLAN 10, 30, dan 50 bergantung ke CORE-SW1; VLAN 20, 40, dan 60 bergantung ke CORE-SW2 untuk IPv6. Kalau salah satu core mati, IPv6 di VLAN itu tidak punya failover, sedangkan IPv4 tetap aman karena HSRP. Catat di SPOF register.
 >
 > **Status di lab:** SDM dual, `ipv6 unicast-routing`, alamat SVI, dan `ipv6 nd ra suppress` **berhasil** di CORE-SW2. Klien IPv6 **belum diuji**. SVI VLAN 30–60 **belum diterapkan** (Planned). Cek `show ipv6 interface brief` dan `show ipv6 interface vlan 20` (dan `vlan 30` sampai `vlan 60` setelah ekspansi).
+
+**Blok G2 — Delta IPv6 khusus VLAN 30, 40, 50, 60 (CORE-SW2, siap paste)**
+
+Blok ini hanya menyentuh **VLAN 30, 40, 50, 60**. VLAN 10/20 (sudah terpasang) dan VLAN 70, 80, 90, 99 tidak disentuh. Tidak ada perubahan IPv4, HSRP, STP, EtherChannel, maupun ACL IPv4. Baris di bawah sama persis dengan ekspansi VLAN 30–60 di Blok 2 dan Blok 3 CORE-SW2, hanya dipisah supaya bisa dipaste sendiri. Kalau Blok 2/3 versi lengkap sudah dipaste, mengulang blok ini aman (alamat dan filter yang sama hanya ditimpa).
+
+CORE-SW2 mengirim RA untuk VLAN 40, 60. RA untuk VLAN 30, 50 di-suppress. Pola ini **sengaja kebalikan** dari CORE-SW1: IPv6 tidak memakai HSRP, jadi hanya satu core yang jadi pengirim RA per VLAN.
+
+| VLAN | Alamat SVI | RA | Filter |
+|---:|---|---|---|
+| 30 | `2001:DB8:3000:30::2/64` | `ipv6 nd ra suppress` | `V6_CLIENT_IN` inbound |
+| 40 | `2001:DB8:3000:40::2/64` | aktif (mengirim RA) | `V6_CLIENT_IN` inbound |
+| 50 | `2001:DB8:3000:50::2/64` | `ipv6 nd ra suppress` | `V6_CLIENT_IN` inbound |
+| 60 | `2001:DB8:3000:60::2/64` | aktif (mengirim RA) | `V6_CLIENT_IN` inbound |
+
+*Langkah 1 — cek prasyarat (mode exec):*
+
+```text
+show sdm prefer
+show ipv6 access-list V6_CLIENT_IN
+show standby brief
+```
+
+Yang diharapkan: SDM `dual-ipv4-and-ipv6`. `V6_CLIENT_IN` sudah ada dengan tiga baris (`permit icmp any any`, `permit udp any eq 546 any eq 547`, `deny ipv6 any any`). Di `show standby brief`, HSRP Active untuk VLAN 30 dan 50 = CORE-SW1, VLAN 40 dan 60 = CORE-SW2. Kalau `V6_CLIENT_IN` **sudah ada**, lewati Langkah 2.
+
+*Langkah 2 — hanya jika `V6_CLIENT_IN` belum ada* (jangan dipaste kalau ACL sudah ada, supaya baris tidak dobel):
+
+```text
+enable
+configure terminal
+
+ipv6 access-list V6_CLIENT_IN
+ permit icmp any any
+ permit udp any eq 546 any eq 547
+ deny ipv6 any any
+exit
+
+end
+```
+
+*Langkah 3 — paste utama:*
+
+```text
+enable
+configure terminal
+
+! ---- Blok G2: SVI IPv6 VLAN 30/40/50/60 (CORE-SW2) ----
+ipv6 unicast-routing
+
+interface Vlan30
+ ipv6 address 2001:DB8:3000:30::2/64
+ ipv6 nd ra suppress
+exit
+interface Vlan40
+ ipv6 address 2001:DB8:3000:40::2/64
+exit
+interface Vlan50
+ ipv6 address 2001:DB8:3000:50::2/64
+ ipv6 nd ra suppress
+exit
+interface Vlan60
+ ipv6 address 2001:DB8:3000:60::2/64
+exit
+
+! ---- Blok G2: ACL V6_CLIENT_IN inbound VLAN 30/40/50/60 ----
+interface Vlan30
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan40
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan50
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan60
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+
+end
+write memory
+```
+
+> Kalau `ipv6 nd ra suppress` ditolak, coba `ipv6 nd suppress-ra` (sintaks image lama). Kalau `ipv6 traffic-filter` ditolak di salah satu SVI, catat limitasi dan **jangan klaim** filtering aktif di VLAN itu.
+
+*Langkah 4 — verifikasi (mode exec):*
+
+```text
+show ipv6 interface brief
+show ipv6 interface vlan 30
+show ipv6 interface vlan 40
+show ipv6 interface vlan 50
+show ipv6 interface vlan 60
+show ipv6 access-list V6_CLIENT_IN
+show running-config | include ipv6 address
+show running-config | include ipv6 traffic-filter
+show running-config | include ipv6 nd
+```
+
+Status yang diharapkan di CORE-SW2 (format teks PT bisa sedikit berbeda dari IOS asli):
+
+| Perintah | Yang diharapkan |
+|---|---|
+| `show ipv6 interface brief` | `Vlan30`, `Vlan40`, `Vlan50`, `Vlan60` berstatus `[up/up]`, masing-masing dengan alamat `2001:DB8:3000:XX::2`. Tidak ada alamat IPv6 di Vlan70, Vlan80, Vlan90, Vlan99 |
+| `show ipv6 interface vlan XX` | `IPv6 is enabled`, `Global unicast address(es): 2001:DB8:3000:XX::2, subnet is 2001:DB8:3000:XX::/64`, dan `Inbound access list V6_CLIENT_IN` |
+| `show ipv6 interface vlan 40` dan `vlan 60` | RA **tidak** ter-suppress (muncul baris `ND router advertisements are sent every ...`) |
+| `show ipv6 interface vlan 30` dan `vlan 50` | RA ter-suppress (muncul `ND RAs are suppressed`) |
+| `show ipv6 access-list V6_CLIENT_IN` | Tiga baris ACL; hit counter `permit icmp` naik setelah klien ping SVI |
+| `show running-config \| include ipv6 address` | Tepat **enam** alamat: VLAN 10, 20, 30, 40, 50, 60 |
+| `show running-config \| include ipv6 traffic-filter` | Tepat **enam** baris `ipv6 traffic-filter V6_CLIENT_IN in` (VLAN 10–60), tidak ada di VLAN 70/80/90/99 |
+| `show running-config \| include ipv6 nd` | `ipv6 nd ra suppress` untuk VLAN 30 dan 50 (ditambah VLAN 10 dari konfigurasi lama) |
+
+Status VLAN 30–60 tetap **Planned** sampai klien (PC-F3, PC-F4, PC-ADMIN, PC-LIB) terbukti dapat alamat SLAAC dan output di atas disimpan sebagai lampiran V13 / FR-22. Setelah itu baru ubah menjadi **Implemented**.
 
 ---
 
@@ -1242,6 +1470,8 @@ ip route 10.30.99.0 255.255.255.0 10.30.100.1 5
 
 Cisco 2911. Simulasi ISP yang hanya bisa diakses lewat console.
 
+> **Kampus B.** Blok di bawah adalah ISP-R1 Kampus A saja. Untuk tersambung ke ISP-R1-B, tambahkan `Gi0/2` dan satu route lewat patch di bagian 17.2 (setelah blok ini).
+
 ```text
 hostname ISP-R1
 no ip domain-lookup
@@ -1494,6 +1724,8 @@ show ipv6 interface vlan 60
 
 **IPv6 VLAN 30–60 (Planned, setelah ekspansi):** `show ipv6 interface brief` harus menampilkan `Vlan30` sampai `Vlan60` berstatus `[up/up]` dengan alamat `2001:DB8:3000:XX::1` di CORE-SW1 dan `::2` di CORE-SW2. `show ipv6 interface vlan XX` harus menampilkan `Inbound access list V6_CLIENT_IN` dan, di core pengirim RA saja, RA tidak ter-suppress (CORE-SW1 untuk VLAN 30 dan 50, CORE-SW2 untuk VLAN 40 dan 60).
 
+Perintah verifikasi lengkap dan tabel status yang diharapkan per core ada di **Blok G2** (bagian 5.4 dan 6.4). Pemeriksaan cakupan: `show running-config | include ipv6 address` harus tepat enam alamat (VLAN 10–60) dan `show ipv6 interface brief` tidak boleh menampilkan alamat IPv6 di Vlan70, Vlan80, Vlan90, Vlan99.
+
 ### Access switch
 
 ```text
@@ -1516,6 +1748,8 @@ show ip nat translations
 show ip nat statistics
 show access-lists
 ```
+
+Setelah Kampus B tersambung (bagian 17.2): di ISP-R1, `show ip route 203.0.113.4` harus `S` via `203.0.113.10`. Detail di bagian 17.3.
 
 ### Dari klien
 
@@ -1576,10 +1810,12 @@ Catat setiap item ini sebagai *implemented*, *unsupported (+fallback)*, atau *li
 | Status V13 (IPv6 filtering) | CORE-SW1/2 | Awalnya ditolak karena template `desktop default`. Berhasil setelah SDM `dual-ipv4-and-ipv6`, jadi **V13 lulus untuk VLAN 10/20**. Untuk VLAN 30–60 (Planned), lampirkan bukti baru setelah diterapkan. Kalau ditolak, catat limitasi dan jangan klaim filtering aktif |
 | `standby` group number | CORE-SW1/2 | HSRP v1 (grup 0–255), VLAN ID dipakai sebagai nomor grup |
 | `switchport trunk encapsulation` di 2960 | ACC-* | Tidak tersedia, hanya 802.1Q. Ini normal |
+| IPv6 antar-kampus | ISP-R1 dan ISP-R1-B | Tidak dirutekan: link `203.0.113.8/30` hanya IPv4. Uji IPv6 hanya di dalam tiap kampus |
+| Akses privat antar-kampus | EDGE dan ISP | Tidak ada, disengaja: alamat `10.x` kena PAT dan tidak dirutekan di ISP. Ping `10.30.x.x` ↔ `10.31.x.x` gagal. Catat |
 
 ---
 
-## 16. Urutan Build (Fase A–I)
+## 16. Urutan Build (Fase A–J)
 
 | Fase | Isi | Backup file |
 |---|---|---|
@@ -1589,12 +1825,107 @@ Catat setiap item ini sebagai *implemented*, *unsupported (+fallback)*, atau *li
 | **D. Layer 3** | SVI, HSRP, `ip helper-address`, routed port F0/24, VLAN 100 | `D-l3.pkt` |
 | **E. External** | Default route core, EDGE return route, PAT, ISP-R1, INET-SRV | `E-external.pkt` |
 | **F. Services** | Pool DHCP dan DNS Server-PT, WEB-SRV, pool `MGMT_AP` (dengan **option 150**) | `F-services.pkt` |
-| **G. IPv6** | Pastikan SDM dual di kedua core, lalu bagian 5.4 dan 6.4 (VLAN 10/20 dulu, lalu VLAN 30–60 — Planned) | `G-ipv6.pkt` |
+| **G. IPv6** | Pastikan SDM dual di kedua core, lalu bagian 5.4 dan 6.4 (VLAN 10/20 dulu, lalu VLAN 30–60 lewat Blok G2 — Planned) | `G-ipv6.pkt` |
 | **H. Wireless** | Prasyarat: ACC-SHARED F0/2 native 99 dan pool `MGMT_AP` option 150. Lalu **WLC 3504** (management `10.30.99.20` via GUI dari PC-MGMT, dynamic interface `corp-int` / `guest-int`, WLAN `3TIMA-Corporate` / `3TIMA-Guest`), **AP 3702i** (join via option 150, cek di **Wireless → Access Points**), laptop wireless | `H-wlan.pkt` |
 | **I. Policy** | Blok P dan Blok P-6 di kedua core (P-6 mencakup VLAN 10–60 bila parity dipakai), Blok V di semua device, lalu test matrix dan fault injection FLT-01…FLT-06 | `I-final.pkt` |
+| **J. Inter-Campus** | Prasyarat: Fase A–I Kampus A lulus. Kabel cross-over ISP-R1 `Gi0/2` ↔ ISP-R1-B `Gi0/1`, paste patch 17.2 di ISP-R1, lalu uji ping antar ujung link dan dari klien Kampus B ke `198.51.100.10` (17.3). EDGE-R1 tidak disentuh | `J-intercampus.pkt` |
 
 > **Jangan pasang ACL (Fase I) sebelum konektivitas dan layanan lulus.** Kalau tidak, kegagalan sulit dipisahkan antara masalah jaringan dan masalah policy.
 
 ---
 
-*Akhir dokumen — 3TIMA Campus Network Device Configuration Playbook, baseline v1.2, revisi 7.*
+## 17. Inter-Campus Link ke Kampus B (ISP-R1 ↔ ISP-R1-B)
+
+Kampus A dan Kampus B tersambung lewat **ISP-R1 ↔ ISP-R1-B** (`Gi0/2` di ISP-R1, `Gi0/1` di ISP-R1-B). Kampus B punya ISP dan PAT sendiri, jadi internetnya keluar lewat ISP-R1-B lalu ke INET-SRV Kampus A (`198.51.100.10`) melewati link ini. **EDGE-R1 Kampus A tidak berubah**: port `Gi0/0`–`Gi0/2`-nya tetap CORE-SW1, CORE-SW2, dan ISP-R1. Yang ditambah di sisi A hanya patch ISP-R1 di 17.2. Kerjakan Fase J (bagian 16).
+
+### 17.1 Parameter link
+
+| Link | Subnet | Alamat |
+|---|---|---|
+| EDGE-R1-B G0/2 ↔ ISP-R1-B G0/0 | `203.0.113.4/30` | ISP-R1-B `.5`, EDGE-R1-B `.6` |
+| ISP-R1 (Kampus A) G0/2 ↔ ISP-R1-B G0/1 | `203.0.113.8/30` | ISP-R1 `.9`, ISP-R1-B `.10` |
+
+| Item | Nilai |
+|---|---|
+| Kabel | Copper **cross-over** (router ke router di PT), untuk kedua link |
+| PAT | Masing-masing kampus di EDGE-nya sendiri. EDGE-R1-B: `access-list 1` = `10.31.0.0/16`, outside `Gi0/2` |
+| Default route EDGE-R1-B | `ip route 0.0.0.0 0.0.0.0 203.0.113.5` |
+| Route ISP-R1-B | `ip route 198.51.100.0 255.255.255.0 203.0.113.9` (ke INET-SRV Kampus A) |
+| Route ISP-R1 (Kampus A) | `ip route 203.0.113.4 255.255.255.252 203.0.113.10` (supaya balasan ke alamat PAT Kampus B `203.0.113.6` kembali) |
+| Internet Kampus B | INET-SRV Kampus A (`198.51.100.10`). Tidak ada INET-SRV di Kampus B |
+| Akses antar-kampus privat (`10.30.x.x` ↔ `10.31.x.x`) | **Tidak ada.** Alamat privat kena PAT di EDGE dan tidak dirutekan di ISP. Itu disengaja |
+| IPv6 antar-kampus | **Tidak dirutekan.** Link hanya IPv4. IPv6 SLAAC hanya diuji di dalam tiap kampus |
+
+Jumlah port per router tetap muat: EDGE-R1 dan EDGE-R1-B masing-masing memakai `Gi0/0`–`Gi0/2`, ISP-R1 memakai `Gi0/0`–`Gi0/2` (EDGE-R1, INET-SRV, ISP-R1-B), dan ISP-R1-B memakai `Gi0/0`–`Gi0/1`. Tidak perlu modul tambahan.
+
+### 17.2 Patch di ISP-R1 Kampus A
+
+Paste di **ISP-R1 Kampus A**. Blok ISP-R1 yang sudah ada tidak diubah.
+
+```text
+enable
+configure terminal
+
+interface GigabitEthernet0/2
+ description To ISP-R1-B G0/1
+ ip address 203.0.113.9 255.255.255.252
+ no shutdown
+exit
+
+! Balasan PAT Kampus B (203.0.113.6) harus dikirim lewat ISP-R1-B
+ip route 203.0.113.4 255.255.255.252 203.0.113.10
+
+end
+write memory
+```
+
+Tanpa route `203.0.113.4/30`, permintaan dari Kampus B sampai ke INET-SRV tetapi balasannya tidak kembali.
+
+### 17.3 Verifikasi inter-campus dan internet
+
+```text
+! Di ISP-R1-B
+show ip interface brief
+show ip route
+ping 203.0.113.9
+ping 198.51.100.10
+
+! Di ISP-R1 (Kampus A)
+show ip interface brief
+show ip route 203.0.113.4
+ping 203.0.113.10
+
+! Di EDGE-R1-B
+show ip route 0.0.0.0
+show ip nat translations
+ping 203.0.113.5
+```
+
+Yang diharapkan:
+
+| Pemeriksaan | Hasil |
+|---|---|
+| `show ip interface brief` di ISP-R1 dan ISP-R1-B | `Gi0/2` ISP-R1 = `203.0.113.9`, `Gi0/1` ISP-R1-B = `203.0.113.10`, keduanya `up/up` |
+| `show ip route` di ISP-R1-B | `S 198.51.100.0/24` via `203.0.113.9` |
+| `show ip route 203.0.113.4` di ISP-R1 | Route static (`S`) via `203.0.113.10` |
+| `show ip route 0.0.0.0` di EDGE-R1-B | Default route static (`S*`) via `203.0.113.5` |
+| `ping` antar ujung tiap link | Berhasil (paket pertama boleh timeout karena ARP) |
+| Ping dari PC Kampus B ke `198.51.100.10` | Reply. `show ip nat translations` di EDGE-R1-B menampilkan inside local `10.31.x.x` dan inside global `203.0.113.6` |
+| `nslookup www.internet.test` dari klien Kampus B | `198.51.100.10`, lalu `https://www.internet.test` terbuka |
+| Ping dari PC Kampus A ke `198.51.100.10` (regresi) | Tetap reply. Link ISP–EDGE Kampus A tidak terganggu |
+| Ping `10.31.x.x` ↔ `10.30.x.x` | **Gagal.** Memang tidak ada akses privat antar-kampus |
+| Ping IPv6 antar-kampus | Gagal. Memang tidak dirutekan |
+
+### 17.4 Jebakan saat menghubungkan dua kampus
+
+1. **NAT di EDGE-R1-B:** `Gi0/0` dan `Gi0/1` harus `ip nat inside`, `Gi0/2` harus `ip nat outside`, dan `access-list 1` harus `10.31.0.0/16`. Tanpa itu trafik Kampus B keluar dengan alamat privat dan tidak ada balasan.
+2. **Dua route kunci:** `203.0.113.4/30` di ISP-R1 dan `198.51.100.0/24` di ISP-R1-B. Kalau salah satu hilang, ping dari Kampus B ke `198.51.100.10` timeout walau link `up/up`.
+3. **Kabel:** semua link router ke router memakai kabel **cross-over** (copper).
+4. **Jangan menyiasati dengan route privat di ISP.** Menambah `10.30.0.0/16` atau `10.31.0.0/16` di ISP membuat ISP merutekan alamat privat dan merusak model "ISP tidak tahu jaringan kampus". Kalau akses privat antar-kampus nanti dibutuhkan, itu desain terpisah (misalnya tunnel EDGE ke EDGE), bukan bagian dokumen ini.
+5. **Fallback NAT:** kalau PT menolak `ip nat inside source list 1 ... overload` di EDGE-R1-B, pakai route statis: di ISP-R1-B `ip route 10.31.0.0 255.255.0.0 203.0.113.6`, di ISP-R1 `ip route 10.31.0.0 255.255.0.0 203.0.113.10`. Catat sebagai limitasi V12.
+6. **Single point of failure:** internet Kampus B bergantung pada satu link ISP-R1-B ↔ ISP-R1, satu INET-SRV, dan ISP-R1 Kampus A. Catat di SPOF register.
+7. **Status uji:** catatan "berhasil", "validated", atau "lulus" di dokumen ini adalah hasil uji Kampus A. Hasil inter-campus **belum diuji** sampai kamu menyimpan bukti ping dan `show ip nat translations`.
+
+---
+
+*Akhir dokumen — 3TIMA Campus Network Device Configuration Playbook, baseline v1.2, revisi 8 (sinkron dengan Kampus B).*
