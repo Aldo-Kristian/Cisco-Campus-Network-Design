@@ -1,6 +1,6 @@
-% Shared style for the 3TIMA topology documents.
+% Shared style for the topology documents.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{topology-common}[2026/11/22 3TIMA topology document style]
+\ProvidesPackage{topology-common}[2026/11/22 topology document style]
 
 \RequirePackage{fontspec}
 \RequirePackage{geometry}
@@ -47,15 +47,15 @@
   BoldItalicFont=texgyreheros-bolditalic.otf]
 \setmonofont{lmmono10-regular.otf}[Scale=0.85]
 
-\definecolor{3timablue}{HTML}{1F6FEB}
-\definecolor{3timadark}{HTML}{1F2933}
-\definecolor{3timalight}{HTML}{EFF6FF}
-\definecolor{3timaorange}{HTML}{C2410C}
-\definecolor{3timagreen}{HTML}{15803D}
-\definecolor{3timapurple}{HTML}{7E22CE}
-\definecolor{3timagray}{HTML}{52606D}
-\definecolor{3timaamber}{HTML}{D97706}
-\definecolor{3timaamberlight}{HTML}{FFFBEB}
+\definecolor{brandblue}{HTML}{1F6FEB}
+\definecolor{branddark}{HTML}{1F2933}
+\definecolor{brandlight}{HTML}{EFF6FF}
+\definecolor{brandorange}{HTML}{C2410C}
+\definecolor{brandgreen}{HTML}{15803D}
+\definecolor{brandpurple}{HTML}{7E22CE}
+\definecolor{brandgray}{HTML}{52606D}
+\definecolor{brandamber}{HTML}{D97706}
+\definecolor{brandamberlight}{HTML}{FFFBEB}
 
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.55em}
@@ -86,6 +86,11 @@
   skip=6pt
 }
 
+\def\topologyprojectname{Campus Network}
+\newcommand{\topologyproject}[1]{\def\topologyprojectname{#1}}
+\def\topologyteamname{Campus Network Team}
+\newcommand{\topologyteam}[1]{\def\topologyteamname{#1}}
+
 \def\topologydocname{Topology}
 \newcommand{\topologydoctitle}[1]{\def\topologydocname{#1}}
 
@@ -104,7 +109,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{3timagray}3TIMA Campus Network}
+\fancyhead[L]{\sffamily\footnotesize\color{3timagray}\topologyprojectname}
 \fancyhead[R]{\sffamily\footnotesize\color{3timagray}\topologydocname}
 \fancyfoot[C]{\sffamily\footnotesize\color{3timagray}Page \thepage\ of \pageref{LastPage}}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -214,7 +219,7 @@
     \vspace{1.1cm}
     {\sffamily\small\color{3timagray}SRWE FINAL PROJECT — CLASS A\par}
     \vspace{0.25cm}
-    {\sffamily\bfseries\fontsize{27}{33}\selectfont\color{3timadark}3TIMA Campus Network\par}
+    {\sffamily\bfseries\fontsize{27}{33}\selectfont\color{3timadark}\topologyprojectname\par}
     \vspace{0.9cm}
     {\sffamily\bfseries\fontsize{22}{28}\selectfont\color{3timablue}#1\par}
     \vspace{0.25cm}
@@ -224,11 +229,22 @@
       Version & #3 \\
       Date & #4 \\
       Status & Approved design baseline; pending Packet Tracer validation \\
-      Prepared by & 3TIMA Network Team \\
+      Prepared by & \topologyteamname \\
     \end{tabularx}
     \vspace{0.7cm}
     \noindent{\color{3timablue}\rule{\linewidth}{1pt}}
   \end{titlepage}%
 }
+
+% TODO(Task 22): remove legacy aliases
+\colorlet{3timablue}{brandblue}
+\colorlet{3timadark}{branddark}
+\colorlet{3timalight}{brandlight}
+\colorlet{3timaorange}{brandorange}
+\colorlet{3timagreen}{brandgreen}
+\colorlet{3timapurple}{brandpurple}
+\colorlet{3timagray}{brandgray}
+\colorlet{3timaamber}{brandamber}
+\colorlet{3timaamberlight}{brandamberlight}
 
 \endinput
