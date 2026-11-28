@@ -1,0 +1,574 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{topology-common}
+\setlength{\emergencystretch}{3em}
+
+\topologyproject{SRWE Class A Campus Network}
+\topologyteam{Class A Network Team}
+\topologydoctitle{Project Scope}
+\topologymetadata
+  {Project Scope --- SRWE Class A Campus Network}
+  {Class A Network Team}
+  {Project boundary, authority order, site model, assumptions, constraints, and change control for the SRWE Class A campus network}
+  {SRWE, campus network, project scope, authority order, Campus A, Campus B, inter-campus}
+
+\begin{document}
+
+\maketopologytitlepage
+  {Project Scope}
+  {Authority, Site Model, and Project Boundaries}
+  {Design Baseline v1.4 · Implementation Revision r8 · Report Edition 1.0}
+  {2026-11-28}
+
+\section*{Document Control}
+\addcontentsline{toc}{section}{Document Control}
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{5.2cm} X@{}}
+\toprule
+Document & Project Scope \\
+Project & SRWE Class A \\
+Course & Switching, Routing, and Wireless Essentials (SRWE) v7.0 \\
+Sites & Campus A — Batam and Campus B — Tanjung Pinang \\
+Design Baseline & v1.4 (2026-11-28) \\
+Implementation Revision & r8 (2026-11-28) \\
+Report Edition & 1.0 (applies to \path{07-Documentation/final-report.tex}) \\
+Status & Approved design baseline; per-campus status in test matrix \\
+Owner & Class A Network Team \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Revision History}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Version} & \textbf{Date} & \textbf{Change}\\
+\midrule
+1.0 & 2026-11-28 & Initial canonical scope for Design Baseline v1.4, Implementation Revision r8, and Report Edition 1.0. \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Purpose and Audience}
+
+This document defines the boundary of the SRWE Class A campus network project.
+It fixes the authority order between the project documents, the site and address
+model at the level needed to read every later document, the project assumptions,
+constraints, and limitations, the canonical document map, and the approval and
+change-control procedure.
+
+It is the first authored document in the canonical set. Every later document
+inherits its boundary and vocabulary. Where a later document adds detail, that
+detail must remain consistent with this scope; where it conflicts, this scope and
+the higher authorities named in Section~\ref{sec:authority} prevail.
+
+\subsection*{Audience}
+\begin{itemize}
+  \item The Class A Network Team, as the author and maintainer of the design,
+        implementation, verification, and report.
+  \item The course assessor, who compares the submission with the SRWE rubric.
+  \item A technical reviewer or future maintainer who needs the project boundary
+        without reading the full implementation corpus.
+\end{itemize}
+
+\subsection*{What this document does not decide}
+\begin{itemize}
+  \item Functional requirement identifiers and acceptance detail belong to
+        \path{01-Requirements/project-requirements.tex}.
+  \item Device roles, design rationale, the full single-point-of-failure
+        register, and the policy matrix belong to
+        \path{02-Architecture/network-architecture.tex}.
+  \item Exact addresses, DHCP scopes, and expansion reservations belong to
+        \path{03-Addressing/addressing.tex} and
+        \path{03-Addressing/address-register.csv}.
+  \item Command-level configuration belongs to
+        \path{04-Implementation/playbook.tex} and
+        \path{04-Implementation/inter-campus.tex}.
+\end{itemize}
+
+\section{Authority Order}
+\label{sec:authority}
+
+The project uses one explicit authority chain. A document lower in the list may
+add detail, but it may not widen the project boundary or contradict a document
+above it. When two documents disagree, the higher authority wins and the lower
+document is corrected through the procedure in Section~\ref{sec:change}.
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*, itemsep=3pt]
+  \item \textbf{Course rubric.} The external SRWE assessment criteria. The rubric
+        minimum is one campus with at least four faculties. Rubric coverage is
+        not reduced by any project extension.
+  \item \textbf{Approved inter-campus scenario.} The approved two-site scenario:
+        Campus A — Batam and Campus B — Tanjung Pinang, connected by the
+        inter-campus extension.
+  \item \textbf{This scope document.} Project boundary, site model, assumptions,
+        constraints, limitations, document map, and change control.
+  \item \textbf{Naming conventions.}
+        \path{00-Project/naming-conventions.tex} owns identifiers, hostname
+        grammar, public names, and the forbidden-name list.
+  \item \textbf{Requirements.}
+        \path{01-Requirements/project-requirements.tex} owns the functional
+        requirements and acceptance criteria; the traceability workbook maps
+        them to tests.
+  \item \textbf{Architecture.}
+        \path{02-Architecture/network-architecture.tex} owns device roles,
+        design rationale, the policy matrix, and the full single-point-of-failure
+        register. The logical and physical topology documents elaborate it.
+  \item \textbf{Addressing.} \path{03-Addressing/addressing.tex} and
+        \path{03-Addressing/address-register.csv} own all addresses,
+        prefixes, VLAN subnets, DHCP scopes, and expansion reservations.
+  \item \textbf{Implementation.} \path{04-Implementation/playbook.tex} and
+        \path{04-Implementation/inter-campus.tex} own the build order and
+        command-level configuration.
+  \item \textbf{Verification.} \path{05-Verification/test-matrix.xlsx} and the
+        evidence files under \path{05-Verification/evidence/} own test
+        identifiers, campus scope, expected results, actual results, and status.
+  \item \textbf{Troubleshooting.} \path{06-Troubleshooting/faults.tex} owns the
+        five fault reports and their repeatable injection and recovery steps.
+  \item \textbf{Report.} \path{07-Documentation/final-report.tex} is Report
+        Edition 1.0. It summarises the evidence-backed result; it does not create
+        a new design claim or override a test status.
+\end{enumerate}
+
+\begin{designnote}
+A later document is not a second authority. Duplicated values in a summary table
+remain subordinate to the owning document named above. When a value changes, the
+owning document changes first and every summary table is regenerated or
+corrected in the same change.
+\end{designnote}
+
+\section{Project, Class, and Site Labels}
+
+The project namespace and the site namespace are separate. \texttt{SRWE Class A}
+is the project and class label and \textbf{not a site}. Cohort labels identify a
+student cohort; they are \textbf{not a site} either, are not public identifiers,
+and do not appear in this document. The complete forbidden-name list and its
+allowed exceptions are owned by
+\path{00-Project/naming-conventions.tex}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth} X@{}}
+\toprule
+\textbf{Label} & \textbf{Canonical use} \\
+\midrule
+\texttt{SRWE Class A} & Project and class label for the whole submission. It is
+not a site and does not name a location. \\
+Campus A — Batam & Site A. The site name always uses the full form. \\
+Campus B — Tanjung Pinang & Site B. The site name always uses the full form. \\
+Cohort labels & Not used in public documents. They are not site names. The
+naming document owns the forbidden strings and the limited exceptions. \\
+\bottomrule
+\end{tabularx}
+\caption{Project and site labels.}
+\end{table}
+
+Hostnames use an \texttt{A-} or \texttt{B-} site prefix followed by the role,
+for example \texttt{A-CORE-SW1} and \texttt{B-ACC-F1}. File names use
+\texttt{campus-a-*}, \texttt{campus-b-*}, and \texttt{inter-campus-*} for
+site-specific exports and the appendix. The canonical document set uses shared
+files: one logical topology, one physical topology, one addressing authority, one
+playbook, and one inter-campus appendix. There is no second Campus B document and
+no duplicate Campus B floor plan.
+
+\section{Site Model}
+
+Both campuses use the same internal topology. They differ only in site name,
+hostname prefix, and addressing. Table~\ref{tab:sites} fixes the site-level
+values; the shared campus baseline is fixed in
+Table~\ref{tab:baseline}, and the inter-campus link is fixed in
+Table~\ref{tab:link}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth} X X@{}}
+\toprule
+\textbf{Item} & \textbf{Campus A — Batam} & \textbf{Campus B — Tanjung Pinang} \\
+\midrule
+Hostname prefix & \texttt{A-} & \texttt{B-} \\
+IPv4 supernet & \texttt{10.30.0.0/16} & \texttt{10.31.0.0/16} \\
+IPv6 prefix & \texttt{2001:DB8:3000::/48} & \texttt{2001:DB8:3001::/48} \\
+Edge router & \texttt{A-EDGE-R1} & \texttt{B-EDGE-R1} \\
+ISP router & \texttt{A-ISP-R1} & \texttt{B-ISP-R1} \\
+Edge-to-ISP subnet & \texttt{203.0.113.0/30} & \texttt{203.0.113.4/30} \\
+ISP-side address & \texttt{203.0.113.1} & \texttt{203.0.113.5} \\
+PAT outside address & \texttt{203.0.113.2} & \texttt{203.0.113.6} \\
+External test server & \texttt{A-INET-SRV} \texttt{198.51.100.10} & Reached
+through Campus A; there is no Campus B external test server. \\
+\bottomrule
+\end{tabularx}
+\caption{Fixed site model. Values are authoritative here only at site level;
+exact interface and device addresses are owned by the addressing document.}
+\label{tab:sites}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth} X@{}}
+\toprule
+\textbf{Item} & \textbf{Shared campus baseline} \\
+\midrule
+Faculties & Four: Faculty A, Faculty B, Faculty C, and Faculty D, carried in
+VLAN 10 through VLAN 40. \\
+Access switches & Five per campus: four faculty access switches and one shared
+services access switch. The two-campus Packet Tracer build therefore contains
+ten access switches. \\
+Core switches & Two Layer 3 core switches per campus. \\
+Core transit VLAN 100 & \texttt{10.30.100.8/30} at Campus A and
+\texttt{10.31.100.8/30} at Campus B. The first core is \texttt{.9} and the second
+core is \texttt{.10}; there is no virtual gateway, host pool, HSRP group, or
+spanning-tree root role on VLAN 100. \\
+Gateway convention & Virtual gateway \texttt{.1}; first core \texttt{.2}; second
+core \texttt{.3}. VLAN 100 is the only exception. \\
+HSRP and STP split & First core is active and root for VLAN 10, 30, 50, 70, and
+90. Second core is active and root for VLAN 20, 40, 60, 80, and 99. \\
+\bottomrule
+\end{tabularx}
+\caption{Shared campus baseline used at both sites.}
+\label{tab:baseline}
+\end{table}
+
+\subsection{Inter-Campus Extension}
+
+The extension connects the two simulated ISP routers. It carries the Campus B
+internet path only. Private campus-to-campus traffic is intentionally unavailable,
+and no IPv6 traffic crosses the link.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.28\linewidth} X@{}}
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+Endpoints & \texttt{A-ISP-R1} \texttt{G0/2} and \texttt{B-ISP-R1} \texttt{G0/1} \\
+Subnet & \texttt{203.0.113.8/30} \\
+Addresses & \texttt{203.0.113.9} at Campus A and \texttt{203.0.113.10} at
+Campus B \\
+Protocol & IPv4 only; no IPv6 routing or address assignment on the link \\
+Private routing & No route for \texttt{10.30.0.0/16} or \texttt{10.31.0.0/16}
+on either ISP router \\
+Campus B internet path & Campus B edge PAT to \texttt{203.0.113.6}, then
+\texttt{B-ISP-R1}, the inter-campus link, \texttt{A-ISP-R1}, and
+\texttt{A-INET-SRV} \texttt{198.51.100.10} \\
+Return path & Campus A ISP router carries a return route for
+\texttt{203.0.113.4/30} via \texttt{203.0.113.10}; without it, Campus B PAT
+replies are lost \\
+\bottomrule
+\end{tabularx}
+\caption{Inter-campus link.}
+\label{tab:link}
+\end{table}
+
+The inter-campus extension is additional work. It does not replace the rubric
+minimum and does not turn Campus B into a second design. The shared campus design
+remains the unit of assessment.
+
+\section{In Scope}
+
+\begin{itemize}
+  \item One shared campus design with four faculties, five access switches per
+        campus, two Layer 3 core switches per campus, an edge router, a simulated
+        ISP router, and the shared services building.
+  \item Layer 2 segmentation: VLANs, 802.1Q trunks, LACP EtherChannel, Rapid
+        PVST+, root guard, port security, DHCP snooping, and unused-port
+        handling.
+  \item Layer 3 routing: switched virtual interfaces, HSRP, static and floating
+        default routes, VLAN 100 core transit, and PAT at the campus edge.
+  \item Dual-stack operation: IPv4 throughout the campus and IPv6 with stateless
+        address autoconfiguration on the configured VLANs. IPv6 status is
+        recorded per VLAN and per campus, not assumed.
+  \item Shared services: DHCP and DNS, an HTTPS campus portal, a simulated
+        external test server, and the campus domain \texttt{campus.test}.
+  \item Wireless: Cisco WLC 3504 controllers, Cisco 3702i access points, the
+        corporate and guest SSIDs, and the WLC trunk and management path.
+  \item Security: the inter-VLAN policy matrix, named ACLs, IPv6 ACL parity,
+        management access restricted to the authorised management host, and
+        Layer 2 hardening.
+  \item Five mandatory fault reports, each with a repeatable injection, symptom,
+        diagnosis, correction, and verification record.
+  \item Verification: a test matrix with a campus column, evidence files named
+        \texttt{EV-<test>-<nn>.<ext>}, and explicit status values.
+  \item The inter-campus extension: the \texttt{203.0.113.8/30} link, Campus B
+        PAT, the Campus A return route, Campus B reachability to the external
+        test server, and the negative tests that prove no private campus-to-campus
+        routing and no IPv6 crossing.
+  \item Documentation and presentation: the canonical document set, the final
+        Packet Tracer build, and the presentation and defence material derived
+        from the final report.
+\end{itemize}
+
+\section{Out of Scope}
+
+\begin{itemize}
+  \item Production hardware procurement, installation, licensing, support
+        contracts, rack power sizing, heat load, and physical site surveys.
+  \item Real Internet connectivity, public address assignment, a real registered
+        domain, and real certificate issuance.
+  \item Dynamic routing protocols, specifically OSPF and BGP. The design uses
+        static, default, and floating static routes only.
+  \item Dual-ISP high availability, redundant edge routers, redundant ISP
+        routers, and carrier-grade failover. Each campus has one edge router and
+        one simulated ISP router.
+  \item Production public key infrastructure, a certificate authority, hardware
+        security modules, and production certificate lifecycle management.
+  \item Production identity and access management, RADIUS or TACACS+ deployment,
+        and WPA2-Enterprise operation. WPA2-Enterprise remains a production
+        recommendation, not a baseline claim.
+  \item Production monitoring, syslog retention, NTP hierarchy, and
+        configuration backup systems. Their address slots are reserved, but the
+        services are not implemented.
+\end{itemize}
+
+The inter-campus extension is in scope. The earlier single-campus exclusion of a
+second site no longer applies.
+
+\section{Design Decisions Folded from the Improvement Pack}
+
+The former design improvement pack is not a separate canonical document and has
+no replacement file in the repository. Its still-relevant content is folded into
+this scope, \path{02-Architecture/network-architecture.tex},
+\path{03-Addressing/addressing.tex}, and
+\path{04-Implementation/playbook.tex}. No change-record ledger is
+reconstructed, and no change identifier is invented. A decision is retained only
+where a canonical document substantiates it.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.39\linewidth} X@{}}
+\toprule
+\textbf{Retained decision} & \textbf{Canonical home} \\
+\midrule
+VLAN 100 core-to-core transit with floating default routes & Architecture,
+addressing, and playbook \\
+Dedicated DHCP and DNS server, HTTPS portal, and external test server roles &
+Architecture and addressing \\
+WLC 3504 with 3702i access points, native VLAN 99 on the controller trunk, and
+DHCP option 150 for discovery & Architecture and playbook \\
+PAT at each campus edge and per-group edge return routes & Addressing and
+playbook \\
+Inter-VLAN policy matrix, named ACLs, Guest ACL echo-reply handling, and
+WLC-facing DHCP snooping trust & Architecture and playbook \\
+Layer 2 hardening: port security, BPDU Guard, root guard, DTP disablement, and
+unused-port parking & Architecture and playbook \\
+Inter-campus link, Campus B PAT path, and Campus A return route & Inter-campus
+appendix and playbook \\
+Full single-point-of-failure register & Architecture \\
+Expansion slots for operations, a dedicated DNS server, a third access point,
+more endpoints, and a second shared access switch & Addressing and physical
+topology \\
+\bottomrule
+\end{tabularx}
+\caption{Design decisions retained from the former improvement pack.}
+\label{tab:decisions}
+\end{table}
+
+The single-point-of-failure register belongs to the architecture document. The
+expansion reservations belong to the addressing document and the physical
+topology. This scope keeps only the pointers so the same register is not
+maintained in two places.
+
+\section{Assumptions}
+
+\begin{itemize}
+  \item Cisco Packet Tracer \texttt{9.0.1.0858} is the reference simulator. The
+        version is recorded in \path{05-Verification/CPT_VERSION.txt} and must
+        be repeated with the final SHA-256 in \path{08-Packet-Tracer/README.md}.
+  \item Both campuses use the same internal topology and device models. Campus B
+        differs only by site name, \texttt{B-} prefix, and addressing.
+  \item The approved scenario allows Campus B to reach the external test server
+        through Campus A. It does not allow private Campus A to Campus B routing.
+  \needspace{7\baselineskip}
+  \item All addresses are documentation values:
+        \begin{itemize}
+          \item IPv4 supernets \texttt{10.30.0.0/16} and \texttt{10.31.0.0/16}.
+          \item IPv6 documentation block \texttt{2001:DB8::/32}.
+          \item External documentation subnets \texttt{203.0.113.0/24} and
+                \texttt{198.51.100.0/24}.
+          \item Reserved documentation domain \texttt{campus.test}.
+        \end{itemize}
+  \item Verification is per campus. Campus A evidence does not transfer to
+        Campus B, and Campus B remains \texttt{Not Run} until its own evidence is
+        captured.
+  \item A feature is complete only when the expected result and an evidence file
+        are recorded against a test identifier. Configuration alone is not
+        completion.
+\end{itemize}
+
+\section{Constraints}
+
+\begin{itemize}
+  \item One shared logical design, one shared physical design, and one
+        inter-campus overview. No duplicate Campus B specification and no
+        duplicate Campus B floor plan.
+  \item Five access switches per campus. The two-campus build has ten access
+        switches in total; the rubric baseline is five per campus, not five in
+        the whole project.
+  \item Static routing only. OSPF, BGP, and any other dynamic routing protocol
+        are excluded.
+  \item IPv4 only on the inter-campus link. IPv6 is configured and tested inside
+        each campus.
+  \item Packet Tracer device capabilities bound the implementation: Cisco
+        3560-24PS core switches, Cisco 2960-24TT access switches, Cisco 2911
+        routers, Server-PT and PC-PT endpoints, Cisco WLC 3504, and Cisco 3702i
+        access points. A model limitation is recorded, not hidden.
+  \item The canonical documents are written in English and in LaTeX. Markdown is
+        navigation or a pointer stub only; the \texttt{.tex} source is canonical.
+  \item Version labels and dates follow the fixed vocabulary:
+        \texttt{Design Baseline v1.4}, \texttt{Implementation Revision r8},
+        \texttt{Report Edition 1.0}, and ISO 8601 dates such as
+        \texttt{2026-11-28}.
+  \item Canonical documents contain no real credentials. Lab secrets,
+        passwords, and passphrases are replaced by placeholders such as
+        \texttt{<ENABLE-SECRET>}, \texttt{<WLC-ADMIN-PASSWORD>}, and
+        \texttt{<WPA2-PSK>}. Replacement secrets are not invented.
+  \item The final Packet Tracer file must record the Packet Tracer version and
+        SHA-256. Generated figures, PDFs, SVGs, PNGs, and rack tables are not
+        edited by hand.
+\end{itemize}
+
+\section{Limitations}
+
+Scope-level limitations are listed here; the full component impact and
+production recommendation register belongs to
+\path{02-Architecture/network-architecture.tex}.
+
+\begin{itemize}
+  \item Packet Tracer behaviour is not hardware behaviour. Recorded validation
+        items, including wireless controller assumptions and IPv6 command
+        acceptance, carry their evidence status and are not generalised to
+        production.
+  \item Each campus has a single edge router, a single ISP router, and a single
+        wireless controller. There is no dual-ISP high availability and no
+        controller redundancy.
+  \item If both core-to-edge links fail, the floating default routes point at
+        each other and traffic can loop until the time-to-live expires. This is
+        documented behaviour, not an edge-router recovery path.
+  \item IPv6 has no first-hop redundancy. If the designated Router Advertisement
+        sender fails, IPv6 is lost on the affected VLANs while IPv4 continues
+        through HSRP.
+  \item Wireless coverage is limited to the shared services building. Faculty
+        coverage is a future expansion and is not claimed.
+  \item Packet Tracer HTTPS is simulated without certificates or cipher
+        negotiation. Packet Tracer ACLs are not stateful, the RSA modulus is
+        limited to 1024 bits, and dynamic ARP inspection and IP source guard are
+        not part of the baseline.
+  \item Campus B and all inter-campus tests remain unverified until their own
+        evidence exists. Campus A results are not copied into Campus B.
+  \item Test status uses \texttt{Not Run}, \texttt{Verified}, or
+        \texttt{Limitation}. \texttt{Verified} requires an evidence file.
+        \texttt{Limitation} requires a recorded reason.
+\end{itemize}
+
+\section{Canonical Document Map}
+
+The canonical set is the following. The \texttt{.tex} source is authoritative;
+the PDF is a build output. Old Markdown paths may remain as pointer stubs to the
+\texttt{.tex} source, but they are not a second specification.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\ttfamily}p{0.43\linewidth} X@{}}
+\toprule
+\textbf{Path} & \textbf{Contents} \\
+\midrule
+00-Project/scope.tex & This document: scope, authority order, site model,
+assumptions, constraints, limitations, document map, change control. \\
+00-Project/naming-conventions.tex & Identifiers, hostname grammar, public names,
+forbidden-name list, and old-to-new mapping. \\
+01-Requirements/project-requirements.tex & Functional requirements
+\texttt{FR-01} through \texttt{FR-24}, acceptance criteria, and rubric
+alignment. \\
+01-Requirements/traceability-matrix.xlsx & Requirement-to-test traceability. \\
+02-Architecture/network-architecture.tex & Architecture, device roles, policy
+matrix, full single-point-of-failure register, and design rationale. \\
+02-Architecture/logical-topology.tex & Shared logical topology and role tables.
+\\
+02-Architecture/physical-topology.tex & Shared physical topology, racks, port
+maps, and cabling. \\
+02-Architecture/topology-common.sty & Shared LaTeX style. \\
+03-Addressing/addressing.tex & Campus A and Campus B addressing authority. \\
+03-Addressing/address-register.csv & Per-device and per-link address register.
+\\
+04-Implementation/playbook.tex & Build order and command-level configuration for
+the shared campus design. \\
+04-Implementation/inter-campus.tex & Inter-campus appendix and Campus B deltas.
+\\
+05-Verification/test-matrix.xlsx & Test matrix with campus scope, expected and
+actual results, and status. \\
+05-Verification/evidence/ & Evidence files named
+\texttt{EV-<test>-<nn>.<ext>}. \\
+06-Troubleshooting/faults.tex & Five fault reports, \texttt{FLT-01} through
+\texttt{FLT-05}. \\
+07-Documentation/final-report.tex & Final report, Report Edition 1.0. \\
+08-Packet-Tracer/class-a-intercampus-final.pkt & Final Packet Tracer build,
+recorded with its version and SHA-256. \\
+\bottomrule
+\end{tabularx}
+\caption{Canonical document map.}
+\label{tab:map}
+\end{table}
+
+A document that is not on this map is not part of the submission. Working notes
+stay outside the repository. The traceability workbook and the test matrix are
+control documents; a summary table in a narrative document does not replace
+either of them.
+
+\section{Approval and Change Control}
+\label{sec:change}
+
+\subsection*{Approval}
+The Class A Network Team reviews the document set for internal consistency and
+technical completeness. The course assessor accepts the submission against the
+SRWE rubric. Approval of the design does not imply that implementation or
+verification is complete; those states are read from the test matrix and its
+evidence.
+
+\subsection*{Change classes}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.2\linewidth} >{\raggedright\arraybackslash}p{0.26\linewidth} X@{}}
+\toprule
+\textbf{Class} & \textbf{Version affected} & \textbf{Required updates} \\
+\midrule
+Design change & \texttt{Design Baseline v1.4} & Scope, architecture, affected
+addressing, figures, and any requirement or test that depends on the change. \\
+Implementation change & \texttt{Implementation Revision r8} & Playbook,
+inter-campus appendix, Packet Tracer metadata, and affected evidence status. \\
+Report-only change & \texttt{Report Edition 1.0} & Final report narrative only,
+provided the underlying design, implementation, and evidence do not change. \\
+\bottomrule
+\end{tabularx}
+\caption{Change classes and version impact.}
+\end{table}
+
+\subsection*{Procedure}
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item Describe the proposed change and identify the highest authority it
+        affects.
+  \item Check the change against the course rubric and the approved inter-campus
+        scenario. A change that reduces rubric coverage is rejected.
+  \item Trace the impact through requirements, architecture, addressing,
+        implementation, verification, troubleshooting, and report. Update the
+        owning document first, then every dependent summary.
+  \item Update or add tests and evidence. A design change that invalidates an
+        existing result sets that result back to \texttt{Not Run}; it is not
+        carried forward as \texttt{Verified}.
+  \item Rebuild the affected documents and run the project checks. A document is
+        not accepted while it fails its sentinel check or forbidden-name scan.
+  \item Review the complete change set, commit it with a message that states the
+        behaviour changed, and record the new version or date in the owning
+        document control block.
+\end{enumerate}
+
+No separate change-record ledger is maintained, and no change identifier is
+invented. The document control blocks, the requirement identifiers, and the test
+identifiers are the durable record.
+
+\end{document}

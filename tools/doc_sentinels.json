@@ -1,1 +1,16 @@
-{}
+{
+  "00-Project/scope.tex": [
+    "Campus A — Batam",
+    "Campus B — Tanjung Pinang",
+    "10.30.0.0/16",
+    "10.31.0.0/16",
+    "2001:DB8:3000::/48",
+    "2001:DB8:3001::/48",
+    "Design Baseline v1.4",
+    "Implementation Revision r8",
+    "Report Edition 1.0",
+    "SRWE Class A",
+    "inter-campus",
+    "not a site"
+  ]
+}
