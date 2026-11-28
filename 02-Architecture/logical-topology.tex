@@ -155,14 +155,16 @@ once for Campus A and is not duplicated for Campus B.
 
 \begin{designnote}
 \textbf{Shared-figure convention.} The A- prefix marks every Campus A hostname in
-Figure~\ref{fig:logical} and in the tables of this document. Campus B mirrors
-this topology exactly: the same tiers, VLAN identifiers, link types, HSRP and STP
-split, SSIDs, and service roles, with the \texttt{B-} prefix on every hostname,
+the tables of this document and is the label convention for
+Figure~\ref{fig:logical}. Campus B mirrors this topology exactly: the same
+tiers, VLAN identifiers, link types, HSRP and STP split, SSIDs, and service
+roles, with the \texttt{B-} prefix on every hostname,
 the IPv4 supernet \texttt{10.31.0.0/16}, the IPv6 prefix
 \texttt{2001:DB8:3001::/48}, and the edge-to-ISP subnet \texttt{203.0.113.4/30}.
 Campus B has no \texttt{B-INET-SRV}; it reaches \texttt{A-INET-SRV} through the
 inter-campus link. Where this document names a device once, the Campus B
-equivalent is the same role with the \texttt{B-} prefix.
+equivalent is the same role with the \texttt{B-} prefix. The mirror is by design,
+not an as-built claim: Campus B is not yet validated.
 \end{designnote}
 
 The figure occupies a rotated page of its own so that the wide drawing and
@@ -196,10 +198,10 @@ subnets; the topology and link types do not change.
 
 \topologysidewaysfigure
   {diagrams/rendered/logical-topology.pdf}
-  {Shared logical topology of the SRWE Class A campus network: A- hostnames,
-   802.1Q trunks, Port-Channel~1, HSRP and STP roles, the WLAN control path, and
-   PAT. Campus B mirrors the drawing with the B- prefix, 10.31.0.0/16, and
-   2001:DB8:3001::/48.}
+  {Shared logical topology of the SRWE Class A campus network: A- hostname
+   convention, 802.1Q trunks, Port-Channel~1, HSRP and STP roles, the WLAN
+   control path, and PAT. Campus B mirrors the drawing with the B- prefix,
+   10.31.0.0/16, and 2001:DB8:3001::/48.}
   {fig:logical}
   {diagrams/scene/logical.json}
 
@@ -315,9 +317,10 @@ and \texttt{A-LAP-GUEST}, mirrored as the \texttt{B-} equivalents.
 \section{HSRP and STP Role Allocation}
 \label{sec:hsrp}
 
-This section is the single authoritative source for gateway and root-bridge
-roles at both campuses. Other documents may repeat a summary for local context,
-but the assignment table here wins on any conflict.
+This section is the single authoritative source for the detailed gateway and
+root-bridge assignment at both campuses. The architecture document keeps the role
+register and may repeat a summary for local context; this assignment table must
+agree with that register.
 
 \subsection{IPv4 Roles}
 
@@ -358,10 +361,12 @@ but the assignment table here wins on any conflict.
         active role.
   \item The STP root primary for a VLAN is the same switch as the HSRP Active
         router, so the Layer~2 and Layer~3 forwarding paths coincide.
-  \item The virtual gateway is \texttt{.1} in every routed VLAN. \texttt{.2} is
-        always \texttt{A-CORE-SW1} and \texttt{.3} is always \texttt{A-CORE-SW2},
-        regardless of the active role; at Campus B the same convention uses
-        \texttt{10.31.X.1}, \texttt{.2}, and \texttt{.3}.
+  \item The virtual gateway is \texttt{.1} in every routed user VLAN. \texttt{.2}
+        is always \texttt{A-CORE-SW1} and \texttt{.3} is always
+        \texttt{A-CORE-SW2}, regardless of the active role; at Campus B the same
+        convention uses \texttt{10.31.X.1}, \texttt{.2}, and \texttt{.3}.
+        VLAN~100 is the exception: it has no virtual address, \texttt{.9} is
+        \texttt{A-CORE-SW1}, and \texttt{.10} is \texttt{A-CORE-SW2}.
   \item Access switches are non-root bridges. \texttt{spanning-tree guard root}
         is configured on \texttt{A-CORE-SW1} and \texttt{A-CORE-SW2}
         \texttt{F0/1} to \texttt{F0/5}, toward the access layer.
@@ -542,13 +547,15 @@ the floating backup.
 100 & \texttt{CORE\_TRANSIT} & \texttt{10.30.100.8/30} & \texttt{10.31.100.8/30}
 & none & Routed transit on Port-Channel~1 only\\
 998 & \texttt{PARKING} & none & none & none & Unused ports; no SVI\\
-999 & \texttt{NATIVE} & none & none & none & Trunk native VLAN; no SVI\\
+999 & \texttt{NATIVE} & none & none & none & Native VLAN on every trunk except
+the controller port; no SVI\\
 \end{longtable}
 }
 
-VLAN~1 is never a user or management VLAN. Every routed VLAN uses a \texttt{/24}
-inside its campus supernet. VLAN~100 is carried only on Port-Channel~1 and is
-never allowed on an access trunk. VLAN~998 and VLAN~999 have no SVIs and no user
+VLAN~1 is never a user or management VLAN. Every routed user VLAN (10 to 99)
+uses a \texttt{/24} inside its campus supernet; VLAN~100 is the \texttt{/30}
+transit exception. VLAN~100 is carried only on Port-Channel~1 and is never
+allowed on an access trunk. VLAN~998 and VLAN~999 have no SVIs and no user
 subnets.
 
 \subsection{Access-Trunk Allowed VLANs}
@@ -596,8 +603,8 @@ owned by the architecture document.
   \item Permitted cross-VLAN services are DNS at \texttt{10.30.70.10} (Campus B:
         \texttt{10.31.70.10}), HTTPS at \texttt{10.30.70.12} (Campus B:
         \texttt{10.31.70.12}), and diagnostic ICMP.
-  \item Guest VLAN~80 is restricted to DNS and HTTPS to the two servers, plus
-        internet access.
+  \item Guest VLAN~80 is restricted to DNS and HTTPS to the two servers plus
+        internet access, with no client-initiated ICMP.
   \item Management VLAN~99 may reach every VLAN; every other VLAN is denied to
         VLAN~99. This is why \texttt{A-PC-ADMIN} cannot open the controller GUI
         while \texttt{A-PC-MGMT} can, by design.
