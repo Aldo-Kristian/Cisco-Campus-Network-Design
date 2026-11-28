@@ -1,6 +1,6 @@
 % Shared style for the topology documents.
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{topology-common}[2026/11/22 topology document style]
+\ProvidesPackage{topology-common}[2026/11/28 topology document style]
 
 \RequirePackage{fontspec}
 \RequirePackage{geometry}
@@ -65,14 +65,14 @@
 \setlist{itemsep=2pt, topsep=3pt, parsep=1pt}
 
 \titleformat{\section}[block]
-  {\sffamily\Large\bfseries\color{3timablue}}
+  {\sffamily\Large\bfseries\color{brandblue}}
   {\thesection}{0.6em}{}
-  [\vspace{0.25ex}{\color{3timablue}\titlerule[0.7pt]}]
+  [\vspace{0.25ex}{\color{brandblue}\titlerule[0.7pt]}]
 \titleformat{\subsection}[block]
-  {\sffamily\large\bfseries\color{3timadark}}
+  {\sffamily\large\bfseries\color{branddark}}
   {\thesubsection}{0.6em}{}
 \titleformat{\subsubsection}[block]
-  {\sffamily\normalsize\bfseries\color{3timadark}}
+  {\sffamily\normalsize\bfseries\color{branddark}}
   {\thesubsubsection}{0.6em}{}
 \titlespacing*{\section}{0pt}{1.4ex plus .3ex}{0.8ex}
 \titlespacing*{\subsection}{0pt}{1.1ex plus .2ex}{0.5ex}
@@ -101,22 +101,22 @@
     pdfsubject={#3},
     pdfkeywords={#4},
     colorlinks=true,
-    linkcolor=3timablue,
-    urlcolor=3timablue,
-    citecolor=3timablue
+    linkcolor=brandblue,
+    urlcolor=brandblue,
+    citecolor=brandblue
   }%
 }
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\footnotesize\color{3timagray}\topologyprojectname}
-\fancyhead[R]{\sffamily\footnotesize\color{3timagray}\topologydocname}
-\fancyfoot[C]{\sffamily\footnotesize\color{3timagray}Page \thepage\ of \pageref{LastPage}}
+\fancyhead[L]{\sffamily\footnotesize\color{brandgray}\topologyprojectname}
+\fancyhead[R]{\sffamily\footnotesize\color{brandgray}\topologydocname}
+\fancyfoot[C]{\sffamily\footnotesize\color{brandgray}Page \thepage\ of \pageref{LastPage}}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
 \fancypagestyle{plain}{%
   \fancyhf{}%
-  \fancyfoot[C]{\sffamily\footnotesize\color{3timagray}Page \thepage\ of \pageref{LastPage}}%
+  \fancyfoot[C]{\sffamily\footnotesize\color{brandgray}Page \thepage\ of \pageref{LastPage}}%
   \renewcommand{\headrulewidth}{0pt}%
 }
 
@@ -124,7 +124,7 @@
 
 \newcommand{\diagramsource}[1]{%
   \par\smallskip
-  {\footnotesize\color{3timagray}Source: \texttt{#1}}%
+  {\footnotesize\color{brandgray}Source: \texttt{#1}}%
   \par
 }
 
@@ -183,14 +183,14 @@
 
 \newtcolorbox{designnote}{
   enhanced, breakable,
-  colback=3timalight, colframe=3timablue,
+  colback=brandlight, colframe=brandblue,
   boxrule=0pt, leftrule=3pt, arc=2pt,
   left=4mm, right=4mm, top=2mm, bottom=2mm,
   fontupper=\small
 }
 \newtcolorbox{validationwarning}{
   enhanced, breakable,
-  colback=3timaamberlight, colframe=3timaamber,
+  colback=brandamberlight, colframe=brandamber,
   boxrule=0pt, leftrule=3pt, arc=2pt,
   left=4mm, right=4mm, top=2mm, bottom=2mm,
   fontupper=\small
@@ -198,9 +198,9 @@
 
 \lstset{
   basicstyle=\ttfamily\small,
-  backgroundcolor=\color{3timalight},
+  backgroundcolor=\color{brandlight},
   frame=single,
-  rulecolor=\color{3timagray!40},
+  rulecolor=\color{brandgray!40},
   breaklines=true,
   columns=fullflexible,
   keepspaces=true,
@@ -215,15 +215,15 @@
 \newcommand{\maketopologytitlepage}[4]{%
   \begin{titlepage}
     \thispagestyle{empty}
-    \noindent{\color{3timablue}\rule{\linewidth}{3pt}}\par
+    \noindent{\color{brandblue}\rule{\linewidth}{3pt}}\par
     \vspace{1.1cm}
-    {\sffamily\small\color{3timagray}SRWE FINAL PROJECT — CLASS A\par}
+    {\sffamily\small\color{brandgray}SRWE FINAL PROJECT — CLASS A\par}
     \vspace{0.25cm}
-    {\sffamily\bfseries\fontsize{27}{33}\selectfont\color{3timadark}\topologyprojectname\par}
+    {\sffamily\bfseries\fontsize{27}{33}\selectfont\color{branddark}\topologyprojectname\par}
     \vspace{0.9cm}
-    {\sffamily\bfseries\fontsize{22}{28}\selectfont\color{3timablue}#1\par}
+    {\sffamily\bfseries\fontsize{22}{28}\selectfont\color{brandblue}#1\par}
     \vspace{0.25cm}
-    {\sffamily\large\color{3timagray}#2\par}
+    {\sffamily\large\color{brandgray}#2\par}
     \vfill
     \begin{tabularx}{\linewidth}{@{}>{\bfseries}l X@{}}
       Version & #3 \\
@@ -232,7 +232,7 @@
       Prepared by & \topologyteamname \\
     \end{tabularx}
     \vspace{0.7cm}
-    \noindent{\color{3timablue}\rule{\linewidth}{1pt}}
+    \noindent{\color{brandblue}\rule{\linewidth}{1pt}}
   \end{titlepage}%
 }
 
