@@ -191,37 +191,18 @@ def read_text(path: Path) -> str:
 
 def naming_allowed_lines(text: str) -> set[int]:
     allowed: set[int] = set()
-    in_table = False
     in_marker = False
     start = 0
-    block: list[str] = []
 
     for number, line in enumerate(text.splitlines(), start=1):
         stripped = line.strip()
         if stripped.startswith("% BEGIN FORBIDDEN-NAMES"):
             in_marker = True
             start = number
-            block = []
             continue
-        if in_marker:
-            if stripped.startswith("% END FORBIDDEN-NAMES"):
-                allowed.update(range(start, number + 1))
-                in_marker = False
-            else:
-                block.append(line)
-            continue
-
-        if "\\begin{table" in line or "\\begin{longtable" in line:
-            in_table = True
-            start = number
-            block = []
-        if in_table:
-            block.append(line)
-            if "\\end{table" in line or "\\end{longtable" in line:
-                content = "\n".join(block).lower()
-                if "forbidden" in content:
-                    allowed.update(range(start, number + 1))
-                in_table = False
+        if in_marker and stripped.startswith("% END FORBIDDEN-NAMES"):
+            allowed.update(range(start, number + 1))
+            in_marker = False
     return allowed
 
 
@@ -235,10 +216,11 @@ def scan_forbidden(
         allowed = naming_allowed_lines(text)
     else:
         allowed = set()
+    naming_scope = allow_naming or whole_document
     for number, line in enumerate(text.splitlines(), start=1):
         for match in TOKEN_RE.finditer(line):
             token = match.group(0)
-            if allow_naming and number in allowed and token.lower() in NAMING_STRINGS:
+            if naming_scope and number in allowed and token.lower() in NAMING_STRINGS:
                 continue
             errors.append(f"{rel}:{number}: forbidden string {token!r}")
     return errors
@@ -417,9 +399,9 @@ def check_doc(path: Path, strict: bool = False) -> list[str]:
 
     errors.extend(scan_forbidden(rel, text, allow_naming=rel == NAMING_DOC))
     if pdf_text:
-        # Ruling 17: pdftotext cannot scope a table, so this document's rendered
-        # page allows the naming strings anywhere. The .tex source stays
-        # table-scoped through the marker block.
+        # pdftotext cannot scope a table, so the one document that renders the
+        # forbidden-names table allows the naming strings anywhere in its PDF.
+        # The .tex source stays scoped by the marker block.
         errors.extend(
             scan_forbidden(
                 f"{rel} (PDF)",

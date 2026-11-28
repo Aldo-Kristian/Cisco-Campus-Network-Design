@@ -144,7 +144,7 @@ came from without a second lookup.
 \subsection*{Hostname grammar}
 
 \begin{center}
-\texttt{<site>-<role><number>}
+\texttt{<site>-<role>[-<unit>]}
 \end{center}
 
 \begin{itemize}
@@ -153,11 +153,19 @@ came from without a second lookup.
         \texttt{CORE-SW}, \texttt{ACC}, \texttt{EDGE-R}, \texttt{ISP-R},
         \texttt{WLC}, \texttt{AP}, \texttt{PC}, \texttt{LAP},
         \texttt{DHCP-DNS-SRV}, \texttt{WEB-SRV}, or \texttt{INET-SRV}.
-  \item \textbf{Number:} one or more digits identifying the unit within the
-        role, as in \texttt{CORE-SW1}, \texttt{ACC-F1}, or \texttt{EDGE-R1}. A
-        role with a single unit and no printed count, such as \texttt{WLC} or
-        \texttt{WEB-SRV}, carries no number.
+  \item \textbf{Unit (optional):} a digit such as \texttt{1}, a faculty code
+        \texttt{F1} through \texttt{F4}, or a short role code such as
+        \texttt{SHARED}, \texttt{MGMT}, \texttt{ADMIN}, \texttt{LIB},
+        \texttt{CORP}, or \texttt{GUEST}. The unit is attached to the role with
+        a hyphen where the map shows one (\texttt{ACC-F1}, \texttt{AP-1},
+        \texttt{PC-MGMT}) and directly after the role where the map shows that
+        form (\texttt{CORE-SW1}, \texttt{EDGE-R1}, \texttt{ISP-R1}).
+  \item \textbf{Single-unit roles} carry no unit suffix: \texttt{WLC},
+        \texttt{DHCP-DNS-SRV}, \texttt{WEB-SRV}, and \texttt{INET-SRV}.
 \end{itemize}
+
+Table~\ref{tab:hostnames} is authoritative for the complete set; the grammar
+describes its shape, and a new hostname is added to the table before it is used.
 
 Examples: \texttt{A-CORE-SW1}, \texttt{B-ACC-F1}, \texttt{A-EDGE-R1},
 \texttt{B-WLC}, \texttt{A-AP-1}, \texttt{B-PC-LIB}.
@@ -165,11 +173,11 @@ Examples: \texttt{A-CORE-SW1}, \texttt{B-ACC-F1}, \texttt{A-EDGE-R1},
 \subsection*{Why the suffix style is retired}
 
 A trailing site suffix, such as \texttt{CORE-SW1-B}, is forbidden. It collides
-with the role number, so \texttt{CORE-SW1-B} and \texttt{CORE-SW2-B} sort next
-to each other instead of next to their Campus A counterparts, it reads as a
-model variant rather than a site, and it breaks the fixed-width hostname column
-in every table. The prefix form keeps the site at the start of the string, where
-a reader, a sort, and a text search all expect it.
+with the role unit, so \texttt{CORE-SW1-B} and \texttt{CORE-SW2-B} sort next to
+each other instead of next to their Campus A counterparts, it reads as a model
+variant rather than a site, and it breaks the fixed-width hostname column in
+every table. The prefix form keeps the site at the start of the string, where a
+reader, a sort, and a text search all expect it.
 
 \subsection*{Site names in prose and in paths}
 
@@ -601,8 +609,10 @@ only after evidence; otherwise \texttt{Not Run} or \texttt{Limitation}. \\
 \end{table}
 
 The provisional status word that earlier editions wrote into unfinished matrix
-cells is retired. A matrix cell carries \texttt{Not Run}, \texttt{Verified}, or
-\texttt{Limitation}, and the status is read per campus.
+cells is retired. A cell that carried it means \texttt{Not Run}, and the
+capitalised word itself is not reproduced in a submission document. A matrix
+cell now carries \texttt{Not Run}, \texttt{Verified}, or \texttt{Limitation},
+and the status is read per campus.
 
 \section{Old-to-New Mapping Register}
 \label{sec:mapping}
@@ -612,10 +622,11 @@ mapped once, in Table~\ref{tab:hostnames}; the remaining categories follow.
 
 \begin{designnote}
 \textbf{Placeholder.} Every retired identifier that contains the cohort label is
-written here with the placeholder \texttt{<cohort>}. The literal strings are
-enumerated once, in Table~\ref{tab:forbidden}. A reader who needs the old
-spelling of a row should read it with the cohort label inserted at the
-placeholder.
+written here with the placeholder \texttt{<cohort>}. Use \texttt{<cohort-lower>}
+where the retired identifier was lower-case, as in the retired domain and the
+retired colour token names. The literal strings are enumerated once, in
+Table~\ref{tab:forbidden}. A reader who needs the old spelling of a row inserts
+the cohort label at the placeholder, matching the case of the row.
 \end{designnote}
 
 \subsection{Document titles and metadata}
@@ -696,10 +707,10 @@ SSID \texttt{<cohort>-Corporate} & \texttt{Campus-Corporate}, VLAN 90,
 \texttt{corp-int}. \\
 SSID \texttt{<cohort>-Guest} & \texttt{Campus-Guest}, VLAN 80,
 \texttt{guest-int}. \\
-Domain \texttt{<cohort>.test} & \texttt{campus.test}. \\
-\texttt{portal.<cohort>.test} & \texttt{portal.campus.test}. \\
-\texttt{www.<cohort>.test} & \texttt{www.campus.test}. \\
-\texttt{dns.<cohort>.test} & \texttt{dns.campus.test}. \\
+Domain \texttt{<cohort-lower>.test} & \texttt{campus.test}. \\
+\texttt{portal.<cohort-lower>.test} & \texttt{portal.campus.test}. \\
+\texttt{www.<cohort-lower>.test} & \texttt{www.campus.test}. \\
+\texttt{dns.<cohort-lower>.test} & \texttt{dns.campus.test}. \\
 \texttt{www.internet.test} & Unchanged; external documentation name. \\
 WLC system name \texttt{WLC-<cohort>} & \texttt{A-WLC} and \texttt{B-WLC}. \\
 Banner \texttt{<cohort> Campus - Authorized Access Only} & Campus Network -
@@ -720,19 +731,19 @@ were the cohort label joined to the colour word without a separator.
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.22\linewidth} >{\ttfamily\raggedright\arraybackslash}p{0.2\linewidth} >{\raggedright\arraybackslash}p{0.1\linewidth} X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.27\linewidth} >{\ttfamily\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.08\linewidth} X@{}}
 \toprule
 \textbf{Retired token} & \textbf{Canonical token} & \textbf{Hex} & \textbf{Note} \\
 \midrule
-\texttt{<cohort>blue} & brandblue & 1F6FEB & Primary accent. \\
-\texttt{<cohort>dark} & branddark & 1F2933 & Heading text. \\
-\texttt{<cohort>light} & brandlight & EFF6FF & Note background. \\
-\texttt{<cohort>orange} & brandorange & C2410C & Secondary accent. \\
-\texttt{<cohort>green} & brandgreen & 15803D & Positive accent. \\
-\texttt{<cohort>purple} & brandpurple & 7E22CE & Appendix accent. \\
-\texttt{<cohort>gray} & brandgray & 52606D & Header and footer. \\
-\texttt{<cohort>amber} & brandamber & D97706 & Warning border. \\
-\texttt{<cohort>amberlight} & brandamberlight & FFFBEB & Warning
+\texttt{<cohort-lower>blue} & brandblue & 1F6FEB & Primary accent. \\
+\texttt{<cohort-lower>dark} & branddark & 1F2933 & Heading text. \\
+\texttt{<cohort-lower>light} & brandlight & EFF6FF & Note background. \\
+\texttt{<cohort-lower>orange} & brandorange & C2410C & Secondary accent. \\
+\texttt{<cohort-lower>green} & brandgreen & 15803D & Positive accent. \\
+\texttt{<cohort-lower>purple} & brandpurple & 7E22CE & Appendix accent. \\
+\texttt{<cohort-lower>gray} & brandgray & 52606D & Header and footer. \\
+\texttt{<cohort-lower>amber} & brandamber & D97706 & Warning border. \\
+\texttt{<cohort-lower>amberlight} & brandamberlight & FFFBEB & Warning
 background. \\
 \bottomrule
 \end{tabularx}
@@ -742,13 +753,24 @@ background. \\
 
 \subsection{File names}
 
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.5\linewidth} >{\raggedright\arraybackslash}p{0.24\linewidth} X@{}}
+A row marked \emph{same path} keeps a path that is already canonical; only its
+content is rebuilt. The row is listed so that a reader does not mistake the
+unchanged path for an unchanged file.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.25\linewidth}@{}}
+\caption{Retired file names and their canonical replacements.}
+\label{tab:files-map}\\
 \toprule
 \textbf{Retired path} & \textbf{Canonical path} & \textbf{Action} \\
 \midrule
+\endfirsthead
+\toprule
+\textbf{Retired path} & \textbf{Canonical path} & \textbf{Action} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
 \path{01-Requirements/project-requirements.md} &
 \path{01-Requirements/project-requirements.tex} & Rebuild as LaTeX. \\
 \path{02-Architecture/network-architecture.md} &
@@ -789,15 +811,20 @@ column and \texttt{XC-*} rows. \\
 \path{01-Requirements/traceability-matrix.xlsx} & same path & Rebuild with
 canonical identifiers. \\
 \path{02-Architecture/diagrams/scene/logical.json} and
-\path{physical-floor.json} & same paths & Update labels to the \texttt{A-}
+\path{physical-floor.json} & same paths & Labels move to the \texttt{A-}
 prefix. \\
-\path{02-Architecture/topology-common.sty} & same path & \texttt{brand*} tokens
-and a neutral page header. \\
-\bottomrule
-\end{tabularx}
-\caption{Retired file names and their canonical replacements.}
-\label{tab:files-map}
-\end{table}
+\path{02-Architecture/diagrams/data/rack-plan.json} & same path & Labels move
+to the \texttt{A-} prefix, then the rack tables are regenerated. \\
+\path{02-Architecture/generated/rack-tables.tex} & same path & Generated
+output; never hand-edited. \\
+\path{02-Architecture/topology-common.sty} & same path & \texttt{brand*}
+tokens and a neutral page header. \\
+\path{Makefile} & same path & Targets for the matrices and the inter-campus
+figure. \\
+\path{08-Packet-Tracer/README.md} & same path & Packet Tracer version,
+SHA-256, date, and topology summary. \\
+\end{longtable}
+}
 
 \section{Forbidden Names}
 \label{sec:forbidden}
@@ -881,8 +908,8 @@ uv run --with openpyxl==3.1.5 python tools/check_project.py --all
 uv run --with openpyxl==3.1.5 python tools/check_project.py --submission
 \end{lstlisting}
 
-The forbidden-name scan is table-scoped in the source. In this document the five
-strings occur only inside the two marker comment lines shown in
+The forbidden-name scan is scoped to the marker block in the source. In this
+document the five strings occur only inside the two marker comment lines shown in
 Section~\ref{sec:forbidden}: the block begins with the line
 \texttt{\% BEGIN FORBIDDEN-NAMES} and ends with \texttt{\% END FORBIDDEN-NAMES}.
 The markers sit immediately above and below Table~\ref{tab:forbidden} and
