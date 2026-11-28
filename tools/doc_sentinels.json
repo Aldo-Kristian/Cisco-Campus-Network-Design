@@ -77,5 +77,16 @@
     "Campus-Corporate",
     "Campus-Guest",
     "campus.test"
+  ],
+  "02-Architecture/logical-topology.tex": [
+    "A-CORE-SW1",
+    "Campus B mirrors",
+    "VLAN 100",
+    "10.30.100.8/30",
+    "10.31.100.8/30",
+    "Campus-Corporate",
+    "Campus-Guest",
+    "campus.test",
+    "A- prefix"
   ]
 }
