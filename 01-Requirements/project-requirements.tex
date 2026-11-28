@@ -246,13 +246,8 @@ Section~\ref{sec:change}:
         static, default, and floating static routes only.
   \item Dual-ISP high availability, redundant edge routers, redundant ISP
         routers, and carrier-grade failover.
-  \item Advanced multi-chassis EtherChannel technologies such as VSS, StackWise
-        Virtual, or MLAG.
-  \item Security features unsupported by the selected Packet Tracer devices.
-        Unsupported features are recorded as limitations.
   \item Production public key infrastructure and certificate lifecycle
         management. Packet Tracer HTTPS is simulated.
-  \item Production load balancing or server high availability.
   \item Production identity and access management, RADIUS or TACACS+
         deployment, and WPA2-Enterprise operation. WPA2-Enterprise remains a
         production recommendation, not a baseline claim.
@@ -260,6 +255,13 @@ Section~\ref{sec:change}:
         configuration backup systems. Address slots are reserved, but the
         services are not implemented.
 \end{itemize}
+
+Three further items are Packet Tracer baseline limits, not additional scope cuts:
+advanced multi-chassis EtherChannel technologies such as VSS, StackWise Virtual,
+or MLAG; security features unsupported by the selected Packet Tracer devices; and
+production load balancing or server high availability. They are recorded as
+limitations in the architecture and playbook. The scope boundary remains the one
+owned by \path{00-Project/scope.tex}.
 
 The inter-campus extension is in scope. The earlier single-site exclusion of a
 second site no longer applies. These exclusions do not prevent production
@@ -414,25 +416,11 @@ replies addressed to \texttt{203.0.113.6} are lost. Without the Campus B route t
   \item HSRP group number equals the VLAN ID. The virtual gateway is \texttt{.1},
         the first core is \texttt{.2}, and the second core is \texttt{.3}. VLAN
         100 is the exception: \texttt{.9} and \texttt{.10}, with no virtual IP.
-  \item Core-to-edge connectivity uses routed links
-        \texttt{10.30.100.0/30} and \texttt{10.30.100.4/30} at Campus A, and
-        \texttt{10.31.100.0/30} and \texttt{10.31.100.4/30} at Campus B.
-  \item Transit VLAN 100 is carried only on Port-Channel 1. It is not allowed on
-        any access trunk, and it has no hosts, DHCP scope, HSRP group, or
-        spanning-tree root role.
-  \item Core default routes use the local core-to-edge link at administrative
-        distance 1 and a floating default through the peer core transit SVI at
-        administrative distance 10.
-  \item Edge return routes are configured per HSRP group with a primary at
-        administrative distance 1 and a floating backup at administrative
-        distance 5. This keeps the return path symmetric with the active gateway
-        and survives the loss of one core-to-edge link or one core.
-  \item A floating static route must have a higher administrative distance than
-        the preferred route. The static route is removed when its next-hop
-        interface goes down, so the backup takes over.
-  \item If both core-to-edge links fail, the two floating defaults point at each
-        other and packets loop to time-to-live expiry. This is documented
-        behavior, not an edge-router recovery path.
+  \item Core-to-edge link addressing, transit VLAN 100 behavior, core default
+        and floating-default distances, per-group edge return routes, and the
+        time-to-live loop are normative in Section~\ref{sec:routing}. This
+        section keeps only the redundancy intent: one core or one core-to-edge
+        link may fail without losing external reachability.
   \item External return-path redundancy does not recover from failure of the
         edge router or the ISP router. Each campus has one of each.
   \item The inter-campus link is a single IPv4 path with no redundant
@@ -463,9 +451,9 @@ requirements that extend the design; they do not replace any module area.
 \endhead
 \bottomrule
 \endlastfoot
-FR-01 & Basic Device Configuration & Configure each device with its site-prefixed hostname, local console authentication, an enable secret held as a placeholder, management addressing in VLAN 99, interface descriptions, and saved configuration. Restrict VTY access to SSH version 2 and to the campus management host using \texttt{ACL\_VTY\_MGMT} and \texttt{access-class}. Telnet is not used. Apply a neutral login banner. \\
+FR-01 & Basic Device Configuration & Configure each device with its site-prefixed hostname, local console authentication, an enable secret held as a placeholder, management addressing in VLAN 99, interface descriptions, and saved configuration. Apply a neutral login banner. Secure remote management, including SSH-only VTY access and the authorized management source, is specified in \texttt{FR-21}. \\
 FR-02 & Switching Concepts & Demonstrate MAC address learning, frame forwarding, and the separation of collision and broadcast domains. Show the MAC address table and explain flooding, filtering, and forwarding decisions on the access and core switches. \\
-FR-03 & VLANs & Create and use VLAN 10 through VLAN 100 plus VLAN 998 and VLAN 999, with access ports, 802.1Q trunks, explicit allowed-VLAN lists, and a dedicated management VLAN. VLAN 1 is never a user or management VLAN. Native VLAN 999 is used on trunks, except the WLC trunk, which uses native VLAN 99 as a documented exception. VLAN 100 is a routed transit VLAN carried only on Port-Channel 1. \\
+FR-03 & VLANs & Create and use the VLANs in Table~\ref{tab:vlan} (IDs in the 10--100 range, plus VLAN 998 and VLAN 999), with access ports, 802.1Q trunks, explicit allowed-VLAN lists, and a dedicated management VLAN. VLAN 1 is never a user or management VLAN. Native VLAN 999 is used on trunks, except the WLC trunk, which uses native VLAN 99 as a documented exception. VLAN 100 is a routed transit VLAN carried only on Port-Channel 1. \\
 FR-04 & Inter-VLAN Routing & Implement inter-VLAN routing on Layer 3 SVIs on both core switches of each campus. Apply the inter-VLAN policy on each client SVI so that permitted traffic is routed and denied traffic is blocked. \\
 FR-05 & STP & Use redundant Layer 2 links, identify the root bridge and port roles, and verify the spanning-tree topology. Use Rapid PVST+ where supported. Align the STP root with the HSRP Active router and apply root guard on the core downlinks toward the access switches. \\
 FR-06 & EtherChannel & Configure at least one LACP EtherChannel between the two cores, verify the Port-Channel, and demonstrate member-link failure behavior. Port-Channel 1 carries VLAN 100. Access uplinks to two independent cores are not combined into one EtherChannel. \\
@@ -484,7 +472,7 @@ FR-18 & HTTPS Campus Portal & Deploy the campus portal server with HTTP disabled
 FR-19 & External Network Simulation and NAT/PAT & Deploy \texttt{A-INET-SRV} \texttt{198.51.100.10} behind \texttt{A-ISP-R1}. Configure PAT on each campus edge with inside interfaces \texttt{G0/0} and \texttt{G0/1} and outside interface \texttt{G0/2}. The PAT source ACL permits only the local campus supernet. Verify campus-to-internet access through PAT and collect \texttt{show ip nat translations} evidence. Do not leak private campus addresses to the simulated ISP. \\
 FR-20 & Inter-VLAN Access Policy Matrix & Define and enforce the inter-VLAN access policy matrix owned by the architecture document. Apply identical named ACLs inbound on each client SVI on both cores of each campus. Permit DHCP, DNS, HTTPS, and diagnostic ICMP as specified; deny other inter-client traffic; permit internet access. Include the echo-reply permit before any deny, and do not use a stateful \texttt{established} shortcut in Packet Tracer. Verify policy behavior from each client VLAN on each campus. \\
 FR-21 & Management Plane Access Control & Deploy the management PC as the authorized management source: \texttt{A-PC-MGMT} \texttt{10.30.99.30} at Campus A and \texttt{B-PC-MGMT} \texttt{10.31.99.30} at Campus B. Restrict VTY access with \texttt{ACL\_VTY\_MGMT} and \texttt{access-class} on all VTY lines. Use SSH version 2 only; no Telnet. Local console access uses local authentication. The policy matrix denies VLAN 99 from every other VLAN. ISP routers are managed by console only. Secrets are placeholders; the Packet Tracer RSA modulus is limited to 1024 bits, and production requires at least 2048-bit RSA or ECDSA. \\
-FR-22 & IPv6 Security Parity & Apply \texttt{V6\_CLIENT\_IN} inbound on IPv6-enabled SVIs. Permit ICMPv6 and DHCPv6, then deny all other IPv6 traffic. At Campus A, command acceptance is recorded for VLAN 10 and VLAN 20 after the SDM change (V13); client filtering evidence remains \texttt{Not Run}. VLAN 30 through VLAN 60 are planned and not applied. Campus B is not validated. Record a limitation and do not claim filtering on any SVI that rejects \texttt{ipv6 traffic-filter}. \\
+FR-22 & IPv6 Security Parity & Apply \texttt{V6\_CLIENT\_IN} inbound on IPv6-enabled SVIs. Permit ICMPv6 and DHCPv6 (forward-compatible for V5; DHCPv6 is not deployed), then deny all other IPv6 traffic. At Campus A, command acceptance is recorded for VLAN 10 and VLAN 20 after the SDM change (V13); client filtering evidence remains \texttt{Not Run}. VLAN 30 through VLAN 60 are planned and not applied. Campus B is not validated. Record a limitation and do not claim filtering on any SVI that rejects \texttt{ipv6 traffic-filter}. \\
 FR-23 & SPOF Register and Expansion Slots & Document single points of failure with their impact, mitigation or accepted risk, and production recommendation in the architecture document. Document reserved expansion slots by address, port, and device name so additional inventory can be added without renumbering. Keep only pointers in this document. \\
 FR-24 & Inter-Campus Extension & Implement the IPv4-only link \texttt{203.0.113.8/30} between \texttt{A-ISP-R1} \texttt{G0/2} \texttt{.9} and \texttt{B-ISP-R1} \texttt{G0/1} \texttt{.10}. Campus B reaches \texttt{A-INET-SRV} \texttt{198.51.100.10} through \texttt{B-EDGE-R1} PAT to \texttt{203.0.113.6}, \texttt{B-ISP-R1}, the link, and \texttt{A-ISP-R1}. Configure the Campus A return route \texttt{ip route 203.0.113.4 255.255.255.252 203.0.113.10}, the Campus B route to \texttt{198.51.100.0/24} via \texttt{203.0.113.9}, and Campus B PAT for \texttt{10.31.0.0/16}. Do not install private \texttt{10.30.0.0/16} or \texttt{10.31.0.0/16} routes on either ISP router. Do not configure IPv6 on the link. Verify Campus B internet reachability, Campus A regression, and the negative tests that prove no private campus-to-campus reachability and no IPv6 crossing. Keep all inter-campus tests \texttt{Not Run} until Campus B and the link evidence exist. \\
 \end{longtable}
@@ -516,7 +504,7 @@ M14 & Routing Concepts & \texttt{FR-14} & \texttt{L3} \\
 M15 & Static Routing & \texttt{FR-15} & \texttt{L3} \\
 M16 & Troubleshooting Static and Default Routes & \texttt{FR-16} & \texttt{L3} \\
 \midrule
-P17 to P24 & Project requirements: DNS, HTTPS portal, external simulation and PAT, policy matrix, management access, IPv6 parity, SPOF and expansion, inter-campus extension & \texttt{FR-17} to \texttt{FR-24} & \texttt{L3}, \texttt{SEC}, \texttt{MGMT}, \texttt{XC} \\
+\multicolumn{2}{@{}>{\raggedright\arraybackslash}p{7.5cm}@{}}{Project requirements: DNS, HTTPS portal, external simulation and PAT, policy matrix, management access, IPv6 parity, SPOF and expansion, inter-campus extension} & \texttt{FR-17} to \texttt{FR-24} & \texttt{L3}, \texttt{SEC}, \texttt{MGMT}, \texttt{XC} \\
 \bottomrule
 \end{tabularx}
 \caption{The 16 SRWE module areas and the project requirements that extend them.}
@@ -544,7 +532,7 @@ NFR-05 & Manageability & All managed devices are reachable in VLAN 99 and named 
 NFR-06 & Security & Client VLANs are separated by the policy matrix, Layer 2 hardening is applied where supported, management access is restricted, and IPv6 filtering mirrors the IPv4 intent. No real credential appears in a canonical document. \\
 NFR-07 & Portability and compatibility & The design is reproducible in Cisco Packet Tracer \texttt{9.0.1.0858} with the recorded models. A model limitation is recorded with its fallback; production differences are stated as recommendations, not as built behavior. \\
 NFR-08 & Traceability & Every functional requirement maps to the RTM, at least one test area, and an evidence file. Every acceptance criterion is checkable from a document, a matrix row, or an evidence file. Every design value has one owning document. \\
-NFR-09 & Documentation quality & Canonical documents are written in English and LaTeX, use ISO 8601 dates, carry the labels Design Baseline v1.4, Implementation Revision r8, and Report Edition 1.0, and contain no placeholder markers in the final submission. \\
+NFR-09 & Documentation quality & Canonical documents are written in English and LaTeX, use ISO 8601 dates, carry the labels Design Baseline v1.4, Implementation Revision r8, and Report Edition 1.0, and contain no unfinished-work markers such as \texttt{todo}, \texttt{tbd}, or \texttt{pending} in the final submission. Credential placeholders required by the security rules are mandatory and are not unfinished-work markers. \\
 NFR-10 & Demonstrability & Normal operation, one redundant-path failure, one policy denial, one wireless association, and one fault recovery can be demonstrated within the presentation and defense window. Fault injection is repeatable from a recorded initial condition. \\
 \bottomrule
 \end{tabularx}
@@ -702,6 +690,7 @@ documentation prefix. The exact per-device register is owned by
 that every routed link and infrastructure address is documented and unique.
 
 \section{Routing and Gateway Requirements}
+\label{sec:routing}
 
 \begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
   \item Inter-VLAN routing is performed by the Layer 3 core switches using SVIs.
@@ -851,10 +840,9 @@ change. ACLs are not applied on VLAN 70 or VLAN 100.
   \item Port security on endpoint ports only: faculty access \texttt{F0/1} to
         \texttt{F0/20} and shared access \texttt{F0/3}, \texttt{F0/4}, and
         \texttt{F0/8}. Sticky learning, maximum 1 MAC, violation shutdown.
-  \item PortFast on endpoint ports. BPDU Guard on the same ports, except the
-        shared access \texttt{F0/1} server port.
-  \item No PortFast or BPDU Guard on the WLC trunk \texttt{F0/2} or on the
-        uplinks.
+  \item PortFast and BPDU Guard on endpoint ports only. Server ports
+        \texttt{F0/1} and \texttt{F0/7}, the WLC trunk \texttt{F0/2}, and the
+        uplinks are excluded from both.
   \item Root guard on the core ports toward the access switches.
   \item DTP disabled with \texttt{switchport nonegotiate} on access and trunk
         ports.
@@ -862,16 +850,17 @@ change. ACLs are not applied on VLAN 70 or VLAN 100.
   \item Native VLAN 999 on all trunks, except the WLC trunk at native VLAN 99.
   \item DHCP snooping on all access switches for VLAN 10, 20, 30, 40, 50, 60, 70,
         80, 90, and 99, with \texttt{no ip dhcp snooping information option}.
-        Trust the uplinks, the server-facing port, and the WLC trunk. Rate-limit
-        endpoint ports to 15 DHCP messages per second.
+        Trust the uplinks, server ports \texttt{F0/1} and \texttt{F0/7}, and the
+        WLC trunk. Rate-limit endpoint ports to 15 DHCP messages per second.
   \item Errdisable recovery for BPDU Guard and port-security violations with a
         300-second interval.
   \item Dynamic ARP inspection and IP source guard are not baseline. If Packet
         Tracer lacks them, record a limitation and do not claim them.
 \end{itemize}
 
-Port security is excluded on server ports, the WLC trunk, and access-point ports
-because those are infrastructure or multi-MAC by design.
+Port security is excluded on server ports \texttt{F0/1} and \texttt{F0/7}, the
+WLC trunk \texttt{F0/2}, and access-point ports because those are infrastructure
+or multi-MAC by design.
 
 \subsection{Management Access}
 
