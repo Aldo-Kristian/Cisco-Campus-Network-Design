@@ -54,6 +54,37 @@ FORBIDDEN = [
 STUB_MAX_LINES = 25
 NAVIGATION_MAX_LINES = 160
 
+TRACEABILITY_SHEET = "Traceability Matrix"
+TRACEABILITY_COLUMNS = [
+    "Requirement ID",
+    "Source",
+    "Requirement",
+    "Design Mapping",
+    "Implementation",
+    "Verification Method",
+    "Expected Result",
+    "Evidence Reference",
+    "Status",
+]
+TRACEABILITY_IDS = [
+    *(f"FR-{number:02d}" for number in range(1, 25)),
+    *(f"SRWE-{number:02d}" for number in range(1, 17)),
+]
+TRACEABILITY_STATUSES = {"Not Run", "Verified", "Limitation"}
+TRACEABILITY_STALE = [
+    "option 43",
+    "draw.io",
+    "v1.3",
+    "3TIMA",
+    "3TIMB",
+    "KampusB",
+    "CampusB",
+    "Kampus A",
+]
+TRACEABILITY_STALE_RE = re.compile(
+    "|".join(re.escape(token) for token in TRACEABILITY_STALE), re.IGNORECASE
+)
+
 NAMING_DOC = "00-Project/naming-conventions.tex"
 NAMING_STRINGS = {"3tima", "3timb", "kampusb", "campusb", "kampus a"}
 
@@ -450,10 +481,84 @@ def load_workbook_rows(path: Path) -> tuple[list[list[tuple]], list[str]]:
     ], []
 
 
+def check_traceability() -> list[str]:
+    path = ROOT / "01-Requirements" / "traceability-matrix.xlsx"
+    if not path.is_file():
+        return [f"missing matrix: {relative(path)}"]
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        return [
+            (
+                "openpyxl is required for matrix checks; run with "
+                "'uv run --with openpyxl==3.1.5 python tools/check_project.py --traceability'"
+            )
+        ]
+    try:
+        workbook = load_workbook(path, read_only=True, data_only=True)
+    except Exception as exc:
+        return [f"{relative(path)}: cannot read workbook: {exc}"]
+
+    name = relative(path)
+    if TRACEABILITY_SHEET not in workbook.sheetnames:
+        return [f"{name}: missing sheet {TRACEABILITY_SHEET!r}"]
+
+    rows = list(workbook[TRACEABILITY_SHEET].iter_rows(values_only=True))
+    if not rows:
+        return [f"{name}: sheet {TRACEABILITY_SHEET!r} is empty"]
+
+    errors: list[str] = []
+    header = [str(value).strip() if value is not None else "" for value in rows[0]]
+    for column in TRACEABILITY_COLUMNS:
+        if column not in header:
+            errors.append(f"{name}: missing column {column!r}")
+
+    id_column = header.index("Requirement ID") if "Requirement ID" in header else None
+    status_column = header.index("Status") if "Status" in header else None
+
+    seen: set[str] = set()
+    for row_number, row in enumerate(rows[1:], start=2):
+        row_id = ""
+        if (
+            id_column is not None
+            and id_column < len(row)
+            and row[id_column] is not None
+        ):
+            row_id = str(row[id_column]).strip()
+        status = ""
+        if (
+            status_column is not None
+            and status_column < len(row)
+            and row[status_column] is not None
+        ):
+            status = str(row[status_column]).strip()
+        if not row_id and not status:
+            continue
+        if row_id:
+            seen.add(row_id)
+        if status not in TRACEABILITY_STATUSES:
+            label = row_id or f"row {row_number}"
+            errors.append(
+                f"{name}: {label}: status {status or 'missing'!r} is not allowed"
+            )
+
+    for requirement in TRACEABILITY_IDS:
+        if requirement not in seen:
+            errors.append(f"{name}: missing requirement {requirement}")
+
+    for row_number, row in enumerate(rows, start=1):
+        for value in row:
+            if not isinstance(value, str):
+                continue
+            for match in TRACEABILITY_STALE_RE.finditer(value):
+                errors.append(f"{name}:{row_number}: stale string {match.group(0)!r}")
+    return errors
+
+
 def check_matrices(strict: bool) -> list[str]:
     if not strict:
         return []
-    errors: list[str] = []
+    errors: list[str] = check_traceability()
     test_matrix = ROOT / "05-Verification/test-matrix.xlsx"
     traceability = ROOT / "01-Requirements/traceability-matrix.xlsx"
     for path in (test_matrix, traceability):
@@ -669,6 +774,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     group.add_argument("--doc", type=Path, help="check one .tex document")
     group.add_argument(
+        "--traceability",
+        action="store_true",
+        help="check the requirements traceability matrix",
+    )
+    group.add_argument(
         "--submission", action="store_true", help="run strict submission checks"
     )
     args = parser.parse_args(argv)
@@ -677,6 +787,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.doc is not None:
         errors.extend(check_doc(args.doc))
         label = relative(args.doc if args.doc.is_absolute() else ROOT / args.doc)
+    elif args.traceability:
+        errors.extend(check_traceability())
+        label = "traceability"
     else:
         strict = args.submission
         errors.extend(check_required(strict))
