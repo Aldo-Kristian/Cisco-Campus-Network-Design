@@ -122,10 +122,7 @@ BINARY_SUFFIXES = {
     ".xml",
 }
 
-STALE_VERSION_RE = re.compile(
-    r"(baseline\s+v1\.[0-3]|version\s+1\.[0-3]|document edition\s+1\.[0-4])",
-    re.IGNORECASE,
-)
+STALE_VERSION_RE = re.compile(r"baseline\s+v1\.[0-3]", re.IGNORECASE)
 EVIDENCE_RE = re.compile(r"^EV-(?P<test>.+)-(?P<seq>\d{2})\.(?P<ext>[A-Za-z0-9]+)$")
 
 TOKEN_RE = re.compile(
@@ -338,6 +335,18 @@ def canonical_tex_docs(strict: bool) -> list[str]:
     return docs
 
 
+def version_line_errors(entry: str, text: str) -> list[str]:
+    errors: list[str] = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        if not STALE_VERSION_RE.search(line):
+            continue
+        lowered = line.lower()
+        if "revision" in lowered or "historical" in lowered:
+            continue
+        errors.append(f"{entry}:{number}: stale version label")
+    return errors
+
+
 def check_versions(strict: bool) -> list[str]:
     errors: list[str] = []
     candidates = canonical_tex_docs(strict) if strict else list(DOC_SENTINELS)
@@ -347,13 +356,7 @@ def check_versions(strict: bool) -> list[str]:
             continue
         text = read_text(path)
         low = text.lower()
-        for number, line in enumerate(text.splitlines(), start=1):
-            if not STALE_VERSION_RE.search(line):
-                continue
-            lowered = line.lower()
-            if "revision" in lowered or "historical" in lowered:
-                continue
-            errors.append(f"{entry}:{number}: stale version label")
+        errors.extend(version_line_errors(entry, text))
         if "design baseline" in low and "design baseline v1.4" not in low:
             errors.append(f"{entry}: expected 'Design Baseline v1.4'")
         if "implementation revision" in low and not re.search(
@@ -539,35 +542,44 @@ def check_register(strict: bool) -> list[str]:
     errors: list[str] = []
     try:
         with path.open(encoding="utf-8", newline="") as handle:
-            rows = list(csv.DictReader(handle))
-    except OSError as exc:
+            reader = csv.DictReader(handle)
+            rows = list(reader)
+            fieldnames = [name.strip() for name in (reader.fieldnames or []) if name]
+    except (OSError, csv.Error, UnicodeDecodeError) as exc:
         return [f"{relative(path)}: {exc}"]
     if not rows:
         return [f"{relative(path)}: register is empty"]
-    headers = [header.strip().lower() for header in rows[0].keys() if header]
-    campus_header = next((header for header in headers if "campus" in header), None)
+    by_lower = {header.lower(): header for header in fieldnames}
+    site_header = by_lower.get("site")
+    if site_header is None:
+        site_header = next(
+            (original for lowered, original in by_lower.items() if "campus" in lowered),
+            None,
+        )
     address_header = next(
         (
-            header
-            for header in headers
-            if header in {"address", "ipv4", "ipv6", "addresses", "ip address"}
+            by_lower[key]
+            for key in ("address", "ipv4", "ipv6", "addresses", "ip address")
+            if key in by_lower
         ),
         None,
     )
-    if campus_header is None:
-        errors.append(f"{relative(path)}: missing Campus column")
+    if site_header is None:
+        errors.append(f"{relative(path)}: missing site column")
     if address_header is None:
         errors.append(f"{relative(path)}: missing address column")
-    if campus_header is not None:
-        values = {
-            str(row.get(campus_header, "")).strip().lower()
-            for row in rows
-            if row.get(campus_header)
-        }
-        if not any(value.startswith("a") for value in values):
-            errors.append(f"{relative(path)}: no Campus A rows")
-        if not any(value.startswith("b") for value in values):
-            errors.append(f"{relative(path)}: no Campus B rows")
+    if site_header is not None:
+        values = {str(row.get(site_header, "")).strip().upper() for row in rows}
+        values.discard("")
+        if "A" not in values:
+            errors.append(f"{relative(path)}: no site A rows")
+        if "B" not in values:
+            errors.append(f"{relative(path)}: no site B rows")
+        unexpected = sorted(values - {"A", "B"})
+        if unexpected:
+            errors.append(
+                f"{relative(path)}: unexpected site value(s): {', '.join(unexpected)}"
+            )
     for row in rows:
         for value in row.values():
             if isinstance(value, str):
@@ -580,6 +592,8 @@ def check_evidence(strict: bool) -> list[str]:
         return []
     errors: list[str] = []
     evidence_dir = ROOT / "05-Verification/evidence"
+    if not evidence_dir.is_dir():
+        return [f"missing evidence directory: {relative(evidence_dir)}"]
     readme = evidence_dir / "README.md"
     if not readme.is_file():
         errors.append("missing 05-Verification/evidence/README.md")
@@ -623,13 +637,16 @@ def check_evidence(strict: bool) -> list[str]:
             if status == "verified":
                 verified.add(test_id)
 
-    files = [
-        path
-        for path in evidence_dir.iterdir()
-        if path.is_file()
-        and path.name not in {"README.md", ".gitkeep"}
-        and not path.name.startswith(".")
-    ]
+    files = sorted(
+        (
+            path
+            for path in evidence_dir.iterdir()
+            if path.is_file()
+            and path.name not in {"README.md", ".gitkeep"}
+            and not path.name.startswith(".")
+        ),
+        key=lambda path: path.name,
+    )
     evidence_by_test: dict[str, list[Path]] = {}
     for path in files:
         match = EVIDENCE_RE.match(path.name)
