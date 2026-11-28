@@ -65,5 +65,17 @@
     "Implementation Revision r8",
     "Report Edition 1.0",
     "FLT-05"
+  ],
+  "02-Architecture/network-architecture.tex": [
+    "A-CORE-SW1",
+    "B-CORE-SW1",
+    "A-EDGE-R1",
+    "B-EDGE-R1",
+    "203.0.113.8/30",
+    "SPOF",
+    "V6_CLIENT_IN",
+    "Campus-Corporate",
+    "Campus-Guest",
+    "campus.test"
   ]
 }
