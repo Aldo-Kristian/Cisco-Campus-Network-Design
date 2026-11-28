@@ -461,7 +461,9 @@ FR-07 & DHCPv4 & Configure DHCPv4 service, exclusions, pools, gateway and DNS op
 FR-08 & SLAAC and DHCPv6 & Implement IPv6 addressing and demonstrate SLAAC on VLAN 10 and VLAN 20 as mandatory demonstrations, on both campuses. Extend the same method to planned VLAN 30, VLAN 40, VLAN 50, and VLAN 60; those VLANs stay \texttt{Not Run} until a client obtains a SLAAC address and the result is evidenced. DHCPv6 is not demonstrated because the Packet Tracer cores reject the required commands; record limitation V5. Set SDM template \texttt{dual-ipv4-and-ipv6} on both cores of each campus. Verify client addressing and Router Advertisement behavior per campus. \\
 FR-09 & FHRP & Provide first-hop gateway redundancy with HSRP: group number equals VLAN ID, priority 110 on the Active router and 100 on the Standby router, preemption enabled, and virtual gateway \texttt{.1}. Align edge return routes with the HSRP groups and provide a floating backup per group. Verify active and standby roles and gateway continuity after a core or core-to-edge link failure. \\
 FR-10 & LAN Security Concepts & Address MAC flooding, VLAN hopping, DHCP spoofing and starvation, and ARP spoofing in the design rationale. Include the inter-VLAN policy matrix rationale, management-plane separation, and least-privilege access between client, server, and management segments. \\
-FR-11 & Switch Security & Implement port security on endpoint ports, shut down unused ports in VLAN 998, and use native VLAN 999 on trunks (except the WLC trunk). Add PortFast and BPDU Guard on endpoint ports, root guard on core downlinks, DTP disablement on access and trunk ports, and DHCP snooping with trusted uplinks and a trusted WLC trunk. Add dynamic ARP inspection or IP source guard where supported; record unsupported features as limitations. \\
+FR-11 & Switch Security & Implement port security on endpoint ports, shut down unused ports in VLAN 998, and use native VLAN 999 on trunks (except the WLC trunk). Add PortFast and BPDU Guard on endpoint ports, root guard on core downlinks, DTP
+disablement on access and trunk ports, and DHCP snooping with trusted uplinks,
+a trusted DHCP server port, and a trusted WLC trunk. Add dynamic ARP inspection or IP source guard where supported; record unsupported features as limitations. \\
 FR-12 & WLAN Concepts & Document access-point and controller roles, SSID design, channel and coverage considerations, WLAN threats, and security selection. Use Cisco 3702i access points managed by a Cisco WLC 3504. The corporate SSID is \texttt{Campus-Corporate} on VLAN 90; the guest SSID is \texttt{Campus-Guest} on VLAN 80. WPA2-PSK with AES is the baseline. WPA2-Enterprise with a RADIUS server is a production recommendation, not a baseline claim. \\
 FR-13 & WLAN Configuration & Implement both secured WLANs and verify client association and connectivity. Verify access-point join through DHCP option 150, WLC trunk tagging, WLC web GUI access from the management PC, and SSID-to-VLAN mapping. Create dynamic interfaces \texttt{corp-int} for VLAN 90 and \texttt{guest-int} for VLAN 80 with address \texttt{.20} in each subnet. Verify association, authentication, DHCP addressing, and gateway reachability for both client types on each campus. \\
 FR-14 & Routing Concepts & Explain path determination, routing-table entries, longest-prefix match, next hop, administrative distance, and packet forwarding. Explain how the primary and floating defaults interact and why the return path must be symmetric with the HSRP group. \\
@@ -788,6 +790,8 @@ The implementation must, subject to Packet Tracer support:
 Wireless service depends on the single WLC at each campus. If it fails, all
 wireless access at that campus is lost. Coverage is limited to the shared
 services building; faculty coverage is a future expansion and is not claimed.
+Channel, coverage, and WLAN threat handling are documented in the wireless
+section of \path{02-Architecture/network-architecture.tex}.
 
 \section{Security Requirements}
 
@@ -850,8 +854,10 @@ change. ACLs are not applied on VLAN 70 or VLAN 100.
   \item Native VLAN 999 on all trunks, except the WLC trunk at native VLAN 99.
   \item DHCP snooping on all access switches for VLAN 10, 20, 30, 40, 50, 60, 70,
         80, 90, and 99, with \texttt{no ip dhcp snooping information option}.
-        Trust the uplinks, server ports \texttt{F0/1} and \texttt{F0/7}, and the
-        WLC trunk. Rate-limit endpoint ports to 15 DHCP messages per second.
+        Trust the uplinks, the DHCP server port \texttt{F0/1}, and the WLC trunk
+        \texttt{F0/2}; \texttt{F0/7} is the WEB-SRV and is not a DHCP source, so
+        it is not trusted. Rate-limit endpoint ports to 15 DHCP messages per
+        second.
   \item Errdisable recovery for BPDU Guard and port-security violations with a
         300-second interval.
   \item Dynamic ARP inspection and IP source guard are not baseline. If Packet

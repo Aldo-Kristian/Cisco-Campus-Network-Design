@@ -30,7 +30,7 @@ Course & Switching, Routing, and Wireless Essentials (SRWE) v7.0 \\
 Sites & Campus A — Batam and Campus B — Tanjung Pinang \\
 Design Baseline & v1.4 (2026-11-24) \\
 Implementation Revision & r8 (2026-11-26) \\
-Canonical edition & 2026-11-29 \\
+Document date & 2026-11-29 \\
 Report Edition & 1.0 (applies to \path{07-Documentation/final-report.tex}) \\
 Status & Approved design baseline; per-campus status in test matrix \\
 Owner & Class A Network Team \\
@@ -40,9 +40,9 @@ Owner & Class A Network Team \\
 \subsection*{Revision History}
 \begin{tabularx}{\linewidth}{@{}l l X@{}}
 \toprule
-\textbf{Version} & \textbf{Date} & \textbf{Change}\\
+\textbf{Revision} & \textbf{Date} & \textbf{Change}\\
 \midrule
-1.0 & 2026-11-29 & Initial canonical architecture for the two-campus design:
+canonical rebuild & 2026-11-29 & Initial canonical architecture for the two-campus design:
         \texttt{A-}/\texttt{B-} device roles, authoritative inter-VLAN policy
         matrix, full single-point-of-failure register, inter-campus summary, and
         per-campus verification status. \\
@@ -879,6 +879,14 @@ clients are isolated from all internal VLANs except the two permitted server
 destinations (Section~\ref{sec:matrix}). Coverage is limited to the shared
 services building; faculty coverage is a future expansion and is not claimed.
 
+Channel planning uses the non-overlapping 2.4~GHz channels 1, 6, and 11 and reuses
+the 5~GHz band across the two access points; in the simulator this is a fixed plan
+for the shared services building, not a site survey. The threat model for the two
+SSIDs covers a rogue access point, a shared PSK that cannot be revoked per user,
+guest bridging into the enterprise VLAN, and a rogue DHCP server on an access
+port. The responses are the inter-VLAN policy matrix, the Layer~2 hardening
+controls in Section~\ref{sec:l2hard}, and DHCP snooping.
+
 Wireless service depends on the single controller at each campus. If the
 controller fails, all wireless access at that campus is lost; the wired network
 is unaffected (Appendix~\ref{app:spof}).
@@ -894,6 +902,7 @@ silent design change.
 \section{Security Architecture}
 
 \subsection{Layer 2 Hardening}
+\label{sec:l2hard}
 
 \begin{table}[H]
 \centering
@@ -905,12 +914,14 @@ silent design change.
 Port security & Endpoint ports only: faculty switches \texttt{F0/1} to
 \texttt{F0/20}; shared switch \texttt{F0/3}, \texttt{F0/4}, \texttt{F0/8} &
 Sticky MAC, maximum 1, violation shutdown \\
-PortFast & Same endpoint ports; shared switch \texttt{F0/1} PortFast only &
+PortFast & Endpoint ports only: faculty switches \texttt{F0/1} to \texttt{F0/20};
+shared switch \texttt{F0/3} to \texttt{F0/6} and \texttt{F0/8} &
 \texttt{spanning-tree portfast} \\
-BPDU Guard & Endpoint ports that carry PortFast, except shared switch
-\texttt{F0/1} & \texttt{spanning-tree bpduguard enable} \\
-Excluded & Shared switch \texttt{F0/2} (controller trunk) and all
-\texttt{G0/1}, \texttt{G0/2} uplinks & Never apply PortFast or BPDU Guard \\
+BPDU Guard & The same endpoint ports that carry PortFast &
+\texttt{spanning-tree bpduguard enable} \\
+Excluded & Shared switch \texttt{F0/1} (DHCP and DNS server), \texttt{F0/7}
+(portal server), \texttt{F0/2} (controller trunk), and all \texttt{G0/1},
+\texttt{G0/2} uplinks & Never apply PortFast or BPDU Guard \\
 Root guard & Core ports \texttt{F0/1} to \texttt{F0/5} toward access &
 \texttt{spanning-tree guard root} \\
 DTP & All access and trunk ports & \texttt{switchport nonegotiate} \\
@@ -919,7 +930,8 @@ Native VLAN & All trunks & 999, except the controller trunk at 99 \\
 DHCP snooping & All access switches & Enabled on VLAN 10, 20, 30, 40, 50, 60,
 70, 80, 90, and 99; option 82 insertion disabled \\
 Snooping trust & Uplinks \texttt{G0/1}, \texttt{G0/2}; shared switch \texttt{F0/1}
-and \texttt{F0/2} & \texttt{ip dhcp snooping trust} \\
+(DHCP and DNS server) and \texttt{F0/2} (controller trunk) &
+\texttt{ip dhcp snooping trust} \\
 Snooping rate & Endpoint ports & \texttt{ip dhcp snooping limit rate 15} \\
 Errdisable recovery & Access switches & BPDU Guard and port-security causes,
 interval 300 seconds \\
@@ -935,8 +947,11 @@ Port security is excluded on server ports, the controller trunk, and
 access-point ports because those ports legitimately carry several MAC addresses
 or belong to infrastructure. Option 82 insertion is disabled because the core
 relay does not accept packets carrying an option inserted at the access switch.
-The controller trunk is snooping-trusted because wireless DHCP offers return
-through it; an untrusted trunk would drop every wireless lease.
+On the shared access switch, \texttt{F0/1} is the DHCP and DNS server and is
+snooping-trusted; \texttt{F0/7} is the HTTPS portal, which is not a DHCP source
+and is therefore not trusted; and \texttt{F0/2} is the controller trunk, which
+carries infrastructure-sourced traffic and must never be treated as a
+client-facing untrusted port.
 
 \subsection{Inter-VLAN Policy Matrix}
 \label{sec:matrix}
@@ -958,7 +973,7 @@ table, and any other document that restates the matrix is subordinate to it.
 Faculty (10--40) & I & D & I & S & D & I & D & P \\
 ADMIN (50) & I & --- & I & S & D & I & D & P \\
 LIBRARY (60) & D & D & --- & S & D & D & D & P \\
-GUEST (80) & D & D & D & \makecell{DNS and\\HTTPS only} & --- & D & D & P \\
+GUEST (80) & D & D & D & \makecell{DNS and HTTPS\\only; no ICMP} & --- & D & D & P \\
 CORP (90) & I & D & I & S & D & --- & D & P \\
 MGMT (99) & P & P & P & P & P & P & --- & P \\
 \bottomrule
@@ -1347,9 +1362,9 @@ Conversely, a Packet Tracer behaviour is not a claim about production hardware.
 \section{Single-Point-of-Failure Register}
 \label{app:spof}
 
-This appendix is the full SPOF register for the project. It is referenced by the
-scope, requirements, logical topology, playbook, and report; those documents keep
-only pointers so the register is not maintained in several places.
+This appendix is the full SPOF register for the project and is the register the
+other documents point to; they keep only pointers so the register is not
+maintained in several places.
 
 Each row states the component, the impact if it fails, the mitigation that exists
 today, the risk that is accepted for this project, and the production
@@ -1403,7 +1418,7 @@ Accepted. The portal is a single demonstration service. &
 Two portal nodes behind a load balancer with health checks and a shared certificate lifecycle. \\
 
 Shared access switch: \texttt{A-ACC-SHARED}, \texttt{B-ACC-SHARED} &
-All shared services lose access: DHCP and DNS, portal, controller, access points, management PC, and the administration and library endpoints. Faculty VLANs keep local switching but lose shared services and the external path. &
+All shared services lose access: DHCP and DNS, portal, controller, access points, management PC, and the administration and library endpoints. Faculty VLANs keep local switching but lose shared services and name resolution for external destinations. &
 Two trunk uplinks to both cores protect the uplink path, not the switch itself. Server and controller ports are on the same chassis. &
 Accepted. One shared access switch per campus. &
 A second shared access switch with per-VLAN gateways, servers dual-homed across both switches, and the controller on a separate power domain. \\
@@ -1479,7 +1494,7 @@ The register is deliberately pessimistic. Any claim of resilience in another
 document must name the mechanism in Table~\ref{tab:redundancy} that provides it;
 if the mechanism is not in that table, the item is a single point of failure and
 this appendix governs. Wireless, external, server, and inter-campus continuity are
-not claimed anywhere in the project.
+not claimed in this document.
 
 \subsection*{Scope Note}
 
