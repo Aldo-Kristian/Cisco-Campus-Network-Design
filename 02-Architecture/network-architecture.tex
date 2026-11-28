@@ -879,7 +879,8 @@ clients are isolated from all internal VLANs except the two permitted server
 destinations (Section~\ref{sec:matrix}). Coverage is limited to the shared
 services building; faculty coverage is a future expansion and is not claimed.
 
-Channel planning uses the non-overlapping 2.4~GHz channels 1, 6, and 11 and reuses
+Channel planning uses two of the non-overlapping 2.4~GHz channels 1, 6, and 11
+and reuses
 the 5~GHz band across the two access points; in the simulator this is a fixed plan
 for the shared services building, not a site survey. The threat model for the two
 SSIDs covers a rogue access point, a shared PSK that cannot be revoked per user,
@@ -912,12 +913,13 @@ silent design change.
 \textbf{Control} & \textbf{Scope} & \textbf{Setting} \\
 \midrule
 Port security & Endpoint ports only: faculty switches \texttt{F0/1} to
-\texttt{F0/20}; shared switch \texttt{F0/3}, \texttt{F0/4}, \texttt{F0/8} &
-Sticky MAC, maximum 1, violation shutdown \\
-PortFast & Endpoint ports only: faculty switches \texttt{F0/1} to \texttt{F0/20};
-shared switch \texttt{F0/3} to \texttt{F0/6} and \texttt{F0/8} &
+\texttt{F0/20}; shared switch \texttt{F0/3}, \texttt{F0/4}, \texttt{F0/8}. The
+access-point ports \texttt{F0/5} and \texttt{F0/6} are infrastructure and are
+excluded & Sticky MAC, maximum 1, violation shutdown \\
+PortFast & Endpoint and access-point ports: faculty switches \texttt{F0/1} to
+\texttt{F0/20}; shared switch \texttt{F0/3} to \texttt{F0/6} and \texttt{F0/8} &
 \texttt{spanning-tree portfast} \\
-BPDU Guard & The same endpoint ports that carry PortFast &
+BPDU Guard & The same ports that carry PortFast &
 \texttt{spanning-tree bpduguard enable} \\
 Excluded & Shared switch \texttt{F0/1} (DHCP and DNS server), \texttt{F0/7}
 (portal server), \texttt{F0/2} (controller trunk), and all \texttt{G0/1},
@@ -973,7 +975,7 @@ table, and any other document that restates the matrix is subordinate to it.
 Faculty (10--40) & I & D & I & S & D & I & D & P \\
 ADMIN (50) & I & --- & I & S & D & I & D & P \\
 LIBRARY (60) & D & D & --- & S & D & D & D & P \\
-GUEST (80) & D & D & D & \makecell{DNS and HTTPS\\only; no ICMP} & --- & D & D & P \\
+GUEST (80) & D & D & D & \makecell{DNS and\\HTTPS only;\\no ICMP} & --- & D & D & P \\
 CORP (90) & I & D & I & S & D & --- & D & P \\
 MGMT (99) & P & P & P & P & P & P & --- & P \\
 \bottomrule
