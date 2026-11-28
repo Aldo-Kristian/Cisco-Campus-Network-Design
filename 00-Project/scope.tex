@@ -28,8 +28,9 @@ Document & Project Scope \\
 Project & SRWE Class A \\
 Course & Switching, Routing, and Wireless Essentials (SRWE) v7.0 \\
 Sites & Campus A — Batam and Campus B — Tanjung Pinang \\
-Design Baseline & v1.4 (2026-11-28) \\
-Implementation Revision & r8 (2026-11-28) \\
+Design Baseline & v1.4 (2026-11-24) \\
+Implementation Revision & r8 (2026-11-26) \\
+Canonical edition & 2026-11-28 \\
 Report Edition & 1.0 (applies to \path{07-Documentation/final-report.tex}) \\
 Status & Approved design baseline; per-campus status in test matrix \\
 Owner & Class A Network Team \\
@@ -231,6 +232,10 @@ HSRP and STP split & First core is active and root for VLAN 10, 30, 50, 70, and
 \label{tab:baseline}
 \end{table}
 
+VLAN legend: VLAN 50 is administration, 60 library, 70 server farm, 80 guest
+wireless, 90 corporate wireless, and 99 management. VLAN detail is owned by the
+architecture and addressing documents.
+
 \subsection{Inter-Campus Extension}
 
 The extension connects the two simulated ISP routers. It carries the Campus B
@@ -251,6 +256,9 @@ Campus B \\
 Protocol & IPv4 only; no IPv6 routing or address assignment on the link \\
 Private routing & No route for \texttt{10.30.0.0/16} or \texttt{10.31.0.0/16}
 on either ISP router \\
+Legacy NAT fallback & Retired. If PAT is unsupported, record a limitation; do
+not add private \texttt{10.30.0.0/16} or \texttt{10.31.0.0/16} routes on the ISP
+routers as a workaround \\
 Campus B internet path & Campus B edge PAT to \texttt{203.0.113.6}, then
 \texttt{B-ISP-R1}, the inter-campus link, \texttt{A-ISP-R1}, and
 \texttt{A-INET-SRV} \texttt{198.51.100.10} \\
@@ -459,9 +467,11 @@ production recommendation register belongs to
         not part of the baseline.
   \item Campus B and all inter-campus tests remain unverified until their own
         evidence exists. Campus A results are not copied into Campus B.
-  \item Test status uses \texttt{Not Run}, \texttt{Verified}, or
-        \texttt{Limitation}. \texttt{Verified} requires an evidence file.
-        \texttt{Limitation} requires a recorded reason.
+  \item During the build, a test is \texttt{Not Run} until it is executed. The
+        final submission accepts only \texttt{Verified} or \texttt{Limitation}:
+        \texttt{Verified} requires an evidence file, and \texttt{Limitation}
+        requires a recorded reason. \texttt{Not Run} is not a final submission
+        status.
 \end{itemize}
 
 \section{Canonical Document Map}
@@ -514,10 +524,16 @@ recorded with its version and SHA-256. \\
 \label{tab:map}
 \end{table}
 
-A document that is not on this map is not part of the submission. Working notes
-stay outside the repository. The traceability workbook and the test matrix are
-control documents; a summary table in a narrative document does not replace
-either of them.
+\needspace{8\baselineskip}
+A canonical authoring document that is not on this map is not part of the
+submission. Supporting records and build metadata accompany the set but do not
+carry design authority: \path{05-Verification/CPT_VERSION.txt},
+\path{05-Verification/evidence/README.md}, \path{08-Packet-Tracer/README.md},
+and the A3 print sources \path{02-Architecture/logical-topology-a3.tex},
+\path{02-Architecture/physical-floor-a3.tex}, and
+\path{02-Architecture/inter-campus-a3.tex}. Working notes stay outside the
+repository. The traceability workbook and the test matrix are control documents;
+a summary table in a narrative document does not replace either of them.
 
 \section{Approval and Change Control}
 \label{sec:change}
