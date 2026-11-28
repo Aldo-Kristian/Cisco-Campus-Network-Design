@@ -12,5 +12,16 @@
     "SRWE Class A",
     "inter-campus",
     "not a site"
+  ],
+  "00-Project/naming-conventions.tex": [
+    "A-CORE-SW1",
+    "B-ACC-F1",
+    "Campus-Corporate",
+    "Campus-Guest",
+    "campus.test",
+    "brandblue",
+    "campus-a-*",
+    "campus-b-*",
+    "inter-campus-*"
   ]
 }

@@ -1,0 +1,919 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{topology-common}
+\setlength{\emergencystretch}{3em}
+
+\topologyproject{SRWE Class A Campus Network}
+\topologyteam{Class A Network Team}
+\topologydoctitle{Naming Conventions}
+\topologymetadata
+  {Naming Conventions --- SRWE Class A Campus Network}
+  {Class A Network Team}
+  {Project, site, hostname, public identifier, file, figure, and test naming rules for the SRWE Class A campus network}
+  {SRWE, naming conventions, hostname grammar, Campus A, Campus B, inter-campus, identifiers, forbidden names}
+
+\begin{document}
+
+\maketopologytitlepage
+  {Naming Conventions}
+  {Identifiers, Site Names, and Public Labels}
+  {Design Baseline v1.4 · Implementation Revision r8 · Report Edition 1.0}
+  {2026-11-28}
+
+\section*{Document Control}
+\addcontentsline{toc}{section}{Document Control}
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{5.2cm} X@{}}
+\toprule
+Document & Naming Conventions \\
+Project & SRWE Class A \\
+Course & Switching, Routing, and Wireless Essentials (SRWE) v7.0 \\
+Sites & Campus A — Batam and Campus B — Tanjung Pinang \\
+Design Baseline & v1.4 \\
+Implementation Revision & r8 \\
+Report Edition & 1.0 \\
+Naming authority & This document, for every identifier in the submission \\
+Date & 2026-11-28 \\
+Owner & Class A Network Team \\
+Status & Approved naming authority; implementation status is read from the test matrix \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Revision History}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Version} & \textbf{Date} & \textbf{Change}\\
+\midrule
+1.0 & 2026-11-28 & Initial naming authority for Design Baseline v1.4, Implementation Revision r8, and Report Edition 1.0. \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Purpose and Authority}
+
+This document fixes the names used by the SRWE Class A campus network: the
+project and class label, the site labels, the device hostname grammar, the
+public identifiers that a user or an assessor can see, the file and figure
+names, and the identifier families used by verification. It also records the
+retired identifiers and the strings that must never appear again.
+
+It is the naming authority below \path{00-Project/scope.tex} in the project
+authority order and above every other document. Requirements, architecture,
+addressing, implementation, verification, troubleshooting, and the report use
+these names without redefining them. When a later document needs a name that is
+not defined here, the name is added here first; a parallel naming scheme is not
+permitted.
+
+\begin{designnote}
+A name in this document is a contract. Renaming a site, a hostname, an SSID, or
+a file is a design change: it is made here first, then in every document,
+figure label, spreadsheet cell, and CLI block that uses it, and the affected
+document control blocks record the new edition or date.
+\end{designnote}
+
+\subsection*{What this document owns, and what it does not}
+\begin{itemize}
+  \item It owns the project, class, and site labels; the hostname grammar; the
+        public identifiers; the colour token names; the file and figure naming
+        rules; the test and evidence identifier grammar; the version and date
+        vocabulary; and the list of forbidden strings.
+  \item It does not own requirement identifiers, addresses, VLAN numbers, test
+        results, or device configuration. Those belong to
+        \path{01-Requirements/project-requirements.tex},
+        \path{03-Addressing/addressing.tex},
+        \path{05-Verification/test-matrix.xlsx}, and
+        \path{04-Implementation/playbook.tex} respectively.
+  \item Every canonical document, spreadsheet, CSV register, figure label, and
+        navigation file is written in English.
+\end{itemize}
+
+\section{Naming Model}
+
+Three namespaces are kept apart on purpose: the project and class namespace,
+the site namespace, and the device role namespace. A fourth family, the student
+cohort label, is not a namespace at all and is excluded from public documents.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}p{0.26\linewidth} X@{}}
+\toprule
+\textbf{Namespace} & \textbf{Canonical form} & \textbf{Rule} \\
+\midrule
+Project and class & \texttt{SRWE Class A} & The label for the whole submission. It is
+not a site, not a campus, and not a hostname or file prefix. The full project
+name is \texttt{SRWE Class A Campus Network}. \\
+Site & Campus A — Batam; Campus B — Tanjung Pinang & Site A is Batam; Site B is
+Tanjung Pinang. Running text may shorten the label to Campus A or Campus B with
+a space. The full form appears in tables, title blocks, and the first mention in
+a section. \\
+Role & \texttt{<site>-<role><number>} & A device role carried by a site prefix,
+for example \texttt{A-CORE-SW1}. The role alone is not a device name in a
+procedure. \\
+Cohort & not used & A student cohort label is not a site, a team, an SSID, a
+domain, a colour token, or a file prefix. The literal strings are enumerated
+only in Section~\ref{sec:forbidden}. \\
+\bottomrule
+\end{tabularx}
+\caption{The three naming namespaces and the excluded cohort family.}
+\label{tab:namespaces}
+\end{table}
+
+The combined scenario label is \emph{Campus A — Batam and Campus B — Tanjung
+Pinang (inter-campus extension)}. The extension itself is the \emph{inter-campus
+extension}; it is not a third campus, not a branch site, and not a second
+project.
+
+\section{Site Names and the A-/B- Prefix Rule}
+\label{sec:prefix}
+
+Every managed device hostname begins with the site prefix: \texttt{A-} for
+Campus A — Batam and \texttt{B-} for Campus B — Tanjung Pinang. The prefix is
+the only site marker on a hostname, and nothing is appended after the role and
+number.
+
+\begin{designnote}
+\textbf{Prefix rule.} A hostname is \texttt{A-CORE-SW1} or \texttt{B-ACC-F1},
+never a role stem with a trailing site suffix. The prefix sorts and filters
+correctly, matches the CLI prompt, and tells the reader which site a transcript
+came from without a second lookup.
+\end{designnote}
+
+\subsection*{Hostname grammar}
+
+\begin{center}
+\texttt{<site>-<role><number>}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{Site:} \texttt{A} or \texttt{B}, followed by a hyphen.
+  \item \textbf{Role:} a role token from the list in Section~\ref{sec:hostnames}:
+        \texttt{CORE-SW}, \texttt{ACC}, \texttt{EDGE-R}, \texttt{ISP-R},
+        \texttt{WLC}, \texttt{AP}, \texttt{PC}, \texttt{LAP},
+        \texttt{DHCP-DNS-SRV}, \texttt{WEB-SRV}, or \texttt{INET-SRV}.
+  \item \textbf{Number:} one or more digits identifying the unit within the
+        role, as in \texttt{CORE-SW1}, \texttt{ACC-F1}, or \texttt{EDGE-R1}. A
+        role with a single unit and no printed count, such as \texttt{WLC} or
+        \texttt{WEB-SRV}, carries no number.
+\end{itemize}
+
+Examples: \texttt{A-CORE-SW1}, \texttt{B-ACC-F1}, \texttt{A-EDGE-R1},
+\texttt{B-WLC}, \texttt{A-AP-1}, \texttt{B-PC-LIB}.
+
+\subsection*{Why the suffix style is retired}
+
+A trailing site suffix, such as \texttt{CORE-SW1-B}, is forbidden. It collides
+with the role number, so \texttt{CORE-SW1-B} and \texttt{CORE-SW2-B} sort next
+to each other instead of next to their Campus A counterparts, it reads as a
+model variant rather than a site, and it breaks the fixed-width hostname column
+in every table. The prefix form keeps the site at the start of the string, where
+a reader, a sort, and a text search all expect it.
+
+\subsection*{Site names in prose and in paths}
+
+\begin{itemize}
+  \item Running text uses the site label with a space: Campus A, Campus B.
+        Campus names are never concatenated and never lower-cased into a single
+        word.
+  \item File and directory names use the lower-case hyphenated form:
+        \texttt{campus-a-*}, \texttt{campus-b-*}, and \texttt{inter-campus-*}.
+  \item The site's addressing belongs to the scope and addressing documents,
+        not to the name. The prefix fixes the site; it does not encode a subnet.
+\end{itemize}
+
+\section{Device Hostnames}
+\label{sec:hostnames}
+
+Both campuses use the same internal roles. Campus B mirrors Campus A with the
+\texttt{B-} prefix; the only role that exists at one site only is the external
+test server, which lives at Campus A. Table~\ref{tab:hostnames} is the complete
+hostname map.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.24\linewidth} X@{}}
+\toprule
+\textbf{Role} & \textbf{Campus A — Batam} & \textbf{Campus B — Tanjung Pinang} \\
+\midrule
+Core switch 1 & \texttt{A-CORE-SW1} & \texttt{B-CORE-SW1} \\
+Core switch 2 & \texttt{A-CORE-SW2} & \texttt{B-CORE-SW2} \\
+Faculty access switches & \texttt{A-ACC-F1} \ldots{} \texttt{A-ACC-F4} &
+\texttt{B-ACC-F1} \ldots{} \texttt{B-ACC-F4} \\
+Shared services access switch & \texttt{A-ACC-SHARED} & \texttt{B-ACC-SHARED} \\
+Edge router & \texttt{A-EDGE-R1} & \texttt{B-EDGE-R1} \\
+Simulated ISP router & \texttt{A-ISP-R1} & \texttt{B-ISP-R1} \\
+DHCP and DNS server & \texttt{A-DHCP-DNS-SRV} & \texttt{B-DHCP-DNS-SRV} \\
+Web portal server & \texttt{A-WEB-SRV} & \texttt{B-WEB-SRV} \\
+External test server & \texttt{A-INET-SRV} & none; Campus B reaches
+\texttt{A-INET-SRV} \\
+Wireless controller & \texttt{A-WLC} & \texttt{B-WLC} \\
+Access points & \texttt{A-AP-1}, \texttt{A-AP-2} & \texttt{B-AP-1},
+\texttt{B-AP-2} \\
+Management workstation & \texttt{A-PC-MGMT} & \texttt{B-PC-MGMT} \\
+Faculty workstations & \texttt{A-PC-F1} \ldots{} \texttt{A-PC-F4} &
+\texttt{B-PC-F1} \ldots{} \texttt{B-PC-F4} \\
+Administration workstation & \texttt{A-PC-ADMIN} & \texttt{B-PC-ADMIN} \\
+Library workstation & \texttt{A-PC-LIB} & \texttt{B-PC-LIB} \\
+Corporate wireless client & \texttt{A-LAP-CORP} & \texttt{B-LAP-CORP} \\
+Guest wireless client & \texttt{A-LAP-GUEST} & \texttt{B-LAP-GUEST} \\
+\bottomrule
+\end{tabularx}
+\caption{Complete device hostname map. The prefix is the site; the role token is
+the same at both campuses.}
+\label{tab:hostnames}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{No Campus B external test server.} Campus B reaches
+        \texttt{A-INET-SRV} through the inter-campus path. Do not invent a
+        Campus B server address or hostname.
+  \item \textbf{Packet Tracer display names} follow the same table. If a
+        wireless controller or access point model does not expose a display-name
+        field, record that limitation in the evidence notes instead of leaving a
+        retired name in a screenshot.
+  \item \textbf{Unqualified role names} such as ``the core switches'' are
+        acceptable in design prose. A procedure, a transcript, a table cell, or
+        a figure label names the device with its prefix.
+\end{itemize}
+
+\section{Public Identifiers}
+
+Public identifiers are the names a user, an assessor, or an external reader can
+see: the SSIDs, the DNS names and the domain, the team name, the service page
+text, and the colour tokens in the shared style. None of them is derived from a
+cohort label or from a concatenated site name.
+
+\subsection{SSIDs}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.2\linewidth} >{\raggedright\arraybackslash}p{0.08\linewidth} >{\raggedright\arraybackslash}p{0.14\linewidth} X@{}}
+\toprule
+\textbf{SSID} & \textbf{VLAN} & \textbf{WLC interface} & \textbf{Rule} \\
+\midrule
+Campus-Corporate & 90 & \texttt{corp-int} & Corporate wireless. WPA2-PSK; the
+passphrase is the placeholder \texttt{<WPA2-PSK>} in every public document. \\
+Campus-Guest & 80 & \texttt{guest-int} & Guest wireless. Same placeholder rule. \\
+\bottomrule
+\end{tabularx}
+\caption{Wireless SSIDs. The same two SSIDs are broadcast at both campuses.}
+\label{tab:ssid}
+\end{table}
+
+The SSID is campus-neutral because the campus design is shared. The site is
+expressed by the controller hostname and the site addressing, not by the SSID.
+The spelling is fixed: capital \texttt{C}, hyphen, capitalised second word. Do
+not add a site prefix, a cohort prefix, or a trailing year.
+
+\subsection{Domain and DNS names}
+
+The campus domain is \texttt{campus.test}. It is reserved for documentation by
+RFC 2606, so it cannot collide with a registered domain and it does not require
+certificate issuance. The DNS names are fixed in Table~\ref{tab:dns}; their
+addresses are owned by \path{03-Addressing/addressing.tex} and the address
+register, and each campus has its own record set.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.36\linewidth} >{\raggedright\arraybackslash}p{0.12\linewidth} X@{}}
+\toprule
+\textbf{Name} & \textbf{Type} & \textbf{Purpose} \\
+\midrule
+portal.campus.test & A & HTTPS campus portal served by \texttt{A-WEB-SRV} or
+\texttt{B-WEB-SRV}. \\
+www.campus.test & CNAME & Alias of \texttt{portal.campus.test}. \\
+dns.campus.test & A & Resolver name of the DHCP and DNS server at each campus. \\
+www.internet.test & A & Simulated external site on \texttt{A-INET-SRV}. External;
+unchanged by the rebuild. \\
+\bottomrule
+\end{tabularx}
+\caption{DNS names. Addresses are owned by the addressing document.}
+\label{tab:dns}
+\end{table}
+
+The wireless controller system name is the hostname, \texttt{A-WLC} or
+\texttt{B-WLC}. The retired system name carried the cohort label as a suffix;
+its replacement is in Section~\ref{sec:mapping}.
+
+\subsection{Team name and service text}
+
+\begin{itemize}
+  \item The team name is \textbf{Class A Network Team}. It appears in the title
+        page, the PDF author metadata, the owner field, and the revision history.
+        It is a team name, not a site and not a cohort.
+  \item The login banner reads \texttt{Campus Network - Authorized Access Only}.
+  \item The portal page heading reads \texttt{Campus Network Portal}.
+  \item The page header and the title block read \texttt{Campus Network}.
+  \item The simulated internet server keeps its page heading
+        \texttt{Simulated Internet}; it is external and is not renamed.
+\end{itemize}
+
+\subsection{Colour tokens}
+
+The shared style \path{02-Architecture/topology-common.sty} is the only place
+where colours are defined. Documents consume the \texttt{brand*} tokens and
+never define a private colour. The nine tokens and their hex values are fixed in
+Table~\ref{tab:colors}; the values are unchanged from the retired family, so
+switching the token name does not change the rendering.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.12\linewidth} X@{}}
+\toprule
+\textbf{Token} & \textbf{Hex} & \textbf{Use in the shared style} \\
+\midrule
+brandblue & 1F6FEB & Section rules, title accents, hyperlinks, note borders. \\
+branddark & 1F2933 & Body headings and title text. \\
+brandlight & EFF6FF & Note background and code background. \\
+brandorange & C2410C & Secondary accent for emphasis. \\
+brandgreen & 15803D & Positive status accent. \\
+brandpurple & 7E22CE & Appendix and figure accent. \\
+brandgray & 52606D & Page header, page footer, and source lines. \\
+brandamber & D97706 & Validation warning border and title. \\
+brandamberlight & FFFBEB & Validation warning background. \\
+\bottomrule
+\end{tabularx}
+\caption{Public colour tokens and their fixed hex values.}
+\label{tab:colors}
+\end{table}
+
+A colour token never encodes a cohort or a site. The style file may keep the
+retired token names as temporary aliases until the final cleanup, but a
+document, figure, or table that references a retired token name is a defect.
+
+\section{File and Path Names}
+
+File names are lower-case, hyphen-separated, stable, and descriptive. They do
+not carry a version suffix, a duplicate marker, or a second copy of a site
+document.
+
+\begin{itemize}
+  \item \textbf{Shared files.} The canonical set keeps one shared file per
+        subject: \path{logical-topology.tex}, \path{physical-topology.tex},
+        \path{addressing.tex}, \path{playbook.tex}, and
+        \path{inter-campus.tex}. There is no per-site duplicate of any of them.
+  \item \textbf{Site-specific exports.} \texttt{campus-a-*} and
+        \texttt{campus-b-*} are reserved for a per-site export such as an
+        evidence pack or a future split. They are never the name of a canonical
+        document, and a parallel \path{campus-a-*.tex} or
+        \path{campus-b-*.tex} document is forbidden.
+  \item \textbf{Inter-campus names.} \texttt{inter-campus-*} is used for the
+        appendix and its figures: \path{inter-campus.tex},
+        \path{02-Architecture/inter-campus-a3.tex},
+        \path{02-Architecture/inter-campus-a3.pdf}, and
+        \path{02-Architecture/diagrams/scene/inter-campus.json}.
+  \item \textbf{One final build artefact.}
+        \path{08-Packet-Tracer/class-a-intercampus-final.pkt} is the submission
+        artefact. The word \texttt{final} is part of that stable name, not a
+        version suffix; there is exactly one \texttt{.pkt} file.
+  \item \textbf{Evidence and faults.} Evidence files are named
+        \texttt{EV-<test>-<nn>.<ext>}, for example \texttt{EV-XC-001-01.png} or
+        \texttt{EV-FLT-01-01.txt}. Fault reports are \texttt{FLT-01} through
+        \texttt{FLT-05}.
+  \item \textbf{Source and output.} The \texttt{.tex} file is canonical. The
+        \texttt{.pdf} is a build output; it is not edited by hand and it does not
+        carry a different name.
+\end{itemize}
+
+\subsection*{Forbidden file-name fragments}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth} X@{}}
+\toprule
+\textbf{Fragment or form} & \textbf{Reason} \\
+\midrule
+\texttt{Kampus B} & Retired site spelling. Use the site label with the full city
+name in prose and \texttt{campus-b-*} in a path. \\
+\texttt{CORE-SW1-B}, \texttt{ACC-F1-B}, \texttt{EDGE-R1-B} & Trailing site
+suffix. Use \texttt{B-CORE-SW1}, \texttt{B-ACC-F1}, and \texttt{B-EDGE-R1}. \\
+A version suffix such as \texttt{-v2}, a freshness word such as
+\texttt{latest}, a duplicate word such as \texttt{copy}, and the markers
+\texttt{-new}, \texttt{-old}, \texttt{-backup}, and \texttt{Backup-1} & Unstable
+or duplicate marker in a tracked name. The tracked name states the subject, not
+the edit history. \\
+\path{08-Packet-Tracer/backups/} & Repository backup directory. Personal backups
+stay outside the repository. \\
+\path{campus-a-*.tex}, \path{campus-b-*.tex} & Parallel per-site documents. The
+canonical set uses shared files. \\
+\path{design-v1.1-improvements.md} as a live reference & The file is not in the
+repository or in its history. Its still-relevant content is folded into the
+canonical documents, and the file is not cited as an authority. \\
+\bottomrule
+\end{tabularx}
+\caption{Forbidden file-name fragments that do not contain a cohort string.}
+\label{tab:filenames}
+\end{table}
+
+\section{Shared Figures and Print Masters}
+\label{sec:figures}
+
+Both campuses use the same internal topology, so the figure set is shared: one
+logical topology figure, one physical topology figure, and one inter-campus
+overview.
+
+\begin{designnote}
+\textbf{Shared-figure rule.} The shared logical and physical figures carry
+\texttt{A-} infrastructure labels, for example \texttt{A-CORE-SW1} and
+\texttt{A-ACC-F1}. The title block and the caption state that Campus B mirrors
+the design with the \texttt{B-} prefix, \texttt{10.31.0.0/16}, and
+\texttt{2001:DB8:3001::/48}. The figure is not duplicated for Campus B.
+\end{designnote}
+
+\begin{itemize}
+  \item \textbf{Endpoint labels} may stay grouped or generic. The address
+        register and the playbook carry the full per-device hostnames, so the
+        figure does not become a second register.
+  \item \textbf{One both-sites figure.} The inter-campus overview is the only
+        figure that shows Campus A and Campus B side by side.
+  \item \textbf{No duplicate floor plan.} The shared physical figure and the
+        rack elevations cover the campus design. A Campus B floor plan is not
+        drawn, not copied, and not named \texttt{campus-b-*}.
+  \item \textbf{Fallback.} If the extra prefix makes an A4 label illegible, the
+        figure falls back to role labels plus a site-prefix table in the title
+        block. That is a change to the scene data, not to the renderer.
+  \item \textbf{Print masters.} The A3 masters are
+        \path{02-Architecture/logical-topology-a3.pdf},
+        \path{02-Architecture/physical-floor-a3.pdf}, and
+        \path{02-Architecture/inter-campus-a3.pdf}, built from their
+        \path{-a3.tex} sources. Generated PDFs, SVGs, PNGs, scene JSON, and rack
+        tables are not edited by hand.
+\end{itemize}
+
+\section{Markdown and Navigation Files}
+
+The \texttt{.tex} source is the specification. Markdown is navigation or a
+pointer stub only.
+
+\begin{itemize}
+  \item A retired Markdown document becomes a stub with a title, a one or two
+        sentence blockquote, and a link to the \texttt{.tex} source that
+        replaced it. A stub is at most 25 lines and contains no design section,
+        no design table, and no second specification.
+  \item Navigation files, such as the repository \path{README.md},
+        \path{02-Architecture/README.md}, and
+        \path{05-Verification/evidence/README.md}, carry the document map, the
+        build commands, and the evidence rules. They do not repeat design
+        values.
+  \item Removed content stays in git history. It is not kept alive as a Markdown
+        file with the same name.
+\end{itemize}
+
+\section{Test, Evidence, and Version Identifiers}
+\label{sec:test-ids}
+
+\subsection{Test identifiers}
+
+A test identifier is \texttt{<AREA>-<NNN>} with three digits, for example
+\texttt{L2-001} and \texttt{XC-008}. The area list is fixed.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.12\linewidth} X@{}}
+\toprule
+\textbf{Area} & \textbf{Scope} \\
+\midrule
+L2 & VLANs, trunks, MAC learning, spanning tree, EtherChannel, and Layer 2
+redundancy. \\
+L3 & Switched virtual interfaces, inter-VLAN routing, static, default, and
+floating routes, PAT, VLAN 100 transit, and DNS and HTTPS services. \\
+DHCP & DHCPv4 pools, relay, exclusions, and the access point pool. \\
+V6 & IPv6 interfaces, stateless autoconfiguration, router advertisements,
+routing, SDM, and planned VLAN expansion. \\
+FHRP & HSRP roles, virtual gateway, gateway failover, and core failure. \\
+SEC & Policy matrix, Layer 2 hardening, IPv6 ACL parity, and the HTTPS-only
+policy. \\
+WLAN & Access point placement, AP join, controller management, and wireless
+addressing. \\
+MGMT & Basic device configuration, management VLAN reachability, and SSH source
+restriction. \\
+XC & Inter-campus link, Campus B internet path, negative tests, and Campus A
+regression. \\
+\bottomrule
+\end{tabularx}
+\caption{Canonical test areas. Every matrix row also carries a Campus value of
+A, B, or Both.}
+\label{tab:test-areas}
+\end{table}
+
+Every test row carries a \texttt{Campus} value of \texttt{A}, \texttt{B}, or
+\texttt{Both}. A Campus A result does not transfer to Campus B; Campus B stays
+\texttt{Not Run} until its own evidence exists. The final matrix accepts only
+\texttt{Verified} or \texttt{Limitation}: \texttt{Verified} requires an evidence
+file, and \texttt{Limitation} requires a recorded reason.
+
+\subsection{Retired test families}
+
+The old matrix mixed several identifier families. The canonical matrix does not
+carry any of the old prefixes; the per-test crosswalk is owned by
+\path{05-Verification/test-matrix.xlsx}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth} >{\raggedright\arraybackslash}p{0.26\linewidth} X@{}}
+\toprule
+\textbf{Retired family} & \textbf{Canonical destination} & \textbf{Note} \\
+\midrule
+\texttt{ARC-NN} & \texttt{L2-*}, \texttt{L3-*}, \texttt{DHCP-*},
+\texttt{V6-*}, \texttt{FHRP-*}, \texttt{SEC-*}, \texttt{WLAN-*},
+\texttt{MGMT-*} & Reassigned by area; a matching number does not mean the same
+test. \\
+\texttt{RED-NN} & \texttt{L2-*}, \texttt{L3-*}, \texttt{FHRP-*} & Redundancy
+tests move to the failure domain they exercise. \\
+\texttt{IP-NN} (two digits) & the old matrix row, then its canonical ID &
+A two-hop crosswalk. This family is not the three-digit family below. \\
+\texttt{IP-NNN} (three digits) & \texttt{L3-*}, \texttt{DHCP-*},
+\texttt{FHRP-*}, \texttt{V6-*}, \texttt{SEC-*}, \texttt{WLAN-*},
+\texttt{MGMT-*} & Reassigned by area. \\
+\texttt{V6-NN} & \texttt{V6-*}, \texttt{SEC-*} & IPv6 security tests move to
+the security area. \\
+\texttt{WL-NN} & \texttt{WLAN-*} & Wireless family. \\
+\texttt{MGT-NN} & \texttt{MGMT-*} & Management family. \\
+\texttt{EV-NNN} & \texttt{EV-<test>-<nn>.<ext>} & Evidence is named after the
+canonical test it proves. \\
+\texttt{FLT-01} \ldots{} \texttt{FLT-05} & unchanged & The five fault reports
+keep their identifiers. \\
+\bottomrule
+\end{tabularx}
+\caption{Retired test and evidence families and their canonical destination.}
+\label{tab:test-map}
+\end{table}
+
+\begin{validationwarning}
+The two \texttt{IP-*} families are not interchangeable. The two-digit
+\texttt{IP-15} is the external test destination; the three-digit
+\texttt{IP-015} is the wireless controller dynamic-interface test. They map to
+different canonical tests, and the source document disambiguates them. Do not
+collapse the two sequences.
+\end{validationwarning}
+
+The canonical test count is the number of canonical rows. The retired families
+are crosswalks, not additional tests.
+
+\subsection{Evidence identifiers}
+
+Evidence is named \texttt{EV-<test>-<nn>.<ext>}, where \texttt{<test>} is the
+canonical test identifier without its hyphen change, \texttt{<nn>} is a
+two-digit sequence, and \texttt{<ext>} is the capture format. Examples:
+\texttt{EV-L3-008-01.png}, \texttt{EV-XC-005-01.txt}, and
+\texttt{EV-FLT-02-01.png}. Fault evidence uses the same grammar with the fault
+identifier as the test.
+
+\subsection{Version, date, and status vocabulary}
+
+Dates are ISO 8601, for example \texttt{2026-11-28}. The three version labels
+are fixed: \textbf{Design Baseline v1.4}, \textbf{Implementation Revision r8},
+and \textbf{Report Edition 1.0}. A document aligned to this baseline does not
+carry an older baseline label except in a clearly labelled historical revision
+row.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth} X@{}}
+\toprule
+\textbf{Retired label} & \textbf{Canonical label} \\
+\midrule
+\texttt{Approved Project Baseline v1.3} (historical) & Design Baseline v1.4. \\
+\texttt{Approved Design Baseline v1.4} (historical qualifier) & Design Baseline
+v1.4; the approval qualifier is dropped from the label. \\
+\texttt{baseline v1.2} (historical) & Design Baseline v1.4. \\
+\texttt{revisi 7}, \texttt{revisi 8} (historical) & Implementation Revision r8. \\
+\texttt{Document Edition 1.4} in the report (historical) & Report Edition 1.0. \\
+Submission draft label & Report Edition 1.0, with no provisional marker. \\
+\texttt{Not Started} & \texttt{Not Run}. \\
+\texttt{Planned} & \texttt{Not Run} with a planned-scope note. \\
+\texttt{Implemented} with an outstanding validation note & \texttt{Implemented}
+only after evidence; otherwise \texttt{Not Run} or \texttt{Limitation}. \\
+\bottomrule
+\end{tabularx}
+\caption{Retired version and status labels.}
+\label{tab:version-map}
+\end{table}
+
+The provisional status word that earlier editions wrote into unfinished matrix
+cells is retired. A matrix cell carries \texttt{Not Run}, \texttt{Verified}, or
+\texttt{Limitation}, and the status is read per campus.
+
+\section{Old-to-New Mapping Register}
+\label{sec:mapping}
+
+This register lists every retired identifier that changes. Hostnames are
+mapped once, in Table~\ref{tab:hostnames}; the remaining categories follow.
+
+\begin{designnote}
+\textbf{Placeholder.} Every retired identifier that contains the cohort label is
+written here with the placeholder \texttt{<cohort>}. The literal strings are
+enumerated once, in Table~\ref{tab:forbidden}. A reader who needs the old
+spelling of a row should read it with the cohort label inserted at the
+placeholder.
+\end{designnote}
+
+\subsection{Document titles and metadata}
+
+The retired titles used the pattern \emph{<subject> — <cohort> Campus Network}.
+The canonical titles use the project/class label instead.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.4\linewidth} X@{}}
+\toprule
+\textbf{Retired title or value} & \textbf{Canonical title or value} \\
+\midrule
+Project Requirements & SRWE Class A — Project Requirements. \\
+Network Architecture & Network Architecture — SRWE Class A Campus Network. \\
+Logical Topology & Logical Topology — SRWE Class A Campus Network. \\
+Physical Topology & Physical Topology — SRWE Class A Campus Network. \\
+IPv4 Addressing Plan; IPv6 Addressing Plan; VLAN and IP Addressing Plan &
+Addressing Plan — SRWE Class A Campus Network (one merged document). \\
+Device Configuration Playbook & Implementation Playbook — SRWE Class A Campus
+Network. \\
+Full CLI Configuration per Device & Folded into the implementation playbook;
+no separate document. \\
+Full CLI Configuration per Device (Campus B clone); Device Configuration
+Playbook (Campus B clone) & Inter-Campus Appendix — SRWE Class A Campus Network;
+the Campus B deltas are extracted and the clone is removed. \\
+Packet Tracer Build Map & Folded into the playbook, the physical topology, and
+the Packet Tracer metadata; no separate document. \\
+Final Report & Final Report — SRWE Class A Campus Network. \\
+Scenario: \texttt{<cohort>} Campus Network & Scenario: Campus A — Batam and
+Campus B — Tanjung Pinang (inter-campus extension). \\
+Owner: \texttt{<cohort>} Network Team & Owner: Class A Network Team. \\
+Keywords containing the cohort label & \texttt{SRWE}, \texttt{campus network},
+Campus A, Campus B, inter-campus. \\
+Design Baseline v1.4 with a document edition & Design Baseline v1.4 in a
+document; Report Edition 1.0 in the report. \\
+\bottomrule
+\end{tabularx}
+\caption{Retired document titles and metadata values.}
+\label{tab:titles}
+\end{table}
+
+\subsection{Site labels and hostnames}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth} X@{}}
+\toprule
+\textbf{Retired form} & \textbf{Canonical form} \\
+\midrule
+Retired site label for Campus A (Section~\ref{sec:forbidden}) & Campus A —
+Batam. \\
+Concatenated site name for Campus A & Campus A — Batam. \\
+Concatenated site name for Campus B & Campus B — Tanjung Pinang. \\
+Trailing-suffix hostname for a Campus B device, such as \texttt{CORE-SW1-B} &
+\texttt{B-CORE-SW1}; \texttt{B-ACC-F1}; \texttt{B-EDGE-R1}; \texttt{B-ISP-R1}. \\
+Unprefixed device hostname in a procedure, such as \texttt{CORE-SW1} &
+\texttt{A-CORE-SW1} or \texttt{B-CORE-SW1}, according to the site of the
+transcript. \\
+\bottomrule
+\end{tabularx}
+\caption{Retired site labels and hostname forms.}
+\label{tab:sites-map}
+\end{table}
+
+\subsection{Public identifiers}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.42\linewidth} X@{}}
+\toprule
+\textbf{Retired value} & \textbf{Canonical value} \\
+\midrule
+SSID \texttt{<cohort>-Corporate} & \texttt{Campus-Corporate}, VLAN 90,
+\texttt{corp-int}. \\
+SSID \texttt{<cohort>-Guest} & \texttt{Campus-Guest}, VLAN 80,
+\texttt{guest-int}. \\
+Domain \texttt{<cohort>.test} & \texttt{campus.test}. \\
+\texttt{portal.<cohort>.test} & \texttt{portal.campus.test}. \\
+\texttt{www.<cohort>.test} & \texttt{www.campus.test}. \\
+\texttt{dns.<cohort>.test} & \texttt{dns.campus.test}. \\
+\texttt{www.internet.test} & Unchanged; external documentation name. \\
+WLC system name \texttt{WLC-<cohort>} & \texttt{A-WLC} and \texttt{B-WLC}. \\
+Banner \texttt{<cohort> Campus - Authorized Access Only} & Campus Network -
+Authorized Access Only. \\
+Portal heading \texttt{<cohort> Campus Portal} & Campus Network Portal. \\
+Team \texttt{<cohort> Network Team} & Class A Network Team. \\
+\bottomrule
+\end{tabularx}
+\caption{Retired public identifiers.}
+\label{tab:public-map}
+\end{table}
+
+\subsection{Colour tokens}
+
+The nine tokens keep their hex values; only the name changes. The retired names
+were the cohort label joined to the colour word without a separator.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.22\linewidth} >{\ttfamily\raggedright\arraybackslash}p{0.2\linewidth} >{\raggedright\arraybackslash}p{0.1\linewidth} X@{}}
+\toprule
+\textbf{Retired token} & \textbf{Canonical token} & \textbf{Hex} & \textbf{Note} \\
+\midrule
+\texttt{<cohort>blue} & brandblue & 1F6FEB & Primary accent. \\
+\texttt{<cohort>dark} & branddark & 1F2933 & Heading text. \\
+\texttt{<cohort>light} & brandlight & EFF6FF & Note background. \\
+\texttt{<cohort>orange} & brandorange & C2410C & Secondary accent. \\
+\texttt{<cohort>green} & brandgreen & 15803D & Positive accent. \\
+\texttt{<cohort>purple} & brandpurple & 7E22CE & Appendix accent. \\
+\texttt{<cohort>gray} & brandgray & 52606D & Header and footer. \\
+\texttt{<cohort>amber} & brandamber & D97706 & Warning border. \\
+\texttt{<cohort>amberlight} & brandamberlight & FFFBEB & Warning
+background. \\
+\bottomrule
+\end{tabularx}
+\caption{Retired colour token names and their canonical replacements.}
+\label{tab:colors-map}
+\end{table}
+
+\subsection{File names}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.5\linewidth} >{\raggedright\arraybackslash}p{0.24\linewidth} X@{}}
+\toprule
+\textbf{Retired path} & \textbf{Canonical path} & \textbf{Action} \\
+\midrule
+\path{01-Requirements/project-requirements.md} &
+\path{01-Requirements/project-requirements.tex} & Rebuild as LaTeX. \\
+\path{02-Architecture/network-architecture.md} &
+\path{02-Architecture/network-architecture.tex} & Rebuild as LaTeX. \\
+\path{02-Architecture/logical-topology.md} & same path & Reduce to a pointer
+stub. \\
+\path{02-Architecture/physical-topology.md} & same path & Reduce to a pointer
+stub. \\
+\path{03-Addressing/ipv4-plan.md}, \path{03-Addressing/ipv6-plan.md},
+\path{03-Addressing/vlan-ip-plan.md} &
+\path{03-Addressing/addressing.tex} and \path{03-Addressing/address-register.csv}
+& Merge and rebuild; the three old files are retired. \\
+\path{04-Implementation/campus-network-device-playbook.md} &
+\path{04-Implementation/playbook.tex} & Translate and rebuild. \\
+\path{04-Implementation/campus-cli-per-device.md} &
+\path{04-Implementation/playbook.tex} & Merge the command blocks; remove the
+duplicate. \\
+The Campus B playbook and per-device CLI clones in \path{04-Implementation/},
+which appended the retired site-name suffix & \path{04-Implementation/inter-campus.tex}
+and the playbook substitution table & Extract the Campus B deltas; remove both
+clones. \\
+\path{04-Implementation/packet-tracer-build-map.md} & playbook, physical
+topology, and \path{08-Packet-Tracer/README.md} & Fold; no separate document. \\
+\path{06-Troubleshooting/fault-01-layer2.md} \ldots{}
+\path{fault-05-security-fhrp.md} & \path{06-Troubleshooting/faults.tex} & Replace
+the five empty files with five reports. \\
+\path{07-Documentation/final-report.md} &
+\path{07-Documentation/final-report.tex} & Keep only the \texttt{.tex} source. \\
+\path{08-Packet-Tracer/<cohort>-Campus-Network-Complete.pkt} &
+\path{08-Packet-Tracer/class-a-intercampus-final.pkt} & Rename after
+confirmation. \\
+\path{08-Packet-Tracer/<cohort>-Campus-Network-Ongoing.pkt} & none & Remove; it
+duplicates the final build. \\
+\path{08-Packet-Tracer/backups/*.pkt} & none & Remove from the repository; keep
+personal backups outside. \\
+\path{05-Verification/test-matrix.xlsx} & same path & Rebuild with a Campus
+column and \texttt{XC-*} rows. \\
+\path{01-Requirements/traceability-matrix.xlsx} & same path & Rebuild with
+canonical identifiers. \\
+\path{02-Architecture/diagrams/scene/logical.json} and
+\path{physical-floor.json} & same paths & Update labels to the \texttt{A-}
+prefix. \\
+\path{02-Architecture/topology-common.sty} & same path & \texttt{brand*} tokens
+and a neutral page header. \\
+\bottomrule
+\end{tabularx}
+\caption{Retired file names and their canonical replacements.}
+\label{tab:files-map}
+\end{table}
+
+\section{Forbidden Names}
+\label{sec:forbidden}
+
+Five strings are forbidden in every public document, tracked text file, rendered
+PDF, spreadsheet cell, figure label, hostname, SSID, domain, team name, and
+colour token. They are listed once, in Table~\ref{tab:forbidden}, so that the
+document can name what it forbids without reproducing the strings anywhere
+else.
+
+% BEGIN FORBIDDEN-NAMES
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\ttfamily\raggedright\arraybackslash}p{0.22\linewidth} >{\raggedright\arraybackslash}p{0.3\linewidth} X@{}}
+\toprule
+\textbf{Forbidden string} & \textbf{What it is} & \textbf{Why it is forbidden and what to write instead} \\
+\midrule
+3TIMA & Cohort label & Names a student cohort, not a site, a team, or a design
+element. Write the project label \texttt{SRWE Class A}, the site label, or the
+role instead. \\
+3TIMB & Cohort label & The other cohort label. It is not a site and not a
+public identifier; the same replacement rule applies. \\
+KampusB & Concatenated site name & Ambiguous between a site, a hostname suffix,
+and a role. Write Campus B — Tanjung Pinang in prose and
+\texttt{campus-b-*} in a path. \\
+CampusB & Concatenated site name & The same defect in the English spelling.
+Write Campus B — Tanjung Pinang, or \texttt{campus-b-*} in a path. \\
+Kampus A & Retired site label & Names the campus without the city and collides
+with the class label. Write Campus A — Batam. \\
+\bottomrule
+\end{tabularx}
+\caption{The five forbidden strings, their category, and the canonical
+replacement.}
+\label{tab:forbidden}
+\end{table}
+% END FORBIDDEN-NAMES
+
+\subsection*{Why the cohort labels are forbidden}
+
+A cohort label identifies an intake group. It says nothing about the design,
+the site, or the device role, so an identifier built from it is meaningless to
+an assessor from another cohort and leaks an internal grouping into SSIDs, DNS
+names, banners, and colour tokens. The public namespace is derived from the
+project/class label and the site label only.
+
+There are four limited exceptions, and none of them is document text:
+
+\begin{itemize}
+  \item the repository name on the hosting service, retained by author decision;
+  \item the existing planning and specification directory name outside the
+        repository;
+  \item git history, which is not rewritten;
+  \item the forbidden-names table in this section, which the project checker
+        allowlists for the source and for this document's rendered page.
+\end{itemize}
+
+\subsection*{Why concatenated and legacy site names are forbidden}
+
+A concatenated site name is ambiguous: a reader cannot tell whether the token
+is a site, a hostname suffix, or a role. The canonical forms keep the space in
+prose (Campus A, Campus B), the hyphen in paths (\texttt{campus-a-*},
+\texttt{campus-b-*}), and the site prefix at the front of a hostname
+(\texttt{A-CORE-SW1}, \texttt{B-ACC-F1}).
+
+The retired site label for Campus A is forbidden for a second reason: it
+collides with the class label. The canonical form names both the campus and the
+city, so it cannot be mistaken for the project label.
+
+\section{Enforcement and Review}
+\label{sec:enforcement}
+
+Every canonical document lists the strings that must survive editing in
+\path{tools/doc_sentinels.json}. The document check reads the \texttt{.tex}
+source, appends the \texttt{pdftotext} output of the sibling PDF when it exists,
+and fails on a missing sentinel or a forbidden string.
+
+\begin{lstlisting}[language=bash]
+uv run --with openpyxl==3.1.5 python tools/check_project.py --doc PATH
+uv run --with openpyxl==3.1.5 python tools/check_project.py --all
+uv run --with openpyxl==3.1.5 python tools/check_project.py --submission
+\end{lstlisting}
+
+The forbidden-name scan is table-scoped in the source. In this document the five
+strings occur only inside the two marker comment lines shown in
+Section~\ref{sec:forbidden}: the block begins with the line
+\texttt{\% BEGIN FORBIDDEN-NAMES} and ends with \texttt{\% END FORBIDDEN-NAMES}.
+The markers sit immediately above and below Table~\ref{tab:forbidden} and
+nowhere else. A rendered page cannot be scoped the same way, so this document's
+PDF is the only PDF that may carry the strings, and only in that table.
+
+\subsection*{Review checklist}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item Does every managed device hostname start with \texttt{A-} or
+        \texttt{B-}, and does it use the role grammar?
+  \item Does every site mention use the space form, and every path the
+        hyphenated form?
+  \item Is every public identifier free of a cohort prefix and of a site
+        concatenation?
+  \item Does every colour reference use a \texttt{brand*} token?
+  \item Does every file name avoid a version suffix, a duplicate marker, and a
+        parallel per-site document?
+  \item Does every shared figure carry \texttt{A-} labels and a Campus B mirror
+        note in its title block or caption?
+  \item Does every test identifier use three digits and a canonical area, and
+        does every matrix row carry a Campus value?
+  \item Is every Markdown file navigation or a pointer stub that links a
+        \texttt{.tex} source?
+  \item Does the document carry \texttt{Design Baseline v1.4},
+        \texttt{Implementation Revision r8} (or \texttt{Report Edition 1.0} in
+        the report), and an ISO 8601 date?
+\end{enumerate}
+
+A change to any item above is made in this document first, then propagated. The
+project check is the gate: a document is not accepted while it fails its
+sentinel check or its forbidden-name scan.
+
+\end{document}

@@ -225,9 +225,16 @@ def naming_allowed_lines(text: str) -> set[int]:
     return allowed
 
 
-def scan_forbidden(rel: str, text: str, allow_naming: bool) -> list[str]:
+def scan_forbidden(
+    rel: str, text: str, allow_naming: bool, whole_document: bool = False
+) -> list[str]:
     errors: list[str] = []
-    allowed = naming_allowed_lines(text) if allow_naming else set()
+    if whole_document:
+        allowed = set(range(1, len(text.splitlines()) + 1))
+    elif allow_naming:
+        allowed = naming_allowed_lines(text)
+    else:
+        allowed = set()
     for number, line in enumerate(text.splitlines(), start=1):
         for match in TOKEN_RE.finditer(line):
             token = match.group(0)
@@ -410,11 +417,15 @@ def check_doc(path: Path, strict: bool = False) -> list[str]:
 
     errors.extend(scan_forbidden(rel, text, allow_naming=rel == NAMING_DOC))
     if pdf_text:
+        # Ruling 17: pdftotext cannot scope a table, so this document's rendered
+        # page allows the naming strings anywhere. The .tex source stays
+        # table-scoped through the marker block.
         errors.extend(
             scan_forbidden(
                 f"{rel} (PDF)",
                 pdf_text,
                 allow_naming=rel == NAMING_DOC,
+                whole_document=rel == NAMING_DOC,
             )
         )
 
