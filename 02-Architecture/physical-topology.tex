@@ -198,7 +198,8 @@ endpoints & Backbone from \texttt{A-MDF}; Cat6 UTP horizontal to endpoints.\\
 Library endpoints & Backbone from \texttt{A-MDF} to
 \texttt{A-IDF-SHARED} (switch uplinks only). Cat6 UTP short drops inside the
 rack: \texttt{F0/1} DHCP and DNS server, \texttt{F0/2} controller trunk with
-native VLAN~99, \texttt{F0/5} and \texttt{F0/6} access points in VLAN~99,
+native VLAN~99, \texttt{F0/3} administration PC, \texttt{F0/4} library PC,
+\texttt{F0/5} and \texttt{F0/6} access points in VLAN~99,
 \texttt{F0/7} portal, \texttt{F0/8} management host.\\
 Wireless coverage & \texttt{A-AP-1} and \texttt{A-AP-2} (Cisco 3702i) in the
 Shared Services building, on \texttt{A-ACC-SHARED} \texttt{F0/5} and
@@ -227,10 +228,12 @@ is not validated.
 \section{Shared Floor Figure}
 \label{sec:figure}
 
-Figure~\ref{fig:physical} is one shared drawing for both campuses. It is drawn
-once with Campus A labels and is not duplicated for Campus B. The MDF, the four
-faculty IDFs, the Shared Services IDF, and the simulated ISP zone appear once
-each.
+Figure~\ref{fig:physical} is the shared drawing for both campuses. The design
+intent is one drawing with Campus A labels, not a second drawing for Campus B:
+the MDF, the four faculty IDFs, the Shared Services IDF, and the simulated ISP
+zone appear once each. The current vector master still carries the unprefixed
+role names and will be regenerated with the \texttt{A-} labels; there is no
+second floor plan for Campus B.
 
 \subsection{How to Read the Figure}
 
@@ -262,8 +265,8 @@ The scene source \path{02-Architecture/diagrams/scene/physical-floor.json} is
 the label authority for the drawing, and this document's tables are the label
 authority for the build. The current vector master was rendered before the
 \texttt{A-}/\texttt{B-} convention was adopted, so its device labels still
-carry the unprefixed role names. The master is regenerated from the scene
-source; until that regeneration is completed, no drawing label overrides a
+carry the unprefixed role names. The master will be regenerated from the scene
+source; until that regeneration is complete, no drawing label overrides a
 table in this document, and the \texttt{A-} names in the tables are the names to
 use in Packet Tracer.
 
@@ -322,12 +325,19 @@ drop.\\
 \texttt{A-ACC-SHARED} & F0/2 & \texttt{A-WLC} & F0 & Cat6 UTP, RJ-45 & Trunk with
 native VLAN~99, allowed 80,90,99; DHCP snooping trust. The controller is the one
 trunk that does not use native VLAN~999.\\
+\texttt{A-ACC-SHARED} & F0/3 & \texttt{A-PC-ADMIN} & NIC & Cat6 UTP, RJ-45 &
+VLAN~50; port security; PortFast and BPDU Guard. Production recommendation keeps
+a Cat6 UTP endpoint drop.\\
+\texttt{A-ACC-SHARED} & F0/4 & \texttt{A-PC-LIB} & NIC & Cat6 UTP, RJ-45 &
+VLAN~60; port security; PortFast and BPDU Guard. Production recommendation keeps
+a Cat6 UTP endpoint drop.\\
 \texttt{A-ACC-SHARED} & F0/5 & \texttt{A-AP-1} & F0 & Cat6 UTP, RJ-45 & Access
 VLAN~99; PortFast and BPDU Guard.\\
 \texttt{A-ACC-SHARED} & F0/6 & \texttt{A-AP-2} & F0 & Cat6 UTP, RJ-45 & Access
 VLAN~99; PortFast and BPDU Guard.\\
 \texttt{A-ACC-SHARED} & F0/7 & \texttt{A-WEB-SRV} & NIC & Cat6 UTP, RJ-45 &
-VLAN~70. Production recommendation keeps a Cat6 UTP server drop.\\
+VLAN~70; no PortFast or BPDU Guard on a server port. Production recommendation
+keeps a Cat6 UTP server drop.\\
 \texttt{A-ACC-SHARED} & F0/8 & \texttt{A-PC-MGMT} & NIC & Cat6 UTP, RJ-45 &
 VLAN~99; port security.\\
 \texttt{A-ACC-F1} & G0/1, G0/2 & \texttt{A-CORE-SW1}, \texttt{A-CORE-SW2} &
@@ -378,8 +388,8 @@ same map with \texttt{B-} hostnames.}\label{tab:acc-shared-ports}\\
 \endlastfoot
 G0/1, G0/2 & \makecell[l]{\texttt{A-CORE-SW1} F0/5,\\\texttt{A-CORE-SW2} F0/5} &
 Trunk & Native VLAN~999; allowed 50,60,70,80,90,99; DHCP snooping trust.\\
-F0/1 & \texttt{A-DHCP-DNS-SRV} & Access & VLAN~70; DHCP snooping trust;
-PortFast enabled without BPDU Guard.\\
+F0/1 & \texttt{A-DHCP-DNS-SRV} & Access & VLAN~70; DHCP snooping trust; no
+PortFast or BPDU Guard on a server port.\\
 F0/2 & \texttt{A-WLC} & Trunk & Native VLAN~99; allowed 80,90,99; DHCP snooping
 trust; no PortFast or BPDU Guard.\\
 F0/3 & \texttt{A-PC-ADMIN} & Access & VLAN~50; port security; PortFast and BPDU
@@ -390,7 +400,7 @@ F0/5 & \texttt{A-AP-1} (3702i) & Access & VLAN~99; PortFast and BPDU Guard; AP
 discovery through DHCP option 150.\\
 F0/6 & \texttt{A-AP-2} (3702i) & Access & VLAN~99; PortFast and BPDU Guard; AP
 discovery through DHCP option 150.\\
-F0/7 & \texttt{A-WEB-SRV} & Access & VLAN~70; PortFast and BPDU Guard; no port
+F0/7 & \texttt{A-WEB-SRV} & Access & VLAN~70; no PortFast or BPDU Guard; no port
 security on a server port.\\
 F0/8 & \texttt{A-PC-MGMT} & Access & VLAN~99; port security; PortFast and BPDU
 Guard.\\
@@ -404,19 +414,21 @@ F0/13--F0/24 & Unused & Access & VLAN~998; shutdown.\\
 Port security is applied to end-user ports only (\texttt{F0/3}, \texttt{F0/4},
 \texttt{F0/8}). The server ports (\texttt{F0/1}, \texttt{F0/7}), the controller
 trunk (\texttt{F0/2}), and the access-point ports are excluded by design.
-PortFast is enabled on \texttt{F0/1} and on the endpoint access ports
-\texttt{F0/3} to \texttt{F0/8}; BPDU Guard is applied only to \texttt{F0/3} to
-\texttt{F0/8}. Neither is applied to \texttt{F0/2} or the uplinks. DHCP
-snooping is enabled on the access switches, and the uplinks, \texttt{F0/1}, and
-\texttt{F0/2} are trusted.
+PortFast and BPDU Guard are applied to \texttt{F0/3} to \texttt{F0/6} and
+\texttt{F0/8}; the server ports \texttt{F0/1} and \texttt{F0/7}, the controller
+trunk \texttt{F0/2}, and the uplinks get neither. DHCP snooping is enabled on
+the access switches, and the uplinks, \texttt{F0/1}, and \texttt{F0/2} are
+trusted. The Layer~2 hardening policy is owned by
+\path{02-Architecture/network-architecture.tex}; this document applies it to the
+physical ports.
 
 The controller port is a trunk because the WLC 3504 forwards its management
 interface untagged, so the native VLAN of \texttt{F0/2} is 99. The SSID dynamic
 interfaces \code{corp-int} (VLAN~90) and \code{guest-int} (VLAN~80) leave the
 controller tagged. An access port in VLAN~99 would drop the tagged wireless
 client traffic, so \texttt{F0/2} is deliberately the one trunk that does not use
-native VLAN~999. This untagged-management behaviour is an assumption pending
-its validation item; it is not yet a promoted hardware limitation.
+native VLAN~999. Section~\ref{sec:assumptions} records the untagged-management
+assumption and its validation dependency.
 
 \section{Core and Edge Port Changes}
 \label{sec:ports}
@@ -510,6 +522,8 @@ drawings are illustrative front-panel views; the authoritative U allocation is
 the generated table in Section~\ref{sec:rack-tables}. Device heights are
 planned values until the Packet Tracer model view is validated. Front panels
 are illustrative, and status LEDs are not representative of a live rack.
+Table~\ref{tab:rack-key} is a reader's digest only; the generated allocation
+tables remain authoritative for every U position.
 
 {\footnotesize
 \begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{7.2cm}@{}}
@@ -585,8 +599,8 @@ table cannot drift without a generator change.
 \input{generated/rack-tables.tex}
 
 The generated tables are the U-position authority. The current generation still
-prints the unprefixed device names, because the rack plan is regenerated with
-the \texttt{A-} labels from the same data source; the file is generated and is
+prints the unprefixed device names; the rack plan will be regenerated with the
+\texttt{A-} labels from the same data source, and the file is generated and is
 never edited by hand. Until that regeneration is complete, the hostnames in the
 tables of this document are the names to use, and the generated tables remain
 authoritative only for the U positions, heights, and panel order.
@@ -596,24 +610,25 @@ authoritative only for the U positions, heights, and panel order.
 
 \subsection{Cable Labels}
 
-Use the campus, location, device, and port at both ends. The location tokens are
-\texttt{MDF}, \texttt{IDF-A} to \texttt{IDF-D}, and \texttt{IDF-SHARED}; the
-campus token is \texttt{A} or \texttt{B}.
+Use the campus, room, role, and port at both ends. The campus token appears
+once, before the room; the room tokens are \texttt{MDF}, \texttt{IDF-A} to
+\texttt{IDF-D}, and \texttt{IDF-SHARED}; the role token is the hostname without
+its campus prefix.
 
 \begin{itemize}
-  \item \code{A-MDF-A-CORE-SW1-F0/24} $\leftrightarrow$
-        \code{A-MDF-A-EDGE-R1-G0/0}
-  \item \code{A-MDF-A-CORE-SW1-F0/1} $\leftrightarrow$
-        \code{A-IDF-A-A-ACC-F1-G0/1}
-  \item \code{A-IDF-SHARED-A-ACC-SHARED-F0/2} $\leftrightarrow$
-        \code{A-IDF-SHARED-A-WLC-F0}
-  \item \code{A-IDF-A-A-ACC-F1-F0/1} $\leftrightarrow$
-        \code{A-IDF-A-A-PC-F1-NIC}
+  \item \code{A-MDF-CORE-SW1-F0/24} $\leftrightarrow$
+        \code{A-MDF-EDGE-R1-G0/0}
+  \item \code{A-MDF-CORE-SW1-F0/1} $\leftrightarrow$
+        \code{A-IDF-A-ACC-F1-G0/1}
+  \item \code{A-IDF-SHARED-ACC-SHARED-F0/2} $\leftrightarrow$
+        \code{A-IDF-SHARED-WLC-F0}
+  \item \code{A-IDF-A-ACC-F1-F0/1} $\leftrightarrow$
+        \code{A-IDF-A-PC-F1-NIC}
 \end{itemize}
 
-Campus B labels replace the campus token and the \texttt{A-} hostname prefix,
-for example \code{B-MDF-B-CORE-SW1-F0/24}. Label both ends of every cable before
-termination, and keep the label text identical at both ends.
+Campus B labels replace the campus token and the role prefix, for example
+\code{B-MDF-CORE-SW1-F0/24}. Label both ends of every cable before termination,
+and keep the label text identical at both ends.
 
 \subsection{Media Rules}
 
