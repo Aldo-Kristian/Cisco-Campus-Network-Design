@@ -125,12 +125,31 @@
   "04-Implementation/playbook.tex": [
     "A-CORE-SW1",
     "A-CORE-SW2",
+    "A-ACC-F1",
+    "A-ACC-SHARED",
+    "A-EDGE-R1",
+    "A-ISP-R1",
     "sdm prefer dual-ipv4-and-ipv6 default",
     "V6_CLIENT_IN",
     "Campus-Corporate",
     "Campus-Guest",
     "campus.test",
     "A- prefix",
-    "B substitution"
+    "B substitution",
+    "option 150 ip 10.30.99.20",
+    "native vlan 99",
+    "A-WLC",
+    "A-AP-1",
+    "A-AP-2",
+    "A-PC-MGMT",
+    "show interfaces trunk",
+    "show ip dhcp snooping",
+    "show port-security",
+    "show ip nat translations",
+    "V5",
+    "V13",
+    "V18",
+    "V19",
+    "V20"
   ]
 }

@@ -45,6 +45,9 @@ Owner & Class A Network Team \\
 canonical rebuild & 2026-11-29 & Initial canonical English playbook: front matter, shared
         configuration blocks, and the full configuration and verification notes for
         \texttt{A-CORE-SW1} and \texttt{A-CORE-SW2}. \\
+canonical completion & 2026-11-29 & Access, shared-services, edge, ISP, server,
+        wireless, and endpoint procedures; verification commands; limitations;
+        Campus B substitution note. \\
 \bottomrule
 \end{tabularx}
 
@@ -166,9 +169,14 @@ Campus A blocks.
 Hostname prefix & \texttt{A-} & \texttt{B-} \\
 IPv4 supernet & \texttt{10.30.0.0/16} & \texttt{10.31.0.0/16} \\
 IPv6 prefix & \texttt{2001:DB8:3000::/48} & \texttt{2001:DB8:3001::/48} \\
+Core-to-edge links & \texttt{10.30.100.0/30} and \texttt{10.30.100.4/30} &
+  \texttt{10.31.100.0/30} and \texttt{10.31.100.4/30} \\
 Core transit, VLAN~100 & \texttt{10.30.100.8/30} & \texttt{10.31.100.8/30} \\
 Edge-to-ISP subnet & \texttt{203.0.113.0/30} & \texttt{203.0.113.4/30} \\
+ISP-side address & \texttt{203.0.113.1} & \texttt{203.0.113.5} \\
 PAT outside address & \texttt{203.0.113.2} & \texttt{203.0.113.6} \\
+Inter-campus link & \texttt{203.0.113.8/30}, A side \texttt{.9} &
+  \texttt{203.0.113.8/30}, B side \texttt{.10}; owned by the inter-campus appendix \\
 External test server & \texttt{A-INET-SRV} \texttt{198.51.100.10} &
   None; Campus B reaches \texttt{A-INET-SRV} through the inter-campus link \\
 \bottomrule
@@ -1299,12 +1307,890 @@ the IPv6 block, VLAN~10 and VLAN~20 are up with \texttt{::2} addresses, and
 suppressed on VLAN~10 and active on VLAN~20. Client IPv6 evidence remains
 \texttt{Not Run}.
 
-\section{Continuation}
+\section{Access Switches: A-ACC-F1 to A-ACC-F4}
+\label{sec:access}
 
-Access switches, the shared-services switch, the edge and ISP routers, the
-server and wireless GUI procedures, and the verification programme follow in
-the remaining sections of this playbook and in
-\path{04-Implementation/inter-campus.tex}. The core configuration above is the
-prerequisite for every one of them.
+The four faculty access switches are Layer~2 Cisco \texttt{2960-24TT} units.
+Each one creates only its own faculty VLAN, the management VLAN, and the
+parking and native VLANs. It does not route, does not run HSRP, and does not
+carry another faculty VLAN. Paste order for each switch: the baseline switch
+block (Section~\ref{sec:baselineswitch}) with the matching hostname
+$\rightarrow$ the device block below $\rightarrow$ the VTY ACL
+(Section~\ref{sec:vtyacl}) $\rightarrow$ \texttt{write memory}.
+
+\subsection{A-ACC-F1: Faculty A, VLAN 10}
+\label{sec:accf1}
+
+\texttt{A-ACC-F1} manages itself on \texttt{10.30.99.10}, serves faculty VLAN
+10 on \texttt{F0/1} to \texttt{F0/20}, and uses \texttt{F0/21} to \texttt{F0/24}
+as parking ports. The two uplinks are plain 802.1Q trunks; the switch has no
+\texttt{switchport trunk encapsulation} command, and that absence is normal.
+
+\begin{lstlisting}
+vlan 10
+ name FACULTY_A
+vlan 99
+ name MANAGEMENT
+vlan 998
+ name PARKING
+vlan 999
+ name NATIVE
+exit
+
+interface Vlan99
+ description MANAGEMENT
+ ip address 10.30.99.10 255.255.255.0
+ no shutdown
+ip default-gateway 10.30.99.1
+
+ip dhcp snooping
+ip dhcp snooping vlan 10,20,30,40,50,60,70,80,90,99
+no ip dhcp snooping information option
+
+interface range GigabitEthernet0/1 - 2
+ description Trunk to A-CORE-SW1 / A-CORE-SW2
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,99
+ switchport nonegotiate
+ ip dhcp snooping trust
+ no shutdown
+
+interface range FastEthernet0/1 - 20
+ description Faculty A endpoints
+ switchport mode access
+ switchport access vlan 10
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+
+interface range FastEthernet0/21 - 24
+ switchport mode access
+ switchport access vlan 998
+ switchport nonegotiate
+ shutdown
+
+errdisable recovery cause bpduguard
+errdisable recovery cause psecure-violation
+errdisable recovery interval 300
+\end{lstlisting}
+
+Port security is sticky with a maximum of one MAC address and a shutdown
+violation. PortFast and BPDU Guard apply to the same twenty endpoint ports.
+Both uplinks are DHCP-snooping trusted; no endpoint port is trusted. The
+parking ports stay in VLAN~998 and are shut down.
+
+\subsection{Deltas for A-ACC-F2, A-ACC-F3, and A-ACC-F4}
+\label{sec:accdeltas}
+
+Build the other three faculty switches from the \texttt{A-ACC-F1} block. Change
+only the values in Table~\ref{tab:accdeltas}; the hardening, DHCP snooping,
+errdisable recovery, and VTY blocks do not change.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Item} & \texttt{A-ACC-F2} & \texttt{A-ACC-F3} & \texttt{A-ACC-F4} \\
+\midrule
+Hostname & \texttt{A-ACC-F2} & \texttt{A-ACC-F3} & \texttt{A-ACC-F4} \\
+Faculty VLAN & \texttt{20}, \texttt{FACULTY\_B} & \texttt{30}, \texttt{FACULTY\_C} & \texttt{40}, \texttt{FACULTY\_D} \\
+Management address & \texttt{10.30.99.11} & \texttt{10.30.99.12} & \texttt{10.30.99.13} \\
+Uplink allowed list & \texttt{20,99} & \texttt{30,99} & \texttt{40,99} \\
+Endpoint access VLAN & \texttt{20} & \texttt{30} & \texttt{40} \\
+Endpoint description & Faculty B endpoints & Faculty C endpoints & Faculty D endpoints \\
+\bottomrule
+\end{tabularx}
+\caption{Per-switch deltas for the faculty access layer. The port range remains
+\texttt{F0/1} to \texttt{F0/20}.}
+\label{tab:accdeltas}
+\end{table}
+
+Do not add a second faculty VLAN to an access switch and do not extend an uplink
+allowed list beyond its own faculty VLAN plus VLAN~99. The core trunks already
+restrict each access switch to the same pair.
+
+\section{Shared Services Switch: A-ACC-SHARED}
+\label{sec:accshared}
+
+\texttt{A-ACC-SHARED} carries the server farm, the wireless controller, both
+access points, the management PC, and the two shared-building clients. It
+manages itself on \texttt{10.30.99.14}. Table~\ref{tab:sharedports} is the port
+contract; the configuration block follows it.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{2.2cm} X@{}}
+\toprule
+\textbf{Port} & \textbf{Device} & \textbf{VLAN} & \textbf{Hardening} & \textbf{Note} \\
+\midrule
+\texttt{F0/1} & \texttt{A-DHCP-DNS-SRV} & 70 & Snooping trust; no PortFast; no BPDU Guard; no port security & The only DHCP server port \\
+\texttt{F0/2} & \texttt{A-WLC} & trunk & Native 99; allowed 80,90,99; snooping trust; no PortFast; no BPDU Guard & The WLC management path is untagged \\
+\texttt{F0/3} & \texttt{A-PC-ADMIN} & 50 & Port security; PortFast; BPDU Guard; rate limit & End-user port \\
+\texttt{F0/4} & \texttt{A-PC-LIB} & 60 & Port security; PortFast; BPDU Guard; rate limit & End-user port \\
+\texttt{F0/5} & \texttt{A-AP-1} & 99 & No port security; PortFast; BPDU Guard & \texttt{3702i} access port \\
+\texttt{F0/6} & \texttt{A-AP-2} & 99 & No port security; PortFast; BPDU Guard & \texttt{3702i} access port \\
+\texttt{F0/7} & \texttt{A-WEB-SRV} & 70 & No snooping trust; no PortFast; no BPDU Guard; no port security & HTTPS portal only \\
+\texttt{F0/8} & \texttt{A-PC-MGMT} & 99 & Port security; PortFast; BPDU Guard; rate limit & Authorised SSH source \\
+\texttt{F0/9} & OPS-SRV slot & 70 & Shut down & Reserved for \texttt{10.30.70.13} \\
+\texttt{F0/10}--\texttt{F0/12} & Expansion slots & 998 & Shut down & AP-3 and two client slots \\
+\texttt{F0/13}--\texttt{F0/24} & Unused & 998 & Shut down & Parking \\
+\bottomrule
+\end{tabularx}
+\caption{Port contract for \texttt{A-ACC-SHARED}.}
+\label{tab:sharedports}
+\end{table}
+
+\begin{lstlisting}
+vlan 50
+ name ADMIN
+vlan 60
+ name LIBRARY
+vlan 70
+ name SERVER_FARM
+vlan 80
+ name GUEST
+vlan 90
+ name WLAN_CORP
+vlan 99
+ name MANAGEMENT
+vlan 998
+ name PARKING
+vlan 999
+ name NATIVE
+exit
+
+interface Vlan99
+ description MANAGEMENT
+ ip address 10.30.99.14 255.255.255.0
+ no shutdown
+ip default-gateway 10.30.99.1
+
+ip dhcp snooping
+ip dhcp snooping vlan 10,20,30,40,50,60,70,80,90,99
+no ip dhcp snooping information option
+
+interface range GigabitEthernet0/1 - 2
+ description Trunk to A-CORE-SW1 / A-CORE-SW2
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 50,60,70,80,90,99
+ switchport nonegotiate
+ ip dhcp snooping trust
+ no shutdown
+
+interface FastEthernet0/1
+ description A-DHCP-DNS-SRV 10.30.70.10
+ switchport mode access
+ switchport access vlan 70
+ switchport nonegotiate
+ ip dhcp snooping trust
+ no shutdown
+
+interface FastEthernet0/2
+ description A-WLC 3504 trunk - native 99, allowed 80,90,99
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 80,90,99
+ switchport nonegotiate
+ ip dhcp snooping trust
+ no shutdown
+
+interface FastEthernet0/3
+ description A-PC-ADMIN
+ switchport mode access
+ switchport access vlan 50
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+
+interface FastEthernet0/4
+ description A-PC-LIB
+ switchport mode access
+ switchport access vlan 60
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+
+interface FastEthernet0/5
+ description A-AP-1 3702i
+ switchport mode access
+ switchport access vlan 99
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+
+interface FastEthernet0/6
+ description A-AP-2 3702i
+ switchport mode access
+ switchport access vlan 99
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+
+interface FastEthernet0/7
+ description A-WEB-SRV 10.30.70.12
+ switchport mode access
+ switchport access vlan 70
+ switchport nonegotiate
+ no shutdown
+
+interface FastEthernet0/8
+ description A-PC-MGMT 10.30.99.30
+ switchport mode access
+ switchport access vlan 99
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+
+interface FastEthernet0/9
+ description OPS-SRV reserved 10.30.70.13
+ switchport mode access
+ switchport access vlan 70
+ switchport nonegotiate
+ shutdown
+interface range FastEthernet0/10 - 12
+ description AP-3 / client expansion reserved
+ switchport mode access
+ switchport access vlan 998
+ switchport nonegotiate
+ shutdown
+interface range FastEthernet0/13 - 24
+ description Unused
+ switchport mode access
+ switchport access vlan 998
+ switchport nonegotiate
+ shutdown
+
+errdisable recovery cause bpduguard
+errdisable recovery cause psecure-violation
+errdisable recovery interval 300
+\end{lstlisting}
+
+Three scopes in this block are deliberate and easy to get wrong:
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item \textbf{Port security} is enabled only on \texttt{F0/3}, \texttt{F0/4},
+        and \texttt{F0/8}. The server ports, the WLC trunk, and the AP ports
+        are multi-MAC or infrastructure ports and must not learn a single
+        sticky MAC.
+  \item \textbf{DHCP snooping trust} is enabled on the two uplinks,
+        \texttt{F0/1} (the DHCP server), and \texttt{F0/2} (the WLC trunk).
+        \texttt{F0/2} must be trusted or the wireless DHCP Offers that return
+        through the controller trunk are dropped. \texttt{F0/7} is the HTTPS
+        server and is \emph{not} trusted.
+  \item \textbf{PortFast and BPDU Guard} apply to \texttt{F0/3} to
+        \texttt{F0/6} and to \texttt{F0/8}. They are not applied to
+        \texttt{F0/1}, \texttt{F0/2}, \texttt{F0/7}, or either uplink.
+\end{enumerate}
+
+The WLC trunk is the one trunk that does not use native VLAN~999. It uses
+\texttt{native vlan 99} because the 3504 sends its management traffic untagged
+in Packet Tracer; this is limitation V19 and is an explicit exception to the
+site-wide native-VLAN rule.
+
+\section{Edge Router: A-EDGE-R1}
+\label{sec:edge}
+
+\texttt{A-EDGE-R1} is the only exit from Campus A. It runs PAT for the campus
+supernet, defaults to the ISP router, and carries a per-group return route for
+each HSRP VLAN. Paste the baseline router block
+(Section~\ref{sec:baselinerouter}) with hostname \texttt{A-EDGE-R1}, then the
+block below, then the VTY ACL (Section~\ref{sec:vtyacl}).
+
+\begin{lstlisting}
+interface GigabitEthernet0/0
+ description To A-CORE-SW1 F0/24
+ ip address 10.30.100.2 255.255.255.252
+ ip nat inside
+ no shutdown
+interface GigabitEthernet0/1
+ description To A-CORE-SW2 F0/24
+ ip address 10.30.100.6 255.255.255.252
+ ip nat inside
+ no shutdown
+interface GigabitEthernet0/2
+ description To A-ISP-R1 G0/0 - PAT outside
+ ip address 203.0.113.2 255.255.255.252
+ ip nat outside
+ no shutdown
+
+access-list 1 permit 10.30.0.0 0.0.255.255
+ip nat inside source list 1 interface GigabitEthernet0/2 overload
+
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+
+ip route 10.30.10.0 255.255.255.0 10.30.100.1
+ip route 10.30.30.0 255.255.255.0 10.30.100.1
+ip route 10.30.50.0 255.255.255.0 10.30.100.1
+ip route 10.30.70.0 255.255.255.0 10.30.100.1
+ip route 10.30.90.0 255.255.255.0 10.30.100.1
+
+ip route 10.30.20.0 255.255.255.0 10.30.100.5
+ip route 10.30.40.0 255.255.255.0 10.30.100.5
+ip route 10.30.60.0 255.255.255.0 10.30.100.5
+ip route 10.30.80.0 255.255.255.0 10.30.100.5
+ip route 10.30.99.0 255.255.255.0 10.30.100.5
+
+ip route 10.30.10.0 255.255.255.0 10.30.100.5 5
+ip route 10.30.30.0 255.255.255.0 10.30.100.5 5
+ip route 10.30.50.0 255.255.255.0 10.30.100.5 5
+ip route 10.30.70.0 255.255.255.0 10.30.100.5 5
+ip route 10.30.90.0 255.255.255.0 10.30.100.5 5
+
+ip route 10.30.20.0 255.255.255.0 10.30.100.1 5
+ip route 10.30.40.0 255.255.255.0 10.30.100.1 5
+ip route 10.30.60.0 255.255.255.0 10.30.100.1 5
+ip route 10.30.80.0 255.255.255.0 10.30.100.1 5
+ip route 10.30.99.0 255.255.255.0 10.30.100.1 5
+\end{lstlisting}
+
+The primary return route for VLAN~10, 30, 50, 70, and 90 points at
+\texttt{A-CORE-SW1}; the primary route for VLAN~20, 40, 60, 80, and 99 points
+at \texttt{A-CORE-SW2}. The distance-5 copy of each route uses the other core
+and is a backup, not a load-sharing path.
+
+The backup scope is narrow. It proves recovery from one failed Core-to-Edge
+link or one failed core. It does not prove recovery from a failed
+\texttt{A-EDGE-R1} or \texttt{A-ISP-R1}, and the campus still has one edge
+router and one ISP router.
+
+\section{ISP Router: A-ISP-R1}
+\label{sec:isp}
+
+The ISP router is console-managed and is not part of the campus management
+domain. It has no VTY ACL and no SSH configuration. Its \texttt{G0/0} faces the
+edge router and its \texttt{G0/1} faces the external test server; the connected
+route for \texttt{198.51.100.0/24} is the server path.
+
+\begin{lstlisting}
+hostname A-ISP-R1
+no ip domain-lookup
+service password-encryption
+service timestamps debug datetime msec
+service timestamps log datetime msec
+enable secret <ENABLE-SECRET>
+username admin privilege 15 secret <ENABLE-SECRET>
+banner motd # Simulated ISP - Console Only #
+
+line con 0
+ exec-timeout 5 0
+ logging synchronous
+exit
+
+interface GigabitEthernet0/0
+ description To A-EDGE-R1 G0/2
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+
+interface GigabitEthernet0/1
+ description To A-INET-SRV
+ ip address 198.51.100.1 255.255.255.0
+ no shutdown
+end
+write memory
+\end{lstlisting}
+
+\texttt{show ip route} must list \texttt{198.51.100.0/24} as directly
+connected through \texttt{GigabitEthernet0/1}. No static route is needed for
+that prefix on this router because both ends are on the same link.
+
+The B-side static route
+\texttt{ip route 198.51.100.0 255.255.255.0 203.0.113.9} is applied on
+\texttt{B-ISP-R1}. Together with the A-side return route
+\texttt{ip route 203.0.113.4 255.255.255.252 203.0.113.10}, it belongs to the
+inter-campus appendix, not to the single-campus block above.
+
+The ISP router has no route for \texttt{10.30.0.0/16}. PAT replies are
+addressed to \texttt{203.0.113.2}, which is directly connected, so the private
+supernet never needs to be known by the ISP. Do not add private campus routes
+to make a failed NAT test pass.
+
+\texttt{G0/2}, the \texttt{203.0.113.8/30} inter-campus link, and the
+\texttt{203.0.113.4/30} return route belong to the inter-campus appendix. The
+single-campus block above stops at the two interfaces that exist before that
+appendix is applied.
+
+\section{Server-PT Services}
+\label{sec:servers}
+
+Server-PT has no CLI. Configure each server from \textbf{Desktop} and
+\textbf{Services}. The three servers are \texttt{A-DHCP-DNS-SRV},
+\texttt{A-WEB-SRV}, and \texttt{A-INET-SRV}. There is no Campus B external
+server; Campus B reaches \texttt{A-INET-SRV} through the inter-campus link.
+
+\subsection{A-DHCP-DNS-SRV: DHCP and DNS}
+\label{sec:dhcpsrv}
+
+Set \textbf{Desktop $\rightarrow$ IP Configuration} to static:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm} X@{}}
+\toprule
+\textbf{Field} & \textbf{Value} \\
+\midrule
+IP address & \texttt{10.30.70.10} \\
+Subnet mask & \texttt{255.255.255.0} \\
+Default gateway & \texttt{10.30.70.1} \\
+DNS server & \texttt{10.30.70.10} \\
+\bottomrule
+\end{tabularx}
+\caption{Static address for \texttt{A-DHCP-DNS-SRV}.}
+\label{tab:dhcpsrvip}
+\end{table}
+
+Set \textbf{Services $\rightarrow$ DHCP} to \textbf{On} and create one pool per
+client VLAN. Leave the built-in \texttt{serverPool} unused. Server-PT has no
+exclusion list, so every pool starts at \texttt{.21}; that protects
+\texttt{.1} to \texttt{.20}, including the HSRP virtual address, both core
+SVIs, and the reserved infrastructure range.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}p{2.0cm} >{\centering\arraybackslash}X@{}}
+\toprule
+\textbf{Pool} & \textbf{Gateway} & \textbf{DNS} & \textbf{Start IP} & \textbf{Mask} & \textbf{Max users} \\
+\midrule
+\texttt{FACULTY\_A} & \texttt{10.30.10.1} & \texttt{10.30.70.10} & \texttt{10.30.10.21} & \texttt{255.255.255.0} & 234 \\
+\texttt{FACULTY\_B} & \texttt{10.30.20.1} & \texttt{10.30.70.10} & \texttt{10.30.20.21} & \texttt{255.255.255.0} & 234 \\
+\texttt{FACULTY\_C} & \texttt{10.30.30.1} & \texttt{10.30.70.10} & \texttt{10.30.30.21} & \texttt{255.255.255.0} & 234 \\
+\texttt{FACULTY\_D} & \texttt{10.30.40.1} & \texttt{10.30.70.10} & \texttt{10.30.40.21} & \texttt{255.255.255.0} & 234 \\
+\texttt{ADMIN} & \texttt{10.30.50.1} & \texttt{10.30.70.10} & \texttt{10.30.50.21} & \texttt{255.255.255.0} & 234 \\
+\texttt{LIBRARY} & \texttt{10.30.60.1} & \texttt{10.30.70.10} & \texttt{10.30.60.21} & \texttt{255.255.255.0} & 234 \\
+\texttt{GUEST} & \texttt{10.30.80.1} & \texttt{10.30.70.10} & \texttt{10.30.80.21} & \texttt{255.255.255.0} & 234 \\
+\texttt{WLAN\_CORP} & \texttt{10.30.90.1} & \texttt{10.30.70.10} & \texttt{10.30.90.21} & \texttt{255.255.255.0} & 234 \\
+\bottomrule
+\end{tabularx}
+\caption{Server-PT DHCP pools for Campus A.}
+\label{tab:dhcppools}
+\end{table}
+
+Set \textbf{Services $\rightarrow$ DNS} to \textbf{On} and add the records in
+Table~\ref{tab:dnsrecords}. The domain \texttt{campus.test} is reserved by
+RFC~2606.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{1.7cm} X@{}}
+\toprule
+\textbf{Name} & \textbf{Type} & \textbf{Value} \\
+\midrule
+\texttt{portal.campus.test} & A & \texttt{10.30.70.12} \\
+\texttt{www.campus.test} & CNAME & \texttt{portal.campus.test} \\
+\texttt{dns.campus.test} & A & \texttt{10.30.70.10} \\
+\texttt{www.internet.test} & A & \texttt{198.51.100.10} \\
+\bottomrule
+\end{tabularx}
+\caption{DNS records on \texttt{A-DHCP-DNS-SRV}.}
+\label{tab:dnsrecords}
+\end{table}
+
+\subsection{A-WEB-SRV: HTTPS portal}
+\label{sec:websrv}
+
+Set \textbf{Desktop $\rightarrow$ IP Configuration} to static
+\texttt{10.30.70.12/24}, gateway \texttt{10.30.70.1}, DNS
+\texttt{10.30.70.10}. In \textbf{Services $\rightarrow$ HTTP}, turn
+\textbf{HTTP Off} and \textbf{HTTPS On}, then set the portal page to neutral
+\texttt{Campus Network Portal} text.
+
+Packet Tracer HTTPS is simulated without certificates or cipher negotiation.
+The check proves that the portal path works; it does not prove TLS security.
+The HTTP-off state is intentional: \texttt{http://portal.campus.test} must fail
+and \texttt{https://portal.campus.test} must load.
+
+\subsection{A-INET-SRV: external test server}
+\label{sec:inetsrv}
+
+Set \textbf{Desktop $\rightarrow$ IP Configuration} to static
+\texttt{198.51.100.10/24}, gateway \texttt{198.51.100.1}. The DNS field may be
+left empty. In \textbf{Services $\rightarrow$ HTTP}, turn both \textbf{HTTP}
+and \textbf{HTTPS} on and set the page to \texttt{Simulated Internet} text.
+
+This server is reachable only through PAT. From a campus client,
+\texttt{https://www.internet.test} must load and \texttt{show ip nat
+translations} on \texttt{A-EDGE-R1} must show the client's inside-local address
+mapped to \texttt{203.0.113.2}.
+
+\section{Wireless: WLC 3504 and AP 3702i}
+\label{sec:wireless}
+
+The wireless design uses one Cisco WLC 3504 named \texttt{A-WLC} and two Cisco
+3702i lightweight access points named \texttt{A-AP-1} and \texttt{A-AP-2}. The
+controller is managed from \texttt{A-PC-MGMT} only. The administration PC is
+denied by \texttt{ACL\_ADMIN\_IN} and cannot open the controller GUI; that is
+the policy matrix working, not a fault.
+
+\subsection{A-WLC: management and dynamic interfaces}
+\label{sec:wlc}
+
+Connect the controller to \texttt{A-ACC-SHARED F0/2}. That port is the trunk
+described in Section~\ref{sec:accshared}: native VLAN~99 for untagged
+management and allowed VLANs 80, 90, and 99 for the two service interfaces.
+
+Open \texttt{https://10.30.99.20} from \texttt{A-PC-MGMT} and log in as
+\texttt{admin} with the local placeholder \texttt{<WLC-ADMIN-PASSWORD>}.
+Configure the management parameters in Table~\ref{tab:wlcmanagement}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm} X@{}}
+\toprule
+\textbf{Field} & \textbf{Value} \\
+\midrule
+System name & \texttt{A-WLC} \\
+Management IP & \texttt{10.30.99.20} \\
+Subnet mask & \texttt{255.255.255.0} \\
+Default gateway & \texttt{10.30.99.1} \\
+Management VLAN & Untagged on native VLAN~99 \\
+Admin username & \texttt{admin} \\
+Admin password & \texttt{<WLC-ADMIN-PASSWORD>} \\
+\bottomrule
+\end{tabularx}
+\caption{Management parameters for \texttt{A-WLC}.}
+\label{tab:wlcmanagement}
+\end{table}
+
+Create the two dynamic interfaces under \textbf{Controller $\rightarrow$
+Interfaces $\rightarrow$ New}. Both use the campus DHCP and DNS server,
+\texttt{10.30.70.10}, and the HSRP virtual gateway of their own VLAN.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\centering\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{2.2cm} X@{}}
+\toprule
+\textbf{Interface} & \textbf{VLAN} & \textbf{Address} & \textbf{Gateway} & \textbf{DHCP server} \\
+\midrule
+\texttt{corp-int} & 90 & \texttt{10.30.90.20/24} & \texttt{10.30.90.1} & \texttt{10.30.70.10} \\
+\texttt{guest-int} & 80 & \texttt{10.30.80.20/24} & \texttt{10.30.80.1} & \texttt{10.30.70.10} \\
+\bottomrule
+\end{tabularx}
+\caption{Dynamic interfaces on \texttt{A-WLC}.}
+\label{tab:wlcinterfaces}
+\end{table}
+
+Create the two WLANs under \textbf{WLANs $\rightarrow$ Create New}. Use WPA2-PSK
+with AES, the \texttt{default} AP group, and the placeholder passphrase
+\texttt{<WPA2-PSK>}. No real lab passphrase belongs in this document.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.4cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.2cm} X@{}}
+\toprule
+\textbf{WLAN} & \textbf{SSID} & \textbf{Interface} & \textbf{Security} & \textbf{AP group} \\
+\midrule
+WLAN~1 & \texttt{Campus-Corporate} & \texttt{corp-int} (VLAN~90) & WPA2-PSK (AES) & \texttt{default} \\
+WLAN~2 & \texttt{Campus-Guest} & \texttt{guest-int} (VLAN~80) & WPA2-PSK (AES) & \texttt{default} \\
+\bottomrule
+\end{tabularx}
+\caption{WLAN mapping on \texttt{A-WLC}.}
+\label{tab:wlanmap}
+\end{table}
+
+\subsection{A-AP-1 and A-AP-2: join through option 150}
+\label{sec:aps}
+
+Place \texttt{A-AP-1} on \texttt{A-ACC-SHARED F0/5} and \texttt{A-AP-2} on
+\texttt{F0/6}. Both ports are access ports in VLAN~99. If an AP has no link
+light, check the \textbf{Physical} tab; the \texttt{2960-24TT} does not provide
+Power over Ethernet, so the AP may need its power adapter.
+
+The APs obtain a management address from the \texttt{MGMT\_AP} pool on
+\texttt{A-CORE-SW2}. That pool carries
+\texttt{option 150 ip 10.30.99.20}. Open the controller GUI from
+\texttt{A-PC-MGMT} and check \textbf{Wireless $\rightarrow$ Access Points};
+\texttt{A-AP-1} and \texttt{A-AP-2} must appear as joined in the
+\texttt{default} group.
+
+The 3702i does not join through option~43. If the automatic join does not
+happen, enter the controller address \texttt{10.30.99.20} manually in the AP
+configuration and record the fallback (V20). If the 3504 still cannot manage a
+3702i in the installed Packet Tracer build, use a standalone
+\texttt{AccessPoint-PT} with WPA2-PSK and record V18; do not claim the
+controller-managed result.
+
+\section{Endpoint Configuration}
+\label{sec:endpoints}
+
+\subsection{A-PC-MGMT: static management host}
+\label{sec:pcmgmt}
+
+Set \textbf{Desktop $\rightarrow$ IP Configuration} to static:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm} X@{}}
+\toprule
+\textbf{Field} & \textbf{Value} \\
+\midrule
+IP address & \texttt{10.30.99.30} \\
+Subnet mask & \texttt{255.255.255.0} \\
+Default gateway & \texttt{10.30.99.1} \\
+DNS server & \texttt{10.30.70.10} \\
+\bottomrule
+\end{tabularx}
+\caption{Static address for \texttt{A-PC-MGMT}.}
+\label{tab:pcmgmtip}
+\end{table}
+
+\texttt{A-PC-MGMT} is the only host permitted by \texttt{ACL\_VTY\_MGMT} and the
+only host that should reach the WLC GUI. This is the same rule expressed twice:
+once for SSH and once for the management VLAN policy.
+
+\subsection{DHCP clients}
+\label{sec:dhcpclients}
+
+Set \textbf{Desktop $\rightarrow$ IP Configuration $\rightarrow$ DHCP} on every
+client in Table~\ref{tab:dhcpclients}. Each client must receive the correct
+mask, gateway \texttt{.1} of its VLAN, and DNS \texttt{10.30.70.10}.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{2.0cm} X@{}}
+\toprule
+\textbf{Device} & \textbf{Switch port} & \textbf{VLAN} & \textbf{Expected range} \\
+\midrule
+\texttt{A-PC-F1} & \texttt{A-ACC-F1 F0/1} & 10 & \texttt{10.30.10.21+} \\
+\texttt{A-PC-F2} & \texttt{A-ACC-F2 F0/1} & 20 & \texttt{10.30.20.21+} \\
+\texttt{A-PC-F3} & \texttt{A-ACC-F3 F0/1} & 30 & \texttt{10.30.30.21+} \\
+\texttt{A-PC-F4} & \texttt{A-ACC-F4 F0/1} & 40 & \texttt{10.30.40.21+} \\
+\texttt{A-PC-ADMIN} & \texttt{A-ACC-SHARED F0/3} & 50 & \texttt{10.30.50.21+} \\
+\texttt{A-PC-LIB} & \texttt{A-ACC-SHARED F0/4} & 60 & \texttt{10.30.60.21+} \\
+\bottomrule
+\end{tabularx}
+\caption{DHCP clients on the wired access layer.}
+\label{tab:dhcpclients}
+\end{table}
+
+\subsection{A-LAP-CORP and A-LAP-GUEST}
+\label{sec:laptops}
+
+Power the laptop off, remove the wired NIC, install the \texttt{WPC300N}
+wireless module, and power it on again. Under \textbf{Config $\rightarrow$
+Wireless0}, join \texttt{A-LAP-CORP} to \texttt{Campus-Corporate} and
+\texttt{A-LAP-GUEST} to \texttt{Campus-Guest}, both with WPA2-PSK and the
+placeholder \texttt{<WPA2-PSK>}. Then set \textbf{Desktop $\rightarrow$ IP
+Configuration $\rightarrow$ DHCP}. \texttt{A-LAP-CORP} must receive
+\texttt{10.30.90.21+} and \texttt{A-LAP-GUEST} must receive
+\texttt{10.30.80.21+}.
+
+\subsection{IPv6 client check}
+\label{sec:ipv6clients}
+
+IPv6 is a stateless autoconfiguration demonstration. On \texttt{A-PC-F1} and
+\texttt{A-PC-F2}, set \textbf{Desktop $\rightarrow$ IP Configuration
+$\rightarrow$ IPv6 Configuration} to \texttt{Automatic} and run
+\texttt{ipconfig}. \texttt{A-PC-F1} must receive an address under
+\texttt{2001:DB8:3000:10::/64}; \texttt{A-PC-F2} must receive one under
+\texttt{2001:DB8:3000:20::/64}. VLAN~30 to 60 remain planned scope and are not
+applied. Client SLAAC evidence is \texttt{Not Run} until an address is captured;
+do not change that status from command acceptance alone (V13).
+
+\section{Verification}
+\label{sec:verify}
+
+Run the checks in this section after the relevant build phase. A command that
+is accepted is not evidence that the feature works; record the observed output
+with the evidence identifier from the test matrix. Campus B starts at
+\texttt{Not Run} and is never validated by Campus A output.
+
+\subsection{Access layer}
+\label{sec:verifyaccess}
+
+\begin{lstlisting}
+show vlan brief
+show interfaces trunk
+show port-security
+show port-security interface FastEthernet0/1
+show ip dhcp snooping
+show ip dhcp snooping binding
+show spanning-tree
+\end{lstlisting}
+
+Expected on a faculty access switch: only its own faculty VLAN, VLAN~99,
+VLAN~998, and VLAN~999 are active; both uplinks are trunking with native
+VLAN~999 and the allowed list from Table~\ref{tab:accdeltas}; every endpoint
+port is access in the faculty VLAN; the parking ports are shut down; sticky
+port security is present on the endpoint range; and DHCP snooping shows the two
+uplinks as trusted.
+
+Expected on \texttt{A-ACC-SHARED}: \texttt{F0/2} is a trunk with
+\texttt{native vlan 99} and allowed VLANs 80, 90, and 99; \texttt{F0/1} and
+\texttt{F0/2} are the only access-side trusted ports; \texttt{F0/7} is not
+trusted; port security appears only on \texttt{F0/3}, \texttt{F0/4}, and
+\texttt{F0/8}; and PortFast plus BPDU Guard appear on \texttt{F0/3} to
+\texttt{F0/6} and \texttt{F0/8}.
+
+\subsection{Edge and ISP}
+\label{sec:verifyedge}
+
+\begin{lstlisting}
+show ip interface brief
+show ip route
+show ip nat translations
+show ip nat statistics
+show access-lists
+\end{lstlisting}
+
+Expected on \texttt{A-EDGE-R1}: \texttt{G0/0} is \texttt{10.30.100.2},
+\texttt{G0/1} is \texttt{10.30.100.6}, and \texttt{G0/2} is
+\texttt{203.0.113.2}, all up; the default route points at
+\texttt{203.0.113.1}; each campus VLAN has a primary return route through the
+matching core and a distance-5 backup through the other core; and
+\texttt{show ip nat translations} shows inside-local campus addresses mapped to
+\texttt{203.0.113.2} after a client reaches the external server.
+
+Expected on \texttt{A-ISP-R1}: \texttt{G0/0} is \texttt{203.0.113.1},
+\texttt{G0/1} is \texttt{198.51.100.1}, and both are up;
+\texttt{198.51.100.0/24} is directly connected through \texttt{G0/1}; and there
+is no route for \texttt{10.30.0.0/16}.
+
+\subsection{Services and clients}
+\label{sec:verifyclients}
+
+From a wired client such as \texttt{A-PC-F1}:
+
+\begin{lstlisting}
+ipconfig /all
+ping 10.30.70.10
+ping 198.51.100.10
+nslookup portal.campus.test
+nslookup www.internet.test
+\end{lstlisting}
+
+Expected: the client has an address in its VLAN range, the gateway is the HSRP
+virtual address, and DNS is \texttt{10.30.70.10}; both pings reply; the portal
+name resolves to \texttt{10.30.70.12}; and the internet name resolves to
+\texttt{198.51.100.10}.
+
+In the client browser, the portal must load at
+\url{https://portal.campus.test} and must fail at
+\url{http://portal.campus.test} because HTTP is off. The simulated internet
+site must load at \url{https://www.internet.test} through PAT.
+
+\subsection{Wireless}
+\label{sec:verifywireless}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{4.6cm} X@{}}
+\toprule
+\textbf{From} & \textbf{Check} & \textbf{Expected result} \\
+\midrule
+\texttt{A-PC-MGMT} & Browser to \texttt{https://10.30.99.20} & Controller GUI opens and the admin login succeeds \\
+\texttt{A-PC-ADMIN} & Browser to \texttt{https://10.30.99.20} & Fails because \texttt{ACL\_ADMIN\_IN} denies VLAN~99 \\
+\texttt{A-WLC} GUI & \textbf{Wireless $\rightarrow$ Access Points} & \texttt{A-AP-1} and \texttt{A-AP-2} are joined in \texttt{default} \\
+\texttt{A-CORE-SW2} & \texttt{show ip dhcp binding} & Each AP holds an address in \texttt{10.30.99.100} to \texttt{.119} \\
+\texttt{A-ACC-SHARED} & \texttt{show interfaces trunk} & \texttt{F0/2} is trunking, native~99, allowed 80,90,99 \\
+\texttt{A-LAP-CORP} & \texttt{ipconfig /all} & Address in \texttt{10.30.90.21+}, SSID \texttt{Campus-Corporate} \\
+\texttt{A-LAP-GUEST} & \texttt{ipconfig /all} & Address in \texttt{10.30.80.21+}, SSID \texttt{Campus-Guest} \\
+\bottomrule
+\end{tabularx}
+\caption{Wireless verification checks.}
+\label{tab:verifywireless}
+\end{table}
+
+\subsection{Management plane}
+\label{sec:verifymgmt}
+
+From \texttt{A-PC-MGMT}, \texttt{ssh -l admin 10.30.99.2} must succeed. From
+\texttt{A-PC-F1}, the same command must fail because the VTY access class and
+the management VLAN policy permit only \texttt{10.30.99.30}. The controller GUI
+follows the same rule.
+
+\section{Limitations and Fallbacks}
+\label{sec:limitations}
+
+Table~\ref{tab:limitations} records the limitations that shape this playbook.
+The status vocabulary is \texttt{Implemented}, \texttt{Not Run}, and
+\texttt{Limitation}; a command that was accepted but not exercised end to end
+stays \texttt{Not Run}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{4.7cm} >{\raggedright\arraybackslash}p{4.6cm} X@{}}
+\toprule
+\textbf{ID} & \textbf{Finding} & \textbf{Impact} & \textbf{Handling} \\
+\midrule
+V5 & DHCPv6 pool, the no-autoconfig prefix flag, and the DHCPv6 relay are rejected on the Campus A cores & DHCPv6 cannot be demonstrated & Every IPv6 VLAN uses SLAAC; record V5; do not claim DHCPv6 \\
+V13 & IPv6 ACL and traffic-filter commands are rejected under the desktop SDM template and accepted after the dual-stack template & Command acceptance on VLAN~10 and 20 is not client filtering evidence & Keep \texttt{V6\_CLIENT\_IN}; VLAN~30 to 60 need new evidence; Campus B is not validated \\
+V18 & The legacy Packet Tracer controller has no usable web GUI and handles VLAN trunking poorly; its lightweight AP is tied to it & The 3504 and 3702i are the design models & Use the 3504 and 3702i; the standalone access-point fallback is a recorded limitation \\
+V19 & Assumption, pending tagging evidence: the 3504 sends management untagged & \texttt{A-ACC-SHARED F0/2} uses native VLAN~99, not 999 & Confirm with tagging evidence before promoting it to a hardware fact \\
+V20 & The 3702i needs the controller address through DHCP option~150 & The \texttt{MGMT\_AP} pool must carry option~150 & Use option~150; a manual controller address is the fallback \\
+--- & DAI and IP Source Guard may be absent & They cannot be claimed & Do not configure or claim them; record a limitation \\
+--- & HTTPS is simulated without certificates or cipher negotiation & There is no TLS security claim & State the limitation; production needs a CA, TLS~1.2 or later, and HSTS \\
+--- & Packet Tracer ACLs are not stateful & Return traffic needs an explicit permit & Keep the DHCP and echo-reply permits; do not add \texttt{established} \\
+--- & Server-PT has no DHCP exclusion list & Infrastructure addresses cannot be excluded in the GUI & Start every pool at \texttt{.21}; the IOS \texttt{MGMT\_AP} pool demonstrates real exclusions \\
+--- & The \texttt{2960-24TT} has no \texttt{switchport trunk encapsulation} & The CLI differs from the 3560 & Omit the command; its absence is not a fault \\
+--- & The RSA modulus is capped at 1024 bits & The key is weak by production standards & Document it; production requires at least 2048-bit RSA or ECDSA \\
+--- & Sticky MAC addresses survive a \texttt{.pkt} clone & A cloned Campus B port can err-disable & Clear sticky addresses on Campus B and record the cleanup \\
+--- & Auto-MDIX behaviour varies & A link may not come up & Try the other copper cable and record the result \\
+\bottomrule
+\end{tabularx}
+\caption{Packet Tracer limitations and fallbacks that apply to this playbook.}
+\label{tab:limitations}
+\end{table}
+
+Two fallbacks are deliberately absent. A failed NAT overload is recorded as a
+limitation; it is not repaired by adding private campus routes to the ISP
+router. A failed wireless join is recorded against V18 or V20; it is not
+repaired by changing the site-wide native VLAN.
+
+\section{Campus B Substitution Note}
+\label{sec:bsite}
+
+Campus B is built by applying the table in Section~\ref{sec:substitution} to
+the Campus A blocks. It is not a second playbook, not a second topology, and
+not a clone of the Campus A Packet Tracer file. The prefix becomes \texttt{B-},
+the supernet becomes \texttt{10.31.0.0/16}, and the IPv6 prefix becomes
+\texttt{2001:DB8:3001::/48}. Edge, ISP, and PAT addresses follow the same table.
+The \texttt{203.0.113.8/30} inter-campus link is not part of the per-campus
+substitution; it is owned by \path{04-Implementation/inter-campus.tex}.
+
+ACL names, line order, VLAN IDs, port roles, hardening scope, and the WLC trunk
+exception do not change. Campus B evidence starts at \texttt{Not Run} and must
+be captured independently; Campus A output is not B evidence.
 
 \end{document}
