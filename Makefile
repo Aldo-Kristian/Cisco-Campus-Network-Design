@@ -11,6 +11,7 @@ diagrams:
 	bash 02-Architecture/diagrams/scripts/render.sh
 	cd 02-Architecture/diagrams && uv run python -m topology_scene.cli render --scene physical-floor --formats svg,pdf,png --target a3
 	cd 02-Architecture/diagrams && uv run python -m topology_scene.cli render --scene logical --formats svg,pdf,png --target a3
+	cd 02-Architecture/diagrams && uv run python -m topology_scene.cli render --scene inter-campus --formats svg,pdf,png --target a3
 
 docs: diagrams
 	python3 02-Architecture/diagrams/scripts/gen-rack-tables.py

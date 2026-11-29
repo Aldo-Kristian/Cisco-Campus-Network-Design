@@ -442,9 +442,14 @@ The inter-campus overview is rendered as
 \path{02-Architecture/inter-campus-a3.pdf}. Both belong to the diagram set and
 are regenerated from the diagram sources; they are never hand-edited.
 
-The rendered figure is included on the page that follows this section once the
-files exist. Until the rendered PDF is present, this section is the textual
-reference and the figure is not embedded. The \texttt{\textbackslash
-includegraphics} call is added with the figure, not before it.
+\topologysidewaysfigure
+  {../02-Architecture/diagrams/rendered/inter-campus.pdf}
+  {Inter-campus overview: Campus A --- Batam and Campus B --- Tanjung Pinang,
+   joined between their ISP routers by the IPv4-only provider link
+   203.0.113.8/30. Campus B reaches \texttt{A-INET-SRV} and the internet
+   through \texttt{B-EDGE-R1} PAT to \texttt{203.0.113.6}. The link carries no
+   private campus route and no IPv6.}
+  {fig:intercampus}
+  {../02-Architecture/diagrams/scene/inter-campus.json}
 
 \end{document}

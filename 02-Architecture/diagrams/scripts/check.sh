@@ -40,19 +40,19 @@ done
 pass "all D2 sources validate"
 
 # 3. Required rendered files.
-for f in logical-topology physical-floor rack-mdf rack-idf-shared rack-faculty; do
+for f in logical-topology physical-floor inter-campus rack-mdf rack-idf-shared rack-faculty; do
   for ext in svg pdf png; do
     test -s "$OUT/$f.$ext" || fail "missing rendered asset: $OUT/$f.$ext"
   done
 done
-for png in "$OUT/logical-topology.png" "$OUT/physical-floor.png"; do
+for png in "$OUT/logical-topology.png" "$OUT/physical-floor.png" "$OUT/inter-campus.png"; do
   test "$(identify -format '%w' "$png")" -ge 4961 || fail "$png is below 300 DPI at A3 width"
 done
 pass "all rendered SVG/PDF/PNG assets exist at print resolution"
 
 (cd 02-Architecture/diagrams && uv run pytest -q >/dev/null) || fail "scene renderer tests failed"
 
-for scene in physical-floor logical; do
+for scene in physical-floor logical inter-campus; do
   if grep -qE '"(label_side|label_pos|label_plan|screen_via|via|label_box)"' \
     "02-Architecture/diagrams/scene/$scene.json"; then
     fail "$scene.json still contains manual placement fields"
@@ -63,7 +63,7 @@ done
 from topology_scene.checks import check_layout, scene_hash
 from topology_scene.cli import load_scene
 
-for name in ("physical-floor", "logical"):
+for name in ("physical-floor", "logical", "inter-campus"):
     scene = load_scene(name)
     issues = check_layout(scene, target="a4")
     if issues:
@@ -99,12 +99,27 @@ for pdf in "$LOGICAL" "$PHYSICAL"; do
 done
 pass "PDFs are A4, fonts embedded, no placeholders, no material overfull boxes"
 
-for a3 in 02-Architecture/logical-topology-a3.pdf 02-Architecture/physical-floor-a3.pdf; do
+for a3 in 02-Architecture/logical-topology-a3.pdf 02-Architecture/physical-floor-a3.pdf 02-Architecture/inter-campus-a3.pdf; do
   test -s "$a3" || fail "missing A3 print master: $a3"
   test "$(pdfinfo "$a3" | awk '/^Pages:/ {print $2}')" -eq 1 || fail "$a3 should have one page"
   pdfinfo "$a3" | grep -Eq 'Page size:[[:space:]]+1190\.55 x 841\.89' || fail "$a3 is not landscape A3"
 done
 pass "A3 landscape print masters exist"
+
+pdftotext 02-Architecture/inter-campus-a3.pdf "$TMP/inter-campus-a3.txt"
+for needle in \
+  "Campus A — Batam" "Campus B — Tanjung Pinang" "203.0.113.8/30" \
+  "A-ISP-R1" "B-ISP-R1"; do
+  grep -qF "$needle" "$TMP/inter-campus-a3.txt" \
+    || fail "inter-campus A3 missing: $needle"
+done
+if grep -qF '3TIMA' "$TMP/inter-campus-a3.txt"; then
+  fail "inter-campus A3 carries a 3TIMA label"
+fi
+if grep -qE 'Class [A-Z]|Cohort' "$TMP/inter-campus-a3.txt"; then
+  fail "inter-campus A3 carries a cohort label"
+fi
+pass "inter-campus A3 carries the overview labels and a neutral title block"
 
 # 5. Text sentinels.
 pdftotext "$LOGICAL" "$TMP/logical.txt"

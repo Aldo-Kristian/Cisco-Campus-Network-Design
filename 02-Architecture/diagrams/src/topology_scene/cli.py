@@ -112,12 +112,17 @@ def load_scene(name: str) -> Scene:
         from .logical import build_scene
 
         return solve_labels(build_scene())
+    if name == "inter-campus":
+        from .intercampus import build_scene
+        from .labels import solve_labels
+
+        return solve_labels(build_scene())
     path = _package_root() / "scene" / f"{name}.json"
     return scene_from_dict(json.loads(path.read_text()))
 
 
 PNG_WIDTH = {"a4": 3508, "a3": 4961}
-OUTPUT_NAMES = {"logical": "logical-topology"}
+OUTPUT_NAMES = {"logical": "logical-topology", "inter-campus": "inter-campus"}
 
 
 def _convert(svg_path: Path, formats: list[str], target: str) -> None:

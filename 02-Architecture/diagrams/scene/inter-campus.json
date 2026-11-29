@@ -1,0 +1,183 @@
+{
+  "width": 1700,
+  "height": 1000,
+  "title": "INTER-CAMPUS NETWORK OVERVIEW",
+  "subtitle": "Campus A — Batam · Campus B — Tanjung Pinang · IPv4 provider link",
+  "notes": [
+    {
+      "id": "note-link-ipv4",
+      "text": "Link protocol: IPv4 only (203.0.113.8/30). No IPv6 address, no SLAAC, no Router Advertisement, no IPv6 route."
+    },
+    {
+      "id": "note-no-private-routing",
+      "text": "No private A↔B routing: neither ISP router carries a route for 10.30.0.0/16 or 10.31.0.0/16."
+    },
+    {
+      "id": "note-endpoints",
+      "text": "Link endpoints: A-ISP-R1 G0/2 203.0.113.9 ↔ B-ISP-R1 G0/1 203.0.113.10."
+    },
+    {
+      "id": "note-pat",
+      "text": "PAT: A-EDGE-R1 203.0.113.2 · B-EDGE-R1 203.0.113.6 · A-INET-SRV 198.51.100.10."
+    },
+    {
+      "id": "note-b-path",
+      "text": "Campus B internet: B-EDGE-R1 PAT to 203.0.113.6, then B-ISP-R1, the link, A-ISP-R1, and A-INET-SRV."
+    }
+  ],
+  "rooms": [
+    {
+      "id": "campus-a",
+      "label": "Campus A — Batam",
+      "polygon": [
+        [
+          60,
+          150
+        ],
+        [
+          740,
+          150
+        ],
+        [
+          740,
+          790
+        ],
+        [
+          60,
+          790
+        ]
+      ],
+      "fill": "#EEF7F6",
+      "stroke": "#6BB7B3"
+    },
+    {
+      "id": "campus-b",
+      "label": "Campus B — Tanjung Pinang",
+      "polygon": [
+        [
+          960,
+          150
+        ],
+        [
+          1640,
+          150
+        ],
+        [
+          1640,
+          790
+        ],
+        [
+          960,
+          790
+        ]
+      ],
+      "fill": "#F3F1FA",
+      "stroke": "#8B7FC7"
+    }
+  ],
+  "devices": [
+    {
+      "id": "A-EDGE-R1",
+      "icon": "router.svg",
+      "room": "campus-a",
+      "screen": [
+        400,
+        350
+      ],
+      "w": 80,
+      "h": 80,
+      "label": "A-EDGE-R1\n2911",
+      "label_pref": "right"
+    },
+    {
+      "id": "A-ISP-R1",
+      "icon": "router.svg",
+      "room": "campus-a",
+      "screen": [
+        400,
+        580
+      ],
+      "w": 80,
+      "h": 80,
+      "label": "A-ISP-R1\n2911",
+      "label_pref": "left"
+    },
+    {
+      "id": "A-INET-SRV",
+      "icon": "server.svg",
+      "room": "campus-a",
+      "screen": [
+        400,
+        760
+      ],
+      "w": 64,
+      "h": 64,
+      "label": "A-INET-SRV\n198.51.100.10",
+      "label_pref": "right"
+    },
+    {
+      "id": "B-EDGE-R1",
+      "icon": "router.svg",
+      "room": "campus-b",
+      "screen": [
+        1300,
+        350
+      ],
+      "w": 80,
+      "h": 80,
+      "label": "B-EDGE-R1\n2911",
+      "label_pref": "right"
+    },
+    {
+      "id": "B-ISP-R1",
+      "icon": "router.svg",
+      "room": "campus-b",
+      "screen": [
+        1300,
+        580
+      ],
+      "w": 80,
+      "h": 80,
+      "label": "B-ISP-R1\n2911",
+      "label_pref": "right"
+    }
+  ],
+  "links": [
+    {
+      "id": "a-edge-isp",
+      "from": "A-EDGE-R1",
+      "to": "A-ISP-R1",
+      "kind": "routed",
+      "label": "203.0.113.0/30",
+      "from_anchor": "bottom",
+      "to_anchor": "top"
+    },
+    {
+      "id": "a-isp-inet",
+      "from": "A-ISP-R1",
+      "to": "A-INET-SRV",
+      "kind": "cable",
+      "label": "198.51.100.0/24",
+      "from_anchor": "bottom",
+      "to_anchor": "top"
+    },
+    {
+      "id": "b-edge-isp",
+      "from": "B-EDGE-R1",
+      "to": "B-ISP-R1",
+      "kind": "routed",
+      "label": "203.0.113.4/30",
+      "from_anchor": "bottom",
+      "to_anchor": "top"
+    },
+    {
+      "id": "a-b-isp",
+      "from": "A-ISP-R1",
+      "to": "B-ISP-R1",
+      "kind": "wan",
+      "label": "203.0.113.8/30",
+      "from_anchor": "right",
+      "to_anchor": "left"
+    }
+  ]
+}
