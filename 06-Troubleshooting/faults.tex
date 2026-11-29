@@ -1,0 +1,1055 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{topology-common}
+\setlength{\emergencystretch}{3em}
+
+\topologyproject{SRWE Class A Campus Network}
+\topologyteam{Class A Network Team}
+\topologydoctitle{Fault Reports}
+\topologymetadata
+  {Fault Reports --- SRWE Class A Campus Network}
+  {Class A Network Team}
+  {Five deliberately injected faults on Campus A --- Batam, each reported with the eight-element format, the exact diagnostic commands, the correction, and the evidence captures required before any result is claimed}
+  {SRWE, fault injection, troubleshooting, Layer 2, native VLAN, static routing, DHCPv4, relay, WLAN, SSID mapping, port security, HSRP, evidence}
+
+\begin{document}
+
+\maketopologytitlepage
+  {Fault Reports}
+  {Five Injected Faults, Eight-Element Reports, and the Evidence Checklist}
+  {Design Baseline v1.4 · Implementation Revision r8 · Report Edition 1.0}
+  {2026-11-30}
+
+\section*{Document Control}
+\addcontentsline{toc}{section}{Document Control}
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{5.2cm} X@{}}
+\toprule
+Document & Fault Reports \\
+Project & SRWE Class A \\
+Course & Switching, Routing, and Wireless Essentials (SRWE) v7.0 \\
+Sites & Campus A --- Batam and Campus B --- Tanjung Pinang \\
+Design Baseline & v1.4 (2026-11-24) \\
+Implementation Revision & r8 (2026-11-26) \\
+Canonical edition & 2026-11-30 \\
+Report Edition & 1.0 (applies to \path{07-Documentation/final-report.tex}) \\
+Status & Injection record for Campus A; every fault capture is \texttt{Not Run} until the five evidence sets exist \\
+Owner & Class A Network Team \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Revision History}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Revision} & \textbf{Date} & \textbf{Change}\\
+\midrule
+1.0 & 2026-11-30 & Initial canonical fault set: five reports in the
+        eight-element format, the exact injection and restoration commands,
+        and the capture checklist for \texttt{EV-FLT-01-01} through
+        \texttt{EV-FLT-05-nn}. All captures are \texttt{Not Run}. \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Purpose, Authority, and Status}
+\label{sec:purpose}
+
+This document is the troubleshooting authority for the five mandatory faults.
+It records one deliberate injection per category, the diagnosis that isolates
+it, the correction, and the verification that closes it. It does not replace the
+design or the build instructions:
+
+\begin{itemize}
+  \item \path{01-Requirements/project-requirements.tex} owns the five fault
+        categories, the eight-element order, and the evidence naming rule.
+  \item \path{02-Architecture/network-architecture.tex} owns the expected
+        Layer~2, Layer~3, DHCP, wireless, and security behaviour that defines a
+        symptom as abnormal.
+  \item \path{04-Implementation/playbook.tex} owns the validated commands and
+        the correct configuration that the correction restores.
+  \item \path{03-Addressing/addressing.tex} and
+        \path{03-Addressing/address-register.csv} own every address, VLAN, and
+        gateway value used below.
+  \item \path{05-Verification/evidence/README.md} owns the evidence grammar and
+        the status vocabulary.
+\end{itemize}
+
+\subsection{Status vocabulary}
+\label{sec:status}
+
+A fault is \texttt{Verified} only when every capture in its evidence table
+exists in \path{05-Verification/evidence/}, shows the named prompt and command
+together with the output, and matches the expected observation stated in this
+report. Until then the fault is \texttt{Not Run}. A behaviour that the reference
+build cannot demonstrate is recorded as a \texttt{Limitation} inside the
+affected step; a limitation is never written as a pass. Campus~B is unvalidated,
+so no Campus~A capture verifies a Campus~B equivalent.
+
+The reference build is Cisco Packet Tracer \texttt{9.0.1.0858}. That build does
+not support \texttt{terminal length 0}; paged output is captured page by page.
+The canonical evidence grammar is \texttt{EV-FLT-<nn>-<nn>.<ext>}; the first
+capture of \texttt{FLT-01} is \texttt{EV-FLT-01-01.png}.
+
+\subsection{Fault set overview}
+\label{sec:overview}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.15cm} >{\raggedright\arraybackslash}p{2.05cm} >{\centering\arraybackslash}p{0.9cm} >{\raggedright\arraybackslash}p{4.35cm} >{\raggedright\arraybackslash}p{3.5cm} >{\centering\arraybackslash}p{1.55cm} >{\centering\arraybackslash}p{1.35cm}@{}}
+\toprule
+\textbf{Fault} & \textbf{Category} & \textbf{Site} & \textbf{Injection} & \textbf{Primary devices} & \textbf{Evidence} & \textbf{Status} \\
+\midrule
+\texttt{FLT-01} & Layer~2 & A & Native VLAN~10 on both \texttt{A-ACC-F1} uplinks & \texttt{A-ACC-F1}, \texttt{A-CORE-SW1}, \texttt{A-CORE-SW2} & \texttt{EV-FLT-01} & Not Run \\
+\texttt{FLT-02} & IPv4 and static routing & A & Wrong next hop on the \texttt{A-CORE-SW1} primary default & \texttt{A-CORE-SW1}, \texttt{A-EDGE-R1} & \texttt{EV-FLT-02} & Not Run \\
+\texttt{FLT-03} & DHCPv4 & A & Missing \texttt{ip helper-address} on VLAN~20 at both cores & \texttt{A-CORE-SW1}, \texttt{A-CORE-SW2}, \texttt{A-DHCP-DNS-SRV} & \texttt{EV-FLT-03} & Not Run \\
+\texttt{FLT-04} & IPv6 and WLAN & A & \texttt{Campus-Corporate} mapped to \texttt{guest-int} & \texttt{A-WLC}, \texttt{A-LAP-CORP} & \texttt{EV-FLT-04} & Not Run \\
+\texttt{FLT-05} & Security and FHRP & A & Second source MAC on a maximum-one sticky port & \texttt{A-ACC-F1}, \texttt{A-PC-F1} & \texttt{EV-FLT-05} & Not Run \\
+\bottomrule
+\end{tabularx}
+\caption{The five mandatory faults. Each is injected on Campus~A only; the
+Campus~B equivalent is stated in the report and remains \texttt{Not Run}.}
+\label{tab:faults}
+\end{table}
+
+\subsection{Injection and restoration protocol}
+\label{sec:protocol}
+
+Every fault follows the same sequence so that the injection is repeatable from a
+recorded initial condition and leaves no residue:
+
+\begin{enumerate}[label=\textbf{P\arabic*.}, leftmargin=*]
+  \item Save the working Packet Tracer file before the injection and record its
+        name and SHA-256 in the non-public working notes. The saved file is the
+        restore point.
+  \item Capture the pre-injection state named in the report's Initial Condition.
+        A fault diagnosis without a healthy baseline cannot separate the
+        injection from a pre-existing defect.
+  \item Apply exactly one injection from this document. Do not combine two
+        faults, and do not change an unrelated device while the fault is active.
+  \item Capture the symptom and diagnostic evidence in the order listed. The
+        diagnostic procedure is written to rule out the neighbouring layers
+        before the root cause is accepted.
+  \item Restore the exact original command shown in the report. Do not reload
+        the whole file unless the restore command fails; a reload hides whether
+        the correction itself was correct.
+  \item Capture the post-correction evidence. Only then may the fault status
+        move from \texttt{Not Run} to \texttt{Verified}.
+  \item Save the corrected file, record the new SHA-256, and keep the
+        pre-injection file until the report is reviewed.
+\end{enumerate}
+
+\section{FLT-01: Layer 2 Native VLAN Mismatch on a Faculty Trunk}
+\label{sec:flt01}
+
+\begin{designnote}
+\textbf{Category:} Layer~2. \quad
+\textbf{Site:} Campus~A --- Batam. \quad
+\textbf{Injection:} \texttt{A-ACC-F1} \texttt{G0/1} and \texttt{G0/2} native
+VLAN changed from 999 to 10. \quad
+\textbf{Evidence:} \texttt{EV-FLT-01-01} to \texttt{EV-FLT-01-05}. \quad
+\textbf{Status:} \texttt{Not Run}.
+\end{designnote}
+
+\subsection{Initial Condition}
+\label{sec:flt01initial}
+
+\texttt{A-ACC-F1} is the Faculty~A access switch. Its two uplinks,
+\texttt{G0/1} to \texttt{A-CORE-SW1} \texttt{F0/1} and \texttt{G0/2} to
+\texttt{A-CORE-SW2} \texttt{F0/1}, are 802.1Q trunks with native VLAN~999,
+allowed VLANs 10 and 99, and DTP disabled. \texttt{A-PC-F1} is connected to
+\texttt{F0/1} in access VLAN~10 with a valid DHCP lease in
+\texttt{10.30.10.21}--\texttt{10.30.10.254}, gateway \texttt{10.30.10.1}, and
+DNS \texttt{10.30.70.10}. Before injection, \texttt{A-PC-F1} pings the gateway,
+the DHCP and DNS server, and the external server \texttt{198.51.100.10}, and
+\texttt{show interfaces trunk} on both ends reports native VLAN~999.
+
+\subsection{Symptom}
+\label{sec:flt01symptom}
+
+After the two native VLANs change to 10 on the access switch, \texttt{A-PC-F1}
+keeps its existing lease but cannot resolve the gateway: pings to
+\texttt{10.30.10.1}, \texttt{10.30.70.10}, and \texttt{198.51.100.10} fail, and
+a DHCP renewal also fails. The switch is still reachable on VLAN~99 because
+that VLAN remains tagged. The failure is confined to VLAN~10 on
+\texttt{A-ACC-F1}; other faculty switches and the shared services switch are
+unaffected.
+
+\subsection{Evidence Collected}
+\label{sec:flt01evidence}
+
+Status: \texttt{Not Run}. No capture exists yet. The table lists the exact files
+to capture and what each must show; a row is satisfied only by a capture that
+contains the named prompt, the command, and the output.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{7.9cm} >{\centering\arraybackslash}p{1.5cm}@{}}
+\toprule
+\textbf{Capture} & \textbf{Prompt and command} & \textbf{What the capture must show} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Capture} & \textbf{Prompt and command} & \textbf{What the capture must show} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{EV-FLT-01-01.png} & \texttt{A-ACC-F1\# show interfaces trunk}; \texttt{A-CORE-SW1\# show interfaces trunk} & \texttt{Gi0/1} and \texttt{Gi0/2} report native VLAN~10 on the access switch while \texttt{Fa0/1} reports native VLAN~999 on the core & Not Run \\
+\texttt{EV-FLT-01-02.png} & \texttt{A-ACC-F1\# show logging} & The CDP native VLAN mismatch message naming \texttt{Gi0/1}, VLAN~10, and the core port at VLAN~999 & Not Run \\
+\texttt{EV-FLT-01-03.png} & \texttt{A-PC-F1> ipconfig /all}; \texttt{ping 10.30.10.1} & The lease is still present and the gateway ping fails & Not Run \\
+\texttt{EV-FLT-01-04.png} & \texttt{A-CORE-SW1\# show mac address-table vlan 10} and \texttt{show mac address-table vlan 999} & The \texttt{A-PC-F1} MAC is absent from VLAN~10 and, if the core admits the untagged frames, is learned in VLAN~999 instead & Not Run \\
+\texttt{EV-FLT-01-05.png} & \texttt{A-ACC-F1\# show interfaces trunk}; \texttt{A-CORE-SW1\# show interfaces trunk}; \texttt{A-PC-F1> ping 10.30.10.1} & Native VLAN~999 on both ends and a successful gateway ping after correction & Not Run \\
+\end{longtable}
+}
+
+\subsection{Diagnostic Procedure}
+\label{sec:flt01procedure}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item On \texttt{A-ACC-F1}, run \texttt{show interfaces trunk}. Read the
+        native VLAN column for \texttt{Gi0/1} and \texttt{Gi0/2}; both must
+        report 999. A value of 10 localises the fault to the access side.
+  \item On \texttt{A-CORE-SW1} and \texttt{A-CORE-SW2}, run
+        \texttt{show interfaces trunk} for \texttt{Fa0/1}. Confirm the core
+        side still reports native VLAN~999, so the mismatch is one-sided and
+        was not introduced at both ends.
+  \item On \texttt{A-ACC-F1}, run \texttt{show logging}. The CDP message names
+        the local port, the local native VLAN, the peer, and the peer native
+        VLAN. Absence of the message does not clear the fault if CDP is
+        filtered; the trunk output remains authoritative.
+  \item On \texttt{A-PC-F1}, run \texttt{ipconfig /all}, then
+        \texttt{ping 10.30.10.1}. A valid lease with a failed gateway ping
+        separates this fault from a DHCP fault: the client still holds an
+        address, but its frames never reach the gateway.
+  \item On \texttt{A-CORE-SW1}, run \texttt{show mac address-table vlan 10}
+        and \texttt{show mac address-table vlan 999}. An endpoint MAC learned
+        in VLAN~999 instead of VLAN~10 proves that untagged frames are being
+        classified into the native VLAN at the core. If the core drops the
+        untagged frames because the native VLAN is not in the allowed list, the
+        MAC is absent from both tables; the trunk mismatch remains the
+        decisive evidence.
+  \item Rule out a routing fault: on \texttt{A-PC-F1}, ping
+        \texttt{10.30.10.1} and \texttt{10.30.70.10}. Both fail with the same
+        local symptom, while \texttt{A-CORE-SW1} still has a complete routing
+        table and a working default route. A routing fault would leave the
+        gateway reachable.
+\end{enumerate}
+
+\subsection{Diagnostic Hypothesis}
+\label{sec:flt01hypothesis}
+
+The hypothesis is a one-sided native VLAN mismatch on the \texttt{A-ACC-F1}
+uplinks. The access switch sends VLAN~10 frames untagged because VLAN~10 is its
+native VLAN; the core receives untagged frames on native VLAN~999, which has no
+SVI, so the frames are dropped before Layer~3. The competing hypotheses are a
+failed trunk (ruled out by the trunk state and the tagged VLAN~99 management
+path that still works), a DHCP server fault (ruled out by the valid existing
+lease and the failed gateway ping), and a routing fault (ruled out by the
+working core routing table and the same failure for the directly connected
+gateway).
+
+\subsection{Root Cause}
+\label{sec:flt01root}
+
+The injected commands changed \texttt{A-ACC-F1} \texttt{G0/1} and
+\texttt{G0/2} to \texttt{switchport trunk native vlan 10} while both core ends
+remained at native VLAN~999. Untagged VLAN~10 traffic from \texttt{A-PC-F1} is
+therefore treated as native VLAN~999 traffic at the core, or dropped when
+untagged traffic is not permitted on that trunk; in either case it never
+reaches the VLAN~10 SVI, which has the gateway address and the DHCP relay. The
+tagged VLAN~99 management traffic is unaffected, which is why the switch
+remains reachable while the faculty subnet is down.
+
+\subsection{Corrective Action and Verification}
+\label{sec:flt01correct}
+
+Restore the native VLAN on both access uplinks:
+
+\begin{lstlisting}
+A-ACC-F1# configure terminal
+A-ACC-F1(config)# interface range GigabitEthernet0/1 - 2
+A-ACC-F1(config-if-range)# switchport trunk native vlan 999
+A-ACC-F1(config-if-range)# end
+A-ACC-F1# write memory
+\end{lstlisting}
+
+Do not change the core side. Verification is \texttt{Not Run} until the
+captures exist; the procedure is:
+
+\begin{enumerate}[label=\textbf{V\arabic*.}, leftmargin=*]
+  \item \texttt{show interfaces trunk} on \texttt{A-ACC-F1},
+        \texttt{A-CORE-SW1}, and \texttt{A-CORE-SW2} reports native VLAN~999
+        on every trunk.
+  \item \texttt{show mac address-table vlan 10} on \texttt{A-CORE-SW1} now
+        contains the \texttt{A-PC-F1} MAC, and VLAN~999 no longer learns it
+        from this trunk.
+  \item \texttt{A-PC-F1} pings \texttt{10.30.10.1} and \texttt{10.30.70.10};
+        if the lease is stale, \texttt{ipconfig /renew} succeeds.
+  \item The post-correction capture \texttt{EV-FLT-01-05.png} exists and the
+        five captures are listed in the test matrix notes.
+\end{enumerate}
+
+Campus~B equivalent: the same injection on \texttt{B-ACC-F1}
+\texttt{G0/1}--\texttt{G0/2} would break VLAN~10 on \texttt{10.31.10.0/24}.
+Campus~B is not validated and the B captures remain \texttt{Not Run}.
+
+\subsection{Lesson Learned}
+\label{sec:flt01lesson}
+
+The native VLAN is a per-end, untagged classification, not a label carried in
+the frame. A mismatch is invisible at the physical layer, leaves tagged
+management traffic working, and can look like a DHCP or routing fault at the
+client. The quick discriminator is the pair \texttt{show interfaces trunk} on
+both ends plus a MAC-table check: if the endpoint MAC appears in the wrong
+VLAN, the fault is Layer~2 classification, not Layer~3 forwarding. After any
+trunk change, compare both ends before touching a routed interface.
+
+\section{FLT-02: Wrong Next Hop on the Core~1 Primary Default Route}
+\label{sec:flt02}
+
+\begin{designnote}
+\textbf{Category:} IPv4 and static routing. \quad
+\textbf{Site:} Campus~A --- Batam. \quad
+\textbf{Injection:} \texttt{A-CORE-SW1} primary default changed from next hop
+\texttt{10.30.100.2} to \texttt{10.30.100.3}. \quad
+\textbf{Evidence:} \texttt{EV-FLT-02-01} to \texttt{EV-FLT-02-05}. \quad
+\textbf{Status:} \texttt{Not Run}.
+\end{designnote}
+
+\subsection{Initial Condition}
+\label{sec:flt02initial}
+
+\texttt{A-CORE-SW1} has the primary default
+\texttt{ip route 0.0.0.0 0.0.0.0 10.30.100.2} at administrative distance~1 and
+the floating default \texttt{ip route 0.0.0.0 0.0.0.0 10.30.100.10 10} through
+the peer core. \texttt{A-EDGE-R1} \texttt{G0/0} is \texttt{10.30.100.2/30};
+\texttt{A-CORE-SW1} \texttt{F0/24} is \texttt{10.30.100.1/30}. HSRP group~10
+is active on \texttt{A-CORE-SW1} with virtual gateway \texttt{10.30.10.1}, so
+Faculty~A traffic follows this default. Before injection, \texttt{A-PC-F1}
+reaches \texttt{198.51.100.10} through \texttt{A-EDGE-R1} PAT, and
+\texttt{A-CORE-SW1} shows the primary default via \texttt{10.30.100.2} with the
+distance-10 route not installed.
+
+\subsection{Symptom}
+\label{sec:flt02symptom}
+
+External destinations fail from the VLANs whose HSRP active router is
+\texttt{A-CORE-SW1}: VLAN~10, 30, 50, 70, and 90. \texttt{A-PC-F1} still pings
+its gateway \texttt{10.30.10.1}, the DHCP and DNS server \texttt{10.30.70.10},
+and the portal \texttt{10.30.70.12}, but pings to \texttt{198.51.100.10} fail
+and \texttt{tracert 198.51.100.10} stops after the first hop. VLANs whose
+active router is \texttt{A-CORE-SW2}, such as VLAN~20, keep working, so the
+symptom is a subset of client VLANs rather than a campus-wide outage.
+
+\subsection{Evidence Collected}
+\label{sec:flt02evidence}
+
+Status: \texttt{Not Run}. No capture exists yet. The table defines the five
+files and the prompt, command, and output each must contain.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{7.9cm} >{\centering\arraybackslash}p{1.5cm}@{}}
+\toprule
+\textbf{Capture} & \textbf{Prompt and command} & \textbf{What the capture must show} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Capture} & \textbf{Prompt and command} & \textbf{What the capture must show} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{EV-FLT-02-01.png} & \texttt{A-CORE-SW1\# show ip route 0.0.0.0} & The default is installed via \texttt{10.30.100.3}; the distance-10 route via \texttt{10.30.100.10} is absent from the table & Not Run \\
+\texttt{EV-FLT-02-02.png} & \texttt{A-PC-F1> ping 10.30.70.10} and \texttt{ping 198.51.100.10} & The internal ping succeeds and the external ping fails & Not Run \\
+\texttt{EV-FLT-02-03.png} & \texttt{A-EDGE-R1\# show ip route}; \texttt{show ip nat translations} & The VLAN~10 return route is present, but no translation exists for \texttt{10.30.10.x} because the packets never arrive & Not Run \\
+\texttt{EV-FLT-02-04.png} & \texttt{A-PC-F2> ping 198.51.100.10} & The VLAN~20 client succeeds, isolating the fault to \texttt{A-CORE-SW1} & Not Run \\
+\texttt{EV-FLT-02-05.png} & \texttt{A-CORE-SW1\# show ip route 0.0.0.0}; \texttt{A-PC-F1> tracert 198.51.100.10} & The primary default returns to \texttt{10.30.100.2}, the floating route is present, and the trace completes & Not Run \\
+\end{longtable}
+}
+
+\subsection{Diagnostic Procedure}
+\label{sec:flt02procedure}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item On \texttt{A-PC-F1}, run \texttt{ipconfig /all}, then ping the gateway,
+        \texttt{10.30.70.10}, and \texttt{198.51.100.10}. Internal success with
+        external failure places the fault on the path from the core to the
+        edge, not on the access link or the DHCP lease.
+  \item On \texttt{A-CORE-SW1}, run \texttt{show ip route 0.0.0.0}. The
+        installed default must name the edge address \texttt{10.30.100.2}.
+        The injected table names \texttt{10.30.100.3}; the distance-10 route
+        through \texttt{10.30.100.10} is not installed because the distance-1
+        route is still present.
+  \item On \texttt{A-CORE-SW1}, run \texttt{show ip interface brief} and
+        \texttt{show ip arp 10.30.100.3}. The physical link to the edge is up;
+        the wrong next hop has no ARP entry. A ping to \texttt{10.30.100.2}
+        succeeds while a ping to \texttt{10.30.100.3} fails.
+  \item On \texttt{A-EDGE-R1}, run \texttt{show ip route} and
+        \texttt{show ip nat translations}. The per-VLAN return route to
+        \texttt{10.30.10.0/24} is present; the translation table has no entry
+        for \texttt{10.30.10.x}, which proves the request never reached
+        \texttt{G0/0}.
+  \item On \texttt{A-CORE-SW2}, run \texttt{show ip route 0.0.0.0}. Its
+        primary via \texttt{10.30.100.6} and floating via \texttt{10.30.100.9}
+        are normal, and \texttt{A-PC-F2} reaches the external server. The
+        control separates a single-core default fault from an edge, PAT, or
+        ISP fault.
+  \item Compare the failing and working VLAN sets with the HSRP role split:
+        the failing set matches the VLANs active on \texttt{A-CORE-SW1}. That
+        match, not the client symptom alone, is the evidence that the fault is
+        on core~1's default path.
+\end{enumerate}
+
+\subsection{Diagnostic Hypothesis}
+\label{sec:flt02hypothesis}
+
+The hypothesis is that \texttt{A-CORE-SW1} forwards external traffic to a next
+hop that does not exist. The wrong next hop is in the connected
+\texttt{10.30.100.0/30}, so the static route is installed and the floating
+default does not take over; ARP for the unused address fails and the packets are
+dropped. The alternatives are an edge default fault (ruled out by the working
+VLAN~20 path and the edge default to \texttt{203.0.113.1}), a PAT fault (ruled
+out by the control client and by the absence of any translation attempt), and a
+missing return route (ruled out by the edge routing table and by the fact that
+the request never arrives).
+
+\subsection{Root Cause}
+\label{sec:flt02root}
+
+The injected configuration removed
+\texttt{ip route 0.0.0.0 0.0.0.0 10.30.100.2} and installed
+\texttt{ip route 0.0.0.0 0.0.0.0 10.30.100.3}. The address
+\texttt{10.30.100.3} is an unused host in the
+\texttt{10.30.100.0/30} link, not the \texttt{A-EDGE-R1} address
+\texttt{10.30.100.2}. The primary static route remains eligible and installed,
+so the administrative-distance~10 floating default through
+\texttt{10.30.100.10} is never selected. The result is a black hole for every
+packet that follows the default from \texttt{A-CORE-SW1}.
+
+\subsection{Corrective Action and Verification}
+\label{sec:flt02correct}
+
+Remove the wrong route and restore the documented next hop:
+
+\begin{lstlisting}
+A-CORE-SW1# configure terminal
+A-CORE-SW1(config)# no ip route 0.0.0.0 0.0.0.0 10.30.100.3
+A-CORE-SW1(config)# ip route 0.0.0.0 0.0.0.0 10.30.100.2
+A-CORE-SW1(config)# end
+A-CORE-SW1# write memory
+\end{lstlisting}
+
+The floating default stays configured and must not be changed. Verification is
+\texttt{Not Run} until the post-correction capture exists; the procedure is:
+
+\begin{enumerate}[label=\textbf{V\arabic*.}, leftmargin=*]
+  \item \texttt{show ip route 0.0.0.0} on \texttt{A-CORE-SW1} lists the
+        primary via \texttt{10.30.100.2} and the floating via
+        \texttt{10.30.100.10} at distance~10.
+  \item \texttt{show ip arp 10.30.100.2} resolves to the \texttt{A-EDGE-R1}
+        \texttt{G0/0} MAC, and \texttt{ping 10.30.100.2} succeeds.
+  \item \texttt{A-PC-F1} pings \texttt{198.51.100.10}; \texttt{tracert}
+        advances past the first hop and completes through the core-to-edge
+        link and the provider path.
+  \item \texttt{show ip nat translations} on \texttt{A-EDGE-R1} contains a
+        translation for the \texttt{A-PC-F1} address.
+  \item The pre-injection and post-correction captures exist as
+        \texttt{EV-FLT-02-01} through \texttt{EV-FLT-02-05}.
+\end{enumerate}
+
+Campus~B equivalent: the same injection on \texttt{B-CORE-SW1} would use a
+wrong next hop in \texttt{10.31.100.0/30} and break the VLANs active on that
+core. Campus~B is not validated and its captures remain \texttt{Not Run}.
+
+\subsection{Lesson Learned}
+\label{sec:flt02lesson}
+
+Administrative distance chooses among installed routes; it is not a next-hop
+health check. A floating static protects against a failed link or a removed
+route, not against a reachable-looking but wrong next-hop address. The
+diagnostic order that settles this quickly is: client internal versus external
+reachability, then the core routing table and ARP for the next hop, then the
+edge return route and the NAT table. Matching the failing VLAN set to the HSRP
+role split is the fastest way to localise a default-route fault to one core.
+
+\section{FLT-03: Missing DHCP Relay on the VLAN~20 SVI Pair}
+\label{sec:flt03}
+
+\begin{designnote}
+\textbf{Category:} DHCPv4. \quad
+\textbf{Site:} Campus~A --- Batam. \quad
+\textbf{Injection:} \texttt{ip helper-address 10.30.70.10} removed from
+\texttt{interface Vlan20} on \texttt{A-CORE-SW1} and \texttt{A-CORE-SW2}. \quad
+\textbf{Evidence:} \texttt{EV-FLT-03-01} to \texttt{EV-FLT-03-04}. \quad
+\textbf{Status:} \texttt{Not Run}.
+\end{designnote}
+
+\subsection{Initial Condition}
+\label{sec:flt03initial}
+
+\texttt{A-DHCP-DNS-SRV} is \texttt{10.30.70.10/24} in VLAN~70 and serves the
+\texttt{FACULTY\_B} pool: network \texttt{10.30.20.0/24}, gateway
+\texttt{10.30.20.1}, DNS \texttt{10.30.70.10}, start address
+\texttt{10.30.20.21}, mask \texttt{255.255.255.0}. Both cores carry
+\texttt{interface Vlan20} at \texttt{10.30.20.2} and \texttt{10.30.20.3} with
+\texttt{ip helper-address 10.30.70.10}; HSRP group~20 is active on
+\texttt{A-CORE-SW2}. \texttt{A-PC-F2} is a DHCP client on \texttt{A-ACC-F2}
+VLAN~20. Before injection, \texttt{A-PC-F2} holds a lease in
+\texttt{10.30.20.21}--\texttt{10.30.20.254} with gateway
+\texttt{10.30.20.1} and pings \texttt{10.30.70.10}.
+
+\subsection{Symptom}
+\label{sec:flt03symptom}
+
+After a release and renew, \texttt{A-PC-F2} receives no DHCP-assigned address:
+the client either keeps no address or self-assigns an address in
+\texttt{169.254.0.0/16}, and it cannot ping \texttt{10.30.20.1} or
+\texttt{10.30.70.10}. Other VLANs are unaffected; \texttt{A-PC-F1} in VLAN~10
+keeps its lease and reaches the server. The server is up, the VLAN~20 SVI is
+up, and the routed path between the cores and VLAN~70 still works, so the
+symptom is specific to address assignment, not to routing or server
+reachability.
+
+\subsection{Evidence Collected}
+\label{sec:flt03evidence}
+
+Status: \texttt{Not Run}. No capture exists yet. Four captures are defined; the
+server-side lease view is captured while the \texttt{FACULTY\_B} pool is
+selected so the empty lease list is visible.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{7.9cm} >{\centering\arraybackslash}p{1.5cm}@{}}
+\toprule
+\textbf{Capture} & \textbf{Prompt and command} & \textbf{What the capture must show} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Capture} & \textbf{Prompt and command} & \textbf{What the capture must show} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{EV-FLT-03-01.png} & \texttt{A-PC-F2> ipconfig /all} & No DHCP address; either no address or an APIPA address, with no gateway and no DNS server & Not Run \\
+\texttt{EV-FLT-03-02.png} & \texttt{A-CORE-SW1\# show running-config interface vlan 20}; the same on \texttt{A-CORE-SW2} & Both SVIs lack \texttt{ip helper-address}; the comparison with \texttt{interface vlan 10} shows the helper present there & Not Run \\
+\texttt{EV-FLT-03-03.png} & \texttt{A-DHCP-DNS-SRV} DHCP service, \texttt{FACULTY\_B} pool; \texttt{A-CORE-SW1\# ping 10.30.70.10} & The lease list has no entry for the \texttt{A-PC-F2} MAC, while the core can reach the server & Not Run \\
+\texttt{EV-FLT-03-04.png} & \texttt{A-PC-F2> ipconfig /all}; \texttt{A-DHCP-DNS-SRV} lease list; \texttt{A-CORE-SW1\# show running-config interface vlan 20} & A valid lease in \texttt{10.30.20.21}--\texttt{10.30.20.254}, the helper restored on both cores, and successful pings to the gateway and the server & Not Run \\
+\end{longtable}
+}
+
+\subsection{Diagnostic Procedure}
+\label{sec:flt03procedure}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item On \texttt{A-PC-F2}, run \texttt{ipconfig /release} followed by
+        \texttt{ipconfig /renew}, then \texttt{ipconfig /all}. The absence of a
+        DHCP address and of the DHCP server field shows that no offer arrived.
+  \item On \texttt{A-CORE-SW1} and \texttt{A-CORE-SW2}, run
+        \texttt{show running-config interface vlan 20}. Confirm that the SVI is
+        up with the correct address and that the helper line is absent on both
+        cores. Compare \texttt{interface vlan 10}, where the helper is present.
+  \item On both cores, run \texttt{show ip interface brief} and
+        \texttt{ping 10.30.70.10}. The SVI is up/up and the server is
+        reachable, so the failure is not a down interface or a missing route to
+        VLAN~70.
+  \item On \texttt{A-DHCP-DNS-SRV}, open the DHCP service, select the
+        \texttt{FACULTY\_B} pool, and inspect the lease list. No lease for the
+        \texttt{A-PC-F2} MAC confirms that the discover never reached the
+        server.
+  \item Rule out a wrong pool or wrong gateway option: the pool values match
+        the addressing plan, and a client in another VLAN receives the correct
+        gateway and DNS. If the pool were wrong, a lease would still appear and
+        the failure would be limited to the gateway or DNS field.
+  \item Rule out a Layer~2 fault on \texttt{A-ACC-F2}: \texttt{show interfaces
+        trunk} reports VLAN~20 and 99 allowed with native VLAN~999, and the
+        VLAN~20 SVI is reachable from the core. The DHCP broadcast is generated
+        locally, so the trunk is not blocking it.
+\end{enumerate}
+
+\subsection{Diagnostic Hypothesis}
+\label{sec:flt03hypothesis}
+
+The hypothesis is that the VLAN~20 DHCP broadcast is never relayed to
+\texttt{10.30.70.10} because neither core SVI carries a helper address. Both
+SVIs receive the broadcast, so the service is intact only while at least one
+helper exists; with both removed, the discover stays inside VLAN~20. The
+alternatives are a server or pool fault (ruled out by the working VLAN~10
+client and the correct pool values), a routing fault to VLAN~70 (ruled out by
+the successful core ping), and a Layer~2 trunk fault (ruled out by the trunk
+and SVI state).
+
+\subsection{Root Cause}
+\label{sec:flt03root}
+
+The injection removed \texttt{ip helper-address 10.30.70.10} from
+\texttt{interface Vlan20} on both \texttt{A-CORE-SW1} and
+\texttt{A-CORE-SW2}. A DHCP discover is a Layer~2 broadcast; without a helper
+on any VLAN~20 SVI it is not converted to a unicast request with a
+\texttt{giaddr}, so \texttt{A-DHCP-DNS-SRV} never sees it and cannot select the
+\texttt{FACULTY\_B} pool by relay address. Removing the helper from only one
+core would not have produced the fault, because the other core would still
+relay the same broadcast.
+
+\subsection{Corrective Action and Verification}
+\label{sec:flt03correct}
+
+Restore the helper on both cores:
+
+\begin{lstlisting}
+A-CORE-SW1# configure terminal
+A-CORE-SW1(config)# interface vlan 20
+A-CORE-SW1(config-if)# ip helper-address 10.30.70.10
+A-CORE-SW1(config-if)# end
+A-CORE-SW1# write memory
+
+A-CORE-SW2# configure terminal
+A-CORE-SW2(config)# interface vlan 20
+A-CORE-SW2(config-if)# ip helper-address 10.30.70.10
+A-CORE-SW2(config-if)# end
+A-CORE-SW2# write memory
+\end{lstlisting}
+
+Verification is \texttt{Not Run} until the post-correction capture exists; the
+procedure is:
+
+\begin{enumerate}[label=\textbf{V\arabic*.}, leftmargin=*]
+  \item \texttt{show running-config interface vlan 20} shows one helper on each
+        core and no duplicate helper.
+  \item \texttt{A-PC-F2} runs \texttt{ipconfig /renew} and receives an address
+        in \texttt{10.30.20.21}--\texttt{10.30.20.254} with gateway
+        \texttt{10.30.20.1} and DNS \texttt{10.30.70.10}.
+  \item The \texttt{FACULTY\_B} lease list shows the client MAC and the leased
+        address.
+  \item \texttt{A-PC-F2} pings \texttt{10.30.20.1} and \texttt{10.30.70.10};
+        \texttt{nslookup portal.campus.test} returns \texttt{10.30.70.12}.
+  \item The four captures exist as \texttt{EV-FLT-03-01} through
+        \texttt{EV-FLT-03-04}.
+\end{enumerate}
+
+Campus~B equivalent: remove the helper from \texttt{interface Vlan20} on
+\texttt{B-CORE-SW1} and \texttt{B-CORE-SW2} and use
+\texttt{10.31.70.10}; the client subnet is \texttt{10.31.20.0/24}. Campus~B is
+not validated and its captures remain \texttt{Not Run}.
+
+\subsection{Lesson Learned}
+\label{sec:flt03lesson}
+
+A relay is required on every Layer~3 gateway that can receive the client
+broadcast, not only on the HSRP active router. In an HSRP pair both SVIs see
+the broadcast, so a missing helper on one core hides behind the other and a
+single-core check can be misleading. The relay address also selects the pool on
+Server-PT, which is why an incorrect helper address can produce a valid lease
+from the wrong subnet; the client address, not the lease state alone, is the
+discriminator.
+
+\section{FLT-04: WLAN-to-VLAN Mapping Error on the Corporate SSID}
+\label{sec:flt04}
+
+\begin{designnote}
+\textbf{Category:} IPv6 and WLAN, wireless half. \quad
+\textbf{Site:} Campus~A --- Batam. \quad
+\textbf{Injection:} \texttt{Campus-Corporate} mapped from \texttt{corp-int}
+(VLAN~90) to \texttt{guest-int} (VLAN~80) on \texttt{A-WLC}. \quad
+\textbf{Evidence:} \texttt{EV-FLT-04-01} to \texttt{EV-FLT-04-05}. \quad
+\textbf{Status:} \texttt{Not Run}.
+\end{designnote}
+
+\subsection{Initial Condition}
+\label{sec:flt04initial}
+
+\texttt{A-WLC} is \texttt{10.30.99.20/24} in VLAN~99 and connects to
+\texttt{A-ACC-SHARED} \texttt{F0/2}, a trunk with native VLAN~99 and allowed
+VLANs 80, 90, and 99. The dynamic interface \texttt{corp-int} is
+\texttt{10.30.90.20/24} in VLAN~90 with gateway \texttt{10.30.90.1} and DHCP
+server \texttt{10.30.70.10}; \texttt{guest-int} is \texttt{10.30.80.20/24} in
+VLAN~80 with gateway \texttt{10.30.80.1} and the same DHCP server. WLAN
+\texttt{Campus-Corporate} uses WPA2-PSK (AES), AP group \texttt{default}, and
+interface \texttt{corp-int}; WLAN \texttt{Campus-Guest} uses
+\texttt{guest-int}. \texttt{A-LAP-CORP} is associated to
+\texttt{Campus-Corporate}, holds a lease in
+\texttt{10.30.90.21}--\texttt{10.30.90.254}, and pings \texttt{10.30.90.1}
+and \texttt{10.30.70.10}. The corresponding IPv6 path is not part of this
+injection; Campus~A client SLAAC evidence remains \texttt{Not Run}.
+
+\subsection{Symptom}
+\label{sec:flt04symptom}
+
+\texttt{A-LAP-CORP} still associates to the SSID \texttt{Campus-Corporate}, but
+after a release and renew it receives an address in
+\texttt{10.30.80.21}--\texttt{10.30.80.254} with gateway \texttt{10.30.80.1}
+instead of \texttt{10.30.90.x} with gateway \texttt{10.30.90.1}. Pings to
+\texttt{10.30.90.1} fail, while pings to \texttt{10.30.80.1} succeed. The
+corporate client is placed in the guest subnet and is then filtered by the
+guest policy. \texttt{A-LAP-GUEST} is unaffected because
+\texttt{Campus-Guest} already uses \texttt{guest-int}.
+
+\subsection{Evidence Collected}
+\label{sec:flt04evidence}
+
+Status: \texttt{Not Run}. No capture exists yet. The WLC GUI captures must show
+the controller address, the WLAN edit page, and the selected interface; a
+client-only screenshot is not sufficient to prove the mapping.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{7.9cm} >{\centering\arraybackslash}p{1.5cm}@{}}
+\toprule
+\textbf{Capture} & \textbf{Prompt and action} & \textbf{What the capture must show} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Capture} & \textbf{Prompt and action} & \textbf{What the capture must show} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{EV-FLT-04-01.png} & \texttt{A-LAP-CORP> ipconfig /all} and the SSID association & An address in \texttt{10.30.80.21}--\texttt{10.30.80.254}, gateway \texttt{10.30.80.1}, while associated to \texttt{Campus-Corporate} & Not Run \\
+\texttt{EV-FLT-04-02.png} & \texttt{A-WLC} GUI, \textbf{WLANs} $\rightarrow$ \texttt{Campus-Corporate} $\rightarrow$ \textbf{Edit} & The Interface field is \texttt{guest-int}; \texttt{Controller} $\rightarrow$ \textbf{Interfaces} shows \texttt{corp-int} VLAN~90 and \texttt{guest-int} VLAN~80 & Not Run \\
+\texttt{EV-FLT-04-03.png} & \texttt{A-ACC-SHARED\# show interfaces trunk} & \texttt{F0/2} is trunking with native VLAN~99 and allowed VLANs 80, 90, 99, ruling out the trunk & Not Run \\
+\texttt{EV-FLT-04-04.png} & \texttt{A-LAP-CORP> ping 10.30.80.1} and \texttt{ping 10.30.90.1} & The guest gateway replies and the corporate gateway fails & Not Run \\
+\texttt{EV-FLT-04-05.png} & \texttt{A-LAP-CORP> ipconfig /all}; \texttt{A-WLC} WLAN edit page & The client is back in \texttt{10.30.90.21}--\texttt{10.30.90.254} with gateway \texttt{10.30.90.1}, and the WLAN interface is \texttt{corp-int} & Not Run \\
+\end{longtable}
+}
+
+\subsection{Diagnostic Procedure}
+\label{sec:flt04procedure}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item On \texttt{A-LAP-CORP}, run \texttt{ipconfig /all} and record the
+        SSID, address, gateway, and DNS. The address family identifies the
+        VLAN that the controller assigned: \texttt{10.30.80.x} is VLAN~80,
+        not VLAN~90.
+  \item On \texttt{A-WLC}, open \textbf{WLANs} and edit
+        \texttt{Campus-Corporate}. Read the Interface field. A value of
+        \texttt{guest-int} is the direct evidence of the mapping error.
+  \item On \texttt{A-WLC}, open \textbf{Controller} $\rightarrow$
+        \textbf{Interfaces} and confirm the VLAN and address of
+        \texttt{corp-int} and \texttt{guest-int}. A swapped address on the
+        interfaces would be a different fault; the expected values are
+        \texttt{10.30.90.20} and \texttt{10.30.80.20}.
+  \item On \texttt{A-ACC-SHARED}, run \texttt{show interfaces trunk} for
+        \texttt{F0/2}. Native VLAN~99 with allowed VLANs 80, 90, and 99
+        proves that both service VLANs reach the controller; the fault is above
+        the trunk.
+  \item On \texttt{A-LAP-CORP}, ping \texttt{10.30.80.1} and
+        \texttt{10.30.80.21} then \texttt{10.30.90.1}. A reply from the guest
+        gateway and no reply from the corporate gateway matches the address
+        family and confirms the client VLAN.
+  \item On \texttt{A-DHCP-DNS-SRV}, inspect the \texttt{GUEST} and
+        \texttt{WLAN\_CORP} lease lists. The client MAC appears in the
+        \texttt{GUEST} list. This step rules out a client static address and
+        confirms that DHCP placed the client by relay address.
+  \item Rule out the IPv6 path: this fault is in the WLAN mapping, not in
+        Router Advertisement or SLAAC. Client IPv6 evidence is separately
+        \texttt{Not Run} and is not used to diagnose this injection.
+\end{enumerate}
+
+\subsection{Diagnostic Hypothesis}
+\label{sec:flt04hypothesis}
+
+The hypothesis is that the SSID is bound to the wrong dynamic interface, so the
+controller bridges the client into VLAN~80. The competing hypotheses are a
+trunk that does not carry VLAN~90 (ruled out by \texttt{show interfaces
+trunk}), a client static address (ruled out by the DHCP lease in the
+\texttt{GUEST} pool), and a corrupted \texttt{corp-int} address (ruled out by
+the interface page, which still shows \texttt{10.30.90.20/24}). The client IP
+subnet and the WLAN interface page together identify the mapping as the fault.
+
+\subsection{Root Cause}
+\label{sec:flt04root}
+
+The injected change set the \texttt{Campus-Corporate} WLAN interface to
+\texttt{guest-int} instead of \texttt{corp-int}. The WLC therefore bridges the
+corporate client into VLAN~80, and the VLAN~80 DHCP relay returns a
+\texttt{GUEST} lease. The SSID name, the WPA2-PSK profile, the AP group, and the
+trunk are unchanged, which is why the client still associates successfully and
+the fault appears only after address assignment.
+
+\subsection{Corrective Action and Verification}
+\label{sec:flt04correct}
+
+On \texttt{A-WLC}, open \textbf{WLANs} $\rightarrow$
+\texttt{Campus-Corporate} $\rightarrow$ \textbf{Edit}, set the Interface to
+\texttt{corp-int}, and apply. If the controller refuses the change while the
+WLAN is enabled, disable the WLAN, change the interface, and re-enable it. On
+\texttt{A-LAP-CORP}, disconnect and reconnect, or release and renew the lease.
+
+Verification is \texttt{Not Run} until the post-correction capture exists; the
+procedure is:
+
+\begin{enumerate}[label=\textbf{V\arabic*.}, leftmargin=*]
+  \item The WLAN edit page shows \texttt{corp-int} for
+        \texttt{Campus-Corporate}, and \texttt{Campus-Guest} still shows
+        \texttt{guest-int}.
+  \item \texttt{A-LAP-CORP} receives an address in
+        \texttt{10.30.90.21}--\texttt{10.30.90.254} with gateway
+        \texttt{10.30.90.1} and DNS \texttt{10.30.70.10}.
+  \item \texttt{A-LAP-CORP} pings \texttt{10.30.90.1} and
+        \texttt{10.30.70.10}; the corporate policy permits the server access
+        that the guest policy denied.
+  \item \texttt{nslookup portal.campus.test} returns \texttt{10.30.70.12},
+        and \texttt{show interfaces trunk} on \texttt{A-ACC-SHARED} is
+        unchanged.
+  \item The five captures exist as \texttt{EV-FLT-04-01} through
+        \texttt{EV-FLT-04-05}.
+\end{enumerate}
+
+Campus~B equivalent: the same remap on \texttt{B-WLC} places
+\texttt{B-LAP-CORP} in \texttt{10.31.80.0/24} instead of
+\texttt{10.31.90.0/24}. Campus~B is not validated and its captures remain
+\texttt{Not Run}. The \texttt{A-ACC-SHARED} \texttt{F0/2} native VLAN~99
+exception stays unchanged; it is not the fault.
+
+\subsection{Lesson Learned}
+\label{sec:flt04lesson}
+
+An SSID is a policy name, not a VLAN. The VLAN is chosen by the dynamic
+interface bound to the WLAN, so a successful association says nothing about the
+client subnet. The fastest discriminator is the client address family, followed
+by the WLAN interface page; the trunk check then separates a controller mapping
+error from a Layer~2 transport problem. Any WLC change that touches an
+interface must be followed by a client renew and an address check, not only by
+an association check.
+
+\section{FLT-05: Port-Security Violation on a Faculty Endpoint}
+\label{sec:flt05}
+
+\begin{designnote}
+\textbf{Category:} Security and FHRP, security half. \quad
+\textbf{Site:} Campus~A --- Batam. \quad
+\textbf{Injection:} The \texttt{A-PC-F1} interface MAC is changed to a second
+value, producing a second MAC on a maximum-one sticky port. \quad
+\textbf{Evidence:} \texttt{EV-FLT-05-01} to \texttt{EV-FLT-05-05}. \quad
+\textbf{Status:} \texttt{Not Run}.
+\end{designnote}
+
+\subsection{Initial Condition}
+\label{sec:flt05initial}
+
+\texttt{A-ACC-F1} \texttt{F0/1} is an access port in VLAN~10 with PortFast,
+BPDU Guard, and port security: sticky learning, maximum~1, violation shutdown.
+Errdisable recovery is configured for \texttt{psecure-violation} with a
+300-second interval. \texttt{A-PC-F1} is connected and its sticky MAC is
+recorded by \texttt{show port-security address}. Before injection,
+\texttt{A-PC-F1} pings \texttt{10.30.10.1} and \texttt{10.30.70.10}, and
+\texttt{show port-security interface FastEthernet0/1} reports the port as
+secure-up with one sticky address.
+
+\subsection{Symptom}
+\label{sec:flt05symptom}
+
+After the client interface MAC changes and the client sends traffic,
+\texttt{A-PC-F1} loses network access: pings fail, and \texttt{A-ACC-F1}
+\texttt{F0/1} enters the error-disabled state. The switch logs a
+port-security violation and an errdisable event naming
+\texttt{FastEthernet0/1}. The other faculty endpoints and the uplinks are
+unaffected. The client keeps its old IP configuration, so the symptom can look
+like a routing or DHCP problem until the port state is read.
+
+\subsection{Evidence Collected}
+\label{sec:flt05evidence}
+
+Status: \texttt{Not Run}. No capture exists yet. The MAC values are recorded in
+the non-public working notes; this report names the original and violating
+addresses only as roles, not as fixed values.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{4.3cm} >{\raggedright\arraybackslash}p{7.9cm} >{\centering\arraybackslash}p{1.5cm}@{}}
+\toprule
+\textbf{Capture} & \textbf{Prompt and command} & \textbf{What the capture must show} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Capture} & \textbf{Prompt and command} & \textbf{What the capture must show} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{EV-FLT-05-01.png} & \texttt{A-ACC-F1\# show interfaces status} & \texttt{Fa0/1} is \texttt{err-disabled} while the other endpoint ports are not & Not Run \\
+\texttt{EV-FLT-05-02.png} & \texttt{A-ACC-F1\# show port-security interface FastEthernet0/1} & Port status secure-shutdown, violation shutdown, maximum~1, and the last source address is the violating MAC & Not Run \\
+\texttt{EV-FLT-05-03.png} & \texttt{A-ACC-F1\# show port-security address}; \texttt{show logging} & The sticky entry for the original MAC and the port-security violation and errdisable log lines & Not Run \\
+\texttt{EV-FLT-05-04.png} & \texttt{A-PC-F1> ipconfig /all}; \texttt{ping 10.30.10.1} & The client still holds its address, but the gateway ping fails because the port is down & Not Run \\
+\texttt{EV-FLT-05-05.png} & \texttt{A-ACC-F1\# show interfaces status}; \texttt{show port-security interface FastEthernet0/1}; \texttt{A-PC-F1> ping 10.30.10.1} & The port is connected and secure-up with the original sticky MAC, and the gateway ping succeeds & Not Run \\
+\end{longtable}
+}
+
+\subsection{Diagnostic Procedure}
+\label{sec:flt05procedure}
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item On \texttt{A-ACC-F1}, run \texttt{show interfaces status}. A port in
+        \texttt{err-disabled} state is the first branch point; a
+        \texttt{notconnect} state would point to cabling or power instead.
+  \item Run \texttt{show port-security interface FastEthernet0/1}. Secure-shutdown
+        with violation \texttt{Shutdown} proves that port security caused the
+        state; a secure-up port with the same client symptom would rule port
+        security out.
+  \item Run \texttt{show port-security address} and compare the sticky entry
+        with the client's current MAC. A different current MAC on the client is
+        the cause; an unchanged client MAC on a secure-shutdown port points to a
+        different second device or a stale sticky entry from a cloned file.
+  \item Run \texttt{show logging}. The \texttt{PORT\_SECURITY-2-PSECURE\_VIOLATION}
+        line names the port and the offending MAC;
+        \texttt{\%PM-4-ERR\_DISABLE} records the shutdown cause.
+  \item On \texttt{A-PC-F1}, run \texttt{ipconfig /all} and ping the gateway.
+        The lease is still present but the link is down, which separates this
+        fault from a DHCP or routing fault.
+  \item Run \texttt{show errdisable recovery} to confirm that
+        \texttt{psecure-violation} is enabled and the interval is 300 seconds.
+        If Packet Tracer does not perform the automatic recovery, record the
+        behaviour as a \texttt{Limitation} and clear the state manually.
+  \item Rule out an uplink or VLAN fault: \texttt{show interfaces trunk} still
+        reports native VLAN~999 with VLANs 10 and 99 allowed, and the other
+        endpoint ports remain healthy.
+\end{enumerate}
+
+\subsection{Diagnostic Hypothesis}
+\label{sec:flt05hypothesis}
+
+The hypothesis is a port-security violation on the endpoint port. The sticky
+table holds one MAC, the client presents a second MAC, and the configured
+violation mode is shutdown. The alternatives are a failed access port (ruled
+out by the specific secure-shutdown state and the violation counter), a DHCP
+fault (ruled out by the retained lease and the down link), and a VLAN or trunk
+fault (ruled out by the healthy uplinks and the other endpoints).
+
+\subsection{Root Cause}
+\label{sec:flt05root}
+
+The injected change replaced the \texttt{A-PC-F1} interface MAC after the
+sticky address had been learned. Port security on
+\texttt{A-ACC-F1} \texttt{F0/1} allows one MAC address; the second source MAC
+exceeded the maximum and triggered the configured shutdown violation. The
+error-disabled state blocks all traffic on the port until the port is cleared,
+regardless of the client's IP configuration.
+
+\subsection{Corrective Action and Verification}
+\label{sec:flt05correct}
+
+Restore the original client MAC, then clear the error-disabled state:
+
+\begin{lstlisting}
+A-ACC-F1# configure terminal
+A-ACC-F1(config)# interface FastEthernet0/1
+A-ACC-F1(config-if)# shutdown
+A-ACC-F1(config-if)# no shutdown
+A-ACC-F1(config-if)# end
+A-ACC-F1# write memory
+\end{lstlisting}
+
+If errdisable recovery is working, the port also returns after the 300-second
+interval; the manual clear is the deterministic correction and is preferred for
+the capture. If the new MAC is the intended permanent address, clear the sticky
+entry with \texttt{clear port-security sticky interface FastEthernet0/1} and
+let the port learn the new MAC instead of restoring the old one. Do not disable
+port security to clear the fault.
+
+Verification is \texttt{Not Run} until the post-correction capture exists; the
+procedure is:
+
+\begin{enumerate}[label=\textbf{V\arabic*.}, leftmargin=*]
+  \item \texttt{show interfaces status} reports \texttt{Fa0/1} as connected and
+        not err-disabled.
+  \item \texttt{show port-security interface FastEthernet0/1} reports
+        secure-up with one sticky address, and \texttt{show port-security
+        address} shows the original MAC.
+  \item \texttt{A-PC-F1} pings \texttt{10.30.10.1} and \texttt{10.30.70.10}.
+  \item The five captures exist as \texttt{EV-FLT-05-01} through
+        \texttt{EV-FLT-05-05}, and the errdisable behaviour is recorded as
+        implemented or as a limitation.
+\end{enumerate}
+
+Campus~B equivalent: the same injection on \texttt{B-ACC-F1} \texttt{F0/1}
+would trip the same policy for \texttt{B-PC-F1}. A Campus~B build cloned from
+Campus~A can inherit sticky addresses on every endpoint port; clear the sticky
+table on the B switches before the B evidence pass. Campus~B is not validated
+and its captures remain \texttt{Not Run}.
+
+\subsection{Lesson Learned}
+\label{sec:flt05lesson}
+
+Port security is a per-port, first-MAC control. A NIC replacement, a MAC change,
+or a cloned Packet Tracer file can present a second address and shut the port
+without any routing or DHCP symptom. The trio \texttt{show interfaces status},
+\texttt{show port-security interface}, and \texttt{show logging} identifies the
+fault in one pass; the client IP configuration is not evidence of a working
+link. Sticky learning must be cleared after any clone, and automatic errdisable
+recovery must be tested rather than assumed.
+
+\section{Evidence Roll-Up and Boundaries}
+\label{sec:rollup}
+
+\subsection{Capture roll-up}
+\label{sec:rollupcaptures}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}p{3.0cm} >{\centering\arraybackslash}p{1.6cm} >{\centering\arraybackslash}p{1.6cm} >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{1.7cm}@{}}
+\toprule
+\textbf{Fault} & \textbf{Category} & \textbf{Captures} & \textbf{Present} & \textbf{Evidence prefix} & \textbf{Status} \\
+\midrule
+\texttt{FLT-01} & Layer~2 & 5 & 0 & \texttt{EV-FLT-01} & Not Run \\
+\texttt{FLT-02} & IPv4 and static routing & 5 & 0 & \texttt{EV-FLT-02} & Not Run \\
+\texttt{FLT-03} & DHCPv4 & 4 & 0 & \texttt{EV-FLT-03} & Not Run \\
+\texttt{FLT-04} & IPv6 and WLAN & 5 & 0 & \texttt{EV-FLT-04} & Not Run \\
+\texttt{FLT-05} & Security and FHRP & 5 & 0 & \texttt{EV-FLT-05} & Not Run \\
+\bottomrule
+\end{tabularx}
+\caption{Evidence roll-up. The presence count stays at zero until the
+Packet Tracer pass; the reports are not verified by prose.}
+\label{tab:rollup}
+\end{table}
+
+\subsection{Capture and review rules}
+\label{sec:capturerules}
+
+\begin{itemize}
+  \item Every capture shows the device prompt or the client command together
+        with the output. A result without the command is not evidence.
+  \item Campus~A captures use the \texttt{A-} hostnames and the
+        \texttt{10.30.x.x} or \texttt{2001:DB8:3000::/48} values. Campus~B
+        captures, when they exist, use \texttt{B-} hostnames and the
+        \texttt{10.31.x.x} or \texttt{2001:DB8:3001::/48} values.
+  \item Evidence is append-only after review. A re-run adds the next sequence
+        number; a reviewed file is never overwritten or renamed.
+  \item A capture that shows a different result from the expected text in this
+        document is a finding, not a reason to edit the expected text. Record
+        the difference and re-test on the restored baseline.
+  \item The injection and the correction are saved as separate Packet Tracer
+        files with recorded SHA-256 values. The pre-injection file is retained
+        until the report is reviewed.
+\end{itemize}
+
+\subsection{What these faults are not}
+\label{sec:boundaries}
+
+The five reports are deliberate, reversible injections on Campus~A. The
+following expected behaviours are not faults and must not be opened as one:
+
+\begin{itemize}
+  \item The policy matrix denies \texttt{A-PC-ADMIN} access to the controller
+        GUI and denies client-to-management traffic. That denial is by design.
+  \item The guest ACL denies most internal destinations while permitting DNS
+        and HTTPS to the server farm. That restriction is by design.
+  \item HTTP to the portal fails because HTTP is disabled; HTTPS succeeds. That
+        failure is by design.
+  \item Campus-to-campus private reachability is absent, and no IPv6 crosses
+        the inter-campus link. Those are non-goals of the extension.
+  \item A single core failure affects only that core's five active VLANs; a
+        single core-to-edge link failure recovers through the floating default
+        and the matching edge return route. Those are redundancy tests, not
+        faults.
+\end{itemize}
+
+No credential appears in this document. Password fields, when a procedure needs
+one, use the placeholders defined by the security requirements. Campus~B has no
+evidence in this release; every B equivalent above stays \texttt{Not Run}.
+
+\end{document}

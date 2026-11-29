@@ -167,5 +167,22 @@
     "V18",
     "V19",
     "V20"
+  ],
+  "06-Troubleshooting/faults.tex": [
+    "FLT-01",
+    "FLT-02",
+    "FLT-03",
+    "FLT-04",
+    "FLT-05",
+    "Initial Condition",
+    "Symptom",
+    "Evidence Collected",
+    "Diagnostic Procedure",
+    "Diagnostic Hypothesis",
+    "Root Cause",
+    "Corrective Action and Verification",
+    "Lesson Learned",
+    "EV-FLT-",
+    "Not Run"
   ]
 }
