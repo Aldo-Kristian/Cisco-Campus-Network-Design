@@ -9,7 +9,7 @@
   {Inter-Campus Appendix --- SRWE Class A Campus Network}
   {Class A Network Team}
   {Command-level configuration and verification for the IPv4 inter-campus link between the Campus A and Campus B ISP routers}
-  {SRWE, campus network, inter-campus, FR-24, PAT, static route, ISP, Packet Tracer, IPv4}
+  {SRWE, campus network, Campus A, Campus B, inter-campus, FR-24, PAT, static route, ISP, Packet Tracer, IPv4}
 
 \begin{document}
 
@@ -30,7 +30,7 @@ Course & Switching, Routing, and Wireless Essentials (SRWE) v7.0 \\
 Sites & Campus A --- Batam and Campus B --- Tanjung Pinang \\
 Design Baseline & v1.4 (2026-11-24) \\
 Implementation Revision & r8 (2026-11-26) \\
-Document date & 2026-11-29 \\
+Canonical edition & 2026-11-29 \\
 Report Edition & 1.0 (applies to \path{07-Documentation/final-report.tex}) \\
 Status & Implementation appendix; every inter-campus test is \texttt{Not Run} until Campus B and the link evidence exist \\
 Owner & Class A Network Team \\
@@ -40,9 +40,9 @@ Owner & Class A Network Team \\
 \subsection*{Revision History}
 \begin{tabularx}{\linewidth}{@{}l l X@{}}
 \toprule
-\textbf{Revision} & \textbf{Date} & \textbf{Change}\\
+\textbf{Version} & \textbf{Date} & \textbf{Change}\\
 \midrule
-canonical rebuild & 2026-11-29 & Initial canonical English appendix: link parameters, the
+1.0 & 2026-11-29 & Initial canonical English appendix: link parameters, the
         Campus A and Campus B edge and ISP configuration, the Campus B internet
         path, the explicit non-goals, verification, and caveats. \\
 \bottomrule
@@ -167,7 +167,7 @@ clients to \texttt{203.0.113.6}, so replies from \texttt{A-INET-SRV} arrive at
 \texttt{A-ISP-R1} addressed to \texttt{203.0.113.6}. Without the
 \texttt{203.0.113.4/30} route toward \texttt{203.0.113.10}, those replies are
 dropped at \texttt{A-ISP-R1} and the Campus B session never completes. The route
-is a host-subnet route for the Campus B edge link; it is not a campus route and
+is a route for the Campus B edge-to-ISP subnet; it is not a campus route and
 it exposes no private address.
 
 \begin{validationwarning}
@@ -242,9 +242,9 @@ write memory
 
 \texttt{B-ISP-R1} carries exactly one static route: the external server subnet
 \texttt{198.51.100.0/24} through \texttt{203.0.113.9} on the link. It carries no
-default route, because \texttt{203.0.113.5} is its own connected interface and a
-default pointing there would loop. It carries no route for either private campus
-supernet.
+default route, because \texttt{203.0.113.5} is its own connected interface; a
+default pointing there would be self-referential and rejected. It carries no
+route for either private campus supernet.
 
 \begin{table}[H]
 \centering
@@ -352,31 +352,33 @@ up cannot distinguish a link fault from a routing fault.
 Run these checks after the paste order above. Every row starts at
 \texttt{Not Run}; a command that was accepted but not exercised end to end stays
 \texttt{Not Run}. Record the evidence under
-\path{05-Verification/evidence/} using the \texttt{EV-XC-nn} naming.
+\path{05-Verification/evidence/} using the \texttt{EV-XC-<nnn>-<nn>} grammar
+defined in \path{00-Project/naming-conventions.tex}, for example
+\texttt{EV-XC-001-01.png} for the first capture of XC-001.
 
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{5.2cm} >{\centering\arraybackslash}p{1.5cm}@{}}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{4.1cm} >{\raggedright\arraybackslash}p{4.6cm} >{\centering\arraybackslash}p{1.5cm}@{}}
 \caption{Inter-campus verification. Expected failures are tests, not faults.}
 \label{tab:verify}\\
 \toprule
-\textbf{Test} & \textbf{Check} & \textbf{Command or action} & \textbf{Expected output} & \textbf{Status} \\
+\textbf{Test} & \textbf{Campus} & \textbf{Check} & \textbf{Command or action} & \textbf{Expected output} & \textbf{Status} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Test} & \textbf{Check} & \textbf{Command or action} & \textbf{Expected output} & \textbf{Status} \\
+\textbf{Test} & \textbf{Campus} & \textbf{Check} & \textbf{Command or action} & \textbf{Expected output} & \textbf{Status} \\
 \midrule
 \endhead
 \bottomrule
 \endfoot
-XC-001 & Link is up & \texttt{show ip interface brief} on \texttt{A-ISP-R1} and \texttt{B-ISP-R1} & \texttt{G0/2} is \texttt{203.0.113.9} and \texttt{G0/1} is \texttt{203.0.113.10}, both \texttt{up/up} & Not Run \\
-XC-002 & Campus A return route & \texttt{show ip route 203.0.113.4} on \texttt{A-ISP-R1} & Static route via \texttt{203.0.113.10} & Not Run \\
-XC-003 & Campus B server route & \texttt{show ip route 198.51.100.0} on \texttt{B-ISP-R1} & Static route via \texttt{203.0.113.9} & Not Run \\
-XC-004 & Campus B default and PAT & \texttt{show ip route 0.0.0.0} and \texttt{show ip nat translations} on \texttt{B-EDGE-R1} & Gateway \texttt{203.0.113.5}; translation from \texttt{10.31.x.x} to \texttt{203.0.113.6} & Not Run \\
-XC-005 & Campus B internet & From a Campus B client, open \texttt{https://198.51.100.10} and ping \texttt{198.51.100.10} & The \texttt{Simulated Internet} page loads and the ping succeeds & Not Run \\
-XC-006 & No private routing & Ping a Campus A host from Campus B and the reverse & Both pings fail; no \texttt{10.30.0.0/16} or \texttt{10.31.0.0/16} route exists on either ISP router & Not Run \\
-XC-007 & No IPv6 over the link & \texttt{show ipv6 interface brief} and \texttt{show ipv6 route} on both ISP routers & No IPv6 address and no IPv6 route on \texttt{G0/2} or \texttt{G0/1}; a cross-link IPv6 ping fails & Not Run \\
-XC-008 & Campus A regression & Repeat the Campus A external check from a Campus A client & \texttt{A-INET-SRV} \texttt{198.51.100.10} is still reachable; Campus A behaviour is unchanged & Not Run \\
+XC-001 & Both & Link is up & \texttt{show ip interface brief} on \texttt{A-ISP-R1} and \texttt{B-ISP-R1} & \texttt{G0/2} is \texttt{203.0.113.9} and \texttt{G0/1} is \texttt{203.0.113.10}, both \texttt{up/up} & Not Run \\
+XC-002 & A & Campus A return route & \texttt{show ip route 203.0.113.4} on \texttt{A-ISP-R1} & Static route via \texttt{203.0.113.10} & Not Run \\
+XC-003 & B & Campus B server route & \texttt{show ip route 198.51.100.0} on \texttt{B-ISP-R1} & Static route via \texttt{203.0.113.9} & Not Run \\
+XC-004 & B & Campus B default and PAT & \texttt{show ip route 0.0.0.0} and \texttt{show ip nat translations} on \texttt{B-EDGE-R1} & Gateway \texttt{203.0.113.5}; translation from \texttt{10.31.x.x} to \texttt{203.0.113.6} & Not Run \\
+XC-005 & B & Campus B internet & From a Campus B client, open \texttt{https://198.51.100.10} and ping \texttt{198.51.100.10} & The \texttt{Simulated Internet} page loads and the ping succeeds & Not Run \\
+XC-006 & Both & No private routing & Ping a Campus A host from Campus B and the reverse & Both pings fail; no \texttt{10.30.0.0/16} or \texttt{10.31.0.0/16} route exists on either ISP router & Not Run \\
+XC-007 & Both & No IPv6 over the link & \texttt{show ipv6 interface brief} and \texttt{show ipv6 route} on both ISP routers & No IPv6 address and no IPv6 route on \texttt{G0/2} or \texttt{G0/1}; a cross-link IPv6 ping fails & Not Run \\
+XC-008 & A & Campus A regression & Repeat the Campus A external check from a Campus A client & \texttt{A-INET-SRV} \texttt{198.51.100.10} is still reachable; Campus A behaviour is unchanged & Not Run \\
 \end{longtable}
 }
 
@@ -435,10 +437,10 @@ implemented as an unverified extra.
 \section{Figure Reference}
 \label{sec:figure}
 
-The inter-campus overview is rendered as \path{inter-campus.pdf}, with the A3
-master at \path{inter-campus-a3.pdf}. Both belong to the diagram set under
-\path{02-Architecture/} and are regenerated from the diagram sources; they are
-never hand-edited.
+The inter-campus overview is rendered as
+\path{02-Architecture/diagrams/rendered/inter-campus.pdf}, with the A3 master at
+\path{02-Architecture/inter-campus-a3.pdf}. Both belong to the diagram set and
+are regenerated from the diagram sources; they are never hand-edited.
 
 The rendered figure is included on the page that follows this section once the
 files exist. Until the rendered PDF is present, this section is the textual
