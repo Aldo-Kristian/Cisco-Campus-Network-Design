@@ -1,0 +1,448 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{topology-common}
+\setlength{\emergencystretch}{3em}
+
+\topologyproject{SRWE Class A Campus Network}
+\topologyteam{Class A Network Team}
+\topologydoctitle{Inter-Campus Appendix}
+\topologymetadata
+  {Inter-Campus Appendix --- SRWE Class A Campus Network}
+  {Class A Network Team}
+  {Command-level configuration and verification for the IPv4 inter-campus link between the Campus A and Campus B ISP routers}
+  {SRWE, campus network, inter-campus, FR-24, PAT, static route, ISP, Packet Tracer, IPv4}
+
+\begin{document}
+
+\maketopologytitlepage
+  {Inter-Campus Appendix}
+  {Campus B Extension over the Provider Link}
+  {Design Baseline v1.4 · Implementation Revision r8 · Report Edition 1.0}
+  {2026-11-29}
+
+\section*{Document Control}
+\addcontentsline{toc}{section}{Document Control}
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{5.2cm} X@{}}
+\toprule
+Document & Inter-Campus Appendix \\
+Project & SRWE Class A \\
+Course & Switching, Routing, and Wireless Essentials (SRWE) v7.0 \\
+Sites & Campus A --- Batam and Campus B --- Tanjung Pinang \\
+Design Baseline & v1.4 (2026-11-24) \\
+Implementation Revision & r8 (2026-11-26) \\
+Document date & 2026-11-29 \\
+Report Edition & 1.0 (applies to \path{07-Documentation/final-report.tex}) \\
+Status & Implementation appendix; every inter-campus test is \texttt{Not Run} until Campus B and the link evidence exist \\
+Owner & Class A Network Team \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Revision History}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Revision} & \textbf{Date} & \textbf{Change}\\
+\midrule
+canonical rebuild & 2026-11-29 & Initial canonical English appendix: link parameters, the
+        Campus A and Campus B edge and ISP configuration, the Campus B internet
+        path, the explicit non-goals, verification, and caveats. \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Purpose and Site Model}
+\label{sec:purpose}
+
+This appendix is the implementation authority for the inter-campus extension.
+It adds commands, the paste order, and the expected output for the single
+provider link that joins the two campuses. Design intent stays in
+\path{02-Architecture/network-architecture.tex}; addresses stay in
+\path{03-Addressing/addressing.tex} and \path{03-Addressing/address-register.csv};
+the per-device campus build stays in \path{04-Implementation/playbook.tex}.
+
+The extension does not introduce a second design. Both campuses are one shared
+campus design, applied twice with the site prefix \texttt{A-} or \texttt{B-} and
+the supernet \texttt{10.30.0.0/16} or \texttt{10.31.0.0/16}. The extension adds
+one IPv4 \texttt{/30} between the two ISP routers and the static routes that make
+the Campus B internet path work. It changes no campus VLAN, no core, no access
+switch, and no Campus A edge interface.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Role} & \textbf{Campus A --- Batam} & \textbf{Campus B --- Tanjung Pinang} \\
+\midrule
+Core switches & \texttt{A-CORE-SW1}, \texttt{A-CORE-SW2} &
+  \texttt{B-CORE-SW1}, \texttt{B-CORE-SW2} \\
+Access switches & Five, \texttt{A-ACC-*} & Five, \texttt{B-ACC-*} \\
+Edge router & \texttt{A-EDGE-R1}, \texttt{203.0.113.2/30} outside &
+  \texttt{B-EDGE-R1}, \texttt{203.0.113.6/30} outside \\
+ISP router & \texttt{A-ISP-R1}; three routed interfaces &
+  \texttt{B-ISP-R1}; two routed interfaces \\
+External test server & \texttt{A-INET-SRV} \texttt{198.51.100.10} &
+  None; Campus B reaches \texttt{A-INET-SRV} through the link \\
+\bottomrule
+\end{tabularx}
+\caption{Site model. The campuses are joined at the ISP routers, not at the core
+networks.}
+\label{tab:sites}
+\end{table}
+
+Campus B is a full instance of the shared design, but it is not validated. No
+Campus A result transfers to Campus B, and every test in this appendix starts at
+\texttt{Not Run}. The extension is required by \texttt{FR-24} in
+\path{01-Requirements/project-requirements.tex}.
+
+\section{Link Parameters and Physical Build}
+\label{sec:link}
+
+The link is a single routed point-to-point segment between the two ISP routers.
+It is IPv4 only: it carries no IPv6 address, no Router Advertisement, and no IPv6
+route. Only the Campus B internet path crosses it.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.6cm} X@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} \\
+\midrule
+Endpoints & \texttt{A-ISP-R1} \texttt{G0/2} and \texttt{B-ISP-R1} \texttt{G0/1} \\
+Subnet & \texttt{203.0.113.8/30} \\
+Campus A address & \texttt{203.0.113.9}, the \texttt{.9} host of the subnet \\
+Campus B address & \texttt{203.0.113.10}, the \texttt{.10} host of the subnet \\
+Mask & \texttt{255.255.255.252} \\
+Cable & Copper cross-over, router to router \\
+Protocols & IPv4 only; no IPv6 over the link \\
+Routing scope & The B default path and the return path for Campus B PAT, nothing else \\
+\bottomrule
+\end{tabularx}
+\caption{Inter-campus link parameters.}
+\label{tab:linkparams}
+\end{table}
+
+The cable is a copper cross-over because both endpoints are routers. Packet
+Tracer router ports may negotiate the pair automatically, so a straight-through
+cable can appear to work on one build and fail on another. Use the cross-over
+cable stated here, and if the link stays down, try the other copper cable and
+record the result rather than changing addresses.
+
+\begin{designnote}
+The \texttt{2911} has \texttt{G0/0}, \texttt{G0/1}, and \texttt{G0/2}. On
+\texttt{A-ISP-R1}, \texttt{G0/0} faces \texttt{A-EDGE-R1}, \texttt{G0/1} faces
+\texttt{A-INET-SRV}, and \texttt{G0/2} is free for the link. On
+\texttt{B-ISP-R1}, \texttt{G0/0} faces \texttt{B-EDGE-R1} and \texttt{G0/1} is
+free for the link. Do not reuse a port that already carries the campus or the
+server path.
+\end{designnote}
+
+\section{Campus A Side: \texttt{A-ISP-R1}}
+\label{sec:aside}
+
+Campus A already owns the external server, so its edge router and its two
+existing ISP interfaces do not change. \texttt{A-ISP-R1} needs the new link
+interface and one static return route.
+
+\subsection*{Interface and return route}
+
+\begin{lstlisting}
+enable
+configure terminal
+interface GigabitEthernet0/2
+ description Inter-campus link to B-ISP-R1 G0/1
+ ip address 203.0.113.9 255.255.255.252
+ no shutdown
+ exit
+ip route 203.0.113.4 255.255.255.252 203.0.113.10
+end
+write memory
+\end{lstlisting}
+
+The return route is the only routing change on Campus A. Campus B translates its
+clients to \texttt{203.0.113.6}, so replies from \texttt{A-INET-SRV} arrive at
+\texttt{A-ISP-R1} addressed to \texttt{203.0.113.6}. Without the
+\texttt{203.0.113.4/30} route toward \texttt{203.0.113.10}, those replies are
+dropped at \texttt{A-ISP-R1} and the Campus B session never completes. The route
+is a host-subnet route for the Campus B edge link; it is not a campus route and
+it exposes no private address.
+
+\begin{validationwarning}
+Do not add a route for \texttt{10.31.0.0/16} to \texttt{A-ISP-R1}. The single
+return route above is sufficient for the PAT reply path. A private campus route
+on the ISP router would fake reachability that the design deliberately does not
+provide.
+\end{validationwarning}
+
+\section{Campus B Side: \texttt{B-EDGE-R1} and \texttt{B-ISP-R1}}
+\label{sec:bside}
+
+Campus B repeats the Campus A edge design with the \texttt{10.31.0.0/16}
+supernet and the \texttt{203.0.113.4/30} provider link. The ISP router is the one
+place where Campus B differs structurally from Campus A: it has no external
+server LAN, so its second interface is the inter-campus link.
+
+\subsection*{Campus B edge router}
+
+\begin{lstlisting}
+enable
+configure terminal
+interface GigabitEthernet0/0
+ description To B-CORE-SW1
+ ip address 10.31.100.2 255.255.255.252
+ ip nat inside
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ description To B-CORE-SW2
+ ip address 10.31.100.6 255.255.255.252
+ ip nat inside
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ description To B-ISP-R1 G0/0
+ ip address 203.0.113.6 255.255.255.252
+ ip nat outside
+ no shutdown
+ exit
+access-list 1 permit 10.31.0.0 0.0.255.255
+ip nat inside source list 1 interface GigabitEthernet0/2 overload
+ip route 0.0.0.0 0.0.0.0 203.0.113.5
+end
+write memory
+\end{lstlisting}
+
+The outside address is \texttt{203.0.113.6} and the PAT source ACL permits only
+\texttt{10.31.0.0/16}. The default route points at \texttt{203.0.113.5}, the
+\texttt{B-ISP-R1} address on the \texttt{203.0.113.4/30} link. Campus B has no
+external server address or server subnet of its own.
+
+\subsection*{Campus B ISP router}
+
+\begin{lstlisting}
+enable
+configure terminal
+interface GigabitEthernet0/0
+ description To B-EDGE-R1 G0/2
+ ip address 203.0.113.5 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ description Inter-campus link to A-ISP-R1 G0/2
+ ip address 203.0.113.10 255.255.255.252
+ no shutdown
+ exit
+ip route 198.51.100.0 255.255.255.0 203.0.113.9
+end
+write memory
+\end{lstlisting}
+
+\texttt{B-ISP-R1} carries exactly one static route: the external server subnet
+\texttt{198.51.100.0/24} through \texttt{203.0.113.9} on the link. It carries no
+default route, because \texttt{203.0.113.5} is its own connected interface and a
+default pointing there would loop. It carries no route for either private campus
+supernet.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{5.2cm} X@{}}
+\toprule
+\textbf{Element} & \textbf{Campus A} & \textbf{Campus B} \\
+\midrule
+Edge-to-ISP subnet & \texttt{203.0.113.0/30} & \texttt{203.0.113.4/30} \\
+ISP-side address & \texttt{203.0.113.1} & \texttt{203.0.113.5} \\
+Edge outside address & \texttt{203.0.113.2} & \texttt{203.0.113.6} \\
+PAT source ACL & \texttt{permit 10.30.0.0 0.0.255.255} &
+  \texttt{permit 10.31.0.0 0.0.255.255} \\
+Default route & \texttt{ip route 0.0.0.0 0.0.0.0 203.0.113.1} &
+  \texttt{ip route 0.0.0.0 0.0.0.0 203.0.113.5} \\
+ISP route to the server LAN & Connected \texttt{198.51.100.0/24} &
+  \texttt{ip route 198.51.100.0 255.255.255.0 203.0.113.9} \\
+External test server & \texttt{A-INET-SRV} \texttt{198.51.100.10} &
+  None; \texttt{A-INET-SRV} through the link \\
+\bottomrule
+\end{tabularx}
+\caption{Campus B deltas against the Campus A edge and ISP design. Every other
+per-campus value follows the substitution table in
+\texttt{04-Implementation/playbook.tex}.}
+\label{tab:bdeltas}
+\end{table}
+
+\section{Campus B Internet Path}
+\label{sec:path}
+
+Campus B has no external server and no second provider interface. Its internet
+path leaves through the Campus A server. A Campus B client request traverses the
+following chain:
+
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item The client sends to its HSRP gateway in \texttt{10.31.0.0/16}; the core
+        routes to \texttt{B-EDGE-R1}.
+  \item \texttt{B-EDGE-R1} translates the source to \texttt{203.0.113.6} with
+        PAT and forwards to \texttt{203.0.113.5}.
+  \item \texttt{B-ISP-R1} matches \texttt{198.51.100.0/24} and forwards to
+        \texttt{203.0.113.9} on the \texttt{203.0.113.8/30} link.
+  \item \texttt{A-ISP-R1} forwards to \texttt{A-INET-SRV} \texttt{198.51.100.10}.
+  \item The reply returns to \texttt{A-ISP-R1} addressed to \texttt{203.0.113.6};
+        the \texttt{203.0.113.4/30} return route sends it to
+        \texttt{203.0.113.10}, and \texttt{B-EDGE-R1} reverses the translation.
+\end{enumerate}
+
+The simulated internet service is the HTTPS page titled \texttt{Simulated
+Internet} on \texttt{A-INET-SRV}. Campus B reaches the same page and the same
+address as Campus A; there is no Campus B edition of the server and no
+\texttt{B-INET-SRV}.
+
+\section{Explicit Non-Goals}
+\label{sec:nongoals}
+
+The extension is narrow by design. The following are not defects and must not be
+``fixed'' during the build:
+
+\begin{itemize}
+  \item \textbf{No private campus-to-campus routing.} There is no private routing between \texttt{10.30.0.0/16} and \texttt{10.31.0.0/16}, and neither ISP
+        router carries a route for either supernet. A Campus A host cannot reach
+        a Campus B host by private address, and the reverse is also true. That is
+        the intended result.
+  \item \textbf{No IPv6 over the link.} There is no IPv6 over the link: no
+        address, no SLAAC, no Router Advertisement, and no IPv6 route on
+        \texttt{G0/2} or \texttt{G0/1}. IPv6 is configured and tested inside each
+        campus only.
+  \item \textbf{No \texttt{B-INET-SRV}.} Campus B has no external test server.
+        It reaches \texttt{A-INET-SRV} \texttt{198.51.100.10} through the PAT
+        path. Adding a second server would change the design, not extend it.
+  \item \textbf{No second design and no second playbook.} This appendix is not a
+        Campus B build guide. Campus B is built by applying the substitution
+        table to the Campus A blocks; this appendix owns only the B edge, the B
+        ISP router, and the link.
+  \item \textbf{No private-route NAT fallback.} If PAT fails, the result is a
+        recorded limitation. Private routes on the ISP routers are forbidden and
+        are not an acceptable workaround.
+\end{itemize}
+
+\section{Build Order}
+\label{sec:buildorder}
+
+The extension is build phase~J in \path{04-Implementation/playbook.tex}. It runs
+only after Campus A is complete and before the final evidence pass, so that the
+Campus A regression test has a stable baseline. The paste order is:
+
+\begin{enumerate}[label=\textbf{J\arabic*.}, leftmargin=*]
+  \item On \texttt{A-ISP-R1}: the \texttt{G0/2} interface, then the
+        \texttt{203.0.113.4/30} return route.
+  \item On \texttt{B-ISP-R1}: the \texttt{G0/0} and \texttt{G0/1} interfaces,
+        then the route to \texttt{198.51.100.0/24}.
+  \item On \texttt{B-EDGE-R1}: the three interfaces, the PAT ACL and overload
+        statement, then the default route.
+  \item On the building host: save the Packet Tracer file, then run the
+        verification sequence in Section~\ref{sec:verify}.
+\end{enumerate}
+
+Configure interfaces before routes, and routes before tests. A route whose next
+hop is down is not evidence of anything, and a test run before the interface is
+up cannot distinguish a link fault from a routing fault.
+
+\section{Verification}
+\label{sec:verify}
+
+Run these checks after the paste order above. Every row starts at
+\texttt{Not Run}; a command that was accepted but not exercised end to end stays
+\texttt{Not Run}. Record the evidence under
+\path{05-Verification/evidence/} using the \texttt{EV-XC-nn} naming.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.3cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{5.2cm} >{\centering\arraybackslash}p{1.5cm}@{}}
+\caption{Inter-campus verification. Expected failures are tests, not faults.}
+\label{tab:verify}\\
+\toprule
+\textbf{Test} & \textbf{Check} & \textbf{Command or action} & \textbf{Expected output} & \textbf{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Test} & \textbf{Check} & \textbf{Command or action} & \textbf{Expected output} & \textbf{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+XC-001 & Link is up & \texttt{show ip interface brief} on \texttt{A-ISP-R1} and \texttt{B-ISP-R1} & \texttt{G0/2} is \texttt{203.0.113.9} and \texttt{G0/1} is \texttt{203.0.113.10}, both \texttt{up/up} & Not Run \\
+XC-002 & Campus A return route & \texttt{show ip route 203.0.113.4} on \texttt{A-ISP-R1} & Static route via \texttt{203.0.113.10} & Not Run \\
+XC-003 & Campus B server route & \texttt{show ip route 198.51.100.0} on \texttt{B-ISP-R1} & Static route via \texttt{203.0.113.9} & Not Run \\
+XC-004 & Campus B default and PAT & \texttt{show ip route 0.0.0.0} and \texttt{show ip nat translations} on \texttt{B-EDGE-R1} & Gateway \texttt{203.0.113.5}; translation from \texttt{10.31.x.x} to \texttt{203.0.113.6} & Not Run \\
+XC-005 & Campus B internet & From a Campus B client, open \texttt{https://198.51.100.10} and ping \texttt{198.51.100.10} & The \texttt{Simulated Internet} page loads and the ping succeeds & Not Run \\
+XC-006 & No private routing & Ping a Campus A host from Campus B and the reverse & Both pings fail; no \texttt{10.30.0.0/16} or \texttt{10.31.0.0/16} route exists on either ISP router & Not Run \\
+XC-007 & No IPv6 over the link & \texttt{show ipv6 interface brief} and \texttt{show ipv6 route} on both ISP routers & No IPv6 address and no IPv6 route on \texttt{G0/2} or \texttt{G0/1}; a cross-link IPv6 ping fails & Not Run \\
+XC-008 & Campus A regression & Repeat the Campus A external check from a Campus A client & \texttt{A-INET-SRV} \texttt{198.51.100.10} is still reachable; Campus A behaviour is unchanged & Not Run \\
+\end{longtable}
+}
+
+XC-006 and XC-007 are negative tests. Their expected result is failure, and a
+success means the link is misconfigured. Do not open a fault for an expected
+failure and do not close it as passed without the recorded output.
+
+The routing checks that matter most are short. On both ISP routers,
+\texttt{show ip route} must not list \texttt{10.30.0.0/16} or
+\texttt{10.31.0.0/16}. On \texttt{A-ISP-R1}, the only new route is the
+\texttt{203.0.113.4/30} return route. On \texttt{B-ISP-R1}, the only route is
+\texttt{198.51.100.0/24} via \texttt{203.0.113.9}.
+
+\section{Caveats and Limitations}
+\label{sec:caveats}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Area} & \textbf{Impact} & \textbf{Handling} \\
+\midrule
+Single link & The \texttt{203.0.113.8/30} segment is the only path between the
+  ISP routers & Campus B loses all internet and \texttt{A-INET-SRV} access if the
+  link fails; no redundancy is claimed \\
+Single external server & \texttt{A-INET-SRV} is the only external test service
+  for both campuses & Server failure removes the internet test for Campus A and
+  Campus B; record it, do not add a second server to the design \\
+Single provider chain & The Campus B path depends on \texttt{B-ISP-R1}, the link,
+  \texttt{A-ISP-R1}, and \texttt{A-INET-SRV} & Treat the chain as a single point
+  of failure for Campus B; the architecture SPOF register owns the record \\
+NAT failure & A rejected or non-translating PAT statement leaves Campus B
+  without internet access & Record a limitation against the PAT statement; do not
+  add private routes to either ISP router as a workaround \\
+Campus B evidence & No Campus B device or link has been exercised & Every XC test
+  stays \texttt{Not Run}; Campus A output is never Campus B evidence \\
+Cloned build & A Campus B build cloned from a Campus A file can inherit sticky
+  MAC addresses & Clear the sticky addresses on the B access switches and record
+  the cleanup; do not change the design to avoid it \\
+Cable and auto-MDIX & A router-to-router link may not come up on the first cable
+  & Use the cross-over cable stated here; try the other copper cable and record
+  the result \\
+\bottomrule
+\end{tabularx}
+\caption{Inter-campus caveats.}
+\label{tab:caveats}
+\end{table}
+
+The link is deliberately not resilient. A second link, a second external server,
+or a second provider would change the cost and the scope of the build, so they
+are recorded as production recommendations outside this design rather than
+implemented as an unverified extra.
+
+\section{Figure Reference}
+\label{sec:figure}
+
+The inter-campus overview is rendered as \path{inter-campus.pdf}, with the A3
+master at \path{inter-campus-a3.pdf}. Both belong to the diagram set under
+\path{02-Architecture/} and are regenerated from the diagram sources; they are
+never hand-edited.
+
+The rendered figure is included on the page that follows this section once the
+files exist. Until the rendered PDF is present, this section is the textual
+reference and the figure is not embedded. The \texttt{\textbackslash
+includegraphics} call is added with the figure, not before it.
+
+\end{document}
