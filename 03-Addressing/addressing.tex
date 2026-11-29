@@ -90,15 +90,16 @@ service design, and the addresses reserved for infrastructure and expansion. The
 implementation, verification, and troubleshooting documents cite this document
 instead of restating an address.
 
-The allocation is split across two artefacts with no overlap:
+The allocation is split across two artefacts with a single owner per value:
 
 \begin{itemize}
   \item this document owns the strategy, the principles, the per-VLAN and
         per-link tables, and the reservation policy;
   \item \path{03-Addressing/address-register.csv} owns the flat, per-device
         register that a script or a reader can filter by campus, device, or
-        VLAN. Where a single interface is listed in both, the register repeats
-        the value defined here and does not introduce a new one.
+        VLAN. The register copies the value defined here and never defines a
+        second one, so one interface may appear in both artefacts while only
+        this document changes the value.
 \end{itemize}
 
 \subsection*{Scope}
@@ -196,9 +197,10 @@ documentation ranges outside both campus supernets.
 \label{sec:principles}
 
 \begin{enumerate}
-  \item Each routed VLAN receives exactly one \texttt{/24} from its campus
-        supernet. No subnet is assigned twice, and no two VLANs share a
-        broadcast domain.
+  \item Each routed user or service VLAN receives exactly one \texttt{/24} from
+        its campus supernet. VLAN~100 is the routed \texttt{/30} transit
+        exception and is not a user subnet. No subnet is assigned twice, and no
+        two VLANs share a broadcast domain.
   \item The first usable address, \texttt{.1}, is the HSRP virtual gateway on
         every routed VLAN except VLAN~100.
   \item The third octet encodes the VLAN identifier: VLAN~10 uses
@@ -232,7 +234,8 @@ documentation ranges outside both campus supernets.
 {\footnotesize
 \begin{longtable}{@{}>{\raggedleft\arraybackslash}p{0.95cm} >{\raggedright\arraybackslash}p{2.15cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
 \caption{VLAN identifiers, names, subnets, gateways, and functions. Campus B
-repeats the rows with the \texttt{B-} prefix and \texttt{10.31.0.0/16}.}\label{tab:vlan}\\
+repeats the rows with the \texttt{10.31.0.0/16} column; the identifier, name, and
+gateway are unchanged.}\label{tab:vlan}\\
 \toprule
 \textbf{VLAN} & \textbf{Name} & \textbf{Campus A subnet} &
 \textbf{Campus B subnet} & \textbf{Gateway} & \textbf{Function}\\
@@ -307,6 +310,8 @@ controller dynamic interfaces use \texttt{.20} on VLAN~80 and VLAN~90.\\
         \texttt{.10}--\texttt{.14} are the five access switches, \texttt{.20} is
         the controller, \texttt{.30} is the authorized management host, and
         \texttt{.100}--\texttt{.119} are the access-point leases.
+        \texttt{.31}--\texttt{.99} is a documented gap, neither static nor
+        leased.
   \item \textbf{VLAN~80 and VLAN~90} place the controller dynamic interface at
         \texttt{.20}, below the DHCP start, so the address is never leased.
   \item \textbf{VLAN~100} has no HSRP virtual address and no host range; only
@@ -496,8 +501,12 @@ or \texttt{10.31.0.0/16}. Private campus-to-campus traffic is intentionally
 unavailable.\\
 A return route & \texttt{ip route 203.0.113.4 255.255.255.252 203.0.113.10} on
 \texttt{A-ISP-R1}, so Campus B PAT replies survive the hop.\\
-B routes & \texttt{ip route 198.51.100.0 255.255.255.0 203.0.113.9} for the
-external server; default \texttt{ip route 0.0.0.0 0.0.0.0 203.0.113.5}.\\
+\texttt{B-ISP-R1} route & \texttt{ip route 198.51.100.0 255.255.255.0
+203.0.113.9} on \texttt{B-ISP-R1}, toward \texttt{A-ISP-R1}, for the external
+test LAN.\\
+\texttt{B-EDGE-R1} default & \texttt{ip route 0.0.0.0 0.0.0.0 203.0.113.5} on
+\texttt{B-EDGE-R1}, toward \texttt{B-ISP-R1}. The default never belongs on
+\texttt{B-ISP-R1}, where \texttt{203.0.113.5} is its own connected interface.\\
 B internet exit & \texttt{B-EDGE-R1} PAT to \texttt{203.0.113.6}, then
 \texttt{B-ISP-R1}, the link, \texttt{A-ISP-R1}, and \texttt{A-INET-SRV}.\\
 \bottomrule
@@ -729,12 +738,12 @@ Core SVIs & \texttt{10.30.99.2} / \texttt{.3} & \texttt{10.31.99.2} /
 \texttt{.10} to \texttt{.13} & Static\\
 \texttt{ACC-SHARED} & \texttt{.14} & \texttt{.14} & Static\\
 Controller & \texttt{10.30.99.20} & \texttt{10.31.99.20} & Static; untagged on
-the controller trunk, native VLAN~99\\
+the controller trunk, native VLAN~99 (assumption V19, pending V8)\\
 Management host & \texttt{10.30.99.30} & \texttt{10.31.99.30} & Static;
 authorized SSH source\\
 Access points & \texttt{.100} to \texttt{.119} & \texttt{.100} to \texttt{.119}
 & DHCP \texttt{MGMT\_AP} on the second core; static \texttt{.21} and \texttt{.22}
-only as a documented fallback\\
+fallback, inside the \texttt{.1}--\texttt{.99} range excluded from the pool\\
 Future management & \texttt{.120} to \texttt{.254} & \texttt{.120} to
 \texttt{.254} & Available\\
 \bottomrule
@@ -947,8 +956,8 @@ existing VLAN, subnet, or device.}\label{tab:expansion}\\
 \texttt{ACC-SHARED} \texttt{F0/11} and \texttt{F0/12}; DHCP\\
 \texttt{ACC-SHARED2} & Second shared access switch & new trunks on core
 \texttt{F0/6}\\
-Core spare ports & Future links & first and second core \texttt{F0/6} to
-\texttt{F0/23}\\
+Core spare ports & Future links & \texttt{F0/7} to \texttt{F0/23} on the first
+and second core; \texttt{F0/6} is consumed by \texttt{ACC-SHARED2}\\
 Faculty endpoints & More client PCs & \texttt{ACC-F1} to \texttt{ACC-F4}
 \texttt{F0/2} to \texttt{F0/20}; DHCP\\
 \end{longtable}
@@ -987,6 +996,12 @@ FHRP-002 & HSRP virtual gateway & \texttt{.1} responds on every routed VLAN;
 VLAN~100 has no virtual address & \texttt{Not Run}\\
 L3-009 & VLAN~100 transit & \texttt{.9} and \texttt{.10} are reachable over
 Port-Channel~1; VLAN~100 is absent from every access trunk & \texttt{Not Run}\\
+L3-008 & PAT translations & \texttt{show ip nat translations} shows a campus
+source translated to \texttt{203.0.113.2} or \texttt{203.0.113.6} while the
+external server is reached & \texttt{Not Run}\\
+L3-012 & DNS resolution & \texttt{portal.campus.test} resolves to
+\texttt{10.30.70.12} or \texttt{10.31.70.12}, and \texttt{www.internet.test}
+resolves to \texttt{198.51.100.10} & \texttt{Not Run}\\
 DHCP-001 & Client lease & A client in each client VLAN receives an address in
 its own subnet with gateway \texttt{.1} & \texttt{Not Run}\\
 DHCP-002 & Exclusions & No reserved address is leased; \texttt{MGMT\_AP} leases
@@ -1015,6 +1030,15 @@ VLAN~10 and VLAN~20 on both cores; ICMPv6 passes, other IPv6 traffic is denied &
 WLAN-007 & Controller dynamic interfaces & \texttt{corp-int} and
 \texttt{guest-int} answer in VLAN~90 and VLAN~80; wireless clients lease
 \texttt{.21} and above & \texttt{Not Run}\\
+XC-001 & Inter-campus link & \texttt{203.0.113.8/30} is up; \texttt{A-ISP-R1}
+\texttt{G0/2} is \texttt{.9} and \texttt{B-ISP-R1} \texttt{G0/1} is
+\texttt{.10} & \texttt{Not Run}\\
+XC-004 & Campus B default and PAT & \texttt{B-EDGE-R1} has the default via
+\texttt{203.0.113.5}; PAT translates \texttt{10.31.0.0/16} to \texttt{203.0.113.6}
+& \texttt{Not Run}\\
+XC-005 & Campus B external reachability & A client at Campus B reaches
+\texttt{A-INET-SRV} \texttt{198.51.100.10} through the PAT path & \texttt{Not
+Run}\\
 --- & DHCPv6 & No DHCPv6 pool, relay, or managed-configuration flag exists at
 either campus & \texttt{Limitation} (V5)\\
 \end{longtable}
@@ -1050,8 +1074,10 @@ either campus & \texttt{Limitation} (V5)\\
   \item Campus B is not validated. No Campus A result transfers to Campus B, and
         the Campus B tables are design intent.
   \item The access-point fallback addresses \texttt{.21} and \texttt{.22} sit
-        inside the reserved range and are used only if option~150 discovery
-        fails; they are not part of the DHCP pool.
+        inside the \texttt{.1}--\texttt{.99} range that \texttt{MGMT\_AP}
+        excludes, below its \texttt{.100}--\texttt{.119} pool. They are used
+        only if option~150 discovery fails, are not part of any DHCP pool, and
+        leave \texttt{.31}--\texttt{.99} unassigned.
   \item If both core-to-edge links fail, the two floating defaults point at each
         other and packets loop to time-to-live expiry. This is documented
         behaviour, not an edge-router recovery path.
