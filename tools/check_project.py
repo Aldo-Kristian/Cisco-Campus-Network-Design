@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import ipaddress
 import json
 import re
 import subprocess
@@ -102,16 +103,245 @@ REGISTER_HEADER = [
     "notes",
 ]
 REGISTER_SITES = ("A", "B")
-REGISTER_ROUTED_VLANS = (10, 20, 30, 40, 50, 60, 70, 80, 90, 99, 100)
+REGISTER_VLAN_NAMES = (10, 20, 30, 40, 50, 60, 70, 80, 90, 99)
+REGISTER_IPV6_VLANS = (10, 20, 30, 40, 50, 60)
 REGISTER_ASSIGNMENTS = {"static", "dhcp", "reserved", "virtual", "transit"}
+REGISTER_SLOT_DEVICES = {"DNS-SRV", "OPS-SRV"}
+REGISTER_EXTERNAL_DEVICES = {
+    "A-EDGE-R1",
+    "A-ISP-R1",
+    "A-INET-SRV",
+    "B-EDGE-R1",
+    "B-ISP-R1",
+}
+REGISTER_RANGE_LIMIT = 1024
+REGISTER_V4_NETS = {
+    "A": ipaddress.ip_network("10.30.0.0/16"),
+    "B": ipaddress.ip_network("10.31.0.0/16"),
+}
+REGISTER_V6_NETS = {
+    "A": ipaddress.ip_network("2001:DB8:3000::/48"),
+    "B": ipaddress.ip_network("2001:DB8:3001::/48"),
+}
+REGISTER_EXTERNAL_PREFIX = {
+    ipaddress.ip_network("203.0.113.0/24"): "/30",
+    ipaddress.ip_network("198.51.100.0/24"): "/24",
+}
+REGISTER_EXTERNAL_NETS = tuple(REGISTER_EXTERNAL_PREFIX)
 REGISTER_SENTINELS = [
-    {"site": "A", "device": "A-CORE-SW1", "vlan": "100", "address": "10.30.100.9"},
-    {"site": "B", "device": "B-CORE-SW2", "vlan": "100", "address": "10.31.100.10"},
-    {"site": "A", "device": "A-EDGE-R1", "interface": "G0/2", "address": "203.0.113.2"},
-    {"site": "B", "device": "B-EDGE-R1", "interface": "G0/2", "address": "203.0.113.6"},
-    {"site": "A", "device": "A-ISP-R1", "interface": "G0/2", "address": "203.0.113.9"},
-    {"site": "B", "device": "B-ISP-R1", "interface": "G0/1", "address": "203.0.113.10"},
-    {"site": "A", "device": "A-INET-SRV", "address": "198.51.100.10"},
+    {
+        "site": "A",
+        "device": "A-CORE-SW1",
+        "vlan": "100",
+        "address": "10.30.100.9",
+        "prefix": "/30",
+    },
+    {
+        "site": "B",
+        "device": "B-CORE-SW2",
+        "vlan": "100",
+        "address": "10.31.100.10",
+        "prefix": "/30",
+    },
+    {
+        "site": "A",
+        "device": "A-EDGE-R1",
+        "interface": "G0/2",
+        "address": "203.0.113.2",
+        "prefix": "/30",
+    },
+    {
+        "site": "B",
+        "device": "B-EDGE-R1",
+        "interface": "G0/2",
+        "address": "203.0.113.6",
+        "prefix": "/30",
+    },
+    {
+        "site": "A",
+        "device": "A-ISP-R1",
+        "interface": "G0/2",
+        "address": "203.0.113.9",
+        "prefix": "/30",
+    },
+    {
+        "site": "B",
+        "device": "B-ISP-R1",
+        "interface": "G0/1",
+        "address": "203.0.113.10",
+        "prefix": "/30",
+    },
+    {"site": "A", "device": "A-INET-SRV", "address": "198.51.100.10", "prefix": "/24"},
+    {
+        "site": "A",
+        "device": "A-CORE-SW1",
+        "interface": "F0/24",
+        "address": "10.30.100.1",
+        "prefix": "/30",
+    },
+    {
+        "site": "A",
+        "device": "A-EDGE-R1",
+        "interface": "G0/0",
+        "address": "10.30.100.2",
+        "prefix": "/30",
+    },
+    {
+        "site": "A",
+        "device": "A-CORE-SW2",
+        "interface": "F0/24",
+        "address": "10.30.100.5",
+        "prefix": "/30",
+    },
+    {
+        "site": "A",
+        "device": "A-EDGE-R1",
+        "interface": "G0/1",
+        "address": "10.30.100.6",
+        "prefix": "/30",
+    },
+    {
+        "site": "B",
+        "device": "B-CORE-SW1",
+        "interface": "F0/24",
+        "address": "10.31.100.1",
+        "prefix": "/30",
+    },
+    {
+        "site": "B",
+        "device": "B-EDGE-R1",
+        "interface": "G0/0",
+        "address": "10.31.100.2",
+        "prefix": "/30",
+    },
+    {
+        "site": "B",
+        "device": "B-CORE-SW2",
+        "interface": "F0/24",
+        "address": "10.31.100.5",
+        "prefix": "/30",
+    },
+    {
+        "site": "B",
+        "device": "B-EDGE-R1",
+        "interface": "G0/1",
+        "address": "10.31.100.6",
+        "prefix": "/30",
+    },
+    {
+        "site": "A",
+        "device": "A-DHCP-DNS-SRV",
+        "address": "10.30.70.10",
+        "prefix": "/24",
+    },
+    {"site": "A", "device": "A-WEB-SRV", "address": "10.30.70.12", "prefix": "/24"},
+    {
+        "site": "B",
+        "device": "B-DHCP-DNS-SRV",
+        "address": "10.31.70.10",
+        "prefix": "/24",
+    },
+    {"site": "B", "device": "B-WEB-SRV", "address": "10.31.70.12", "prefix": "/24"},
+    {"site": "A", "device": "A-PC-MGMT", "address": "10.30.99.30", "prefix": "/24"},
+    {"site": "B", "device": "B-PC-MGMT", "address": "10.31.99.30", "prefix": "/24"},
+    {
+        "site": "A",
+        "device": "A-WLC",
+        "interface": "management",
+        "address": "10.30.99.20",
+        "prefix": "/24",
+    },
+    {
+        "site": "B",
+        "device": "B-WLC",
+        "interface": "management",
+        "address": "10.31.99.20",
+        "prefix": "/24",
+    },
+    {
+        "site": "A",
+        "device": "A-ACC-F1",
+        "interface": "SVI99",
+        "address": "10.30.99.10",
+        "prefix": "/24",
+    },
+    {
+        "site": "B",
+        "device": "B-ACC-F1",
+        "interface": "SVI99",
+        "address": "10.31.99.10",
+        "prefix": "/24",
+    },
+    {
+        "site": "A",
+        "device": "A-ACC-SHARED",
+        "interface": "SVI99",
+        "address": "10.30.99.14",
+        "prefix": "/24",
+    },
+    {
+        "site": "B",
+        "device": "B-ACC-SHARED",
+        "interface": "SVI99",
+        "address": "10.31.99.14",
+        "prefix": "/24",
+    },
+    {
+        "site": "A",
+        "device": "A-CORE-SW1",
+        "vlan": "10",
+        "address": "2001:DB8:3000:10::1",
+        "prefix": "/64",
+    },
+    {
+        "site": "A",
+        "device": "A-CORE-SW2",
+        "vlan": "10",
+        "address": "2001:DB8:3000:10::2",
+        "prefix": "/64",
+    },
+    {
+        "site": "A",
+        "device": "A-CORE-SW1",
+        "vlan": "60",
+        "address": "2001:DB8:3000:60::1",
+        "prefix": "/64",
+    },
+    {
+        "site": "A",
+        "device": "A-CORE-SW2",
+        "vlan": "60",
+        "address": "2001:DB8:3000:60::2",
+        "prefix": "/64",
+    },
+    {
+        "site": "B",
+        "device": "B-CORE-SW1",
+        "vlan": "10",
+        "address": "2001:DB8:3001:10::1",
+        "prefix": "/64",
+    },
+    {
+        "site": "B",
+        "device": "B-CORE-SW2",
+        "vlan": "10",
+        "address": "2001:DB8:3001:10::2",
+        "prefix": "/64",
+    },
+    {
+        "site": "B",
+        "device": "B-CORE-SW1",
+        "vlan": "60",
+        "address": "2001:DB8:3001:60::1",
+        "prefix": "/64",
+    },
+    {
+        "site": "B",
+        "device": "B-CORE-SW2",
+        "vlan": "60",
+        "address": "2001:DB8:3001:60::2",
+        "prefix": "/64",
+    },
 ]
 
 TEXT_TOKENS = [token for token in FORBIDDEN if token not in {"latest", "copy"}]
@@ -662,13 +892,65 @@ def register_cell(row: dict[str, str], column: str) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
+def expand_register_address(text: str) -> tuple[list[str], str | None]:
+    """Return the addresses covered by one value, expanding an IPv4 a-b range."""
+    text = text.strip()
+    if "-" not in text:
+        return [text], None
+    start_text, _, end_text = text.partition("-")
+    try:
+        start = ipaddress.IPv4Address(start_text.strip())
+        end = ipaddress.IPv4Address(end_text.strip())
+    except ValueError:
+        return [text], None
+    if end < start:
+        return [], f"range {text!r} ends before it starts"
+    span = int(end) - int(start) + 1
+    if span > REGISTER_RANGE_LIMIT:
+        return [], f"range {text!r} spans {span} addresses (max {REGISTER_RANGE_LIMIT})"
+    return [
+        str(ipaddress.IPv4Address(int(start) + offset)) for offset in range(span)
+    ], None
+
+
+def register_prefix(address: str, vlan: str) -> str | None:
+    try:
+        value = ipaddress.ip_address(address)
+    except ValueError:
+        return None
+    if value.version == 6:
+        return "/64"
+    if value in REGISTER_V4_NETS["A"] or value in REGISTER_V4_NETS["B"]:
+        if vlan == "100":
+            return "/30"
+        return "/24" if vlan else "/30"
+    for network, prefix in REGISTER_EXTERNAL_PREFIX.items():
+        if value in network:
+            return prefix
+    return None
+
+
+def register_site(address: str) -> str | None:
+    try:
+        value = ipaddress.ip_address(address)
+    except ValueError:
+        return None
+    for site, network in REGISTER_V4_NETS.items():
+        if value in network:
+            return site
+    for site, network in REGISTER_V6_NETS.items():
+        if value in network:
+            return site
+    return None
+
+
 def check_register() -> list[str]:
     path = ROOT / REGISTER_FILE
     rel = relative(path)
     if not path.is_file():
         return [f"missing address register: {rel}"]
     try:
-        with path.open(encoding="utf-8", newline="") as handle:
+        with path.open(encoding="utf-8-sig", newline="") as handle:
             reader = csv.DictReader(handle)
             fieldnames = list(reader.fieldnames or [])
             rows = list(enumerate(reader, start=2))
@@ -682,24 +964,70 @@ def check_register() -> list[str]:
     if not rows:
         return [f"{rel}: register is empty"]
 
-    seen: dict[tuple[str, str, str], int] = {}
-    vlan_coverage: set[tuple[str, int]] = set()
+    def has_binding(
+        site: str,
+        vlan: str,
+        address: str,
+        *,
+        device: str | None = None,
+        prefix: str | None = None,
+        assignment: str | None = None,
+    ) -> bool:
+        for _, candidate in rows:
+            if register_cell(candidate, "site") != site:
+                continue
+            if register_cell(candidate, "vlan") != vlan:
+                continue
+            if register_cell(candidate, "address") != address:
+                continue
+            if device is not None and register_cell(candidate, "device") != device:
+                continue
+            if (
+                prefix is not None
+                and register_cell(candidate, "prefix_or_mask") != prefix
+            ):
+                continue
+            if (
+                assignment is not None
+                and register_cell(candidate, "assignment") != assignment
+            ):
+                continue
+            return True
+        return False
+
+    seen_addresses: dict[tuple[str, str, str], int] = {}
+    seen_bindings: dict[tuple[str, str, str, str, str], int] = {}
 
     for number, row in rows:
         if None in row:
             errors.append(f"{rel}:{number}: row has more fields than the header")
-        site = register_cell(row, "site").upper()
+        site = register_cell(row, "site")
         device = register_cell(row, "device")
+        interface = register_cell(row, "interface")
         vlan = register_cell(row, "vlan")
         address = register_cell(row, "address")
+        prefix = register_cell(row, "prefix_or_mask")
         assignment = register_cell(row, "assignment")
         if not any(register_cell(row, column) for column in REGISTER_HEADER):
             continue
+
+        vlan_key = str(int(vlan)) if vlan.isdigit() else vlan
+        addresses, range_error = (
+            expand_register_address(address) if address else ([], None)
+        )
+        if range_error:
+            errors.append(f"{rel}:{number}: {range_error}")
 
         if site not in REGISTER_SITES:
             errors.append(f"{rel}:{number}: site {site or 'missing'!r} is not A or B")
         if not device:
             errors.append(f"{rel}:{number}: missing device")
+        elif device in REGISTER_SLOT_DEVICES:
+            if assignment != "reserved":
+                errors.append(
+                    f"{rel}:{number}: slot device {device!r} requires assignment "
+                    "'reserved'"
+                )
         elif site in REGISTER_SITES and not device.startswith(f"{site}-"):
             errors.append(
                 f"{rel}:{number}: device {device!r} does not start with {site}-"
@@ -711,30 +1039,126 @@ def check_register() -> list[str]:
                 f"{rel}:{number}: assignment {assignment or 'missing'!r} is not "
                 f"one of {', '.join(sorted(REGISTER_ASSIGNMENTS))}"
             )
-        if vlan:
-            if not vlan.isdigit():
-                errors.append(f"{rel}:{number}: vlan {vlan!r} is not numeric")
-            else:
-                vlan_coverage.add((site, int(vlan)))
-        if address:
-            key = (site, vlan, address.lower())
-            if key in seen:
+        if vlan and not vlan.isdigit():
+            errors.append(f"{rel}:{number}: vlan {vlan!r} is not numeric")
+
+        for candidate in addresses:
+            try:
+                ipaddress.ip_address(candidate)
+            except ValueError:
+                errors.append(f"{rel}:{number}: invalid address {candidate!r}")
+                break
+            key = (site, vlan_key, candidate.lower())
+            if key in seen_addresses:
                 errors.append(
                     f"{rel}:{number}: duplicate (site, vlan, address) "
-                    f"{site}/{vlan or '-'}/{address} also at row {seen[key]}"
+                    f"{site}/{vlan_key or '-'}/{candidate} also at row "
+                    f"{seen_addresses[key]}"
+                )
+                break
+            seen_addresses[key] = number
+
+        for candidate in addresses:
+            try:
+                value = ipaddress.ip_address(candidate)
+            except ValueError:
+                continue
+            expected_prefix = register_prefix(candidate, vlan_key)
+            if expected_prefix is not None and prefix != expected_prefix:
+                errors.append(
+                    f"{rel}:{number}: address {candidate} expects prefix "
+                    f"{expected_prefix}, found {prefix or 'missing'!r}"
+                )
+                break
+            if any(value in network for network in REGISTER_EXTERNAL_NETS):
+                if device not in REGISTER_EXTERNAL_DEVICES:
+                    errors.append(
+                        f"{rel}:{number}: external address {candidate} on "
+                        f"unexpected device {device or 'missing'!r}"
+                    )
+                    break
+                continue
+            expected_site = register_site(candidate)
+            if expected_site is None:
+                errors.append(
+                    f"{rel}:{number}: address {candidate} is outside the documented "
+                    "ranges"
+                )
+                break
+            if expected_site != site:
+                errors.append(
+                    f"{rel}:{number}: address {candidate} belongs to site "
+                    f"{expected_site}, not {site or 'missing'}"
+                )
+                break
+
+        if addresses and assignment not in {"virtual", "dhcp", "reserved"}:
+            candidate = addresses[0]
+            family = "ipv6" if ":" in candidate else "ipv4"
+            binding_key = (site, device, interface, vlan_key, family)
+            if binding_key in seen_bindings:
+                errors.append(
+                    f"{rel}:{number}: duplicate (device, interface, vlan) binding "
+                    f"{device}/{interface}/{vlan_key or '-'} also at row "
+                    f"{seen_bindings[binding_key]}"
                 )
             else:
-                seen[key] = number
+                seen_bindings[binding_key] = number
 
     for site in REGISTER_SITES:
-        for vlan in REGISTER_ROUTED_VLANS:
-            if (site, vlan) not in vlan_coverage:
-                errors.append(f"{rel}: site {site} has no row for routed VLAN {vlan}")
+        prefix_base = "10.30" if site == "A" else "10.31"
+        v6_base = "3000" if site == "A" else "3001"
+        core1 = f"{site}-CORE-SW1"
+        core2 = f"{site}-CORE-SW2"
+        for vlan in REGISTER_VLAN_NAMES:
+            vip = f"{prefix_base}.{vlan}.1"
+            if not has_binding(
+                site, str(vlan), vip, prefix="/24", assignment="virtual"
+            ):
+                errors.append(f"{rel}: site {site} VLAN {vlan}: missing HSRP VIP {vip}")
+            for device, offset in ((core1, "2"), (core2, "3")):
+                address = f"{prefix_base}.{vlan}.{offset}"
+                if not has_binding(
+                    site,
+                    str(vlan),
+                    address,
+                    device=device,
+                    prefix="/24",
+                    assignment="static",
+                ):
+                    errors.append(
+                        f"{rel}: site {site} VLAN {vlan}: missing core binding "
+                        f"{device} {address}"
+                    )
+        for device, address in (
+            (core1, f"{prefix_base}.100.9"),
+            (core2, f"{prefix_base}.100.10"),
+        ):
+            if not has_binding(site, "100", address, device=device, prefix="/30"):
+                errors.append(
+                    f"{rel}: site {site} VLAN 100: missing core binding "
+                    f"{device} {address}"
+                )
+        for vlan in REGISTER_IPV6_VLANS:
+            for device, suffix in ((core1, "1"), (core2, "2")):
+                address = f"2001:DB8:{v6_base}:{vlan}::{suffix}"
+                if not has_binding(
+                    site,
+                    str(vlan),
+                    address,
+                    device=device,
+                    prefix="/64",
+                    assignment="static",
+                ):
+                    errors.append(
+                        f"{rel}: site {site} VLAN {vlan}: missing IPv6 core binding "
+                        f"{device} {address}"
+                    )
 
     for sentinel in REGISTER_SENTINELS:
         found = False
         for _, row in rows:
-            if register_cell(row, "site").upper() != sentinel["site"]:
+            if register_cell(row, "site") != sentinel["site"]:
                 continue
             if register_cell(row, "device") != sentinel["device"]:
                 continue
@@ -747,6 +1171,11 @@ def check_register() -> list[str]:
                 and register_cell(row, "interface") != sentinel["interface"]
             ):
                 continue
+            if (
+                "prefix" in sentinel
+                and register_cell(row, "prefix_or_mask") != sentinel["prefix"]
+            ):
+                continue
             found = True
             break
         if not found:
@@ -756,6 +1185,8 @@ def check_register() -> list[str]:
             if "vlan" in sentinel:
                 parts.append(f"VLAN {sentinel['vlan']}")
             parts.append(f"address {sentinel['address']}")
+            if "prefix" in sentinel:
+                parts.append(f"prefix {sentinel['prefix']}")
             errors.append(f"{rel}: missing sentinel row ({', '.join(parts)})")
 
     for number, row in rows:
