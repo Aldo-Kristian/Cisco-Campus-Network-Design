@@ -1,0 +1,1072 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{topology-common}
+\setlength{\emergencystretch}{3em}
+
+\topologyproject{SRWE Class A Campus Network}
+\topologyteam{Class A Network Team}
+\topologydoctitle{Addressing Plan}
+\topologymetadata
+  {Addressing Plan --- SRWE Class A Campus Network}
+  {Class A Network Team}
+  {Authoritative IPv4, IPv6, VLAN, DHCP, and DNS allocation for Campus A --- Batam and Campus B --- Tanjung Pinang, including routed links, management addressing, reservations, and expansion slots}
+  {SRWE, campus network, addressing, IPv4, IPv6, SLAAC, VLAN, HSRP, DHCP, DNS, PAT, inter-campus}
+
+\begin{document}
+
+\maketopologytitlepage
+  {Addressing Plan}
+  {IPv4, IPv6, VLAN, DHCP, and DNS Allocation for Campus A and Campus B}
+  {Design Baseline v1.4 · Implementation Revision r8 · Report Edition 1.0}
+  {2026-11-29}
+
+\section*{Document Control}
+\addcontentsline{toc}{section}{Document Control}
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{5.2cm} X@{}}
+\toprule
+Document & Addressing Plan \\
+Project & SRWE Class A \\
+Course & Switching, Routing, and Wireless Essentials (SRWE) v7.0 \\
+Sites & Campus A — Batam and Campus B — Tanjung Pinang \\
+Design Baseline & v1.4 (2026-11-24) \\
+Implementation Revision & r8 (2026-11-26) \\
+Document date & 2026-11-29 \\
+Report Edition & 1.0 (applies to \path{07-Documentation/final-report.tex}) \\
+Status & Approved addressing baseline; per-campus status in the test matrix \\
+Owner & Class A Network Team \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Revision History}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Revision} & \textbf{Date} & \textbf{Change}\\
+\midrule
+canonical rebuild & 2026-11-29 & Consolidates the IPv4, IPv6, and VLAN/IP
+        plans into one address authority for both campuses. Adds the Campus B
+        supernet, prefix, and link tables; states the SLAAC-only IPv6 method and
+        the no-failover limitation once; records the controller dynamic
+        interfaces and the option~150 management pool; and replaces the legacy
+        test identifiers with the canonical addressing tests. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{References}
+\begin{itemize}
+  \item \path{00-Project/scope.tex} --- project boundary, authority order, site
+        model, change control.
+  \item \path{00-Project/naming-conventions.tex} --- hostnames, SSIDs, domain,
+        forbidden-name list.
+  \item \path{01-Requirements/project-requirements.tex} --- requirements
+        \texttt{FR-01} to \texttt{FR-24}.
+  \item \path{02-Architecture/network-architecture.tex} --- architecture
+        rationale, policy matrix, single-point-of-failure register.
+  \item \path{02-Architecture/logical-topology.tex} --- HSRP and STP role
+        register, IPv6 first-hop roles, VLAN summary.
+  \item \path{02-Architecture/physical-topology.tex} --- racks, cable media, and
+        the complete per-switch port map.
+  \item \path{03-Addressing/address-register.csv} --- machine-readable register
+        of every routed link, SVI, and infrastructure assignment summarised
+        here.
+  \item \path{04-Implementation/playbook.tex} and
+        \path{04-Implementation/inter-campus.tex} --- command-level
+        configuration and the Campus B deltas.
+  \item \path{05-Verification/test-matrix.xlsx} and
+        \path{05-Verification/evidence/} --- canonical test identifiers, campus
+        scope, and evidence.
+\end{itemize}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Purpose and Scope}
+\label{sec:purpose}
+
+This document is the address authority for the SRWE Class A campus network at
+both sites. It fixes the IPv4 and IPv6 allocation for every VLAN, the gateway
+and core-SVI convention, the routed transit and external links, the DHCP and DNS
+service design, and the addresses reserved for infrastructure and expansion. The
+implementation, verification, and troubleshooting documents cite this document
+instead of restating an address.
+
+The allocation is split across two artefacts with no overlap:
+
+\begin{itemize}
+  \item this document owns the strategy, the principles, the per-VLAN and
+        per-link tables, and the reservation policy;
+  \item \path{03-Addressing/address-register.csv} owns the flat, per-device
+        register that a script or a reader can filter by campus, device, or
+        VLAN. Where a single interface is listed in both, the register repeats
+        the value defined here and does not introduce a new one.
+\end{itemize}
+
+\subsection*{Scope}
+\begin{itemize}
+  \item Two IPv4 supernets, one per campus, and the IPv6 documentation prefix of
+        each campus.
+  \item Every routed VLAN: user, service, wireless, and management segments,
+        plus the VLAN~100 core transit that is not a user subnet.
+  \item The HSRP virtual gateway and the core-SVI convention, including the
+        VLAN~100 exception.
+  \item Routed links between the cores, the edge router, the simulated ISP
+        router, the external test server, and the inter-campus link.
+  \item DHCPv4 pools, relay scope, the IOS management pool for access points,
+        and the DNS record set for \texttt{campus.test}.
+  \item The reservation policy, the expansion slots, and the address-specific
+        verification items.
+\end{itemize}
+
+\subsection*{Excluded from this design}
+\begin{itemize}
+  \item IPv6 on the inter-campus link, on VLAN~100, or on VLAN~998 and
+        VLAN~999. There is no IPv6 routing between the campuses.
+  \item DHCPv6, DHCPv6 relay, and any managed-configuration flag. Every
+        IPv6-enabled VLAN uses stateless autoconfiguration.
+  \item Private routing between \texttt{10.30.0.0/16} and \texttt{10.31.0.0/16}.
+        Only the internet path crosses the inter-campus link.
+  \item Provider-assigned public addressing, production IPv6 allocation, and any
+        address plan for hardware beyond the Packet Tracer model set.
+\end{itemize}
+
+\begin{designnote}
+\textbf{Campus B is a mirror, not a second design.} Campus B repeats every
+table in this document with the \texttt{B-} hostname prefix, the supernet
+\texttt{10.31.0.0/16}, and the prefix \texttt{2001:DB8:3001::/48}. It has no
+external test server of its own; it reaches \texttt{A-INET-SRV} through the
+inter-campus link after PAT at \texttt{B-EDGE-R1}. Campus B has no captured
+verification evidence, so every Campus B statement in this document is a design
+statement and Campus B is not validated.
+\end{designnote}
+
+\subsection*{Status vocabulary}
+An address item is \texttt{Verified} only when a recorded evidence file exists.
+Until then it is \texttt{Not Run}, or \texttt{Limitation} when a simulator
+constraint prevents the item. Campus A evidence never transfers to Campus B. The
+canonical status authority is \path{05-Verification/test-matrix.xlsx}; this
+document records the design and the checks that observe it.
+
+\section{Addressing Strategy}
+\label{sec:strategy}
+
+\subsection{Campus Address Space}
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.3cm}@{}}
+\caption{Campus address space. The two campuses never share an address.}\label{tab:space}\\
+\toprule
+\textbf{Parameter} & \textbf{Campus A --- Batam} & \textbf{Campus B --- Tanjung Pinang}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Parameter} & \textbf{Campus A --- Batam} & \textbf{Campus B --- Tanjung Pinang}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+IPv4 supernet & \texttt{10.30.0.0/16} & \texttt{10.31.0.0/16}\\
+IPv6 prefix & \texttt{2001:DB8:3000::/48} &
+\texttt{2001:DB8:3001::/48}\\
+User and service VLAN subnet & \texttt{/24} &
+\texttt{/24}\\
+IPv4 transit block & \texttt{10.30.100.0/24}, divided into \texttt{/30}
+links & \texttt{10.31.100.0/24}, divided into \texttt{/30} links\\
+VLAN~100 core transit & \texttt{10.30.100.8/30} &
+\texttt{10.31.100.8/30}\\
+Edge-to-ISP link & \texttt{203.0.113.0/30} & \texttt{203.0.113.4/30}\\
+External test LAN & \texttt{198.51.100.0/24} & reached through Campus A\\
+Inter-campus link & \multicolumn{2}{>{\raggedright\arraybackslash}p{10.6cm}@{}}{\texttt{203.0.113.8/30}; shared, IPv4 only}\\
+IPv4 gateway convention & \texttt{.1} & \texttt{.1}\\
+IPv4 core SVIs & \texttt{.2} (\texttt{A-CORE-SW1}), \texttt{.3}
+(\texttt{A-CORE-SW2}) & \texttt{.2} (\texttt{B-CORE-SW1}), \texttt{.3}
+(\texttt{B-CORE-SW2})\\
+IPv6 core SVIs & \texttt{::1} (\texttt{A-CORE-SW1}), \texttt{::2}
+(\texttt{A-CORE-SW2}) & \texttt{::1} (\texttt{B-CORE-SW1}), \texttt{::2}
+(\texttt{B-CORE-SW2})\\
+\end{longtable}
+}
+
+\texttt{10.30.0.0/16} and \texttt{10.31.0.0/16} are private ranges.
+\texttt{2001:DB8:3000::/48} and \texttt{2001:DB8:3001::/48} sit inside
+\texttt{2001:DB8::/32}, the documentation prefix; they are not public production
+addressing. \texttt{203.0.113.0/24} and \texttt{198.51.100.0/24} are RFC~5737
+documentation ranges outside both campus supernets.
+
+\subsection{Allocation Principles}
+\label{sec:principles}
+
+\begin{enumerate}
+  \item Each routed VLAN receives exactly one \texttt{/24} from its campus
+        supernet. No subnet is assigned twice, and no two VLANs share a
+        broadcast domain.
+  \item The first usable address, \texttt{.1}, is the HSRP virtual gateway on
+        every routed VLAN except VLAN~100.
+  \item The third octet encodes the VLAN identifier: VLAN~10 uses
+        \texttt{10.30.10.0/24} at Campus A and \texttt{10.31.10.0/24} at
+        Campus B. The rule holds for VLAN~10 to VLAN~99 and keeps the campus
+        prefix and the VLAN number readable in one glance.
+  \item Core SVIs use fixed offsets independent of the HSRP active role:
+        \texttt{.2} is the first core and \texttt{.3} is the second core.
+  \item Infrastructure and server addresses are static and documented; client
+        addresses come from DHCPv4. Nothing that appears in a static table is
+        also offered by a pool.
+  \item Point-to-point links use \texttt{/30} subnets from the transit block.
+        VLAN~100 is a routed transit and never a user subnet.
+  \item IPv6 uses one \texttt{/64} per dual-stack VLAN. The VLAN identifier is
+        the subnet identifier, exactly as in IPv4.
+  \item Every IPv6-enabled VLAN uses SLAAC. DHCPv6 is not used at either
+        campus; the constraint is recorded once as limitation~V5.
+  \item Addresses used only as examples, such as the external test server or
+        the simulated provider, come from documentation ranges and never from a
+        campus supernet.
+  \item An assignment changes only through the change-control procedure in
+        \path{00-Project/scope.tex}; a hostname or VLAN rename never implies a
+        renumber.
+\end{enumerate}
+
+\section{VLAN and IPv4 Allocation}
+\label{sec:vlan}
+
+\subsection{VLAN Model}
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedleft\arraybackslash}p{0.95cm} >{\raggedright\arraybackslash}p{2.15cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{2.35cm} >{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{4.4cm}@{}}
+\caption{VLAN identifiers, names, subnets, gateways, and functions. Campus B
+repeats the rows with the \texttt{B-} prefix and \texttt{10.31.0.0/16}.}\label{tab:vlan}\\
+\toprule
+\textbf{VLAN} & \textbf{Name} & \textbf{Campus A subnet} &
+\textbf{Campus B subnet} & \textbf{Gateway} & \textbf{Function}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{VLAN} & \textbf{Name} & \textbf{Campus A subnet} &
+\textbf{Campus B subnet} & \textbf{Gateway} & \textbf{Function}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+10 & \texttt{FACULTY\_A} & \texttt{10.30.10.0/24} & \texttt{10.31.10.0/24} &
+\texttt{.1} & Faculty A clients\\
+20 & \texttt{FACULTY\_B} & \texttt{10.30.20.0/24} & \texttt{10.31.20.0/24} &
+\texttt{.1} & Faculty B clients\\
+30 & \texttt{FACULTY\_C} & \texttt{10.30.30.0/24} & \texttt{10.31.30.0/24} &
+\texttt{.1} & Faculty C clients\\
+40 & \texttt{FACULTY\_D} & \texttt{10.30.40.0/24} & \texttt{10.31.40.0/24} &
+\texttt{.1} & Faculty D clients\\
+50 & \texttt{ADMIN} & \texttt{10.30.50.0/24} & \texttt{10.31.50.0/24} &
+\texttt{.1} & Administration clients\\
+60 & \texttt{LIBRARY} & \texttt{10.30.60.0/24} & \texttt{10.31.60.0/24} &
+\texttt{.1} & Library clients\\
+70 & \texttt{SERVER\_FARM} & \texttt{10.30.70.0/24} & \texttt{10.31.70.0/24} &
+\texttt{.1} & DHCP and DNS at \texttt{.10}; portal at \texttt{.12}\\
+80 & \texttt{GUEST} & \texttt{10.30.80.0/24} & \texttt{10.31.80.0/24} &
+\texttt{.1} & Guest wireless; controller \texttt{guest-int} at \texttt{.20}\\
+90 & \texttt{WLAN\_CORP} & \texttt{10.30.90.0/24} & \texttt{10.31.90.0/24} &
+\texttt{.1} & Corporate wireless; controller \texttt{corp-int} at \texttt{.20}\\
+99 & \texttt{MANAGEMENT} & \texttt{10.30.99.0/24} & \texttt{10.31.99.0/24} &
+\texttt{.1} & Switches, controller, management host, access-point pool\\
+100 & \texttt{CORE\_TRANSIT} & \texttt{10.30.100.8/30} &
+\texttt{10.31.100.8/30} & none & Routed transit on Port-Channel~1 only\\
+998 & \texttt{PARKING} & none & none & none & Unused ports; no SVI\\
+999 & \texttt{NATIVE} & none & none & none & Trunk native VLAN; no SVI\\
+\end{longtable}
+}
+
+The VLAN identifier, name, and function are identical at both campuses. Only the
+supernet changes. Every VLAN name in this table is the same string used by the
+requirements, the architecture documents, and the configuration.
+
+\subsection{Address Convention Inside Each \texttt{/24}}
+\label{sec:offsets}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm} X@{}}
+\toprule
+\textbf{Offset} & \textbf{Use}\\
+\midrule
+\texttt{.0} & Network address; never assigned.\\
+\texttt{.1} & HSRP virtual gateway.\\
+\texttt{.2} & First core SVI: \texttt{A-CORE-SW1} or \texttt{B-CORE-SW1}.\\
+\texttt{.3} & Second core SVI: \texttt{A-CORE-SW2} or \texttt{B-CORE-SW2}.\\
+\texttt{.4}--\texttt{.20} & Reserved infrastructure and static services. The
+controller dynamic interfaces use \texttt{.20} on VLAN~80 and VLAN~90.\\
+\texttt{.21}--\texttt{.254} & DHCP client range. Server-PT starts each pool at
+\texttt{.21}, which protects \texttt{.1}--\texttt{.20}.\\
+\texttt{.255} & Broadcast; never assigned.\\
+\bottomrule
+\end{tabularx}
+}
+
+\begin{itemize}
+  \item \textbf{VLAN~70} follows the convention with named exceptions:
+        \texttt{.10} is the DHCP and DNS server, \texttt{.11} stays reserved for
+        a future dedicated DNS server, \texttt{.12} is the HTTPS portal,
+        \texttt{.13} is the operations-server slot, and \texttt{.14}--\texttt{.20}
+        remain reserved.
+  \item \textbf{VLAN~99} follows the convention with named exceptions:
+        \texttt{.10}--\texttt{.14} are the five access switches, \texttt{.20} is
+        the controller, \texttt{.30} is the authorized management host, and
+        \texttt{.100}--\texttt{.119} are the access-point leases.
+  \item \textbf{VLAN~80 and VLAN~90} place the controller dynamic interface at
+        \texttt{.20}, below the DHCP start, so the address is never leased.
+  \item \textbf{VLAN~100} has no HSRP virtual address and no host range; only
+        \texttt{.9} and \texttt{.10} are used.
+  \item \textbf{VLAN~1} is never a user or management VLAN. VLAN~998 and
+        VLAN~999 have no SVIs and no user subnets.
+\end{itemize}
+
+\subsection{Access-Switch Deployment}
+\label{sec:deployment}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Access switch} & \textbf{Deployment area} & \textbf{VLANs carried}\\
+\midrule
+\texttt{A-ACC-F1} / \texttt{B-ACC-F1} & Faculty A & 10, 99\\
+\texttt{A-ACC-F2} / \texttt{B-ACC-F2} & Faculty B & 20, 99\\
+\texttt{A-ACC-F3} / \texttt{B-ACC-F3} & Faculty C & 30, 99\\
+\texttt{A-ACC-F4} / \texttt{B-ACC-F4} & Faculty D & 40, 99\\
+\texttt{A-ACC-SHARED} / \texttt{B-ACC-SHARED} & Administration, library, server
+farm, wireless, management & 50, 60, 70, 80, 90, 99\\
+Core pair (Port-Channel~1) & Core-to-core transit & 10--99, 100\\
+\texttt{A-ACC-SHARED} \texttt{F0/2} / \texttt{B-ACC-SHARED} \texttt{F0/2} &
+Controller trunk & 80, 90, 99; native VLAN~99\\
+\bottomrule
+\end{tabularx}
+}
+
+VLAN~100 appears only on Port-Channel~1 and is never added to an access trunk.
+The controller port is the only trunk that does not use native VLAN~999.
+
+\section{HSRP and STP Address Convention}
+\label{sec:hsrp}
+
+\subsection{Address Assignment}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm} X@{}}
+\toprule
+\textbf{Address} & \textbf{Assignment}\\
+\midrule
+\texttt{10.30.X.1} / \texttt{10.31.X.1} & HSRP virtual gateway\\
+\texttt{10.30.X.2} / \texttt{10.31.X.2} & \texttt{CORE-SW1} SVI\\
+\texttt{10.30.X.3} / \texttt{10.31.X.3} & \texttt{CORE-SW2} SVI\\
+\texttt{10.30.100.9} / \texttt{10.31.100.9} & \texttt{CORE-SW1} SVI~100\\
+\texttt{10.30.100.10} / \texttt{10.31.100.10} & \texttt{CORE-SW2} SVI~100\\
+\bottomrule
+\end{tabularx}
+}
+
+\texttt{X} is the VLAN identifier. The virtual gateway stays \texttt{.1}, and the
+physical core addresses stay \texttt{.2} and \texttt{.3}, regardless of which
+core holds the active role. VLAN~100 is the exception: it has no virtual
+address, \texttt{.9} is the first core, and \texttt{.10} is the second core.
+
+\subsection{Active and Standby Role Split}
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.0cm}@{}}
+\caption{HSRP and STP role split for Campus A. Campus B repeats the split with
+\texttt{B-CORE-SW1} and \texttt{B-CORE-SW2}.}\label{tab:hsrp}\\
+\toprule
+\textbf{VLAN group} & \makecell{\textbf{HSRP Active}\\\textbf{(priority 110)}} &
+\makecell{\textbf{HSRP Standby}\\\textbf{(priority 100)}} &
+\makecell{\textbf{STP root}\\\textbf{primary}} &
+\makecell{\textbf{STP root}\\\textbf{secondary}}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{VLAN group} & \makecell{\textbf{HSRP Active}\\\textbf{(priority 110)}} &
+\makecell{\textbf{HSRP Standby}\\\textbf{(priority 100)}} &
+\makecell{\textbf{STP root}\\\textbf{primary}} &
+\makecell{\textbf{STP root}\\\textbf{secondary}}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+10, 30, 50, 70, 90 & \texttt{A-CORE-SW1} & \texttt{A-CORE-SW2} &
+\texttt{A-CORE-SW1} & \texttt{A-CORE-SW2}\\
+20, 40, 60, 80, 99 & \texttt{A-CORE-SW2} & \texttt{A-CORE-SW1} &
+\texttt{A-CORE-SW2} & \texttt{A-CORE-SW1}\\
+100 (\texttt{CORE\_TRANSIT}) & none & none & none & none\\
+\end{longtable}
+}
+
+\subsection{Rules}
+\begin{itemize}
+  \item The HSRP group number equals the VLAN identifier. HSRP version~1
+        supports groups 0 to 255, which covers every VLAN in this design.
+  \item Preemption is enabled on both cores, so a recovered core resumes its
+        active role and its root role.
+  \item The STP root primary for a VLAN is the same switch as the HSRP active
+        router, so the Layer~2 and Layer~3 forwarding paths coincide.
+  \item A single core failure moves the gateway and root role of only its five
+        active VLANs. The \texttt{.2} and \texttt{.3} addresses do not move.
+  \item Access switches are non-root bridges. Root guard is configured on the
+        core ports toward the access layer.
+  \item VLAN~100 has no HSRP group and no STP root role. It exists only as the
+        floating-default next hop between the cores.
+\end{itemize}
+
+\section{Routed Links and External Addressing}
+\label{sec:links}
+
+\subsection{Campus A}
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.6cm}@{}}
+\caption{Campus A routed links.}\label{tab:links-a}\\
+\toprule
+\textbf{Link} & \textbf{Subnet} & \textbf{Endpoint A} & \textbf{Endpoint B}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Link} & \textbf{Subnet} & \textbf{Endpoint A} & \textbf{Endpoint B}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{A-CORE-SW1} \texttt{F0/24} to \texttt{A-EDGE-R1} \texttt{G0/0} &
+\texttt{10.30.100.0/30} & \texttt{A-CORE-SW1} \texttt{.1} &
+\texttt{A-EDGE-R1} \texttt{.2}\\
+\texttt{A-CORE-SW2} \texttt{F0/24} to \texttt{A-EDGE-R1} \texttt{G0/1} &
+\texttt{10.30.100.4/30} & \texttt{A-CORE-SW2} \texttt{.5} &
+\texttt{A-EDGE-R1} \texttt{.6}\\
+\texttt{A-CORE-SW1} SVI~100 to \texttt{A-CORE-SW2} SVI~100 over Port-Channel~1 &
+\texttt{10.30.100.8/30} & \texttt{A-CORE-SW1} \texttt{.9} &
+\texttt{A-CORE-SW2} \texttt{.10}\\
+\texttt{A-EDGE-R1} \texttt{G0/2} to \texttt{A-ISP-R1} \texttt{G0/0} &
+\texttt{203.0.113.0/30} & \texttt{A-ISP-R1} \texttt{.1} &
+\texttt{A-EDGE-R1} \texttt{.2}\\
+\texttt{A-ISP-R1} \texttt{G0/1} to \texttt{A-INET-SRV} &
+\texttt{198.51.100.0/24} & \texttt{A-ISP-R1} \texttt{.1} &
+\texttt{A-INET-SRV} \texttt{.10}\\
+\end{longtable}
+}
+
+\subsection{Campus B}
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{6.6cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.6cm}@{}}
+\caption{Campus B routed links.}\label{tab:links-b}\\
+\toprule
+\textbf{Link} & \textbf{Subnet} & \textbf{Endpoint A} & \textbf{Endpoint B}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Link} & \textbf{Subnet} & \textbf{Endpoint A} & \textbf{Endpoint B}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{B-CORE-SW1} \texttt{F0/24} to \texttt{B-EDGE-R1} \texttt{G0/0} &
+\texttt{10.31.100.0/30} & \texttt{B-CORE-SW1} \texttt{.1} &
+\texttt{B-EDGE-R1} \texttt{.2}\\
+\texttt{B-CORE-SW2} \texttt{F0/24} to \texttt{B-EDGE-R1} \texttt{G0/1} &
+\texttt{10.31.100.4/30} & \texttt{B-CORE-SW2} \texttt{.5} &
+\texttt{B-EDGE-R1} \texttt{.6}\\
+\texttt{B-CORE-SW1} SVI~100 to \texttt{B-CORE-SW2} SVI~100 over Port-Channel~1 &
+\texttt{10.31.100.8/30} & \texttt{B-CORE-SW1} \texttt{.9} &
+\texttt{B-CORE-SW2} \texttt{.10}\\
+\texttt{B-EDGE-R1} \texttt{G0/2} to \texttt{B-ISP-R1} \texttt{G0/0} &
+\texttt{203.0.113.4/30} & \texttt{B-ISP-R1} \texttt{.5} &
+\texttt{B-EDGE-R1} \texttt{.6}\\
+\texttt{B-ISP-R1} \texttt{G0/1} to \texttt{A-ISP-R1} \texttt{G0/2} &
+\texttt{203.0.113.8/30} & \texttt{B-ISP-R1} \texttt{.10} &
+\texttt{A-ISP-R1} \texttt{.9}\\
+\end{longtable}
+}
+
+\subsection{Inter-Campus Link}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm} X@{}}
+\toprule
+\textbf{Item} & \textbf{Value}\\
+\midrule
+Endpoints & \texttt{A-ISP-R1} \texttt{G0/2} and \texttt{B-ISP-R1} \texttt{G0/1}\\
+Subnet & \texttt{203.0.113.8/30}\\
+Addresses & \texttt{A-ISP-R1} \texttt{203.0.113.9}; \texttt{B-ISP-R1}
+\texttt{203.0.113.10}\\
+Protocols & IPv4 only. No IPv6 address, no SLAAC, and no IPv6 route on the
+link.\\
+Private routing & Neither ISP router carries a route for \texttt{10.30.0.0/16}
+or \texttt{10.31.0.0/16}. Private campus-to-campus traffic is intentionally
+unavailable.\\
+A return route & \texttt{ip route 203.0.113.4 255.255.255.252 203.0.113.10} on
+\texttt{A-ISP-R1}, so Campus B PAT replies survive the hop.\\
+B routes & \texttt{ip route 198.51.100.0 255.255.255.0 203.0.113.9} for the
+external server; default \texttt{ip route 0.0.0.0 0.0.0.0 203.0.113.5}.\\
+B internet exit & \texttt{B-EDGE-R1} PAT to \texttt{203.0.113.6}, then
+\texttt{B-ISP-R1}, the link, \texttt{A-ISP-R1}, and \texttt{A-INET-SRV}.\\
+\bottomrule
+\end{tabularx}
+}
+
+Without the return route, replies addressed to \texttt{203.0.113.6} are dropped
+at \texttt{A-ISP-R1}. Without the route to \texttt{198.51.100.0/24}, Campus B
+cannot reach \texttt{A-INET-SRV}. Neither addition creates a private route
+between the campuses.
+
+\subsection{External Addressing and PAT}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.3cm}@{}}
+\toprule
+\textbf{Element} & \textbf{Campus A} & \textbf{Campus B}\\
+\midrule
+Edge-to-ISP subnet & \texttt{203.0.113.0/30} & \texttt{203.0.113.4/30}\\
+ISP-side address & \texttt{203.0.113.1} & \texttt{203.0.113.5}\\
+Edge outside address & \texttt{203.0.113.2} & \texttt{203.0.113.6}\\
+PAT source ACL & \texttt{permit 10.30.0.0 0.0.255.255} &
+\texttt{permit 10.31.0.0 0.0.255.255}\\
+External test server & \texttt{A-INET-SRV} \texttt{198.51.100.10},
+gateway \texttt{198.51.100.1} & none; reaches \texttt{A-INET-SRV} through the
+inter-campus path\\
+\bottomrule
+\end{tabularx}
+}
+
+PAT is configured on \texttt{A-EDGE-R1} and \texttt{B-EDGE-R1}: inside
+\texttt{G0/0} and \texttt{G0/1}, outside \texttt{G0/2},
+\texttt{ip nat inside source list 1 interface G0/2 overload}. The two source
+ACLs are different lines; each permits only its own campus supernet. Neither
+ISP router carries a campus route, so a private address never crosses the
+simulated provider.
+
+\section{IPv6 Addressing}
+\label{sec:ipv6}
+
+\subsection{Prefix Allocation}
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedleft\arraybackslash}p{0.95cm} >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}p{4.5cm} >{\raggedright\arraybackslash}p{1.25cm}@{}}
+\caption{IPv6 prefix per VLAN. Campus B mirrors the prefix under
+\texttt{2001:DB8:3001::/48} and is not validated.}\label{tab:ipv6}\\
+\toprule
+\textbf{VLAN} & \textbf{Name} & \textbf{Campus A prefix} &
+\textbf{Campus B prefix} & \textbf{Method}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{VLAN} & \textbf{Name} & \textbf{Campus A prefix} &
+\textbf{Campus B prefix} & \textbf{Method}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+10 & \texttt{FACULTY\_A} & \texttt{2001:DB8:3000:10::/64} &
+\texttt{2001:DB8:3001:10::/64} & SLAAC\\
+20 & \texttt{FACULTY\_B} & \texttt{2001:DB8:3000:20::/64} &
+\texttt{2001:DB8:3001:20::/64} & SLAAC\\
+30 & \texttt{FACULTY\_C} & \texttt{2001:DB8:3000:30::/64} &
+\texttt{2001:DB8:3001:30::/64} & SLAAC\\
+40 & \texttt{FACULTY\_D} & \texttt{2001:DB8:3000:40::/64} &
+\texttt{2001:DB8:3001:40::/64} & SLAAC\\
+50 & \texttt{ADMIN} & \texttt{2001:DB8:3000:50::/64} &
+\texttt{2001:DB8:3001:50::/64} & SLAAC\\
+60 & \texttt{LIBRARY} & \texttt{2001:DB8:3000:60::/64} &
+\texttt{2001:DB8:3001:60::/64} & SLAAC\\
+70 & \texttt{SERVER\_FARM} & \texttt{2001:DB8:3000:70::/64} &
+\texttt{2001:DB8:3001:70::/64} & reserved\\
+80 & \texttt{GUEST} & \texttt{2001:DB8:3000:80::/64} &
+\texttt{2001:DB8:3001:80::/64} & reserved\\
+90 & \texttt{WLAN\_CORP} & \texttt{2001:DB8:3000:90::/64} &
+\texttt{2001:DB8:3001:90::/64} & reserved\\
+99 & \texttt{MANAGEMENT} & \texttt{2001:DB8:3000:99::/64} &
+\texttt{2001:DB8:3001:99::/64} & reserved\\
+100, 998, 999 & --- & none & none & none\\
+\end{longtable}
+}
+
+\subsection{Core SVI and Router Advertisement Convention}
+
+For every IPv6-enabled VLAN, the first core carries \texttt{::1} and the second
+core carries \texttt{::2}: \texttt{A-CORE-SW1} and \texttt{B-CORE-SW1} use
+\texttt{::1}, \texttt{A-CORE-SW2} and \texttt{B-CORE-SW2} use \texttt{::2}. The
+offsets are independent of the IPv4 HSRP convention because there is no IPv6
+virtual address.
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedleft\arraybackslash}p{0.9cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{5.0cm} >{\raggedright\arraybackslash}p{4.0cm}@{}}
+\caption{Designated IPv6 Router Advertisement sender per VLAN, and its status.
+The other core keeps its address and suppresses Router Advertisements.}\label{tab:ra}\\
+\toprule
+\textbf{VLAN} & \textbf{RA sender, Campus A} & \textbf{RA sender, Campus B} &
+\textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{VLAN} & \textbf{RA sender, Campus A} & \textbf{RA sender, Campus B} &
+\textbf{Status}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+10 & \texttt{A-CORE-SW1} & \texttt{B-CORE-SW1} & \texttt{Not Run}; client
+SLAAC evidence pending; B not validated\\
+20 & \texttt{A-CORE-SW2} & \texttt{B-CORE-SW2} & \texttt{Not Run}; client
+SLAAC evidence pending; B not validated\\
+30 & \texttt{A-CORE-SW1} & \texttt{B-CORE-SW1} & \texttt{Not Run}; planned
+scope, not applied; B not validated\\
+40 & \texttt{A-CORE-SW2} & \texttt{B-CORE-SW2} & \texttt{Not Run}; planned
+scope, not applied; B not validated\\
+50 & \texttt{A-CORE-SW1} & \texttt{B-CORE-SW1} & \texttt{Not Run}; planned
+scope, not applied; B not validated\\
+60 & \texttt{A-CORE-SW2} & \texttt{B-CORE-SW2} & \texttt{Not Run}; planned
+scope, not applied; B not validated\\
+70, 80, 90, 99 & none & none & \texttt{Not Run}; reserved, not configured\\
+100, 998, 999 & none & none & no IPv6\\
+\end{longtable}
+}
+
+\subsection{Stateless Autoconfiguration}
+\label{sec:slaac}
+
+SLAAC is the only IPv6 address method. A client forms its interface identifier
+from the advertised \texttt{/64} and its own hardware address, then performs
+duplicate address detection. The designated core advertises the prefix and the
+default-router lifetime; the other core suppresses Router Advertisements on that
+VLAN so the client learns exactly one default router.
+
+\begin{itemize}
+  \item Every routed IPv6 VLAN uses a \texttt{/64}. No VLAN uses a longer or
+        shorter prefix.
+  \item The RA sender for a VLAN is the HSRP active core of the same VLAN, so
+        the IPv4 and IPv6 paths of a VLAN leave through the same switch.
+  \item DHCPv6 is not used. The DHCPv6 pool, the no-autoconfiguration prefix
+        flag, and the DHCPv6 relay destination are rejected on the Campus A
+        cores (limitation~V5). No managed-configuration flag and no DHCPv6
+        server are configured at either campus.
+  \item IPv6 has no first-hop redundancy. There is no HSRP for IPv6 and no
+        failover: VLAN 10, 30, and 50 depend on the first core, and VLAN 20, 40,
+        and 60 depend on the second core. If the designated core fails, IPv6 is
+        lost on its VLANs while IPv4 continues through HSRP. This is a recorded
+        single point of failure, not a tested recovery path.
+  \item IPv6 requires the SDM template \texttt{dual-ipv4-and-ipv6 default} and a
+        reload on both cores before any IPv6 command is accepted.
+  \item A VLAN counts as implemented only after a client obtains a SLAAC
+        address and the result is evidenced. Configuration alone is not
+        implementation.
+  \item \texttt{V6\_CLIENT\_IN} (ICMPv6 and DHCPv6 only, all else denied) is
+        applied inbound on both cores for VLAN~10 and VLAN~20 at Campus A. VLAN
+        30 to 60 are planned, and Campus B is not validated. The ACL is owned by
+        \path{02-Architecture/network-architecture.tex}.
+\end{itemize}
+
+\subsection{SLAAC Evidence Targets}
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedleft\arraybackslash}p{1.0cm} >{\raggedright\arraybackslash}p{5.6cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{2.0cm}@{}}
+\caption{Client and ping target for each IPv6-enabled VLAN at Campus A. Campus B
+mirrors the client names and prefixes.}\label{tab:slaac-targets}\\
+\toprule
+\textbf{Client} & \textbf{VLAN} & \textbf{Prefix} &
+\textbf{Ping target} & \textbf{Designated core}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Client} & \textbf{VLAN} & \textbf{Prefix} &
+\textbf{Ping target} & \textbf{Designated core}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{A-PC-F1} & 10 & \texttt{2001:DB8:3000:10::/64} &
+\texttt{2001:DB8:3000:10::1} & \texttt{A-CORE-SW1}\\
+\texttt{A-PC-F2} & 20 & \texttt{2001:DB8:3000:20::/64} &
+\texttt{2001:DB8:3000:20::2} & \texttt{A-CORE-SW2}\\
+\texttt{A-PC-F3} & 30 & \texttt{2001:DB8:3000:30::/64} &
+\texttt{2001:DB8:3000:30::1} & \texttt{A-CORE-SW1}\\
+\texttt{A-PC-F4} & 40 & \texttt{2001:DB8:3000:40::/64} &
+\texttt{2001:DB8:3000:40::2} & \texttt{A-CORE-SW2}\\
+\texttt{A-PC-ADMIN} & 50 & \texttt{2001:DB8:3000:50::/64} &
+\texttt{2001:DB8:3000:50::1} & \texttt{A-CORE-SW1}\\
+\texttt{A-PC-LIB} & 60 & \texttt{2001:DB8:3000:60::/64} &
+\texttt{2001:DB8:3000:60::2} & \texttt{A-CORE-SW2}\\
+\end{longtable}
+}
+
+\section{Infrastructure, Server, and Management Addressing}
+\label{sec:infra}
+
+\subsection{Server Farm, VLAN 70}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm} >{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{4.2cm} X@{}}
+\toprule
+\textbf{Offset} & \textbf{Campus A} & \textbf{Campus B} & \textbf{Use}\\
+\midrule
+\texttt{.1} & \texttt{10.30.70.1} & \texttt{10.31.70.1} & HSRP virtual
+gateway\\
+\texttt{.2} / \texttt{.3} & \texttt{10.30.70.2} / \texttt{.3} &
+\texttt{10.31.70.2} / \texttt{.3} & Core SVIs\\
+\texttt{.10} & \texttt{10.30.70.10} & \texttt{10.31.70.10} &
+\texttt{A-DHCP-DNS-SRV} / \texttt{B-DHCP-DNS-SRV}: DHCPv4 and active DNS\\
+\texttt{.11} & \texttt{10.30.70.11} & \texttt{10.31.70.11} & Reserved for a
+dedicated DNS server; not built\\
+\texttt{.12} & \texttt{10.30.70.12} & \texttt{10.31.70.12} &
+\texttt{A-WEB-SRV} / \texttt{B-WEB-SRV}: HTTPS portal, HTTP disabled\\
+\texttt{.13} & \texttt{10.30.70.13} & \texttt{10.31.70.13} & Reserved for
+\texttt{OPS-SRV}: AAA, syslog, and time services\\
+\texttt{.14}--\texttt{.20} & --- & --- & Additional server reservations\\
+\texttt{.21}--\texttt{.254} & --- & --- & DHCP or documented static allocation\\
+\bottomrule
+\end{tabularx}
+}
+
+\subsection{Management, VLAN 99}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.4cm} X@{}}
+\toprule
+\textbf{Device or role} & \textbf{Campus A} & \textbf{Campus B} & \textbf{Allocation}\\
+\midrule
+Core SVIs & \texttt{10.30.99.2} / \texttt{.3} & \texttt{10.31.99.2} /
+\texttt{.3} & Static\\
+\texttt{ACC-F1} to \texttt{ACC-F4} & \texttt{.10} to \texttt{.13} &
+\texttt{.10} to \texttt{.13} & Static\\
+\texttt{ACC-SHARED} & \texttt{.14} & \texttt{.14} & Static\\
+Controller & \texttt{10.30.99.20} & \texttt{10.31.99.20} & Static; untagged on
+the controller trunk, native VLAN~99\\
+Management host & \texttt{10.30.99.30} & \texttt{10.31.99.30} & Static;
+authorized SSH source\\
+Access points & \texttt{.100} to \texttt{.119} & \texttt{.100} to \texttt{.119}
+& DHCP \texttt{MGMT\_AP} on the second core; static \texttt{.21} and \texttt{.22}
+only as a documented fallback\\
+Future management & \texttt{.120} to \texttt{.254} & \texttt{.120} to
+\texttt{.254} & Available\\
+\bottomrule
+\end{tabularx}
+}
+
+The management host is the only permitted management source. The policy matrix
+denies VLAN~99 from every other VLAN, so the controller GUI is reachable from
+\texttt{A-PC-MGMT} or \texttt{B-PC-MGMT} and not from a faculty or administration
+client. \texttt{A-EDGE-R1} and \texttt{B-EDGE-R1} are managed through their
+transit addresses \texttt{.2} and \texttt{.6}; the ISP routers are console-only.
+
+\subsection{Controller Dynamic Interfaces}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.2cm} >{\raggedleft\arraybackslash}p{0.9cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.2cm} X@{}}
+\toprule
+\textbf{Interface} & \textbf{VLAN} & \textbf{Campus A} & \textbf{Campus B} &
+\textbf{Gateway} & \textbf{SSID}\\
+\midrule
+\texttt{corp-int} & 90 & \texttt{10.30.90.20/24} & \texttt{10.31.90.20/24} &
+\texttt{.1} & \texttt{Campus-Corporate}\\
+\texttt{guest-int} & 80 & \texttt{10.30.80.20/24} & \texttt{10.31.80.20/24} &
+\texttt{.1} & \texttt{Campus-Guest}\\
+\bottomrule
+\end{tabularx}
+}
+
+Both dynamic interfaces sit below the DHCP start of their VLAN and are never
+leased to a client. They take their own address from the static plan and forward
+client DHCP requests to the campus DHCP server. The controller management
+address \texttt{.20} in VLAN~99 is separate from these two interfaces.
+
+\section{DHCP and DNS Design}
+\label{sec:dhcp}
+
+\subsection{Servers and Relay}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{5.3cm} >{\raggedright\arraybackslash}p{5.3cm}@{}}
+\toprule
+\textbf{Item} & \textbf{Campus A} & \textbf{Campus B}\\
+\midrule
+DHCP and DNS server & \texttt{A-DHCP-DNS-SRV} \texttt{10.30.70.10/24} &
+\texttt{B-DHCP-DNS-SRV} \texttt{10.31.70.10/24}\\
+Server gateway & \texttt{10.30.70.1} & \texttt{10.31.70.1}\\
+Relay statement & \texttt{ip helper-address 10.30.70.10} &
+\texttt{ip helper-address 10.31.70.10}\\
+Relay scope & VLAN 10, 20, 30, 40, 50, 60, 80, 90 & same VLAN identifiers\\
+No relay & VLAN~70 (server subnet) and VLAN~99 (local IOS pool) & same\\
+IOS pool host & Second core: \texttt{A-CORE-SW2} & Second core:
+\texttt{B-CORE-SW2}\\
+\bottomrule
+\end{tabularx}
+}
+
+Relay is configured on the client SVI on both cores of a campus, so a core
+failure does not remove DHCP service. The relay target is always the campus
+server inside VLAN~70; a client VLAN never relays to the other campus.
+
+\subsection{Server-PT Pools}
+
+Server-PT has no exclusion list, so each pool starts at \texttt{.21}. Addresses
+\texttt{.1} to \texttt{.20} are therefore never leased and remain available for
+the gateway, the core SVIs, and the reserved service range.
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedleft\arraybackslash}p{1.4cm}@{}}
+\caption{DHCPv4 pools. Gateway is \texttt{.1} and DNS is the campus server at
+\texttt{.70.10}; mask is \texttt{255.255.255.0} and maximum users is 234 for
+every row.}\label{tab:pools}\\
+\toprule
+\textbf{Pool} & \textbf{Campus A network} & \textbf{Campus B network} &
+\textbf{Start IP} & \textbf{Max}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Pool} & \textbf{Campus A network} & \textbf{Campus B network} &
+\textbf{Start IP} & \textbf{Max}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{FACULTY\_A} & \texttt{10.30.10.0/24} & \texttt{10.31.10.0/24} &
+\texttt{.21} & 234\\
+\texttt{FACULTY\_B} & \texttt{10.30.20.0/24} & \texttt{10.31.20.0/24} &
+\texttt{.21} & 234\\
+\texttt{FACULTY\_C} & \texttt{10.30.30.0/24} & \texttt{10.31.30.0/24} &
+\texttt{.21} & 234\\
+\texttt{FACULTY\_D} & \texttt{10.30.40.0/24} & \texttt{10.31.40.0/24} &
+\texttt{.21} & 234\\
+\texttt{ADMIN} & \texttt{10.30.50.0/24} & \texttt{10.31.50.0/24} &
+\texttt{.21} & 234\\
+\texttt{LIBRARY} & \texttt{10.30.60.0/24} & \texttt{10.31.60.0/24} &
+\texttt{.21} & 234\\
+\texttt{GUEST} & \texttt{10.30.80.0/24} & \texttt{10.31.80.0/24} &
+\texttt{.21} & 234\\
+\texttt{WLAN\_CORP} & \texttt{10.30.90.0/24} & \texttt{10.31.90.0/24} &
+\texttt{.21} & 234\\
+\end{longtable}
+}
+
+The default \texttt{serverPool} stays unused. Server-PT selects a pool by the
+relay address in the request, so the pool whose network matches the client SVI
+is chosen. A pool exists for every client VLAN, including the two wireless
+VLANs, and for no other VLAN.
+
+\subsection{Access-Point Pool \texttt{MGMT\_AP}}
+
+The access points obtain their management address from a local IOS pool on the
+second core. The pool is the only place where IOS exclusions are demonstrated;
+it leases \texttt{.100} to \texttt{.119} and advertises the controller as the
+management server through DHCP option~150.
+
+\begin{lstlisting}
+ip dhcp excluded-address 10.30.99.1 10.30.99.99
+ip dhcp excluded-address 10.30.99.120 10.30.99.254
+ip dhcp pool MGMT_AP
+ network 10.30.99.0 255.255.255.0
+ default-router 10.30.99.1
+ option 150 ip 10.30.99.20
+ lease 0 8
+\end{lstlisting}
+
+Campus B applies the same block on \texttt{B-CORE-SW2} with
+\texttt{10.31.99.0/24}, \texttt{10.31.99.1}, and \texttt{10.31.99.20}. There is
+no relay on the VLAN~99 SVI; the pool is local to the second core. Option~150
+carries the controller management address, and the access-point control path
+depends on it.
+
+\subsection{DNS Records for \texttt{campus.test}}
+
+{\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm} >{\raggedleft\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{4.6cm}@{}}
+\toprule
+\textbf{Name} & \textbf{Type} & \textbf{Campus A value} & \textbf{Campus B value}\\
+\midrule
+\texttt{portal.campus.test} & A & \texttt{10.30.70.12} & \texttt{10.31.70.12}\\
+\texttt{www.campus.test} & CNAME & \texttt{portal.campus.test} &
+\texttt{portal.campus.test}\\
+\texttt{dns.campus.test} & A & \texttt{10.30.70.10} & \texttt{10.31.70.10}\\
+\texttt{www.internet.test} & A & \texttt{198.51.100.10} & \texttt{198.51.100.10}\\
+\bottomrule
+\end{tabularx}
+}
+
+The domain is \texttt{campus.test}; \texttt{.test} is reserved by RFC~2606 and
+cannot collide with a real name. DNS is active on the DHCP server at
+\texttt{10.30.70.10} and \texttt{10.31.70.10}; the \texttt{.11} address in each
+server farm stays reserved for a dedicated resolver. Clients are configured with
+the campus server as their only DNS server, never with the controller.
+
+The portal answers on HTTPS only. \texttt{A-WEB-SRV} and \texttt{B-WEB-SRV} run
+with HTTP disabled, so \texttt{http://portal.campus.test} must fail and
+\texttt{https://portal.campus.test} must load. \texttt{A-INET-SRV} answers both
+protocols on \texttt{198.51.100.10} with the neutral page title
+\texttt{Simulated Internet}.
+
+\section{Reservation Policy and Expansion}
+\label{sec:reservations}
+
+\subsection{Reserved Addresses}
+
+The following addresses are reserved and must never be offered by DHCP or
+reused by another device:
+
+\begin{itemize}
+  \item every HSRP virtual address and every core SVI address, including
+        \texttt{.9} and \texttt{.10} of VLAN~100;
+  \item all router transit addresses and both ends of every routed link,
+        including the inter-campus \texttt{/30};
+  \item server static addresses \texttt{.10} and \texttt{.12} in VLAN~70, and
+        the reserved server slots \texttt{.11} and \texttt{.13};
+  \item management addresses: switches \texttt{.10} to \texttt{.14}, controller
+        \texttt{.20}, management host \texttt{.30}, and the access-point pool
+        \texttt{.100} to \texttt{.119};
+  \item controller dynamic interfaces \texttt{10.30.80.20} and
+        \texttt{10.30.90.20}, mirrored at Campus B;
+  \item external addresses: the ISP-side addresses, the edge outside addresses,
+        and \texttt{A-INET-SRV}.
+\end{itemize}
+
+Every static assignment appears in \path{03-Addressing/address-register.csv}
+with its campus, device, interface, VLAN, and allocation type. A reserved address
+without a register row is a documentation defect, not a free address.
+
+\subsection{Expansion Slots}
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{6.4cm} >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\caption{Reserved expansion slots. None of these requires renumbering an
+existing VLAN, subnet, or device.}\label{tab:expansion}\\
+\toprule
+\textbf{Slot} & \textbf{Reserved for} & \textbf{Address and port}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Slot} & \textbf{Reserved for} & \textbf{Address and port}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\texttt{OPS-SRV} & AAA, RADIUS, syslog, and time services &
+\texttt{10.30.70.13} / \texttt{10.31.70.13}; \texttt{ACC-SHARED} \texttt{F0/9}\\
+\texttt{DNS-SRV} & Dedicated DNS resolver &
+\texttt{10.30.70.11} / \texttt{10.31.70.11}\\
+\texttt{AP-3} & Third lightweight access point & \texttt{ACC-SHARED}
+\texttt{F0/10}; address from \texttt{MGMT\_AP}\\
+\texttt{PC-ADMIN2}, \texttt{PC-LIB2} & Additional endpoints &
+\texttt{ACC-SHARED} \texttt{F0/11} and \texttt{F0/12}; DHCP\\
+\texttt{ACC-SHARED2} & Second shared access switch & new trunks on core
+\texttt{F0/6}\\
+Core spare ports & Future links & first and second core \texttt{F0/6} to
+\texttt{F0/23}\\
+Faculty endpoints & More client PCs & \texttt{ACC-F1} to \texttt{ACC-F4}
+\texttt{F0/2} to \texttt{F0/20}; DHCP\\
+\end{longtable}
+}
+
+Expansion consumes a reserved address or a free port. It never changes an
+existing VLAN identifier, subnet, gateway, or hostname.
+
+\section{Verification Matrix}
+\label{sec:verify}
+
+Table~\ref{tab:verify} lists the checks that observe this addressing plan. The
+test matrix owns the canonical identifiers and the final status; the status
+column here records the design position at the time of writing. Campus B items
+are design statements until Campus B evidence exists.
+
+{\footnotesize
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.75cm} >{\raggedright\arraybackslash}p{5.75cm} >{\raggedright\arraybackslash}p{6.5cm} >{\raggedright\arraybackslash}p{1.75cm}@{}}
+\caption{Addressing verification items and their expected result.}\label{tab:verify}\\
+\toprule
+\textbf{ID} & \textbf{Check} & \textbf{Expected result} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Check} & \textbf{Expected result} & \textbf{Status}\\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+L3-003 & VLAN subnet allocation & Every VLAN uses its assigned \texttt{/24};
+no subnet appears on two VLANs; VLAN~100 is \texttt{10.30.100.8/30} or
+\texttt{10.31.100.8/30} & \texttt{Not Run}\\
+L3-004 & Core SVI addresses & \texttt{.2} on the first core and \texttt{.3} on
+the second core in every routed VLAN & \texttt{Not Run}\\
+FHRP-002 & HSRP virtual gateway & \texttt{.1} responds on every routed VLAN;
+VLAN~100 has no virtual address & \texttt{Not Run}\\
+L3-009 & VLAN~100 transit & \texttt{.9} and \texttt{.10} are reachable over
+Port-Channel~1; VLAN~100 is absent from every access trunk & \texttt{Not Run}\\
+DHCP-001 & Client lease & A client in each client VLAN receives an address in
+its own subnet with gateway \texttt{.1} & \texttt{Not Run}\\
+DHCP-002 & Exclusions & No reserved address is leased; \texttt{MGMT\_AP} leases
+only \texttt{.100} to \texttt{.119} & \texttt{Not Run}\\
+DHCP-003 & Options & Every lease carries the campus DNS server and the correct
+mask & \texttt{Not Run}\\
+DHCP-004 & Relay & A remote client reaches \texttt{.70.10} through
+\texttt{ip helper-address} on its SVI & \texttt{Not Run}\\
+DHCP-005 & Access-point pool & An access point leases \texttt{.100} to
+\texttt{.119} and receives option~150 with the controller address &
+\texttt{Not Run}\\
+V6-001 & IPv6 interface addresses & \texttt{::1} and \texttt{::2} are present on
+the designated SVIs & \texttt{Not Run}\\
+V6-002 & SLAAC, VLAN~10 & \texttt{A-PC-F1} forms an address in
+\texttt{2001:DB8:3000:10::/64} and reaches \texttt{::1} & \texttt{Not Run}\\
+V6-004 & SLAAC, VLAN~20 & \texttt{A-PC-F2} forms an address in
+\texttt{2001:DB8:3000:20::/64} and reaches \texttt{::2} & \texttt{Not Run}\\
+V6-009 & Single RA sender & Only the designated core advertises on each IPv6
+VLAN; the client lists one default router & \texttt{Not Run}\\
+V6-011 to V6-014 & SLAAC, VLAN 30 to 60 & Each client forms an address in its
+own \texttt{/64} and reaches the designated core & \texttt{Not Run}; planned
+scope\\
+SEC-004 & IPv6 ACL parity & \texttt{V6\_CLIENT\_IN} is applied inbound on
+VLAN~10 and VLAN~20 on both cores; ICMPv6 passes, other IPv6 traffic is denied &
+\texttt{Not Run}\\
+WLAN-007 & Controller dynamic interfaces & \texttt{corp-int} and
+\texttt{guest-int} answer in VLAN~90 and VLAN~80; wireless clients lease
+\texttt{.21} and above & \texttt{Not Run}\\
+--- & DHCPv6 & No DHCPv6 pool, relay, or managed-configuration flag exists at
+either campus & \texttt{Limitation} (V5)\\
+\end{longtable}
+}
+
+\section{Assumptions and Limitations}
+\label{sec:assumptions}
+
+\begin{enumerate}
+  \item \texttt{10.30.0.0/16}, \texttt{10.31.0.0/16},
+        \texttt{2001:DB8:3000::/48}, and \texttt{2001:DB8:3001::/48} are the
+        complete address space. No additional campus prefix exists.
+  \item User and service VLANs use \texttt{/24}; routed links use \texttt{/30};
+        IPv6 VLANs use \texttt{/64}. No other prefix length is used.
+  \item The HSRP virtual gateway is \texttt{.1} wherever HSRP runs. VLAN~100 has
+        no virtual address and uses \texttt{.9} and \texttt{.10}.
+  \item \texttt{.2} and \texttt{.3} are the core SVIs regardless of the active
+        role; HSRP failover moves the role, not the address.
+  \item The DHCP and DNS server is \texttt{.70.10} and the portal is
+        \texttt{.70.12} in each campus. The dedicated DNS slot \texttt{.11} is
+        reserved and is not a working service.
+  \item Server-PT has no exclusion list, so the start-IP method protects
+        \texttt{.1} to \texttt{.20}. IOS exclusions appear only in
+        \texttt{MGMT\_AP}.
+  \item DHCPv6 is unavailable on the Campus A cores (limitation~V5). Every IPv6
+        VLAN uses SLAAC; no managed-configuration flag or DHCPv6 server is
+        claimed.
+  \item IPv6 has no first-hop redundancy. The designated core is a single point
+        of failure for its VLANs, and IPv4 HSRP does not cover IPv6.
+  \item IPv6 on VLAN 30 to 60 is planned scope. It is not applied and must not
+        be reported as operational until a client obtains a SLAAC address and
+        the result is evidenced.
+  \item Campus B is not validated. No Campus A result transfers to Campus B, and
+        the Campus B tables are design intent.
+  \item The access-point fallback addresses \texttt{.21} and \texttt{.22} sit
+        inside the reserved range and are used only if option~150 discovery
+        fails; they are not part of the DHCP pool.
+  \item If both core-to-edge links fail, the two floating defaults point at each
+        other and packets loop to time-to-live expiry. This is documented
+        behaviour, not an edge-router recovery path.
+  \item \texttt{A-EDGE-R1}, \texttt{B-EDGE-R1}, each ISP router, the DHCP and DNS
+        server, and the portal are single devices. No address plan change
+        removes those single points of failure.
+  \item Private routing between the campuses does not exist. Only the internet
+        path crosses \texttt{203.0.113.8/30}, and neither ISP router carries a
+        route for either campus supernet.
+  \item Packet Tracer simulates HTTPS without certificates or cipher
+        negotiation. The portal addresses are correct; no transport-security
+        claim follows from them.
+  \item Final interface-to-address binding depends on the Packet Tracer device
+        models and is recorded in the register after the build. This document
+        fixes the allocation, not the as-built state.
+\end{enumerate}
+
+\end{document}

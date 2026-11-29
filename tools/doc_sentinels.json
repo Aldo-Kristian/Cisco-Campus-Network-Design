@@ -89,6 +89,21 @@
     "campus.test",
     "A- prefix"
   ],
+  "03-Addressing/addressing.tex": [
+    "10.30.0.0/16",
+    "10.31.0.0/16",
+    "2001:DB8:3000::/48",
+    "2001:DB8:3001::/48",
+    "10.30.100.8/30",
+    "10.31.100.8/30",
+    "A-EDGE-R1",
+    "B-EDGE-R1",
+    "A-ISP-R1",
+    "B-ISP-R1",
+    "A-INET-SRV",
+    "Campus-Corporate",
+    "Campus-Guest"
+  ],
   "02-Architecture/physical-topology.tex": [
     "A-CORE-SW1",
     "B-mirror note",
