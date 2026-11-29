@@ -88,5 +88,19 @@
     "Campus-Guest",
     "campus.test",
     "A- prefix"
+  ],
+  "02-Architecture/physical-topology.tex": [
+    "A-CORE-SW1",
+    "B-mirror note",
+    "Cat6 UTP",
+    "production recommendation",
+    "A-WLC",
+    "A-AP-1",
+    "A-AP-2",
+    "A-MDF",
+    "IDF A",
+    "U24",
+    "U21",
+    "U14"
   ]
 }
