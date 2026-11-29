@@ -795,7 +795,7 @@
   "annotations": [
     {
       "id": "title",
-      "text": "SRWE CLASS A CAMPUS NETWORK \u2014 LOGICAL TOPOLOGY",
+      "text": "SRWE CLASS A CAMPUS NETWORK — LOGICAL TOPOLOGY",
       "pos": [
         70,
         40
@@ -806,7 +806,7 @@
     },
     {
       "id": "subtitle",
-      "text": "Design Baseline v1.4 \u00b7 Document Edition 1.4 \u00b7 24 November 2026",
+      "text": "Design Baseline v1.4 · Implementation Revision r8 · 2026-11-29",
       "pos": [
         72,
         92
@@ -816,7 +816,7 @@
     },
     {
       "id": "hsrp",
-      "text": "HSRP Active: SW1 10,30,50,70,90 \u00b7 SW2 20,40,60,80,99 \u00b7 STP root = HSRP Active.",
+      "text": "HSRP Active: SW1 10,30,50,70,90 · SW2 20,40,60,80,99 · STP root = HSRP Active.",
       "pos": [
         80,
         1088
@@ -826,7 +826,7 @@
     },
     {
       "id": "ipv6",
-      "text": "IPv6: VLAN 10\u201360 SLAAC \u00b7 VLAN 30\u201360 planned \u00b7 DHCPv6 not used (V5) \u00b7 RA sender = HSRP Active (SW1 10/30/50, SW2 20/40/60) \u00b7 no failover.",
+      "text": "IPv6: VLAN 10–60 SLAAC · VLAN 30–60 planned · DHCPv6 not used (V5) · RA sender = HSRP Active (SW1 10/30/50, SW2 20/40/60) · no failover.",
       "pos": [
         80,
         1116
@@ -836,7 +836,7 @@
     },
     {
       "id": "wlan-pat",
-      "text": "WLAN: WLC 3504 10.30.99.20 \u00b7 AP-1/AP-2 3702i VLAN 99 \u00b7 SSIDs Campus-Corporate 90 / Campus-Guest 80 \u00b7 PAT on EDGE G0/2.",
+      "text": "WLAN: WLC 3504 10.30.99.20 · AP-1/AP-2 3702i VLAN 99 · SSIDs Campus-Corporate 90 / Campus-Guest 80 · PAT on EDGE G0/2.",
       "pos": [
         80,
         1144
@@ -846,7 +846,7 @@
     },
     {
       "id": "legend",
-      "text": "Legend: blue = 802.1Q trunk (native 999) \u00b7 teal pipe = L2 segment/bus \u00b7 orange = routed \u00b7 gray = access.",
+      "text": "Legend: blue = 802.1Q trunk (native 999) · teal pipe = L2 segment/bus · orange = routed · gray = access.",
       "pos": [
         80,
         1172
@@ -866,7 +866,7 @@
     },
     {
       "id": "po1-note",
-      "text": "Po1 \u00b7 VLAN 100 \u00b7 10.30.100.8/30",
+      "text": "Po1 · VLAN 100 · 10.30.100.8/30",
       "pos": [
         700,
         520
@@ -876,7 +876,7 @@
     },
     {
       "id": "b-mirror",
-      "text": "B-mirror: B- prefix \u00b7 10.31.0.0/16 \u00b7 2001:DB8:3001::/48.",
+      "text": "B-mirror: B- prefix · 10.31.0.0/16 · 2001:DB8:3001::/48.",
       "pos": [
         80,
         1050

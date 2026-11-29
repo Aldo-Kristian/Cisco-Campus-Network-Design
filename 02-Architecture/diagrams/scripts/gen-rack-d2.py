@@ -18,26 +18,12 @@ PANEL_W = 320
 LABEL_LEFT = 430
 LABEL_W = 340
 CONTAINER_W = 800
-PAGE_W = 820
-HEADER_H = 90
+
 RACK_TOP = 100
 
 
 def d2_escape(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"')
-
-
-def header() -> str:
-    return f"""header: {{
-  width: {PAGE_W}
-  height: {HEADER_H}
-  top: 0
-  left: 0
-  label: ""
-  style: {{ fill: "transparent"; stroke-width: 0 }}
-  title: {{ shape: text; width: 800; height: 40; top: 0; left: 10; label: "${{project}} — Rack Elevations"; style: {{ font-size: 26; bold: true; font-color: "#0B3D91" }} }}
-  subtitle: {{ shape: text; width: 800; height: 24; top: 42; left: 10; label: "${{baseline}} · ${{edition}} · ${{date}}"; style: {{ font-size: 15; font-color: "#52606D" }} }}
-}}"""
 
 
 def rack(rack_data: dict, key: str) -> str:

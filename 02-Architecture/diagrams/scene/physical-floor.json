@@ -25,7 +25,7 @@
     },
     {
       "id": "shared",
-      "label": "A-IDF-SHARED \u2014 SHARED SERVICES",
+      "label": "A-IDF-SHARED — SHARED SERVICES",
       "font_size": 22,
       "plan": [
         500,
@@ -50,7 +50,7 @@
     },
     {
       "id": "faculty-a",
-      "label": "A-IDF-A \u2014 FACULTY A",
+      "label": "A-IDF-A — FACULTY A",
       "font_size": 20,
       "plan": [
         40,
@@ -63,7 +63,7 @@
     },
     {
       "id": "faculty-b",
-      "label": "A-IDF-B \u2014 FACULTY B",
+      "label": "A-IDF-B — FACULTY B",
       "font_size": 20,
       "plan": [
         300,
@@ -76,7 +76,7 @@
     },
     {
       "id": "faculty-c",
-      "label": "A-IDF-C \u2014 FACULTY C",
+      "label": "A-IDF-C — FACULTY C",
       "font_size": 20,
       "plan": [
         560,
@@ -89,7 +89,7 @@
     },
     {
       "id": "faculty-d",
-      "label": "A-IDF-D \u2014 FACULTY D",
+      "label": "A-IDF-D — FACULTY D",
       "font_size": 20,
       "plan": [
         820,
@@ -160,7 +160,7 @@
       ],
       "w": 70,
       "h": 70,
-      "label_text": "A-EDGE-R1 \u00b7 2911",
+      "label_text": "A-EDGE-R1 · 2911",
       "label_pref": "below"
     },
     {
@@ -747,7 +747,7 @@
   "annotations": [
     {
       "id": "title",
-      "text": "SRWE CLASS A CAMPUS NETWORK \u2014 PHYSICAL FLOOR",
+      "text": "SRWE CLASS A CAMPUS NETWORK — PHYSICAL FLOOR",
       "pos": [
         80,
         40
@@ -758,7 +758,7 @@
     },
     {
       "id": "subtitle",
-      "text": "Design Baseline v1.4 \u00b7 Document Edition 1.4 \u00b7 24 November 2026",
+      "text": "Design Baseline v1.4 · Implementation Revision r8 · 2026-11-29",
       "pos": [
         82,
         92
@@ -768,7 +768,7 @@
     },
     {
       "id": "legend",
-      "text": "Green = Cat6 backbone (PT build; fiber = production recommendation) \u00b7 orange = routed / ISP \u00b7 dashed orange = overhead WAN conduit\nGray = local Cat6 \u00b7 blue = Po1 \u00b7 2\u00d7 backbone to every IDF (one link per core).\nNot to scale; rack elevations are separate figures. Illustrative floor plan, not a surveyed building layout.",
+      "text": "Green = Cat6 backbone (PT build; fiber = production recommendation) · orange = routed / ISP · dashed orange = overhead WAN conduit\nGray = local Cat6 · blue = Po1 · 2× backbone to every IDF (one link per core).\nNot to scale; rack elevations are separate figures. Illustrative floor plan, not a surveyed building layout.",
       "pos": [
         80,
         760
@@ -788,7 +788,7 @@
     },
     {
       "id": "b-mirror",
-      "text": "B-mirror: B- prefix \u00b7 10.31.0.0/16 \u00b7 2001:DB8:3001::/48.",
+      "text": "B-mirror: B- prefix · 10.31.0.0/16 · 2001:DB8:3001::/48.",
       "pos": [
         80,
         856

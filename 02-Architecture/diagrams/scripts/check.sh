@@ -115,6 +115,9 @@ for fig in logical-topology physical-floor; do
   if grep -qE '3TIMA|KampusB|CampusB' "$TMP/$fig-figure.txt"; then
     fail "$fig figure carries a retired label"
   fi
+  if grep -qF 'Document Edition 1.4' "$TMP/$fig-figure.txt"; then
+    fail "$fig figure carries the retired Document Edition 1.4 label"
+  fi
 done
 for needle in "A-CORE-SW1" "A-ACC-F1" "A-EDGE-R1" "A-WLC" "A-AP-1" "B-mirror"; do
   grep -qF "$needle" "$TMP/logical-topology-figure.txt" \
@@ -194,9 +197,13 @@ if grep -rqE 'logical-topology\.md[^\n]*(§|section)|physical-topology\.md[^\n]*
   --exclude-dir=.git --exclude-dir=.superpowers 02-Architecture 03-Addressing 04-Implementation; then
   fail "stale .md section citation remains"
 fi
-if grep -rqE '\.drawio|draw\.io' --exclude-dir=.git --exclude-dir=.superpowers \
-  --exclude-dir=__pycache__ --exclude-dir=.venv \
-  --exclude=check.sh --exclude=check_project.py .; then
+stale_drawio="$(grep -rInE '\.drawio|draw\.io' \
+  --exclude-dir=.git --exclude-dir=.superpowers \
+  --exclude-dir=__pycache__ --exclude-dir=.venv --exclude=check.sh . \
+  | grep -vE '^\./tools/check_project\.py:[0-9]+:[[:space:]]*"draw\.io",?$' \
+  || true)"
+if [ -n "$stale_drawio" ]; then
+  printf '%s\n' "$stale_drawio" >&2
   fail "stale draw.io reference remains"
 fi
 for pair in \

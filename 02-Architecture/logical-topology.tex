@@ -238,6 +238,10 @@ The figure and the tables in this document carry the following design facts:
         \texttt{Campus-Guest} on VLAN~80. The DNS domain is \texttt{campus.test},
         with \texttt{portal.campus.test}, \texttt{www.campus.test}, and
         \texttt{dns.campus.test} records served by the campus DHCP and DNS server.
+  \item The shared-services row abbreviates two server labels:
+        \texttt{A-DHCP/DNS} is \texttt{A-DHCP-DNS-SRV} and \texttt{A-WEB} is
+        \texttt{A-WEB-SRV}. The tables, rack allocation, and playbook carry the
+        full hostnames.
 \end{itemize}
 
 \subsection{Design Overview}

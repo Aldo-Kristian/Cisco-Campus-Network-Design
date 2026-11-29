@@ -46,7 +46,7 @@ canonical rebuild & 2026-11-29 & Initial canonical edition: one shared MDF/IDF
         plan for both campuses, the \texttt{A-}/\texttt{B-} naming convention,
         the shared floor figure with the \texttt{B-} mirror note, the cable
         schedule with Packet Tracer media against the production
-        recommendation, the \texttt{ACC-SHARED} port map, core and edge port
+        recommendation, the \texttt{A-ACC-SHARED} port map, core and edge port
         changes, expansion slots, rack elevations with generated rack tables,
         cable and label conventions, assumptions, and the per-switch port map
         appendix. \\
@@ -264,8 +264,10 @@ The scene source \path{02-Architecture/diagrams/scene/physical-floor.json} is
 the label authority for the drawing, and this document's tables are the label
 authority for the build. The master is rendered from the scene source with the
 \texttt{A-} infrastructure labels and the B-mirror note; endpoint labels stay
-grouped and generic. No drawing label overrides a table in this document, and
-the \texttt{A-} names in the tables are the names to use in Packet Tracer.
+grouped and generic. The shared-services row abbreviates \texttt{A-DHCP/DNS} for
+\texttt{A-DHCP-DNS-SRV} and \texttt{A-WEB} for \texttt{A-WEB-SRV}; the tables
+carry the full hostnames. No drawing label overrides a table in this document,
+and the \texttt{A-} names in the tables are the names to use in Packet Tracer.
 
 \clearpage
 \topologysidewaysfigure
@@ -362,7 +364,7 @@ Packet Tracer build keeps Cat6 UTP on every backbone link because the
 fiber backbone requires SFP-capable hardware and is recorded as a design
 change; it is never recorded as a cable that exists in the packet trace.
 
-\section{\texorpdfstring{\texttt{ACC-SHARED}}{ACC-SHARED} Port Map}
+\section{\texorpdfstring{\texttt{A-ACC-SHARED}}{A-ACC-SHARED} Port Map}
 \label{sec:acc-shared}
 
 \texttt{A-ACC-SHARED} is the only access switch with server, controller, access
@@ -712,10 +714,10 @@ change visible. Label geometry, conduit containment, and effective print font
 size are checked by the repository diagram check.
 
 The scene carries the \texttt{A-} infrastructure labels and the B-mirror note;
-endpoint labels stay grouped and generic. When the scene is regenerated, the
-drawing and the tables in this document agree by name for every infrastructure
-device. There is no second scene, second drawing, or second rack plan for
-Campus B; the mirror is a reading convention.
+endpoint labels stay grouped and generic. The drawing and the tables in this
+document agree by name for every infrastructure device. There is no second
+scene, second drawing, or second rack plan for Campus B; the mirror is a reading
+convention.
 
 \section{Full Port Map Reference}
 \label{app:portmap}
