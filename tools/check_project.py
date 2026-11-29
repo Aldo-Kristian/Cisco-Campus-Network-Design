@@ -86,6 +86,48 @@ TRACEABILITY_STALE_RE = re.compile(
     "|".join(re.escape(token) for token in TRACEABILITY_STALE), re.IGNORECASE
 )
 
+TEST_MATRIX_FILE = "05-Verification/test-matrix.xlsx"
+TEST_SHEET = "Test Matrix"
+TEST_COLUMNS = [
+    "Test ID",
+    "Campus",
+    "Area",
+    "Requirement",
+    "Test Description",
+    "Command / Action",
+    "Expected Result",
+    "Actual Result",
+    "Status",
+    "Evidence File",
+    "Tester",
+    "Test Date",
+    "Notes",
+]
+TEST_IDS = [
+    *(f"L2-{number:03d}" for number in range(1, 8)),
+    *(f"L3-{number:03d}" for number in range(1, 14)),
+    *(f"DHCP-{number:03d}" for number in range(1, 6)),
+    *(f"V6-{number:03d}" for number in range(1, 15)),
+    *(f"FHRP-{number:03d}" for number in range(1, 6)),
+    *(f"SEC-{number:03d}" for number in range(1, 8)),
+    *(f"WLAN-{number:03d}" for number in range(1, 8)),
+    *(f"MGMT-{number:03d}" for number in range(1, 4)),
+    *(f"XC-{number:03d}" for number in range(1, 9)),
+]
+TEST_AREAS = {"L2", "L3", "DHCP", "V6", "FHRP", "SEC", "WLAN", "MGMT", "XC"}
+TEST_CAMPUS_VALUES = {"A", "B", "Both"}
+TEST_STATUSES = {"Not Run", "Verified", "Limitation"}
+TEST_XC_CAMPUS = {
+    "XC-001": "Both",
+    "XC-002": "A",
+    "XC-003": "B",
+    "XC-004": "B",
+    "XC-005": "B",
+    "XC-006": "Both",
+    "XC-007": "Both",
+    "XC-008": "A",
+}
+
 NAMING_DOC = "00-Project/naming-conventions.tex"
 NAMING_STRINGS = {"3tima", "3timb", "kampusb", "campusb", "kampus a"}
 
@@ -811,6 +853,150 @@ def check_traceability() -> list[str]:
     return errors
 
 
+def check_tests(strict: bool = False) -> list[str]:
+    path = ROOT / TEST_MATRIX_FILE
+    name = relative(path)
+    if not path.is_file():
+        return [f"missing matrix: {name}"]
+    try:
+        from openpyxl import load_workbook
+    except ImportError:
+        return [
+            (
+                "openpyxl is required for matrix checks; run with "
+                "'uv run --with openpyxl==3.1.5 python tools/check_project.py --tests'"
+            )
+        ]
+    try:
+        workbook = load_workbook(path, read_only=True, data_only=True)
+    except Exception as exc:
+        return [f"{name}: cannot read workbook: {exc}"]
+
+    if TEST_SHEET not in workbook.sheetnames:
+        return [f"{name}: missing sheet {TEST_SHEET!r}"]
+
+    rows = list(workbook[TEST_SHEET].iter_rows(values_only=True))
+    if not rows:
+        return [f"{name}: sheet {TEST_SHEET!r} is empty"]
+
+    errors: list[str] = []
+    header = [str(value).strip() if value is not None else "" for value in rows[0]]
+    for column in TEST_COLUMNS:
+        if column not in header:
+            errors.append(f"{name}: missing column {column!r}")
+    if errors:
+        return errors
+
+    columns = {column: header.index(column) for column in TEST_COLUMNS}
+
+    def cell(row: tuple, column: str) -> str:
+        index = columns[column]
+        if index >= len(row) or row[index] is None:
+            return ""
+        return str(row[index]).strip()
+
+    evidence_dir = ROOT / "05-Verification/evidence"
+    seen: dict[str, int] = {}
+    xc_seen: set[str] = set()
+
+    for row_number, row in enumerate(rows[1:], start=2):
+        test_id = cell(row, "Test ID")
+        campus = cell(row, "Campus")
+        area = cell(row, "Area")
+        status = cell(row, "Status")
+        evidence = cell(row, "Evidence File")
+        notes = cell(row, "Notes")
+        if not any(cell(row, column) for column in TEST_COLUMNS):
+            continue
+        if not test_id:
+            errors.append(f"{name}:{row_number}: missing Test ID")
+            continue
+        if test_id in seen:
+            errors.append(
+                f"{name}:{row_number}: duplicate Test ID {test_id!r} "
+                f"also at row {seen[test_id]}"
+            )
+        seen[test_id] = row_number
+
+        if test_id not in TEST_IDS:
+            errors.append(f"{name}:{row_number}: unknown Test ID {test_id!r}")
+        if area not in TEST_AREAS:
+            errors.append(
+                f"{name}:{row_number}: area {area or 'missing'!r} is not allowed"
+            )
+        elif "-" in test_id and area != test_id.split("-", 1)[0]:
+            errors.append(
+                f"{name}:{row_number}: area {area!r} does not match Test ID {test_id!r}"
+            )
+        if campus not in TEST_CAMPUS_VALUES:
+            errors.append(
+                f"{name}:{row_number}: campus {campus or 'missing'!r} is not A, B, or Both"
+            )
+        if status not in TEST_STATUSES:
+            errors.append(
+                f"{name}:{row_number}: status {status or 'missing'!r} is not allowed"
+            )
+
+        if test_id in TEST_XC_CAMPUS:
+            xc_seen.add(test_id)
+            expected_campus = TEST_XC_CAMPUS[test_id]
+            if campus != expected_campus:
+                errors.append(
+                    f"{name}:{row_number}: {test_id} campus {campus or 'missing'!r} "
+                    f"must be {expected_campus!r}"
+                )
+
+        for column in TEST_COLUMNS:
+            value = cell(row, column)
+            if value:
+                errors.extend(scan_forbidden(name, value, allow_naming=False))
+
+        if not strict:
+            continue
+        if status == "Verified":
+            tokens = [
+                token.strip() for token in re.split(r"[;,]", evidence) if token.strip()
+            ]
+            matches = [match for token in tokens if (match := EVIDENCE_RE.match(token))]
+            if not matches:
+                errors.append(
+                    f"{name}:{row_number}: {test_id}: Verified requires an evidence "
+                    "file named EV-<test>-<nn>.<ext>"
+                )
+            for match in matches:
+                token = match.group(0)
+                if match.group("test") != test_id:
+                    errors.append(
+                        f"{name}:{row_number}: {test_id}: evidence {token!r} "
+                        "does not belong to this test"
+                    )
+                elif not (evidence_dir / token).is_file():
+                    errors.append(
+                        f"{name}:{row_number}: {test_id}: evidence file "
+                        f"{token!r} does not exist"
+                    )
+        elif status == "Limitation":
+            if not notes:
+                errors.append(
+                    f"{name}:{row_number}: {test_id}: Limitation requires a "
+                    "reason in Notes"
+                )
+        elif status == "Not Run":
+            errors.append(
+                f"{name}:{row_number}: {test_id}: Not Run is not a final "
+                "submission status"
+            )
+
+    for test_id in TEST_IDS:
+        if test_id not in seen:
+            errors.append(f"{name}: missing test {test_id}")
+
+    for test_id in TEST_XC_CAMPUS:
+        if test_id not in xc_seen:
+            errors.append(f"{name}: missing inter-campus test {test_id}")
+    return errors
+
+
 def check_matrices(strict: bool) -> list[str]:
     if not strict:
         return []
@@ -1298,6 +1484,11 @@ def main(argv: list[str] | None = None) -> int:
         help="check the requirements traceability matrix",
     )
     group.add_argument(
+        "--tests",
+        action="store_true",
+        help="check the verification test matrix",
+    )
+    group.add_argument(
         "--register",
         action="store_true",
         help="check the address register",
@@ -1314,6 +1505,9 @@ def main(argv: list[str] | None = None) -> int:
     elif args.traceability:
         errors.extend(check_traceability())
         label = "traceability"
+    elif args.tests:
+        errors.extend(check_tests(strict=False))
+        label = "tests"
     elif args.register:
         errors.extend(check_register())
         label = "register"
@@ -1323,6 +1517,7 @@ def main(argv: list[str] | None = None) -> int:
         errors.extend(check_forbidden(strict))
         errors.extend(check_stubs(strict))
         errors.extend(check_versions(strict))
+        errors.extend(check_tests(strict=strict))
         errors.extend(check_matrices(strict))
         errors.extend(check_register())
         errors.extend(check_evidence(strict))

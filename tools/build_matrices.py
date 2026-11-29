@@ -16,6 +16,37 @@ TRACEABILITY_PATH = ROOT / "01-Requirements" / "traceability-matrix.xlsx"
 TEST_MATRIX_PATH = ROOT / "05-Verification" / "test-matrix.xlsx"
 
 SHEET_NAME = "Traceability Matrix"
+TEST_SHEET_NAME = "Test Matrix"
+TEST_HEADERS = [
+    "Test ID",
+    "Campus",
+    "Area",
+    "Requirement",
+    "Test Description",
+    "Command / Action",
+    "Expected Result",
+    "Actual Result",
+    "Status",
+    "Evidence File",
+    "Tester",
+    "Test Date",
+    "Notes",
+]
+TEST_COLUMN_WIDTHS = {
+    "A": 12,
+    "B": 9,
+    "C": 9,
+    "D": 26,
+    "E": 46,
+    "F": 46,
+    "G": 60,
+    "H": 26,
+    "I": 10,
+    "J": 22,
+    "K": 14,
+    "L": 12,
+    "M": 44,
+}
 HEADERS = [
     "Requirement ID",
     "Source",
@@ -80,6 +111,18 @@ class Row:
     expected_result: str
     evidence_reference: str
     status: str = "Not Run"
+
+
+@dataclass(frozen=True)
+class TestRow:
+    test_id: str
+    campus: str
+    area: str
+    requirement: str
+    description: str
+    command: str
+    expected: str
+    notes: str = ""
 
 
 def design(*documents: str) -> str:
@@ -688,6 +731,699 @@ INTERCAMPUS_ROWS = [
 
 ROWS = [*FUNCTIONAL_ROWS, *MODULE_ROWS, *NON_FUNCTIONAL_ROWS, *INTERCAMPUS_ROWS]
 
+TEST_ROWS = [
+    TestRow(
+        "L2-001",
+        "Both",
+        "L2",
+        "FR-03; SRWE-03",
+        "Verify VLAN creation and naming on every switch.",
+        "show vlan brief on every switch.",
+        "VLANs 10 to 90, 99, 998, and 999 exist with the documented names; each access switch carries only its permitted VLANs; VLAN 1 is not used for user or management traffic.",
+        "Covers the VLAN creation check from the old matrix.",
+    ),
+    TestRow(
+        "L2-002",
+        "Both",
+        "L2",
+        "FR-03; SRWE-03",
+        "Verify 802.1Q trunks to both cores.",
+        "show interfaces trunk on access and core switches.",
+        "Every access switch has two trunk uplinks, one per core; switch-to-switch trunks use native VLAN 999 and an identical explicit allowed-VLAN list at both ends; the WLC trunk uses native VLAN 99; no dynamic trunk negotiation is active.",
+        "",
+    ),
+    TestRow(
+        "L2-003",
+        "Both",
+        "L2",
+        "FR-02; SRWE-02",
+        "Verify MAC learning and same-VLAN forwarding.",
+        "show mac address-table; ping between hosts in the same VLAN.",
+        "Addresses are learned in the correct VLAN and port; same-VLAN traffic is forwarded and different-VLAN traffic is not flooded across the boundary.",
+        "",
+    ),
+    TestRow(
+        "L2-004",
+        "Both",
+        "L2",
+        "FR-05; SRWE-05",
+        "Verify Rapid PVST+ and HSRP-aligned root placement.",
+        "show spanning-tree vlan <id> on cores and access switches.",
+        "Rapid PVST+ is active; A-CORE-SW1 is root for VLAN 10, 30, 50, 70, 90 and A-CORE-SW2 for VLAN 20, 40, 60, 80, 99; Campus B mirrors the split; access switches are non-root; one uplink per VLAN is alternate or blocking.",
+        "Root placement follows the logical topology.",
+    ),
+    TestRow(
+        "L2-005",
+        "Both",
+        "L2",
+        "FR-06; SRWE-06",
+        "Verify the LACP EtherChannel between the cores.",
+        "show etherchannel summary; show interfaces port-channel 1.",
+        "Port-Channel 1 is in use (SU) with G0/1 and G0/2 bundled (P) using LACP and carries VLAN 100.",
+        "",
+    ),
+    TestRow(
+        "L2-006",
+        "Both",
+        "L2",
+        "FR-06; SRWE-06",
+        "Verify EtherChannel member-link failure.",
+        "Shut A-CORE-SW1 G0/1 during a continuous ping across the channel, then restore the link.",
+        "Port-Channel 1 stays up on the remaining member without sustained loss, and both members re-bundle after restore.",
+        "",
+    ),
+    TestRow(
+        "L2-007",
+        "Both",
+        "L2",
+        "FR-05; SRWE-05",
+        "Verify access uplink failure recovery.",
+        "Shut A-CORE-SW1 F0/1, the A-ACC-F1 uplink, during a continuous ping from A-PC-F1; compare show spanning-tree before and after.",
+        "Spanning tree reconverges through the other uplink and connectivity resumes.",
+        "",
+    ),
+    TestRow(
+        "L3-001",
+        "Both",
+        "L3",
+        "FR-04; SRWE-04",
+        "Verify authorized inter-VLAN routing.",
+        "Ping between permitted VLANs; show ip route.",
+        "Traffic allowed by the policy matrix is routed; denied inter-VLAN traffic is blocked from every client VLAN.",
+        "",
+    ),
+    TestRow(
+        "L3-002",
+        "Both",
+        "L3",
+        "FR-15; SRWE-15",
+        "Verify external routing and the primary path.",
+        "show ip route on the cores and A-EDGE-R1; ping and traceroute to A-ISP-R1.",
+        "The cores have a default route toward A-EDGE-R1; A-EDGE-R1 has the default via 203.0.113.1 and the per-VLAN return routes; the external test destination is reachable and the return path is symmetric.",
+        "",
+    ),
+    TestRow(
+        "L3-003",
+        "Both",
+        "L3",
+        "FR-03; NFR-02; SRWE-03",
+        "Verify VLAN subnet allocation.",
+        "Inspect SVI and client addressing in every VLAN.",
+        "Every VLAN uses its assigned /24; no subnet appears on two VLANs; VLAN 100 uses 10.30.100.8/30 or 10.31.100.8/30.",
+        "",
+    ),
+    TestRow(
+        "L3-004",
+        "Both",
+        "L3",
+        "FR-04; SRWE-04",
+        "Verify core SVI addresses.",
+        "show ip interface brief on both cores.",
+        "The first core uses .2 and the second core uses .3 in every routed VLAN.",
+        "",
+    ),
+    TestRow(
+        "L3-005",
+        "Both",
+        "L3",
+        "FR-04; SRWE-04",
+        "Verify inter-VLAN connectivity on both cores.",
+        "Ping between authorized VLANs on each campus.",
+        "Authorized traffic succeeds through either core and denied traffic stays blocked.",
+        "",
+    ),
+    TestRow(
+        "L3-006",
+        "Both",
+        "L3",
+        "FR-15; SRWE-15",
+        "Verify static and default routes.",
+        "show ip route on the cores and the edge router.",
+        "The required static and default routes exist with reachable next hops, and the floating default appears at the documented distance.",
+        "",
+    ),
+    TestRow(
+        "L3-007",
+        "Both",
+        "L3",
+        "FR-19; SRWE-15",
+        "Verify the external test destination through PAT.",
+        "Ping and browse https://198.51.100.10 from a campus client.",
+        "A-INET-SRV 198.51.100.10 replies and the Simulated Internet page loads through the campus PAT path.",
+        "",
+    ),
+    TestRow(
+        "L3-008",
+        "Both",
+        "L3",
+        "FR-15; FR-19; SRWE-15",
+        "Verify PAT translations.",
+        "show ip nat translations on the edge router during an external ping.",
+        "Inside-local campus addresses translate to 203.0.113.2 at Campus A or 203.0.113.6 at Campus B while the external destination is reached.",
+        "",
+    ),
+    TestRow(
+        "L3-009",
+        "Both",
+        "L3",
+        "FR-06; FR-15; SRWE-15",
+        "Verify VLAN 100 transit.",
+        "show interfaces trunk on Port-Channel 1; show ip route on the cores.",
+        "VLAN 100 appears only on Port-Channel 1 and the core-to-edge links, and the core VLAN 100 addresses are reachable.",
+        "",
+    ),
+    TestRow(
+        "L3-010",
+        "Both",
+        "L3",
+        "FR-15; SRWE-15",
+        "Verify the floating static route on a core-to-edge failure.",
+        "Shut A-CORE-SW1 F0/24; show ip route; ping the external destination; restore the link.",
+        "The default route on A-CORE-SW1 moves to the floating static through the peer core, reachability recovers, and the primary route returns after restore.",
+        "",
+    ),
+    TestRow(
+        "L3-011",
+        "Both",
+        "L3",
+        "FR-09; FR-15; SRWE-09",
+        "Verify the edge return-path failover.",
+        "Shut A-CORE-SW1 F0/24 during a continuous ping from VLAN 10 to 198.51.100.10; show ip route on A-EDGE-R1; restore the link.",
+        "The return route moves to the distance-5 backup via 10.30.100.5, connectivity resumes, and the primary route returns after restore.",
+        "",
+    ),
+    TestRow(
+        "L3-012",
+        "Both",
+        "L3",
+        "FR-17",
+        "Verify DNS resolution.",
+        "nslookup portal.campus.test, nslookup www.campus.test, and nslookup www.internet.test from a wired and a wireless client.",
+        "portal.campus.test resolves to 10.30.70.12 or 10.31.70.12, and www.internet.test resolves to 198.51.100.10.",
+        "",
+    ),
+    TestRow(
+        "L3-013",
+        "Both",
+        "L3",
+        "FR-18",
+        "Verify the HTTPS portal by name and address.",
+        "Browse https://portal.campus.test, https://10.30.70.12 or https://10.31.70.12, and http://portal.campus.test.",
+        "HTTPS loads the Campus Network Portal page and HTTP fails because the service is HTTPS-only.",
+        "",
+    ),
+    TestRow(
+        "DHCP-001",
+        "Both",
+        "DHCP",
+        "FR-07; SRWE-07",
+        "Verify client leases in each DHCP VLAN.",
+        "ipconfig /all on a client in each client VLAN; show ip dhcp binding.",
+        "Each client receives an address in its own subnet, the .1 gateway, and the campus DNS server; the binding appears on the server.",
+        "",
+    ),
+    TestRow(
+        "DHCP-002",
+        "Both",
+        "DHCP",
+        "FR-07; NFR-02",
+        "Verify DHCP exclusions and the access-point pool range.",
+        "show ip dhcp binding; show running-config | include excluded.",
+        "No reserved or infrastructure address is leased, and the access-point pool leases only .100 to .119.",
+        "",
+    ),
+    TestRow(
+        "DHCP-003",
+        "Both",
+        "DHCP",
+        "FR-07",
+        "Verify DHCP options.",
+        "ipconfig /all; show ip dhcp pool.",
+        "Every lease carries the campus DNS server and the correct mask and gateway.",
+        "",
+    ),
+    TestRow(
+        "DHCP-004",
+        "Both",
+        "DHCP",
+        "FR-07",
+        "Verify DHCP relay.",
+        "show running-config interface vlan <id>; renew a lease on a remote-VLAN client.",
+        "Each client SVI has an ip helper-address pointing at the campus DHCP server, and the remote client obtains a lease.",
+        "",
+    ),
+    TestRow(
+        "DHCP-005",
+        "Both",
+        "DHCP",
+        "FR-07; FR-13; NFR-02",
+        "Verify the access-point management pool.",
+        "show ip dhcp binding; show running-config | section dhcp pool.",
+        "An access point leases .100 to .119 and receives option 150 with the controller address.",
+        "",
+    ),
+    TestRow(
+        "V6-001",
+        "Both",
+        "V6",
+        "FR-08; SRWE-08",
+        "Verify IPv6 interface configuration.",
+        "show ipv6 interface brief on both cores.",
+        "The ::1 and ::2 addresses appear on the designated SVIs with the documented /64 prefixes.",
+        "",
+    ),
+    TestRow(
+        "V6-002",
+        "Both",
+        "V6",
+        "FR-08; SRWE-08",
+        "Verify SLAAC on VLAN 10.",
+        "ipconfig /all on a VLAN 10 client; show ipv6 interface vlan 10 on the designated core.",
+        "The client forms an address in 2001:DB8:3000:10::/64 or 2001:DB8:3001:10::/64 and reaches the gateway.",
+        "",
+    ),
+    TestRow(
+        "V6-003",
+        "Both",
+        "V6",
+        "FR-08",
+        "Verify the VLAN 10 Router Advertisement.",
+        "ipconfig /all; show ipv6 neighbors.",
+        "The client learns the prefix and one valid default router from the designated core.",
+        "",
+    ),
+    TestRow(
+        "V6-004",
+        "Both",
+        "V6",
+        "FR-08; SRWE-08",
+        "Verify SLAAC on VLAN 20.",
+        "ipconfig /all on a VLAN 20 client; show ipv6 interface vlan 20 on the designated core.",
+        "The client forms an address in 2001:DB8:3000:20::/64 or 2001:DB8:3001:20::/64 and reaches the gateway.",
+        "",
+    ),
+    TestRow(
+        "V6-005",
+        "Both",
+        "V6",
+        "FR-08",
+        "Record the DHCPv6 limitation.",
+        "ipv6 dhcp ? in global configuration mode and ipv6 nd ? in interface configuration mode on A-CORE-SW2.",
+        "The command help is captured; DHCPv6 pools and managed-configuration flags are unavailable or rejected, and limitation V5 remains recorded.",
+        "Limitation V5.",
+    ),
+    TestRow(
+        "V6-006",
+        "Both",
+        "V6",
+        "FR-08",
+        "Verify IPv6 gateway connectivity.",
+        "Ping the IPv6 gateway from a dual-stack client.",
+        "The client reaches its IPv6 gateway on VLAN 10 and VLAN 20.",
+        "",
+    ),
+    TestRow(
+        "V6-007",
+        "Both",
+        "V6",
+        "FR-08",
+        "Verify the IPv6 routing table.",
+        "show ipv6 route on both cores.",
+        "The VLAN 10 and VLAN 20 prefixes are present with the documented next hops.",
+        "",
+    ),
+    TestRow(
+        "V6-008",
+        "Both",
+        "V6",
+        "FR-08",
+        "Verify IPv6 inter-VLAN connectivity.",
+        "Ping and tracert -6 between authorized IPv6 segments.",
+        "Authorized IPv6 traffic reaches its destination.",
+        "",
+    ),
+    TestRow(
+        "V6-009",
+        "Both",
+        "V6",
+        "FR-08",
+        "Verify one Router Advertisement source per VLAN.",
+        "show ipv6 interface vlan <id> on both cores; ipconfig /all on clients.",
+        "Only the designated core advertises on each IPv6 VLAN, and the client lists one default router.",
+        "",
+    ),
+    TestRow(
+        "V6-010",
+        "Both",
+        "V6",
+        "FR-08",
+        "Verify the SDM template for IPv6.",
+        "show sdm prefer on both cores.",
+        "The dual-stack template is active and matches the plan; record the observed output even if the simulator exposes no template.",
+        "Plan-only check; absent from the old matrix.",
+    ),
+    TestRow(
+        "V6-011",
+        "Both",
+        "V6",
+        "FR-08",
+        "Verify SLAAC on VLAN 30 when applied.",
+        "ipconfig /all on a VLAN 30 client; show ipv6 interface vlan 30 on the designated core.",
+        "The client forms an address in its own /64 and reaches the designated core.",
+        "Planned scope; remains Not Run until applied.",
+    ),
+    TestRow(
+        "V6-012",
+        "Both",
+        "V6",
+        "FR-08",
+        "Verify SLAAC on VLAN 40 when applied.",
+        "ipconfig /all on a VLAN 40 client; show ipv6 interface vlan 40 on the designated core.",
+        "The client forms an address in its own /64 and reaches the designated core.",
+        "Planned scope; remains Not Run until applied.",
+    ),
+    TestRow(
+        "V6-013",
+        "Both",
+        "V6",
+        "FR-08",
+        "Verify SLAAC on VLAN 50 when applied.",
+        "ipconfig /all on a VLAN 50 client; show ipv6 interface vlan 50 on the designated core.",
+        "The client forms an address in its own /64 and reaches the designated core.",
+        "Planned scope; remains Not Run until applied.",
+    ),
+    TestRow(
+        "V6-014",
+        "Both",
+        "V6",
+        "FR-08",
+        "Verify SLAAC on VLAN 60 when applied.",
+        "ipconfig /all on a VLAN 60 client; show ipv6 interface vlan 60 on the designated core.",
+        "The client forms an address in its own /64 and reaches the designated core.",
+        "Planned scope; remains Not Run until applied.",
+    ),
+    TestRow(
+        "FHRP-001",
+        "Both",
+        "FHRP",
+        "FR-09; SRWE-09",
+        "Verify HSRP roles and priority.",
+        "show standby brief on both cores.",
+        "The group number equals the VLAN ID; the first core is Active with priority 110 for VLAN 10, 30, 50, 70, 90 and Standby for VLAN 20, 40, 60, 80, 99; the second core is the reverse; preemption is enabled.",
+        "",
+    ),
+    TestRow(
+        "FHRP-002",
+        "Both",
+        "FHRP",
+        "FR-09",
+        "Verify the HSRP virtual gateway.",
+        "show standby brief; ipconfig /all on clients.",
+        "The virtual address .1 responds on every routed VLAN and clients use it as the default gateway; VLAN 100 has no virtual address.",
+        "",
+    ),
+    TestRow(
+        "FHRP-003",
+        "Both",
+        "FHRP",
+        "FR-09",
+        "Verify gateway failover from a client.",
+        "Run a continuous ping to another VLAN while shutting the active core SVI, then restore it.",
+        "The client keeps gateway reachability through the standby core, and preemption restores the original role.",
+        "",
+    ),
+    TestRow(
+        "FHRP-004",
+        "Both",
+        "FHRP",
+        "FR-09; NFR-01",
+        "Verify failure of the first core.",
+        "Power off or shut down A-CORE-SW1 during continuous pings from VLAN 10 and VLAN 50.",
+        "A-CORE-SW2 becomes Active for VLAN 10, 30, 50, 70, 90; gateway, DHCP relay, and external reachability continue; the spanning-tree root moves; the first core preempts after recovery.",
+        "IPv6 on VLAN 10 loses its router while the first core is down.",
+    ),
+    TestRow(
+        "FHRP-005",
+        "Both",
+        "FHRP",
+        "FR-09; NFR-01",
+        "Verify failure of the second core.",
+        "Power off or shut down A-CORE-SW2 during continuous pings from VLAN 20 and VLAN 60.",
+        "A-CORE-SW1 becomes Active for VLAN 20, 40, 60, 80, 99; gateway and external reachability continue; the second core preempts after recovery.",
+        "IPv6 on VLAN 20 loses its router while the second core is down.",
+    ),
+    TestRow(
+        "SEC-001",
+        "Both",
+        "SEC",
+        "FR-20; SRWE-10",
+        "Verify guest isolation.",
+        "From A-LAP-GUEST ping hosts in VLAN 10, 50, 70, and 99 and an external destination.",
+        "Access to internal networks is denied; permitted external and service traffic succeeds where the topology supports it.",
+        "",
+    ),
+    TestRow(
+        "SEC-002",
+        "Both",
+        "SEC",
+        "FR-11; SRWE-11",
+        "Verify Layer 2 hardening.",
+        "show port-security interface; show interfaces status; violation test; show ip dhcp snooping.",
+        "Port security is active on endpoint ports; unused ports are shut in VLAN 998; native VLAN 999 is used; a violation produces the configured action; DHCP snooping trusts only the documented uplinks.",
+        "Record unsupported features as limitations.",
+    ),
+    TestRow(
+        "SEC-003",
+        "Both",
+        "SEC",
+        "FR-22",
+        "Verify IPv6 filtering where configured.",
+        "Inspect the IPv6 ACL and counters, or send a denied IPv6 test packet.",
+        "Restricted IPv6 traffic is denied where V6_CLIENT_IN is accepted; an SVI that rejects the filter is recorded as a limitation and is not claimed as filtered.",
+        "",
+    ),
+    TestRow(
+        "SEC-004",
+        "Both",
+        "SEC",
+        "FR-22",
+        "Verify IPv6 ACL parity on VLAN 10 and VLAN 20.",
+        "show ipv6 access-list; show running-config interface vlan 10 and interface vlan 20 on both cores; ICMPv6 and denied IPv6 test.",
+        "V6_CLIENT_IN is applied inbound on VLAN 10 and VLAN 20 on both cores; ICMPv6 and forwarded DHCPv6 pass; other IPv6 traffic is denied.",
+        "",
+    ),
+    TestRow(
+        "SEC-005",
+        "Both",
+        "SEC",
+        "FR-22",
+        "Verify IPv6 ACL parity on VLAN 30 to VLAN 60 when applied.",
+        "show ipv6 access-list; inspect interfaces vlan 30 to vlan 60 on both cores; ICMPv6 and non-ICMP test per client.",
+        "V6_CLIENT_IN is applied inbound on VLAN 30 to VLAN 60 on both cores; ICMPv6 passes and other IPv6 is denied, or the rejection is recorded as a limitation.",
+        "Planned scope.",
+    ),
+    TestRow(
+        "SEC-006",
+        "Both",
+        "SEC",
+        "FR-18",
+        "Verify the HTTPS-only policy.",
+        "Browse http://portal.campus.test and https://portal.campus.test.",
+        "HTTP fails and HTTPS succeeds.",
+        "",
+    ),
+    TestRow(
+        "SEC-007",
+        "Both",
+        "SEC",
+        "FR-20; NFR-06",
+        "Verify the inter-VLAN policy matrix.",
+        "Test each permitted and denied pair from the policy matrix on both cores.",
+        "Every permitted pair succeeds and every denied pair fails identically on both cores.",
+        "",
+    ),
+    TestRow(
+        "WLAN-001",
+        "Both",
+        "WLAN",
+        "FR-13; SRWE-13",
+        "Verify WLAN association and addressing.",
+        "Associate A-LAP-CORP and A-LAP-GUEST; ipconfig /all on each.",
+        "Campus-Corporate associates on VLAN 90 and Campus-Guest on VLAN 80; each client receives an address in its own subnet with the .1 gateway on the secured WPA2-PSK (AES) SSID.",
+        "",
+    ),
+    TestRow(
+        "WLAN-002",
+        "Both",
+        "WLAN",
+        "FR-12; SRWE-12",
+        "Verify access-point placement and management.",
+        "show interfaces status and show vlan brief on A-ACC-SHARED.",
+        "A-AP-1 is on F0/5 and A-AP-2 on F0/6, both up in VLAN 99 and reachable; no access-point ports are configured on the faculty access switches.",
+        "",
+    ),
+    TestRow(
+        "WLAN-003",
+        "Both",
+        "WLAN",
+        "FR-13",
+        "Verify access-point join and WLC trunk tagging.",
+        "WLC GUI Wireless > Access Points; show interfaces trunk on A-ACC-SHARED F0/2.",
+        "The access points are joined in the default group; F0/2 is a trunk with native VLAN 99 carrying VLANs 80, 90, and 99; DHCP offers reach both laptops.",
+        "",
+    ),
+    TestRow(
+        "WLAN-004",
+        "Both",
+        "WLAN",
+        "FR-13",
+        "Verify controller management access.",
+        "Browse https://10.30.99.20 from A-PC-MGMT and from A-PC-ADMIN.",
+        "The GUI opens and the login succeeds from A-PC-MGMT; access from A-PC-ADMIN is blocked by ACL_ADMIN_IN by design.",
+        "",
+    ),
+    TestRow(
+        "WLAN-005",
+        "Both",
+        "WLAN",
+        "FR-07; FR-13",
+        "Verify access-point join through DHCP option 150.",
+        "show running-config | section dhcp pool and show ip dhcp binding on the core; WLC GUI Wireless > Access Points.",
+        "The management pool carries option 150 with the controller address and no option 43; the access points lease .100 to .119 and register without a manual controller address.",
+        "",
+    ),
+    TestRow(
+        "WLAN-006",
+        "Both",
+        "WLAN",
+        "FR-13",
+        "Verify wireless client DHCP and addressing.",
+        "Associate A-LAP-CORP and A-LAP-GUEST; ipconfig /all on each.",
+        "The corporate laptop receives a VLAN 90 address at .21 or above and the guest laptop a VLAN 80 address at .21 or above, each with gateway .1.",
+        "",
+    ),
+    TestRow(
+        "WLAN-007",
+        "Both",
+        "WLAN",
+        "FR-13",
+        "Verify controller dynamic interfaces and WLAN settings.",
+        "WLC GUI Controller > Interfaces; WLANs.",
+        "corp-int answers in VLAN 90 and guest-int in VLAN 80 with the campus DHCP server; the two WLANs use WPA2-PSK (AES) in AP group default.",
+        "",
+    ),
+    TestRow(
+        "MGMT-001",
+        "Both",
+        "MGMT",
+        "FR-01; SRWE-01",
+        "Verify basic device identity and configuration.",
+        "show running-config | include hostname; show ip interface brief; inspect the local authentication and banner settings on every device.",
+        "Every device shows its site-prefixed hostname, a VLAN 99 management address, local authentication with an enable-secret placeholder, interface descriptions, a neutral login banner, and saved configuration.",
+        "No secret value is recorded.",
+    ),
+    TestRow(
+        "MGMT-002",
+        "Both",
+        "MGMT",
+        "FR-21; NFR-05",
+        "Verify management reachability on VLAN 99.",
+        "Ping the VLAN 99 addresses from A-PC-MGMT; attempt management access from a non-management VLAN.",
+        "Cores, access switches, and the controller are reachable on VLAN 99; unauthorized segments cannot manage devices.",
+        "",
+    ),
+    TestRow(
+        "MGMT-003",
+        "Both",
+        "MGMT",
+        "FR-21; NFR-05",
+        "Verify SSH source restriction.",
+        "SSH from A-PC-MGMT to a core; SSH from A-PC-F1 and A-LAP-CORP to the same core.",
+        "SSH version 2 succeeds from 10.30.99.30 and fails from non-management VLANs; Telnet is disabled; no secret is recorded in the matrix.",
+        "",
+    ),
+    TestRow(
+        "XC-001",
+        "Both",
+        "XC",
+        "FR-24",
+        "Verify the inter-campus link is up with the documented addresses.",
+        "show ip interface brief on A-ISP-R1 and B-ISP-R1.",
+        "A-ISP-R1 G0/2 is 203.0.113.9 and B-ISP-R1 G0/1 is 203.0.113.10, both up/up.",
+        "",
+    ),
+    TestRow(
+        "XC-002",
+        "A",
+        "XC",
+        "FR-24",
+        "Verify the Campus A return route.",
+        "show ip route 203.0.113.4 on A-ISP-R1.",
+        "The 203.0.113.4/30 return route is present via 203.0.113.10 and is used for Campus B PAT replies.",
+        "",
+    ),
+    TestRow(
+        "XC-003",
+        "B",
+        "XC",
+        "FR-24",
+        "Verify the Campus B route to the external server.",
+        "show ip route 198.51.100.0 on B-ISP-R1.",
+        "The route to 198.51.100.0/24 is present via 203.0.113.9.",
+        "",
+    ),
+    TestRow(
+        "XC-004",
+        "B",
+        "XC",
+        "FR-24",
+        "Verify the Campus B default route and PAT.",
+        "show ip route 0.0.0.0 and show ip nat translations on B-EDGE-R1.",
+        "The default points at 203.0.113.5 and PAT translates 10.31.0.0/16 to 203.0.113.6.",
+        "",
+    ),
+    TestRow(
+        "XC-005",
+        "B",
+        "XC",
+        "FR-24",
+        "Verify Campus B internet reachability through its own PAT.",
+        "From a Campus B client, ping 198.51.100.10 and browse https://198.51.100.10.",
+        "The Simulated Internet page loads and the ping succeeds through the Campus B PAT path.",
+        "",
+    ),
+    TestRow(
+        "XC-006",
+        "Both",
+        "XC",
+        "FR-24",
+        "Verify that no private campus-to-campus reachability exists.",
+        "Ping a Campus A host from Campus B and the reverse; show ip route on both ISP routers.",
+        "Both pings fail and neither ISP router lists a 10.30.0.0/16 or 10.31.0.0/16 route; the expected failure is recorded.",
+        "Negative test; the expected result is failure.",
+    ),
+    TestRow(
+        "XC-007",
+        "Both",
+        "XC",
+        "FR-24",
+        "Verify that no IPv6 path crosses the inter-campus link.",
+        "show ipv6 interface brief and show ipv6 route on both ISP routers; cross-link IPv6 ping.",
+        "No IPv6 address or IPv6 route exists on the link and the cross-link IPv6 ping fails; the expected failure is recorded.",
+        "Negative test; the expected result is failure.",
+    ),
+    TestRow(
+        "XC-008",
+        "A",
+        "XC",
+        "FR-24; NFR-01",
+        "Verify Campus A external reachability after the link is added.",
+        "Repeat the Campus A external check from a Campus A client.",
+        "A-INET-SRV 198.51.100.10 is still reachable through Campus A PAT with no regression.",
+        "",
+    ),
+]
+
 
 def normalise_archive(path: Path) -> None:
     """Rewrite the xlsx zip with fixed timestamps so regeneration is byte-stable."""
@@ -774,6 +1510,74 @@ def build_traceability(path: Path = TRACEABILITY_PATH) -> None:
     normalise_archive(path)
 
 
+def build_tests(path: Path = TEST_MATRIX_PATH) -> None:
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    from openpyxl.utils import get_column_letter
+
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = TEST_SHEET_NAME
+
+    sheet.append(TEST_HEADERS)
+    for row in TEST_ROWS:
+        sheet.append(
+            [
+                row.test_id,
+                row.campus,
+                row.area,
+                row.requirement,
+                row.description,
+                row.command,
+                row.expected,
+                "",
+                "Not Run",
+                "",
+                "",
+                "",
+                row.notes,
+            ]
+        )
+
+    header_fill = PatternFill("solid", fgColor=HEADER_FILL)
+    header_font = Font(bold=True, color=HEADER_FONT)
+    thin = Side(style="thin", color=BORDER_COLOR)
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+
+    for cell in sheet[1]:
+        cell.fill = header_fill
+        cell.font = header_font
+        cell.alignment = Alignment(
+            horizontal="center", vertical="center", wrap_text=True
+        )
+        cell.border = border
+
+    for row in sheet.iter_rows(min_row=2):
+        for cell in row:
+            cell.alignment = Alignment(vertical="top", wrap_text=True)
+            cell.border = border
+
+    for column, width in TEST_COLUMN_WIDTHS.items():
+        sheet.column_dimensions[column].width = width
+
+    sheet.row_dimensions[1].height = 30
+    sheet.freeze_panes = "A2"
+    sheet.auto_filter.ref = f"A1:{get_column_letter(len(TEST_HEADERS))}{sheet.max_row}"
+
+    workbook.properties.creator = "Class A Network Team"
+    workbook.properties.lastModifiedBy = "Class A Network Team"
+    workbook.properties.title = "Verification Test Matrix — SRWE Class A Campus Network"
+    workbook.properties.subject = (
+        "Design Baseline v1.4 / Implementation Revision r8 / Packet Tracer 9.0.1.0858"
+    )
+    workbook.properties.created = FIXED_TIMESTAMP
+    workbook.properties.modified = FIXED_TIMESTAMP
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    workbook.save(path)
+    normalise_archive(path)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
@@ -785,12 +1589,12 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument(
         "--tests",
         action="store_true",
-        help="generate the verification test matrix (not implemented yet)",
+        help="generate the verification test matrix",
     )
     group.add_argument(
         "--all",
         action="store_true",
-        help="generate every matrix that is implemented",
+        help="generate every matrix",
     )
     args = parser.parse_args(argv)
 
@@ -798,10 +1602,8 @@ def main(argv: list[str] | None = None) -> int:
         build_traceability()
         print(f"wrote {TRACEABILITY_PATH.relative_to(ROOT)}")
     if args.tests or args.all:
-        print(
-            "test matrix generation is Task 18; "
-            f"{TEST_MATRIX_PATH.relative_to(ROOT)} was not modified"
-        )
+        build_tests()
+        print(f"wrote {TEST_MATRIX_PATH.relative_to(ROOT)}")
     return 0
 
 
