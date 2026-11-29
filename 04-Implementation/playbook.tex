@@ -81,9 +81,9 @@ paste order, and the expected output. It does not add design intent of its own.
   \item Policy ACLs and the VTY access list are applied last, during build
         phase I. If policy is applied before connectivity is known good, a
         routing fault and a policy fault look the same.
-  \item Only the VTY block closes with \texttt{end} and
-        \texttt{write memory}. Save the Packet Tracer file at the end of each
-        phase.
+  \item The SDM block and the VTY block close with \texttt{end} and
+        \texttt{write memory}; all other blocks end in global configuration.
+        Save the Packet Tracer file at the end of each phase.
   \item Do not claim a rejected command as successful. Record it in the
         limitation log and keep the design status at \texttt{Not Run} or
         \texttt{Limitation}.
@@ -227,8 +227,9 @@ Addresses below are design anchors. The full per-interface register is
 999 & \texttt{NATIVE} & none & none & none & Trunk native VLAN \\
 \bottomrule
 \end{tabularx}
-\caption{Campus A VLAN summary. In every routed VLAN, \texttt{.2} is
-\texttt{A-CORE-SW1} and \texttt{.3} is \texttt{A-CORE-SW2}.}
+\caption{Campus A VLAN summary. In every \texttt{/24} user, service, and
+management VLAN, \texttt{.2} is \texttt{A-CORE-SW1} and \texttt{.3} is
+\texttt{A-CORE-SW2}.}
 \label{tab:vlansummary}
 \end{table}
 
@@ -322,12 +323,13 @@ E & Static, default, and floating routes & Primary path is installed; the
   floating path is present at AD~10 \\
 F & Local access-point DHCP pool & Pool \texttt{MGMT\_AP} serves
   \texttt{.100} to \texttt{.119} with option~150 \\
-G & IPv6 SVIs, Router Advertisements, client ACL & IPv6 interfaces are up and
-  the filter is attached; client SLAAC evidence is still required \\
+G & IPv6 SVIs and Router Advertisements & IPv6 interfaces are up and RA
+  suppression is correct; client SLAAC evidence is still required \\
 H & Server, wireless, and endpoint GUI configuration & Services answer; the
   controller manages both access points \\
-I & Policy ACLs and VTY restriction & Matrix behaviour matches the design;
-  only the management PC reaches SSH \\
+I & Policy ACLs, IPv6 client ACL, and VTY restriction & Matrix behaviour
+  matches the design; the IPv6 filter is attached; only the management PC
+  reaches SSH \\
 J & Inter-campus extension & The link is up; B reaches the external server;
   private campus ranges remain unreachable \\
 \bottomrule
@@ -356,7 +358,9 @@ once per core, before any other core configuration, and reload.
 
 \begin{lstlisting}
 show sdm prefer
+configure terminal
 sdm prefer ?
+end
 \end{lstlisting}
 
 \begin{lstlisting}
@@ -365,9 +369,10 @@ configure terminal
 sdm prefer dual-ipv4-and-ipv6 default
 end
 write memory
+reload
 \end{lstlisting}
 
-Reload the switch and confirm after boot:
+Confirm the reload prompt. After boot, confirm the template and IPv6 routing:
 
 \begin{lstlisting}
 show sdm prefer
@@ -641,10 +646,17 @@ ipv6 access-list V6_CLIENT_IN
  permit udp any eq 546 any eq 547
  deny ipv6 any any
 exit
+interface Vlan10
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
+interface Vlan20
+ ipv6 traffic-filter V6_CLIENT_IN in
+exit
 \end{lstlisting}
 
-Apply it inbound on each IPv6-enabled SVI with
-\texttt{ipv6 traffic-filter V6\_CLIENT\_IN in}. Packet Tracer accepted
+The block applies the filter inbound on the two implemented SVIs, VLAN~10 and
+VLAN~20. The planned VLAN~30 to 60 application lines sit with their SVI
+addresses in each core section. Packet Tracer accepted
 \texttt{ipv6 access-list} and \texttt{ipv6 traffic-filter} on both Campus A
 cores under the dual-stack SDM template (V13 command acceptance). That is not
 client evidence. If an SVI rejects the filter, record a limitation and do not
@@ -699,16 +711,6 @@ vlan 999
  name NATIVE
 exit
 
-interface range GigabitEthernet0/1 - 2
- description LACP member to A-CORE-SW2
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
- switchport nonegotiate
- channel-group 1 mode active
- no shutdown
-
 interface Port-channel1
  description Core-to-core EtherChannel (carries VLAN 100)
  switchport trunk encapsulation dot1q
@@ -716,6 +718,18 @@ interface Port-channel1
  switchport trunk native vlan 999
  switchport trunk allowed vlan 10-99,100
  switchport nonegotiate
+exit
+
+interface range GigabitEthernet0/1 - 2
+ description LACP member to A-CORE-SW2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+ shutdown
+ channel-group 1 mode active
+ no shutdown
 
 interface FastEthernet0/1
  description Trunk to A-ACC-F1 G0/1
@@ -773,9 +787,7 @@ spanning-tree vlan 20,40,60,80,99 root secondary
 \end{lstlisting}
 
 After the block, \texttt{show etherchannel summary} must report Port-Channel~1
-as \texttt{SU} with \texttt{Gi0/1} and \texttt{Gi0/2} in state \texttt{P}. If
-LACP does not come up in the installed Packet Tracer build, record it as a
-limitation.
+as \texttt{SU} with \texttt{Gi0/1} and \texttt{Gi0/2} in state \texttt{P}.
 
 \subsection{Layer 3: SVIs, HSRP, Routed Port, Routing}
 \label{sec:sw1l3}
@@ -914,17 +926,21 @@ changing the status.
 \begin{lstlisting}
 interface Vlan30
  ipv6 address 2001:DB8:3000:30::1/64
+ ipv6 traffic-filter V6_CLIENT_IN in
 exit
 interface Vlan40
  ipv6 address 2001:DB8:3000:40::1/64
  ipv6 nd ra suppress
+ ipv6 traffic-filter V6_CLIENT_IN in
 exit
 interface Vlan50
  ipv6 address 2001:DB8:3000:50::1/64
+ ipv6 traffic-filter V6_CLIENT_IN in
 exit
 interface Vlan60
  ipv6 address 2001:DB8:3000:60::1/64
  ipv6 nd ra suppress
+ ipv6 traffic-filter V6_CLIENT_IN in
 exit
 \end{lstlisting}
 
@@ -1005,16 +1021,6 @@ vlan 999
  name NATIVE
 exit
 
-interface range GigabitEthernet0/1 - 2
- description LACP member to A-CORE-SW1
- switchport trunk encapsulation dot1q
- switchport mode trunk
- switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
- switchport nonegotiate
- channel-group 1 mode active
- no shutdown
-
 interface Port-channel1
  description Core-to-core EtherChannel (carries VLAN 100)
  switchport trunk encapsulation dot1q
@@ -1022,6 +1028,18 @@ interface Port-channel1
  switchport trunk native vlan 999
  switchport trunk allowed vlan 10-99,100
  switchport nonegotiate
+exit
+
+interface range GigabitEthernet0/1 - 2
+ description LACP member to A-CORE-SW1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+ shutdown
+ channel-group 1 mode active
+ no shutdown
 
 interface FastEthernet0/1
  description Trunk to A-ACC-F1 G0/2
@@ -1199,6 +1217,7 @@ ip dhcp pool MGMT_AP
  default-router 10.30.99.1
  option 150 ip 10.30.99.20
  lease 0 8
+exit
 \end{lstlisting}
 
 There is no \texttt{ip helper-address} on the VLAN~99 SVI because the pool is
@@ -1230,16 +1249,20 @@ exit
 interface Vlan30
  ipv6 address 2001:DB8:3000:30::2/64
  ipv6 nd ra suppress
+ ipv6 traffic-filter V6_CLIENT_IN in
 exit
 interface Vlan40
  ipv6 address 2001:DB8:3000:40::2/64
+ ipv6 traffic-filter V6_CLIENT_IN in
 exit
 interface Vlan50
  ipv6 address 2001:DB8:3000:50::2/64
  ipv6 nd ra suppress
+ ipv6 traffic-filter V6_CLIENT_IN in
 exit
 interface Vlan60
  ipv6 address 2001:DB8:3000:60::2/64
+ ipv6 traffic-filter V6_CLIENT_IN in
 exit
 \end{lstlisting}
 
