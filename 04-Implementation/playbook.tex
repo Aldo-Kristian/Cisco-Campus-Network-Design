@@ -1,0 +1,1287 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{topology-common}
+\setlength{\emergencystretch}{3em}
+
+\topologyproject{SRWE Class A Campus Network}
+\topologyteam{Class A Network Team}
+\topologydoctitle{Implementation Playbook}
+\topologymetadata
+  {Implementation Playbook --- SRWE Class A Campus Network}
+  {Class A Network Team}
+  {Command-level configuration procedure for the core, access, edge, service, and wireless devices of the SRWE Class A campus network}
+  {SRWE, campus network, implementation, playbook, CLI, Cisco IOS, Packet Tracer, HSRP, VLAN, IPv6, ACL, WLC}
+
+\begin{document}
+
+\maketopologytitlepage
+  {Implementation Playbook}
+  {Command-Level Configuration for the Campus Network}
+  {Design Baseline v1.4 · Implementation Revision r8 · Report Edition 1.0}
+  {2026-11-29}
+
+\section*{Document Control}
+\addcontentsline{toc}{section}{Document Control}
+
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{5.2cm} X@{}}
+\toprule
+Document & Implementation Playbook \\
+Project & SRWE Class A \\
+Course & Switching, Routing, and Wireless Essentials (SRWE) v7.0 \\
+Sites & Campus A --- Batam and Campus B --- Tanjung Pinang \\
+Design Baseline & v1.4 (2026-11-24) \\
+Implementation Revision & r8 (2026-11-26) \\
+Document date & 2026-11-29 \\
+Report Edition & 1.0 (applies to \path{07-Documentation/final-report.tex}) \\
+Status & Implementation procedure; per-feature status in the test matrix \\
+Owner & Class A Network Team \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Revision History}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Revision} & \textbf{Date} & \textbf{Change}\\
+\midrule
+canonical rebuild & 2026-11-29 & Initial canonical English playbook: front matter, shared
+        configuration blocks, and the full configuration and verification notes for
+        \texttt{A-CORE-SW1} and \texttt{A-CORE-SW2}. \\
+\bottomrule
+\end{tabularx}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{How to Use This Playbook}
+
+This playbook is the command-level counterpart to the design documents. The
+design is fixed by \path{02-Architecture/network-architecture.tex}; exact
+addresses are owned by \path{03-Addressing/addressing.tex} and
+\path{03-Addressing/address-register.csv}. This document adds the commands, the
+paste order, and the expected output. It does not add design intent of its own.
+
+\subsection*{Audience}
+\begin{itemize}
+  \item The Class A Network Team, building the topology in Cisco Packet Tracer
+        \texttt{9.0.1.0858}.
+  \item The course assessor, who reproduces a device configuration from the
+        documented blocks.
+  \item A reviewer who needs to see the exact IOS commands behind a design
+        statement.
+\end{itemize}
+
+\subsection*{Procedure rules}
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item Open the device CLI tab, enter \texttt{enable}, then
+        \texttt{configure terminal}. Paste each block as a whole. Each device
+        section states its paste order; follow it exactly.
+  \item The cores require the SDM template change in Section~\ref{sec:sdm}
+        and one reload \emph{before} any IPv6 command. Under the default
+        template, every IPv6 command is rejected.
+  \item Policy ACLs and the VTY access list are applied last, during build
+        phase I. If policy is applied before connectivity is known good, a
+        routing fault and a policy fault look the same.
+  \item Only the VTY block closes with \texttt{end} and
+        \texttt{write memory}. Save the Packet Tracer file at the end of each
+        phase.
+  \item Do not claim a rejected command as successful. Record it in the
+        limitation log and keep the design status at \texttt{Not Run} or
+        \texttt{Limitation}.
+  \item All credentials in this document are placeholders. Enter the local
+        laboratory secret for \texttt{<ENABLE-SECRET>}, the controller password
+        for \texttt{<WLC-ADMIN-PASSWORD>}, and the wireless passphrase for
+        \texttt{<WPA2-PSK>}. No real credential belongs in this repository.
+\end{enumerate}
+
+\subsection*{Model assumptions}
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{3.2cm} X@{}}
+\toprule
+\textbf{Device group} & \textbf{Packet Tracer model} & \textbf{Note} \\
+\midrule
+Core switches & Cisco \texttt{3560-24PS} & Layer~3 switching, two Gigabit ports \\
+Access switches & Cisco \texttt{2960-24TT} & Layer~2 only; 802.1Q \\
+Edge and ISP routers & Cisco \texttt{2911} & Three Gigabit ports \\
+Servers & Server-PT & GUI configuration only \\
+Wireless controller & Cisco WLC \texttt{3504} & GUI configuration only \\
+Access points & Cisco \texttt{3702i} & Lightweight; join through DHCP option~150 \\
+Endpoints & PC-PT and Laptop-PT & GUI configuration only \\
+\bottomrule
+\end{tabularx}
+\caption{Device models assumed by every block in this playbook.}
+\label{tab:models}
+\end{table}
+
+If Packet Tracer rejects a command, first check whether the model, the image, or
+a prerequisite such as the SDM template is the cause. Do not treat a documented
+model limitation as a typing error.
+
+\section{Device Map: CLI and GUI}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{5.9cm} >{\raggedright\arraybackslash}p{3.1cm} X@{}}
+\toprule
+\textbf{Device} & \textbf{Model} & \textbf{Configuration method} \\
+\midrule
+\texttt{A-CORE-SW1}, \texttt{A-CORE-SW2} & \texttt{3560-24PS} & CLI \\
+\texttt{A-ACC-F1} to \texttt{A-ACC-F4}, \texttt{A-ACC-SHARED} & \texttt{2960-24TT} & CLI \\
+\texttt{A-EDGE-R1}, \texttt{A-ISP-R1} & \texttt{2911} & CLI \\
+\texttt{A-DHCP-DNS-SRV}, \texttt{A-WEB-SRV}, \texttt{A-INET-SRV} & Server-PT & GUI: Desktop and Services \\
+\texttt{A-WLC} & WLC \texttt{3504} & GUI: HTTPS session from \texttt{A-PC-MGMT} \\
+\texttt{A-AP-1}, \texttt{A-AP-2} & \texttt{3702i} & GUI; join is automatic through option~150 \\
+\texttt{A-PC-F1} to \texttt{A-PC-F4}, \texttt{A-PC-ADMIN}, \texttt{A-PC-LIB},
+\texttt{A-PC-MGMT} & PC-PT & GUI: Desktop \\
+\texttt{A-LAP-CORP}, \texttt{A-LAP-GUEST} & Laptop-PT & GUI: Desktop and Config \\
+\bottomrule
+\end{tabularx}
+\caption{Device map for Campus A. Campus B mirrors the names with the
+\texttt{B-} prefix.}
+\label{tab:devicemap}
+\end{table}
+
+The ISP router is managed by console only. The wireless controller serves the
+two SSIDs \texttt{Campus-Corporate} on VLAN~90 and \texttt{Campus-Guest} on
+VLAN~80; both dynamic interfaces use \texttt{.20} of their VLAN. The reserved
+domain is \texttt{campus.test} (RFC~2606).
+
+\section{Site substitution: the A- prefix and the B substitution note}
+\label{sec:substitution}
+
+Campus A is written out in full. Campus B is the same design with a different
+site prefix and different addresses; it is not a second playbook and it is not a
+second topology. Build Campus B by applying the substitution table to the
+Campus A blocks.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm} >{\raggedright\arraybackslash}p{4.9cm} X@{}}
+\toprule
+\textbf{Element} & \textbf{Campus A --- Batam} & \textbf{Campus B --- Tanjung Pinang} \\
+\midrule
+Hostname prefix & \texttt{A-} & \texttt{B-} \\
+IPv4 supernet & \texttt{10.30.0.0/16} & \texttt{10.31.0.0/16} \\
+IPv6 prefix & \texttt{2001:DB8:3000::/48} & \texttt{2001:DB8:3001::/48} \\
+Core transit, VLAN~100 & \texttt{10.30.100.8/30} & \texttt{10.31.100.8/30} \\
+Edge-to-ISP subnet & \texttt{203.0.113.0/30} & \texttt{203.0.113.4/30} \\
+PAT outside address & \texttt{203.0.113.2} & \texttt{203.0.113.6} \\
+External test server & \texttt{A-INET-SRV} \texttt{198.51.100.10} &
+  None; Campus B reaches \texttt{A-INET-SRV} through the inter-campus link \\
+\bottomrule
+\end{tabularx}
+\caption{Site substitution table. Every other command is identical.}
+\label{tab:substitution}
+\end{table}
+
+Rules for the substitution:
+\begin{itemize}
+  \item The A- prefix is part of every Campus A hostname and the B- prefix is
+        part of every Campus B hostname. Suffix hostnames such as
+        \texttt{CORE-SW1-B} are forbidden.
+  \item Replace the literal \texttt{10.30.} with \texttt{10.31.} throughout a
+        block. Replace \texttt{2001:DB8:3000:} with \texttt{2001:DB8:3001:} in
+        IPv6 blocks.
+  \item ACL names and line order do not change between sites. Only the address
+        text changes, and it changes consistently on both cores.
+  \item Campus B is never validated by Campus A evidence. Its test status
+        starts at \texttt{Not Run}.
+\end{itemize}
+
+\begin{validationwarning}
+A Campus B build cloned from a Campus A \texttt{.pkt} file can inherit sticky
+MAC addresses on the access ports. A cloned B port may then err-disable. Clear
+the port-security sticky addresses on the B access switches and record the
+cleanup; do not change the design to avoid it.
+\end{validationwarning}
+
+\section{Addressing Summary}
+\label{sec:addresssummary}
+
+Addresses below are design anchors. The full per-interface register is
+\path{03-Addressing/address-register.csv}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{0.9cm} >{\raggedright\arraybackslash}p{2.4cm} >{\raggedright\arraybackslash}p{2.4cm} >{\centering\arraybackslash}p{1.4cm} >{\centering\arraybackslash}p{1.4cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{VLAN} & \textbf{Name} & \textbf{Campus A subnet} & \textbf{VIP} & \textbf{HSRP active} & \textbf{Purpose} \\
+\midrule
+10 & \texttt{FACULTY\_A} & \texttt{10.30.10.0/24} & \texttt{.1} & SW1 & Faculty A \\
+20 & \texttt{FACULTY\_B} & \texttt{10.30.20.0/24} & \texttt{.1} & SW2 & Faculty B \\
+30 & \texttt{FACULTY\_C} & \texttt{10.30.30.0/24} & \texttt{.1} & SW1 & Faculty C \\
+40 & \texttt{FACULTY\_D} & \texttt{10.30.40.0/24} & \texttt{.1} & SW2 & Faculty D \\
+50 & \texttt{ADMIN} & \texttt{10.30.50.0/24} & \texttt{.1} & SW1 & Administration \\
+60 & \texttt{LIBRARY} & \texttt{10.30.60.0/24} & \texttt{.1} & SW2 & Library \\
+70 & \texttt{SERVER\_FARM} & \texttt{10.30.70.0/24} & \texttt{.1} & SW1 & DHCP, DNS, portal \\
+80 & \texttt{GUEST} & \texttt{10.30.80.0/24} & \texttt{.1} & SW2 & Guest wireless \\
+90 & \texttt{WLAN\_CORP} & \texttt{10.30.90.0/24} & \texttt{.1} & SW1 & Corporate wireless \\
+99 & \texttt{MANAGEMENT} & \texttt{10.30.99.0/24} & \texttt{.1} & SW2 & Management \\
+100 & \texttt{CORE\_TRANSIT} & \texttt{10.30.100.8/30} & none & none & Floating-default transit \\
+998 & \texttt{PARKING} & none & none & none & Unused ports \\
+999 & \texttt{NATIVE} & none & none & none & Trunk native VLAN \\
+\bottomrule
+\end{tabularx}
+\caption{Campus A VLAN summary. In every routed VLAN, \texttt{.2} is
+\texttt{A-CORE-SW1} and \texttt{.3} is \texttt{A-CORE-SW2}.}
+\label{tab:vlansummary}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{2.9cm} >{\raggedright\arraybackslash}p{2.6cm} X@{}}
+\toprule
+\textbf{Link} & \textbf{Subnet} & \textbf{Endpoint 1} & \textbf{Endpoint 2} \\
+\midrule
+Core~1 \texttt{F0/24} to edge \texttt{G0/0} & \texttt{10.30.100.0/30} &
+  \texttt{A-CORE-SW1} \texttt{.1} & \texttt{A-EDGE-R1} \texttt{.2} \\
+Core~2 \texttt{F0/24} to edge \texttt{G0/1} & \texttt{10.30.100.4/30} &
+  \texttt{A-CORE-SW2} \texttt{.5} & \texttt{A-EDGE-R1} \texttt{.6} \\
+Core transit on Port-Channel~1 & \texttt{10.30.100.8/30} &
+  \texttt{A-CORE-SW1} \texttt{.9} & \texttt{A-CORE-SW2} \texttt{.10} \\
+Edge \texttt{G0/2} to ISP \texttt{G0/0} & \texttt{203.0.113.0/30} &
+  \texttt{A-ISP-R1} \texttt{.1} & \texttt{A-EDGE-R1} \texttt{.2} \\
+ISP \texttt{G0/1} to external server & \texttt{198.51.100.0/24} &
+  \texttt{A-ISP-R1} \texttt{.1} & \texttt{A-INET-SRV} \texttt{.10} \\
+\bottomrule
+\end{tabularx}
+\caption{Campus A routed links. Campus B substitutes \texttt{10.31.} and
+\texttt{203.0.113.4/30}, except the external-server row.}
+\label{tab:routedlinks}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{3.0cm} X@{}}
+\toprule
+\textbf{Item} & \textbf{Campus A address} & \textbf{Note} \\
+\midrule
+Access-switch management & \texttt{10.30.99.10} to \texttt{10.30.99.14} & VLAN~99 \\
+Wireless controller & \texttt{10.30.99.20} & VLAN~99 \\
+Management PC & \texttt{10.30.99.30} & Only permitted SSH source \\
+Access-point pool & \texttt{10.30.99.100} to \texttt{.119} & IOS pool \texttt{MGMT\_AP} on core~2 \\
+DHCP and DNS server & \texttt{10.30.70.10} & VLAN~70 \\
+HTTPS portal & \texttt{10.30.70.12} & VLAN~70 \\
+External test server & \texttt{198.51.100.10} & Campus A only \\
+\bottomrule
+\end{tabularx}
+\caption{Management and service addresses.}
+\label{tab:mgmtaddresses}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{0.95cm} >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}p{2.8cm} >{\raggedright\arraybackslash}p{3.1cm} X@{}}
+\toprule
+\textbf{VLAN} & \textbf{Campus A prefix} & \textbf{Core~1} & \textbf{Core~2} & \textbf{RA sender} \\
+\midrule
+10 & \texttt{2001:DB8:3000:10::/64} & \texttt{::1} & \texttt{::2} & \texttt{A-CORE-SW1} \\
+20 & \texttt{2001:DB8:3000:20::/64} & \texttt{::1} & \texttt{::2} & \texttt{A-CORE-SW2} \\
+30 & \texttt{2001:DB8:3000:30::/64} & \texttt{::1} & \texttt{::2} & \texttt{A-CORE-SW1} \\
+40 & \texttt{2001:DB8:3000:40::/64} & \texttt{::1} & \texttt{::2} & \texttt{A-CORE-SW2} \\
+50 & \texttt{2001:DB8:3000:50::/64} & \texttt{::1} & \texttt{::2} & \texttt{A-CORE-SW1} \\
+60 & \texttt{2001:DB8:3000:60::/64} & \texttt{::1} & \texttt{::2} & \texttt{A-CORE-SW2} \\
+\bottomrule
+\end{tabularx}
+\caption{IPv6 addressing and Router Advertisement assignment. VLAN~30 to 60
+are planned scope and not applied.}
+\label{tab:ipv6summary}
+\end{table}
+
+IPv6 is a stateless autoconfiguration demonstration. DHCPv6 is not used:
+\texttt{ipv6 dhcp pool}, \texttt{ipv6 nd prefix ... no-autoconfig}, and
+\texttt{ipv6 dhcp relay destination} are rejected on the Campus A cores
+(limitation V5). IPv6 has no first-hop redundancy.
+
+\section{Build Phases}
+\label{sec:phases}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}>{\bfseries\raggedright\arraybackslash}p{1.2cm} >{\raggedright\arraybackslash}p{3.9cm} X@{}}
+\toprule
+\textbf{Phase} & \textbf{Work} & \textbf{Exit condition} \\
+\midrule
+A & Inventory and cabling & All devices placed, cabled, and named; links up \\
+B & SDM template and reload on both cores & \texttt{show sdm prefer} reports
+  \texttt{dual-ipv4-and-ipv6 default}; IPv6 commands accepted \\
+C & VLAN database, trunks, EtherChannel, STP & Port-Channel~1 is \texttt{SU};
+  trunks carry the intended VLAN lists; root roles match the design \\
+D & SVIs, HSRP, routed ports & \texttt{show standby brief} shows the intended
+  active and standby split; gateways answer \\
+E & Static, default, and floating routes & Primary path is installed; the
+  floating path is present at AD~10 \\
+F & Local access-point DHCP pool & Pool \texttt{MGMT\_AP} serves
+  \texttt{.100} to \texttt{.119} with option~150 \\
+G & IPv6 SVIs, Router Advertisements, client ACL & IPv6 interfaces are up and
+  the filter is attached; client SLAAC evidence is still required \\
+H & Server, wireless, and endpoint GUI configuration & Services answer; the
+  controller manages both access points \\
+I & Policy ACLs and VTY restriction & Matrix behaviour matches the design;
+  only the management PC reaches SSH \\
+J & Inter-campus extension & The link is up; B reaches the external server;
+  private campus ranges remain unreachable \\
+\bottomrule
+\end{tabularx}
+\caption{Build phases and exit conditions. Phase~J is documented in
+\texttt{04-Implementation/inter-campus.tex}.}
+\label{tab:phases}
+\end{table}
+
+A phase is complete only when its exit condition is observed and evidenced.
+Configuration acceptance is not a test result.
+
+\section{Shared Configuration Blocks}
+\label{sec:shared}
+
+The blocks in this section are reused by more than one device. Replace
+\texttt{<DEVICE>} with the hostname from the device map.
+
+\subsection{SDM Template}
+\label{sec:sdm}
+
+The \texttt{3560-24PS} starts with the \texttt{desktop default} template, which
+allocates no resources to IPv6. IPv6 routing, IPv6 interface addresses, and
+IPv6 ACL commands are rejected until the template is changed. Apply this block
+once per core, before any other core configuration, and reload.
+
+\begin{lstlisting}
+show sdm prefer
+sdm prefer ?
+\end{lstlisting}
+
+\begin{lstlisting}
+enable
+configure terminal
+sdm prefer dual-ipv4-and-ipv6 default
+end
+write memory
+\end{lstlisting}
+
+Reload the switch and confirm after boot:
+
+\begin{lstlisting}
+show sdm prefer
+configure terminal
+ipv6 unicast-routing
+end
+\end{lstlisting}
+
+Expected: \texttt{show sdm prefer} reports \texttt{dual-ipv4-and-ipv6 default},
+and \texttt{ipv6 unicast-routing} is accepted without
+\texttt{\% Invalid input}.
+
+\begin{validationwarning}
+If \texttt{default} is rejected, choose the variant beginning with
+\texttt{dual-ipv4-and-ipv6} from \texttt{sdm prefer ?}. If
+\texttt{ipv6 unicast-routing} is still rejected after the reload, record a
+limitation; do not claim IPv6. A core that already has configuration and a
+saved startup configuration can be reloaded safely, but save it first.
+\end{validationwarning}
+
+\subsection{Baseline Switch Configuration}
+\label{sec:baselineswitch}
+
+This block applies to both cores and all access switches. It sets identity,
+local authentication, SSH, and the Layer~2 defaults. It does not configure
+interfaces.
+
+\begin{lstlisting}
+hostname <DEVICE>
+no ip domain-lookup
+ip domain-name campus.test
+service password-encryption
+service timestamps debug datetime msec
+service timestamps log datetime msec
+enable secret <ENABLE-SECRET>
+username admin privilege 15 secret <ENABLE-SECRET>
+banner motd # Campus Network - Authorized Access Only #
+
+line con 0
+ exec-timeout 5 0
+ logging synchronous
+ login local
+line vty 0 4
+ exec-timeout 5 0
+ login local
+ transport input ssh
+line vty 5 15
+ exec-timeout 5 0
+ login local
+ transport input ssh
+exit
+
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+
+vtp mode transparent
+spanning-tree mode rapid-pvst
+\end{lstlisting}
+
+\texttt{crypto key generate} requires the hostname and \texttt{ip domain-name}
+to be set first, so the order is fixed. Packet Tracer caps the RSA modulus at
+1024; a production network should use at least 2048. VTP is transparent because
+VLANs are configured explicitly on every switch.
+
+\subsection{Baseline Router Configuration}
+\label{sec:baselinerouter}
+
+The edge router uses the same identity and management block as a switch, without
+\texttt{vtp mode transparent} and without
+\texttt{spanning-tree mode rapid-pvst}. The ISP router is console-managed and
+does not use this block.
+
+\begin{lstlisting}
+hostname <DEVICE>
+no ip domain-lookup
+ip domain-name campus.test
+service password-encryption
+service timestamps debug datetime msec
+service timestamps log datetime msec
+enable secret <ENABLE-SECRET>
+username admin privilege 15 secret <ENABLE-SECRET>
+banner motd # Campus Network - Authorized Access Only #
+
+line con 0
+ exec-timeout 5 0
+ logging synchronous
+ login local
+line vty 0 4
+ exec-timeout 5 0
+ login local
+ transport input ssh
+line vty 5 15
+ exec-timeout 5 0
+ login local
+ transport input ssh
+exit
+
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+\end{lstlisting}
+
+\subsection{VTY Management ACL}
+\label{sec:vtyacl}
+
+Only the management PC may open an SSH session. Apply this block to every IOS
+device except the ISP router, after connectivity is known good (phase~I).
+
+\begin{lstlisting}
+ip access-list standard ACL_VTY_MGMT
+ permit host 10.30.99.30
+line vty 0 4
+ access-class ACL_VTY_MGMT in
+line vty 5 15
+ access-class ACL_VTY_MGMT in
+end
+write memory
+\end{lstlisting}
+
+Campus B substitutes \texttt{10.31.99.30}. The VTY ACL is separate from the
+inter-VLAN policy matrix; both restrict management to the authorised host.
+
+\subsection{Inter-VLAN Policy ACLs}
+\label{sec:policyacls}
+
+The ACL names and line order are identical on both cores. The authoritative
+matrix is in \path{02-Architecture/network-architecture.tex}; this block is its
+command form for Campus A. Apply the ACLs inbound on the listed SVIs during
+phase~I.
+
+\begin{lstlisting}
+ip access-list extended ACL_FACULTY_IN
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit icmp any 10.30.10.0 0.0.0.255
+ permit icmp any 10.30.20.0 0.0.0.255
+ permit icmp any 10.30.30.0 0.0.0.255
+ permit icmp any 10.30.40.0 0.0.0.255
+ permit icmp any 10.30.60.0 0.0.0.255
+ permit icmp any 10.30.90.0 0.0.0.255
+ permit udp any host 10.30.70.10 eq 53
+ permit tcp any host 10.30.70.12 eq 443
+ permit icmp any 10.30.70.0 0.0.0.255
+ deny   ip any 10.30.10.0 0.0.0.255
+ deny   ip any 10.30.20.0 0.0.0.255
+ deny   ip any 10.30.30.0 0.0.0.255
+ deny   ip any 10.30.40.0 0.0.0.255
+ deny   ip any 10.30.50.0 0.0.0.255
+ deny   ip any 10.30.60.0 0.0.0.255
+ deny   ip any 10.30.70.0 0.0.0.255
+ deny   ip any 10.30.80.0 0.0.0.255
+ deny   ip any 10.30.90.0 0.0.0.255
+ deny   ip any 10.30.99.0 0.0.0.255
+ permit ip any any
+
+ip access-list extended ACL_ADMIN_IN
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit icmp any 10.30.10.0 0.0.0.255
+ permit icmp any 10.30.20.0 0.0.0.255
+ permit icmp any 10.30.30.0 0.0.0.255
+ permit icmp any 10.30.40.0 0.0.0.255
+ permit icmp any 10.30.60.0 0.0.0.255
+ permit icmp any 10.30.90.0 0.0.0.255
+ permit udp any host 10.30.70.10 eq 53
+ permit tcp any host 10.30.70.12 eq 443
+ permit icmp any 10.30.70.0 0.0.0.255
+ deny   ip any 10.30.10.0 0.0.0.255
+ deny   ip any 10.30.20.0 0.0.0.255
+ deny   ip any 10.30.30.0 0.0.0.255
+ deny   ip any 10.30.40.0 0.0.0.255
+ deny   ip any 10.30.60.0 0.0.0.255
+ deny   ip any 10.30.70.0 0.0.0.255
+ deny   ip any 10.30.80.0 0.0.0.255
+ deny   ip any 10.30.90.0 0.0.0.255
+ deny   ip any 10.30.99.0 0.0.0.255
+ permit ip any any
+
+ip access-list extended ACL_LIBRARY_IN
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit icmp any 10.30.60.0 0.0.0.255
+ permit udp any host 10.30.70.10 eq 53
+ permit tcp any host 10.30.70.12 eq 443
+ permit icmp any 10.30.70.0 0.0.0.255
+ deny   ip any 10.30.0.0 0.0.255.255
+ permit ip any any
+
+ip access-list extended ACL_GUEST_IN
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit icmp any 10.30.80.0 0.0.0.255
+ permit udp any host 10.30.70.10 eq 53
+ permit tcp any host 10.30.70.12 eq 443
+ deny   ip any 10.30.0.0 0.0.255.255
+ permit ip any any
+
+ip access-list extended ACL_CORP_IN
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit icmp any 10.30.10.0 0.0.0.255
+ permit icmp any 10.30.20.0 0.0.0.255
+ permit icmp any 10.30.30.0 0.0.0.255
+ permit icmp any 10.30.40.0 0.0.0.255
+ permit icmp any 10.30.60.0 0.0.0.255
+ permit udp any host 10.30.70.10 eq 53
+ permit tcp any host 10.30.70.12 eq 443
+ permit icmp any 10.30.70.0 0.0.0.255
+ deny   ip any 10.30.10.0 0.0.0.255
+ deny   ip any 10.30.20.0 0.0.0.255
+ deny   ip any 10.30.30.0 0.0.0.255
+ deny   ip any 10.30.40.0 0.0.0.255
+ deny   ip any 10.30.50.0 0.0.0.255
+ deny   ip any 10.30.60.0 0.0.0.255
+ deny   ip any 10.30.70.0 0.0.0.255
+ deny   ip any 10.30.80.0 0.0.0.255
+ deny   ip any 10.30.99.0 0.0.0.255
+ permit ip any any
+
+ip access-list extended ACL_MGMT_IN
+ permit ip any any
+
+interface Vlan10
+ ip access-group ACL_FACULTY_IN in
+interface Vlan20
+ ip access-group ACL_FACULTY_IN in
+interface Vlan30
+ ip access-group ACL_FACULTY_IN in
+interface Vlan40
+ ip access-group ACL_FACULTY_IN in
+interface Vlan50
+ ip access-group ACL_ADMIN_IN in
+interface Vlan60
+ ip access-group ACL_LIBRARY_IN in
+interface Vlan80
+ ip access-group ACL_GUEST_IN in
+interface Vlan90
+ ip access-group ACL_CORP_IN in
+interface Vlan99
+ ip access-group ACL_MGMT_IN in
+exit
+\end{lstlisting}
+
+Policy edge cases that the block preserves:
+\begin{enumerate}[label=\textbf{\arabic*.}, leftmargin=*]
+  \item Every client ACL starts with the DHCP discovery permit and then
+        \texttt{permit icmp any any echo-reply}. Without the echo-reply
+        permit, a management-initiated ping fails at the client's own deny.
+  \item The echo-reply permit precedes the management deny, so
+        management-initiated pings complete while client-initiated pings to
+        management are denied. The asymmetry is intentional.
+  \item Packet Tracer ACLs are not stateful. The guest ACL has no
+        \texttt{established} line, because an ACK-flagged packet would bypass
+        the deny.
+  \item The library and guest ACLs deny the whole campus supernet after the
+        server permits. They rely on line order, not on the implicit deny.
+  \item No ACL is applied to VLAN~70 or VLAN~100. The server farm is a
+        destination, and the transit VLAN carries no hosts.
+  \item The matrix denies VLAN~99 from every other VLAN. An administration PC
+        therefore cannot open the controller GUI; that is policy, not a fault.
+\end{enumerate}
+
+\subsection{IPv6 Client ACL}
+\label{sec:ipv6acl}
+
+This block is applied only after the SDM template and the IPv6 SVIs exist. It
+permits ICMPv6 and DHCPv6 and denies all other IPv6 traffic.
+
+\begin{lstlisting}
+ipv6 access-list V6_CLIENT_IN
+ permit icmp any any
+ permit udp any eq 546 any eq 547
+ deny ipv6 any any
+exit
+\end{lstlisting}
+
+Apply it inbound on each IPv6-enabled SVI with
+\texttt{ipv6 traffic-filter V6\_CLIENT\_IN in}. Packet Tracer accepted
+\texttt{ipv6 access-list} and \texttt{ipv6 traffic-filter} on both Campus A
+cores under the dual-stack SDM template (V13 command acceptance). That is not
+client evidence. If an SVI rejects the filter, record a limitation and do not
+claim IPv6 filtering on that VLAN.
+
+\section{Core Switch 1: A-CORE-SW1}
+\label{sec:coresw1}
+
+Paste order: SDM block and reload (Section~\ref{sec:sdm}) $\rightarrow$ baseline
+switch block (Section~\ref{sec:baselineswitch}) $\rightarrow$ VLAN and Layer~2
+(Section~\ref{sec:sw1l2}) $\rightarrow$ Layer~3 (Section~\ref{sec:sw1l3})
+$\rightarrow$ IPv6 (Section~\ref{sec:sw1ipv6}) $\rightarrow$ policy ACLs
+(Section~\ref{sec:policyacls}) $\rightarrow$ IPv6 ACL
+(Section~\ref{sec:ipv6acl}) $\rightarrow$ VTY ACL
+(Section~\ref{sec:vtyacl}).
+
+\subsection{VLAN Database and Layer 2}
+\label{sec:sw1l2}
+
+This block creates the VLANs, the core-to-core LACP EtherChannel, the five
+access trunks, and the STP root roles. Port-Channel~1 is the only link that
+carries VLAN~100.
+
+\begin{lstlisting}
+ip routing
+
+vlan 10
+ name FACULTY_A
+vlan 20
+ name FACULTY_B
+vlan 30
+ name FACULTY_C
+vlan 40
+ name FACULTY_D
+vlan 50
+ name ADMIN
+vlan 60
+ name LIBRARY
+vlan 70
+ name SERVER_FARM
+vlan 80
+ name GUEST
+vlan 90
+ name WLAN_CORP
+vlan 99
+ name MANAGEMENT
+vlan 100
+ name CORE_TRANSIT
+vlan 998
+ name PARKING
+vlan 999
+ name NATIVE
+exit
+
+interface range GigabitEthernet0/1 - 2
+ description LACP member to A-CORE-SW2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+ channel-group 1 mode active
+ no shutdown
+
+interface Port-channel1
+ description Core-to-core EtherChannel (carries VLAN 100)
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+
+interface FastEthernet0/1
+ description Trunk to A-ACC-F1 G0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+interface FastEthernet0/2
+ description Trunk to A-ACC-F2 G0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 20,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+interface FastEthernet0/3
+ description Trunk to A-ACC-F3 G0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 30,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+interface FastEthernet0/4
+ description Trunk to A-ACC-F4 G0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 40,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+interface FastEthernet0/5
+ description Trunk to A-ACC-SHARED G0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 50,60,70,80,90,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+
+interface range FastEthernet0/6 - 23
+ switchport mode access
+ switchport access vlan 998
+ shutdown
+
+spanning-tree vlan 10,30,50,70,90 root primary
+spanning-tree vlan 20,40,60,80,99 root secondary
+\end{lstlisting}
+
+After the block, \texttt{show etherchannel summary} must report Port-Channel~1
+as \texttt{SU} with \texttt{Gi0/1} and \texttt{Gi0/2} in state \texttt{P}. If
+LACP does not come up in the installed Packet Tracer build, record it as a
+limitation.
+
+\subsection{Layer 3: SVIs, HSRP, Routed Port, Routing}
+\label{sec:sw1l3}
+
+The first core is HSRP active for VLAN~10, 30, 50, 70, and 90, and HSRP
+standby for VLAN~20, 40, 60, 80, and 99. The SVI address is always \texttt{.2}
+on this core, regardless of the HSRP role.
+
+\begin{lstlisting}
+interface Vlan10
+ description FACULTY_A - HSRP active
+ ip address 10.30.10.2 255.255.255.0
+ standby 10 ip 10.30.10.1
+ standby 10 priority 110
+ standby 10 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan30
+ description FACULTY_C - HSRP active
+ ip address 10.30.30.2 255.255.255.0
+ standby 30 ip 10.30.30.1
+ standby 30 priority 110
+ standby 30 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan50
+ description ADMIN - HSRP active
+ ip address 10.30.50.2 255.255.255.0
+ standby 50 ip 10.30.50.1
+ standby 50 priority 110
+ standby 50 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan70
+ description SERVER_FARM - HSRP active (no helper)
+ ip address 10.30.70.2 255.255.255.0
+ standby 70 ip 10.30.70.1
+ standby 70 priority 110
+ standby 70 preempt
+ no shutdown
+interface Vlan90
+ description WLAN_CORP - HSRP active
+ ip address 10.30.90.2 255.255.255.0
+ standby 90 ip 10.30.90.1
+ standby 90 priority 110
+ standby 90 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+
+interface Vlan20
+ description FACULTY_B - HSRP standby
+ ip address 10.30.20.2 255.255.255.0
+ standby 20 ip 10.30.20.1
+ standby 20 priority 100
+ standby 20 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan40
+ description FACULTY_D - HSRP standby
+ ip address 10.30.40.2 255.255.255.0
+ standby 40 ip 10.30.40.1
+ standby 40 priority 100
+ standby 40 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan60
+ description LIBRARY - HSRP standby
+ ip address 10.30.60.2 255.255.255.0
+ standby 60 ip 10.30.60.1
+ standby 60 priority 100
+ standby 60 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan80
+ description GUEST - HSRP standby
+ ip address 10.30.80.2 255.255.255.0
+ standby 80 ip 10.30.80.1
+ standby 80 priority 100
+ standby 80 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan99
+ description MANAGEMENT - HSRP standby (no helper)
+ ip address 10.30.99.2 255.255.255.0
+ standby 99 ip 10.30.99.1
+ standby 99 priority 100
+ standby 99 preempt
+ no shutdown
+
+interface Vlan100
+ description CORE_TRANSIT - floating-default next hop (Port-Channel 1 only)
+ ip address 10.30.100.9 255.255.255.252
+ no shutdown
+
+interface FastEthernet0/24
+ description Routed link to A-EDGE-R1 G0/0
+ no switchport
+ ip address 10.30.100.1 255.255.255.252
+ no shutdown
+
+ip route 0.0.0.0 0.0.0.0 10.30.100.2
+ip route 0.0.0.0 0.0.0.0 10.30.100.10 10
+\end{lstlisting}
+
+The primary default route uses the direct core-to-edge link at administrative
+distance~1. The floating default uses the peer core transit address at
+administrative distance~10. If both core-to-edge links fail, the two floating
+defaults point at each other through VLAN~100 and packets loop until the TTL
+expires. That is documented behaviour, not a recovery path.
+
+\subsection{IPv6}
+\label{sec:sw1ipv6}
+
+The first core sends Router Advertisements for VLAN~10, 30, and 50, and
+suppresses them on VLAN~20, 40, and 60. SVI addresses use \texttt{::1} on this
+core.
+
+\begin{lstlisting}
+ipv6 unicast-routing
+
+interface Vlan10
+ ipv6 address 2001:DB8:3000:10::1/64
+exit
+interface Vlan20
+ ipv6 address 2001:DB8:3000:20::1/64
+ ipv6 nd ra suppress
+exit
+\end{lstlisting}
+
+\subsubsection*{Planned IPv6 expansion for VLAN 30 to 60}
+
+VLAN~30 to 60 are planned scope. Apply this block only after the VLAN~10 and
+VLAN~20 implementation has been observed, and attach new evidence before
+changing the status.
+
+\begin{lstlisting}
+interface Vlan30
+ ipv6 address 2001:DB8:3000:30::1/64
+exit
+interface Vlan40
+ ipv6 address 2001:DB8:3000:40::1/64
+ ipv6 nd ra suppress
+exit
+interface Vlan50
+ ipv6 address 2001:DB8:3000:50::1/64
+exit
+interface Vlan60
+ ipv6 address 2001:DB8:3000:60::1/64
+ ipv6 nd ra suppress
+exit
+\end{lstlisting}
+
+If \texttt{ipv6 nd ra suppress} is rejected, try \texttt{ipv6 nd suppress-ra}
+(the older image syntax). If the addresses are still rejected after the SDM
+change, record the limitation. On this core, the SDM template and
+\texttt{ipv6 unicast-routing} were accepted, but the VLAN~10 and VLAN~20 IPv6
+SVI addresses were not retested; VLAN~30 to 60 were not applied. Client SLAAC
+evidence is \texttt{Not Run} for every VLAN.
+
+\subsection{Pre-Continuation Verification}
+\label{sec:sw1verify}
+
+\begin{lstlisting}
+show standby brief
+show ip interface brief
+show ip route
+show ipv6 interface brief
+show ipv6 access-list V6_CLIENT_IN
+show running-config | include ipv6 traffic-filter
+\end{lstlisting}
+
+Expected: the first core is active for VLAN~10, 30, 50, 70, and 90; every SVI
+is up; the default route through \texttt{10.30.100.2} is installed; the
+distance-10 default through \texttt{10.30.100.10} is present as a floating
+route. After the IPv6 block, VLAN~10 and VLAN~20 are up with \texttt{::1}
+addresses, and \texttt{V6\_CLIENT\_IN} is attached inbound on both. After the
+planned expansion, VLAN~30 to 60 are up as well. Client SLAAC evidence is still
+required and is \texttt{Not Run}.
+
+\section{Core Switch 2: A-CORE-SW2}
+\label{sec:coresw2}
+
+Paste order: SDM block and reload (Section~\ref{sec:sdm}) $\rightarrow$ baseline
+switch block (Section~\ref{sec:baselineswitch}) $\rightarrow$ VLAN and Layer~2
+(Section~\ref{sec:sw2l2}) $\rightarrow$ Layer~3 (Section~\ref{sec:sw2l3})
+$\rightarrow$ access-point DHCP pool (Section~\ref{sec:sw2dhcp}) $\rightarrow$
+IPv6 (Section~\ref{sec:sw2ipv6}) $\rightarrow$ policy ACLs
+(Section~\ref{sec:policyacls}) $\rightarrow$ IPv6 ACL
+(Section~\ref{sec:ipv6acl}) $\rightarrow$ VTY ACL
+(Section~\ref{sec:vtyacl}).
+
+\subsection{VLAN Database and Layer 2}
+\label{sec:sw2l2}
+
+The VLAN database, EtherChannel, access trunks, and unused-port policy are the
+same as on the first core. The STP root roles are mirrored, and the access
+trunks connect to the second uplink on each access switch.
+
+\begin{lstlisting}
+ip routing
+
+vlan 10
+ name FACULTY_A
+vlan 20
+ name FACULTY_B
+vlan 30
+ name FACULTY_C
+vlan 40
+ name FACULTY_D
+vlan 50
+ name ADMIN
+vlan 60
+ name LIBRARY
+vlan 70
+ name SERVER_FARM
+vlan 80
+ name GUEST
+vlan 90
+ name WLAN_CORP
+vlan 99
+ name MANAGEMENT
+vlan 100
+ name CORE_TRANSIT
+vlan 998
+ name PARKING
+vlan 999
+ name NATIVE
+exit
+
+interface range GigabitEthernet0/1 - 2
+ description LACP member to A-CORE-SW1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+ channel-group 1 mode active
+ no shutdown
+
+interface Port-channel1
+ description Core-to-core EtherChannel (carries VLAN 100)
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100
+ switchport nonegotiate
+
+interface FastEthernet0/1
+ description Trunk to A-ACC-F1 G0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+interface FastEthernet0/2
+ description Trunk to A-ACC-F2 G0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 20,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+interface FastEthernet0/3
+ description Trunk to A-ACC-F3 G0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 30,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+interface FastEthernet0/4
+ description Trunk to A-ACC-F4 G0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 40,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+interface FastEthernet0/5
+ description Trunk to A-ACC-SHARED G0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 50,60,70,80,90,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+
+interface range FastEthernet0/6 - 23
+ switchport mode access
+ switchport access vlan 998
+ shutdown
+
+spanning-tree vlan 20,40,60,80,99 root primary
+spanning-tree vlan 10,30,50,70,90 root secondary
+\end{lstlisting}
+
+\subsection{Layer 3: SVIs, HSRP, Routed Port, Routing}
+\label{sec:sw2l3}
+
+The second core is HSRP active for VLAN~20, 40, 60, 80, and 99, and HSRP
+standby for VLAN~10, 30, 50, 70, and 90. The SVI address is always \texttt{.3}
+on this core.
+
+\begin{lstlisting}
+interface Vlan20
+ description FACULTY_B - HSRP active
+ ip address 10.30.20.3 255.255.255.0
+ standby 20 ip 10.30.20.1
+ standby 20 priority 110
+ standby 20 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan40
+ description FACULTY_D - HSRP active
+ ip address 10.30.40.3 255.255.255.0
+ standby 40 ip 10.30.40.1
+ standby 40 priority 110
+ standby 40 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan60
+ description LIBRARY - HSRP active
+ ip address 10.30.60.3 255.255.255.0
+ standby 60 ip 10.30.60.1
+ standby 60 priority 110
+ standby 60 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan80
+ description GUEST - HSRP active
+ ip address 10.30.80.3 255.255.255.0
+ standby 80 ip 10.30.80.1
+ standby 80 priority 110
+ standby 80 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan99
+ description MANAGEMENT - HSRP active (no helper; local pool MGMT_AP)
+ ip address 10.30.99.3 255.255.255.0
+ standby 99 ip 10.30.99.1
+ standby 99 priority 110
+ standby 99 preempt
+ no shutdown
+
+interface Vlan10
+ description FACULTY_A - HSRP standby
+ ip address 10.30.10.3 255.255.255.0
+ standby 10 ip 10.30.10.1
+ standby 10 priority 100
+ standby 10 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan30
+ description FACULTY_C - HSRP standby
+ ip address 10.30.30.3 255.255.255.0
+ standby 30 ip 10.30.30.1
+ standby 30 priority 100
+ standby 30 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan50
+ description ADMIN - HSRP standby
+ ip address 10.30.50.3 255.255.255.0
+ standby 50 ip 10.30.50.1
+ standby 50 priority 100
+ standby 50 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+interface Vlan70
+ description SERVER_FARM - HSRP standby (no helper)
+ ip address 10.30.70.3 255.255.255.0
+ standby 70 ip 10.30.70.1
+ standby 70 priority 100
+ standby 70 preempt
+ no shutdown
+interface Vlan90
+ description WLAN_CORP - HSRP standby
+ ip address 10.30.90.3 255.255.255.0
+ standby 90 ip 10.30.90.1
+ standby 90 priority 100
+ standby 90 preempt
+ ip helper-address 10.30.70.10
+ no shutdown
+
+interface Vlan100
+ description CORE_TRANSIT - floating-default next hop (Port-Channel 1 only)
+ ip address 10.30.100.10 255.255.255.252
+ no shutdown
+
+interface FastEthernet0/24
+ description Routed link to A-EDGE-R1 G0/1
+ no switchport
+ ip address 10.30.100.5 255.255.255.252
+ no shutdown
+
+ip route 0.0.0.0 0.0.0.0 10.30.100.6
+ip route 0.0.0.0 0.0.0.0 10.30.100.9 10
+\end{lstlisting}
+
+\subsection{Access-Point DHCP Pool}
+\label{sec:sw2dhcp}
+
+The local IOS pool on this core demonstrates a real exclusion list, which
+Server-PT does not provide, and keeps access-point management working when the
+server farm is unreachable. The pool serves only \texttt{.100} to
+\texttt{.119}. Option~150 carries the controller address; the 3702i does not
+join through option~43.
+
+\begin{lstlisting}
+ip dhcp excluded-address 10.30.99.1 10.30.99.99
+ip dhcp excluded-address 10.30.99.120 10.30.99.254
+
+ip dhcp pool MGMT_AP
+ network 10.30.99.0 255.255.255.0
+ default-router 10.30.99.1
+ option 150 ip 10.30.99.20
+ lease 0 8
+\end{lstlisting}
+
+There is no \texttt{ip helper-address} on the VLAN~99 SVI because the pool is
+local to this core. The static fallback addresses \texttt{.21} and \texttt{.22}
+sit outside the pool and are used only if the pool is unavailable.
+
+\subsection{IPv6}
+\label{sec:sw2ipv6}
+
+The second core sends Router Advertisements for VLAN~20, 40, and 60, and
+suppresses them on VLAN~10, 30, and 50. SVI addresses use \texttt{::2} on this
+core.
+
+\begin{lstlisting}
+ipv6 unicast-routing
+
+interface Vlan10
+ ipv6 address 2001:DB8:3000:10::2/64
+ ipv6 nd ra suppress
+exit
+interface Vlan20
+ ipv6 address 2001:DB8:3000:20::2/64
+exit
+\end{lstlisting}
+
+\subsubsection*{Planned IPv6 expansion for VLAN 30 to 60}
+
+\begin{lstlisting}
+interface Vlan30
+ ipv6 address 2001:DB8:3000:30::2/64
+ ipv6 nd ra suppress
+exit
+interface Vlan40
+ ipv6 address 2001:DB8:3000:40::2/64
+exit
+interface Vlan50
+ ipv6 address 2001:DB8:3000:50::2/64
+ ipv6 nd ra suppress
+exit
+interface Vlan60
+ ipv6 address 2001:DB8:3000:60::2/64
+exit
+\end{lstlisting}
+
+The managed-configuration flag is deliberately absent. It would tell clients to
+request an address from a DHCPv6 server that does not exist. The \texttt{/64}
+attached to each interface address is advertised by the Router Advertisement,
+so no separate \texttt{ipv6 nd prefix} command is needed. DHCPv6 is rejected on
+the Campus A cores (limitation V5); every IPv6 VLAN uses SLAAC.
+
+The SDM template, \texttt{ipv6 unicast-routing}, the SVI addresses, and
+\texttt{ipv6 nd ra suppress} were accepted on this core. Client IPv6 was not
+tested, and VLAN~30 to 60 were not applied.
+
+\subsection{Pre-Continuation Verification}
+\label{sec:sw2verify}
+
+\begin{lstlisting}
+show standby brief
+show ip interface brief
+show ip route
+show ip dhcp binding
+show running-config | section dhcp pool
+show ipv6 interface brief
+show ipv6 access-list V6_CLIENT_IN
+show running-config | include ipv6 traffic-filter
+\end{lstlisting}
+
+Expected: the second core is active for VLAN~20, 40, 60, 80, and 99; every SVI
+is up; the default route through \texttt{10.30.100.6} is installed; the
+distance-10 default through \texttt{10.30.100.9} is present; the
+\texttt{MGMT\_AP} pool carries option~150 and the two exclusion ranges. After
+the IPv6 block, VLAN~10 and VLAN~20 are up with \texttt{::2} addresses, and
+\texttt{V6\_CLIENT\_IN} is attached inbound on both. Router Advertisements are
+suppressed on VLAN~10 and active on VLAN~20. Client IPv6 evidence remains
+\texttt{Not Run}.
+
+\section{Continuation}
+
+Access switches, the shared-services switch, the edge and ISP routers, the
+server and wireless GUI procedures, and the verification programme follow in
+the remaining sections of this playbook and in
+\path{04-Implementation/inter-campus.tex}. The core configuration above is the
+prerequisite for every one of them.
+
+\end{document}

@@ -121,5 +121,16 @@
     "U24",
     "U21",
     "U14"
+  ],
+  "04-Implementation/playbook.tex": [
+    "A-CORE-SW1",
+    "A-CORE-SW2",
+    "sdm prefer dual-ipv4-and-ipv6 default",
+    "V6_CLIENT_IN",
+    "Campus-Corporate",
+    "Campus-Guest",
+    "campus.test",
+    "A- prefix",
+    "B substitution"
   ]
 }
