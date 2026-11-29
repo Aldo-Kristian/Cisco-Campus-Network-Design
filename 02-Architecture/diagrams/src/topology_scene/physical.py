@@ -210,7 +210,7 @@ def build_scene() -> Scene:
         model = facts_item.get("model", "")
         show_model = bool(model) and (
             item["icon"] in {"l3-switch.svg", "l2-switch.svg"}
-            or item["id"] == "EDGE-R1"
+            or item["id"].endswith("EDGE-R1")
         )
         text = item.get("label_text")
         if not text:

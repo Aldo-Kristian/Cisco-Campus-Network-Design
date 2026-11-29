@@ -14,7 +14,7 @@
       "label_pref": "none"
     },
     {
-      "id": "ISP-R1",
+      "id": "A-ISP-R1",
       "icon": "router.svg",
       "screen": [
         300,
@@ -25,7 +25,7 @@
       "label_pref": "right"
     },
     {
-      "id": "EDGE-R1",
+      "id": "A-EDGE-R1",
       "icon": "router.svg",
       "screen": [
         300,
@@ -36,7 +36,7 @@
       "label_pref": "left"
     },
     {
-      "id": "CORE-SW1",
+      "id": "A-CORE-SW1",
       "icon": "l3-switch.svg",
       "screen": [
         650,
@@ -47,7 +47,7 @@
       "label_pref": "left"
     },
     {
-      "id": "CORE-SW2",
+      "id": "A-CORE-SW2",
       "icon": "l3-switch.svg",
       "screen": [
         950,
@@ -58,7 +58,7 @@
       "label_pref": "right"
     },
     {
-      "id": "ACC-F1",
+      "id": "A-ACC-F1",
       "icon": "l2-switch.svg",
       "screen": [
         250,
@@ -69,7 +69,7 @@
       "label_pref": "right"
     },
     {
-      "id": "ACC-F2",
+      "id": "A-ACC-F2",
       "icon": "l2-switch.svg",
       "screen": [
         500,
@@ -80,7 +80,7 @@
       "label_pref": "right"
     },
     {
-      "id": "ACC-F3",
+      "id": "A-ACC-F3",
       "icon": "l2-switch.svg",
       "screen": [
         750,
@@ -91,7 +91,7 @@
       "label_pref": "right"
     },
     {
-      "id": "ACC-F4",
+      "id": "A-ACC-F4",
       "icon": "l2-switch.svg",
       "screen": [
         1000,
@@ -102,7 +102,7 @@
       "label_pref": "right"
     },
     {
-      "id": "ACC-SHARED",
+      "id": "A-ACC-SHARED",
       "icon": "l2-switch.svg",
       "screen": [
         1310,
@@ -113,7 +113,7 @@
       "label_pref": "right"
     },
     {
-      "id": "PC-F1A",
+      "id": "A-PC-F1A",
       "icon": "pc.svg",
       "screen": [
         210,
@@ -124,7 +124,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F1B",
+      "id": "A-PC-F1B",
       "icon": "pc.svg",
       "screen": [
         310,
@@ -135,7 +135,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F2A",
+      "id": "A-PC-F2A",
       "icon": "pc.svg",
       "screen": [
         460,
@@ -146,7 +146,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F2B",
+      "id": "A-PC-F2B",
       "icon": "pc.svg",
       "screen": [
         560,
@@ -157,7 +157,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F3A",
+      "id": "A-PC-F3A",
       "icon": "pc.svg",
       "screen": [
         710,
@@ -168,7 +168,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F3B",
+      "id": "A-PC-F3B",
       "icon": "pc.svg",
       "screen": [
         810,
@@ -179,7 +179,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F4A",
+      "id": "A-PC-F4A",
       "icon": "pc.svg",
       "screen": [
         960,
@@ -190,7 +190,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F4B",
+      "id": "A-PC-F4B",
       "icon": "pc.svg",
       "screen": [
         1060,
@@ -201,7 +201,7 @@
       "label_pref": "below"
     },
     {
-      "id": "DHCP-DNS-SRV",
+      "id": "A-DHCP-DNS-SRV",
       "icon": "server.svg",
       "screen": [
         1260,
@@ -212,7 +212,7 @@
       "label_pref": "above"
     },
     {
-      "id": "WEB-SRV",
+      "id": "A-WEB-SRV",
       "icon": "server.svg",
       "screen": [
         1370,
@@ -223,7 +223,7 @@
       "label_pref": "above"
     },
     {
-      "id": "PC-MGMT",
+      "id": "A-PC-MGMT",
       "icon": "pc.svg",
       "screen": [
         1480,
@@ -234,7 +234,7 @@
       "label_pref": "above"
     },
     {
-      "id": "WLC",
+      "id": "A-WLC",
       "icon": "wlc.svg",
       "screen": [
         1290,
@@ -245,7 +245,7 @@
       "label_pref": "below"
     },
     {
-      "id": "AP-1",
+      "id": "A-AP-1",
       "icon": "ap.svg",
       "screen": [
         1400,
@@ -256,7 +256,7 @@
       "label_pref": "below"
     },
     {
-      "id": "AP-2",
+      "id": "A-AP-2",
       "icon": "ap.svg",
       "screen": [
         1510,
@@ -271,21 +271,21 @@
     {
       "id": "internet-isp",
       "from": "INTERNET",
-      "to": "ISP-R1",
+      "to": "A-ISP-R1",
       "kind": "routed",
       "label": ""
     },
     {
       "id": "isp-edge",
-      "from": "ISP-R1",
-      "to": "EDGE-R1",
+      "from": "A-ISP-R1",
+      "to": "A-EDGE-R1",
       "kind": "routed",
       "label": "203.0.113.0/30"
     },
     {
       "id": "edge-core1",
-      "from": "EDGE-R1",
-      "to": "CORE-SW1",
+      "from": "A-EDGE-R1",
+      "to": "A-CORE-SW1",
       "kind": "routed",
       "label": "10.30.100.0/30",
       "from_anchor": "bottom",
@@ -299,8 +299,8 @@
     },
     {
       "id": "edge-core2",
-      "from": "EDGE-R1",
-      "to": "CORE-SW2",
+      "from": "A-EDGE-R1",
+      "to": "A-CORE-SW2",
       "kind": "routed",
       "label": "10.30.100.4/30",
       "route": {
@@ -314,15 +314,15 @@
     },
     {
       "id": "po1",
-      "from": "CORE-SW1",
-      "to": "CORE-SW2",
+      "from": "A-CORE-SW1",
+      "to": "A-CORE-SW2",
       "kind": "trunk",
       "label": ""
     },
     {
       "id": "trunk-f1-1",
-      "from": "CORE-SW1",
-      "to": "ACC-F1",
+      "from": "A-CORE-SW1",
+      "to": "A-ACC-F1",
       "kind": "trunk",
       "label": "",
       "from_anchor": "bottom",
@@ -338,8 +338,8 @@
     },
     {
       "id": "trunk-f1-2",
-      "from": "CORE-SW2",
-      "to": "ACC-F1",
+      "from": "A-CORE-SW2",
+      "to": "A-ACC-F1",
       "kind": "trunk",
       "label": "",
       "from_anchor": "bottom",
@@ -355,8 +355,8 @@
     },
     {
       "id": "trunk-f2-1",
-      "from": "CORE-SW1",
-      "to": "ACC-F2",
+      "from": "A-CORE-SW1",
+      "to": "A-ACC-F2",
       "kind": "trunk",
       "label": "",
       "from_anchor": "bottom",
@@ -372,8 +372,8 @@
     },
     {
       "id": "trunk-f2-2",
-      "from": "CORE-SW2",
-      "to": "ACC-F2",
+      "from": "A-CORE-SW2",
+      "to": "A-ACC-F2",
       "kind": "trunk",
       "label": "",
       "from_anchor": "bottom",
@@ -389,8 +389,8 @@
     },
     {
       "id": "trunk-f3-1",
-      "from": "CORE-SW1",
-      "to": "ACC-F3",
+      "from": "A-CORE-SW1",
+      "to": "A-ACC-F3",
       "kind": "trunk",
       "label": "",
       "from_anchor": "bottom",
@@ -406,8 +406,8 @@
     },
     {
       "id": "trunk-f3-2",
-      "from": "CORE-SW2",
-      "to": "ACC-F3",
+      "from": "A-CORE-SW2",
+      "to": "A-ACC-F3",
       "kind": "trunk",
       "label": "",
       "from_anchor": "bottom",
@@ -423,8 +423,8 @@
     },
     {
       "id": "trunk-f4-1",
-      "from": "CORE-SW1",
-      "to": "ACC-F4",
+      "from": "A-CORE-SW1",
+      "to": "A-ACC-F4",
       "kind": "trunk",
       "label": "",
       "from_anchor": "bottom",
@@ -440,8 +440,8 @@
     },
     {
       "id": "trunk-f4-2",
-      "from": "CORE-SW2",
-      "to": "ACC-F4",
+      "from": "A-CORE-SW2",
+      "to": "A-ACC-F4",
       "kind": "trunk",
       "label": "",
       "from_anchor": "bottom",
@@ -457,8 +457,8 @@
     },
     {
       "id": "trunk-shared-1",
-      "from": "CORE-SW1",
-      "to": "ACC-SHARED",
+      "from": "A-CORE-SW1",
+      "to": "A-ACC-SHARED",
       "kind": "trunk",
       "label": "",
       "from_anchor": "bottom",
@@ -474,8 +474,8 @@
     },
     {
       "id": "trunk-shared-2",
-      "from": "CORE-SW2",
-      "to": "ACC-SHARED",
+      "from": "A-CORE-SW2",
+      "to": "A-ACC-SHARED",
       "kind": "trunk",
       "label": "",
       "from_anchor": "bottom",
@@ -491,8 +491,8 @@
     },
     {
       "id": "cat6-f1a",
-      "from": "ACC-F1",
-      "to": "PC-F1A",
+      "from": "A-ACC-F1",
+      "to": "A-PC-F1A",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -506,8 +506,8 @@
     },
     {
       "id": "cat6-f1b",
-      "from": "ACC-F1",
-      "to": "PC-F1B",
+      "from": "A-ACC-F1",
+      "to": "A-PC-F1B",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -521,8 +521,8 @@
     },
     {
       "id": "cat6-f2a",
-      "from": "ACC-F2",
-      "to": "PC-F2A",
+      "from": "A-ACC-F2",
+      "to": "A-PC-F2A",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -536,8 +536,8 @@
     },
     {
       "id": "cat6-f2b",
-      "from": "ACC-F2",
-      "to": "PC-F2B",
+      "from": "A-ACC-F2",
+      "to": "A-PC-F2B",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -551,8 +551,8 @@
     },
     {
       "id": "cat6-f3a",
-      "from": "ACC-F3",
-      "to": "PC-F3A",
+      "from": "A-ACC-F3",
+      "to": "A-PC-F3A",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -566,8 +566,8 @@
     },
     {
       "id": "cat6-f3b",
-      "from": "ACC-F3",
-      "to": "PC-F3B",
+      "from": "A-ACC-F3",
+      "to": "A-PC-F3B",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -581,8 +581,8 @@
     },
     {
       "id": "cat6-f4a",
-      "from": "ACC-F4",
-      "to": "PC-F4A",
+      "from": "A-ACC-F4",
+      "to": "A-PC-F4A",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -596,8 +596,8 @@
     },
     {
       "id": "cat6-f4b",
-      "from": "ACC-F4",
-      "to": "PC-F4B",
+      "from": "A-ACC-F4",
+      "to": "A-PC-F4B",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -611,8 +611,8 @@
     },
     {
       "id": "cat6-dhcp",
-      "from": "ACC-SHARED",
-      "to": "DHCP-DNS-SRV",
+      "from": "A-ACC-SHARED",
+      "to": "A-DHCP-DNS-SRV",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -626,8 +626,8 @@
     },
     {
       "id": "cat6-web",
-      "from": "ACC-SHARED",
-      "to": "WEB-SRV",
+      "from": "A-ACC-SHARED",
+      "to": "A-WEB-SRV",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -641,8 +641,8 @@
     },
     {
       "id": "cat6-mgmt",
-      "from": "ACC-SHARED",
-      "to": "PC-MGMT",
+      "from": "A-ACC-SHARED",
+      "to": "A-PC-MGMT",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -656,8 +656,8 @@
     },
     {
       "id": "cat6-wlc",
-      "from": "ACC-SHARED",
-      "to": "WLC",
+      "from": "A-ACC-SHARED",
+      "to": "A-WLC",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -671,8 +671,8 @@
     },
     {
       "id": "cat6-ap1",
-      "from": "ACC-SHARED",
-      "to": "AP-1",
+      "from": "A-ACC-SHARED",
+      "to": "A-AP-1",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -686,8 +686,8 @@
     },
     {
       "id": "cat6-ap2",
-      "from": "ACC-SHARED",
-      "to": "AP-2",
+      "from": "A-ACC-SHARED",
+      "to": "A-AP-2",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -795,7 +795,7 @@
   "annotations": [
     {
       "id": "title",
-      "text": "3TIMA CAMPUS NETWORK — LOGICAL TOPOLOGY",
+      "text": "SRWE CLASS A CAMPUS NETWORK \u2014 LOGICAL TOPOLOGY",
       "pos": [
         70,
         40
@@ -806,7 +806,7 @@
     },
     {
       "id": "subtitle",
-      "text": "Design Baseline v1.4 · Document Edition 1.4 · 24 November 2026",
+      "text": "Design Baseline v1.4 \u00b7 Document Edition 1.4 \u00b7 24 November 2026",
       "pos": [
         72,
         92
@@ -816,7 +816,7 @@
     },
     {
       "id": "hsrp",
-      "text": "HSRP Active: SW1 10,30,50,70,90 · SW2 20,40,60,80,99 · STP root = HSRP Active.",
+      "text": "HSRP Active: SW1 10,30,50,70,90 \u00b7 SW2 20,40,60,80,99 \u00b7 STP root = HSRP Active.",
       "pos": [
         80,
         1088
@@ -826,7 +826,7 @@
     },
     {
       "id": "ipv6",
-      "text": "IPv6: VLAN 10–60 SLAAC (30–60 planned) · DHCPv6 not used (V5) · RA sender = HSRP Active (SW1 10/30/50, SW2 20/40/60) · no failover.",
+      "text": "IPv6: VLAN 10\u201360 SLAAC \u00b7 VLAN 30\u201360 planned \u00b7 DHCPv6 not used (V5) \u00b7 RA sender = HSRP Active (SW1 10/30/50, SW2 20/40/60) \u00b7 no failover.",
       "pos": [
         80,
         1116
@@ -836,7 +836,7 @@
     },
     {
       "id": "wlan-pat",
-      "text": "WLAN: WLC 3504 10.30.99.20 · AP-1/AP-2 3702i VLAN 99 · SSIDs 3TIMA-Corporate 90 / 3TIMA-Guest 80 · PAT on EDGE G0/2.",
+      "text": "WLAN: WLC 3504 10.30.99.20 \u00b7 AP-1/AP-2 3702i VLAN 99 \u00b7 SSIDs Campus-Corporate 90 / Campus-Guest 80 \u00b7 PAT on EDGE G0/2.",
       "pos": [
         80,
         1144
@@ -846,7 +846,7 @@
     },
     {
       "id": "legend",
-      "text": "Legend: blue = 802.1Q trunk (native 999) · teal pipe = L2 segment/bus · orange = routed · gray = access.",
+      "text": "Legend: blue = 802.1Q trunk (native 999) \u00b7 teal pipe = L2 segment/bus \u00b7 orange = routed \u00b7 gray = access.",
       "pos": [
         80,
         1172
@@ -866,13 +866,23 @@
     },
     {
       "id": "po1-note",
-      "text": "Po1 · VLAN 100 · 10.30.100.8/30",
+      "text": "Po1 \u00b7 VLAN 100 \u00b7 10.30.100.8/30",
       "pos": [
         700,
         520
       ],
       "font_size": 22,
       "color": "#1F2933"
+    },
+    {
+      "id": "b-mirror",
+      "text": "B-mirror: B- prefix \u00b7 10.31.0.0/16 \u00b7 2001:DB8:3001::/48.",
+      "pos": [
+        80,
+        1050
+      ],
+      "font_size": 22,
+      "color": "#52606D"
     }
   ],
   "conduits": {

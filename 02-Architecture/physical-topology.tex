@@ -231,9 +231,8 @@ is not validated.
 Figure~\ref{fig:physical} is the shared drawing for both campuses. The design
 intent is one drawing with Campus A labels, not a second drawing for Campus B:
 the MDF, the four faculty IDFs, the Shared Services IDF, and the simulated ISP
-zone appear once each. The current vector master still carries the unprefixed
-role names and will be regenerated with the \texttt{A-} labels; there is no
-second floor plan for Campus B.
+zone appear once each. The master carries the \texttt{A-} infrastructure labels
+and the B-mirror note; there is no second floor plan for Campus B.
 
 \subsection{How to Read the Figure}
 
@@ -263,12 +262,10 @@ site; the room layout, rack positions, and link types do not change.
 
 The scene source \path{02-Architecture/diagrams/scene/physical-floor.json} is
 the label authority for the drawing, and this document's tables are the label
-authority for the build. The current vector master was rendered before the
-\texttt{A-}/\texttt{B-} convention was adopted, so its device labels still
-carry the unprefixed role names. The master will be regenerated from the scene
-source; until that regeneration is complete, no drawing label overrides a
-table in this document, and the \texttt{A-} names in the tables are the names to
-use in Packet Tracer.
+authority for the build. The master is rendered from the scene source with the
+\texttt{A-} infrastructure labels and the B-mirror note; endpoint labels stay
+grouped and generic. No drawing label overrides a table in this document, and
+the \texttt{A-} names in the tables are the names to use in Packet Tracer.
 
 \clearpage
 \topologysidewaysfigure
@@ -598,12 +595,10 @@ table cannot drift without a generator change.
 
 \input{generated/rack-tables.tex}
 
-The generated tables are the U-position authority. The current generation still
-prints the unprefixed device names; the rack plan will be regenerated with the
-\texttt{A-} labels from the same data source, and the file is generated and is
-never edited by hand. Until that regeneration is complete, the hostnames in the
-tables of this document are the names to use, and the generated tables remain
-authoritative only for the U positions, heights, and panel order.
+The generated tables are the U-position authority. The generator prints the
+\texttt{A-} device names from the same data source as the rack drawings, and the
+file is generated and is never edited by hand. The tables and this document use
+the same hostnames for the U positions, heights, and panel order.
 
 \section{Cabling, Media, and Labeling Conventions}
 \label{sec:conventions}
@@ -716,10 +711,11 @@ deterministic; a scene hash in the source tree makes an unintended drawing
 change visible. Label geometry, conduit containment, and effective print font
 size are checked by the repository diagram check.
 
-The scene currently carries the unprefixed role labels. When the scene is
-regenerated with the \texttt{A-} labels, the drawing and the tables in this
-document agree by name. There is no second scene, second drawing, or second
-rack plan for Campus B; the mirror is a reading convention.
+The scene carries the \texttt{A-} infrastructure labels and the B-mirror note;
+endpoint labels stay grouped and generic. When the scene is regenerated, the
+drawing and the tables in this document agree by name for every infrastructure
+device. There is no second scene, second drawing, or second rack plan for
+Campus B; the mirror is a reading convention.
 
 \section{Full Port Map Reference}
 \label{app:portmap}

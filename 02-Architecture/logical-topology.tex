@@ -155,8 +155,9 @@ once for Campus A and is not duplicated for Campus B.
 
 \begin{designnote}
 \textbf{Shared-figure convention.} The A- prefix marks every Campus A hostname in
-the tables of this document and is the label convention for
-Figure~\ref{fig:logical}. Campus B mirrors this topology exactly: the same
+the tables of this document and is the label convention for the infrastructure
+in Figure~\ref{fig:logical}; endpoint labels stay grouped and generic. Campus B
+mirrors this topology exactly: the same
 tiers, VLAN identifiers, link types, HSRP and STP split, SSIDs, and service
 roles, with the \texttt{B-} prefix on every hostname,
 the IPv4 supernet \texttt{10.31.0.0/16}, the IPv6 prefix
@@ -198,8 +199,8 @@ subnets; the topology and link types do not change.
 
 \topologysidewaysfigure
   {diagrams/rendered/logical-topology.pdf}
-  {Shared logical topology of the SRWE Class A campus network: A- hostname
-   convention, 802.1Q trunks, Port-Channel~1, HSRP and STP roles, the WLAN
+  {Shared logical topology of the SRWE Class A campus network: A- infrastructure
+   labels, 802.1Q trunks, Port-Channel~1, HSRP and STP roles, the WLAN
    control path, and PAT. Campus B mirrors the drawing with the B- prefix,
    10.31.0.0/16, and 2001:DB8:3001::/48.}
   {fig:logical}
@@ -215,7 +216,8 @@ The figure and the tables in this document carry the following design facts:
         60, 80, and 99. \texttt{B-CORE-SW1} and \texttt{B-CORE-SW2} repeat the
         split at Campus B.
   \item Port-Channel~1 is LACP, two members at 1~Gbit/s, a Layer~2 trunk with
-        native VLAN~999 and allowed VLANs 10 to 99 plus VLAN~100.
+        native VLAN~999 and allowed VLANs 10 to 99 plus VLAN~100
+        (\texttt{10-99,100}), and it carries the VLAN~100 transit.
   \item VLAN 100 is \texttt{10.30.100.8/30} at Campus A, with \texttt{.9} on
         \texttt{A-CORE-SW1} and \texttt{.10} on \texttt{A-CORE-SW2}; at Campus B
         it is \texttt{10.31.100.8/30} with the same \texttt{.9} and \texttt{.10}
@@ -429,9 +431,9 @@ reserved, not configured\\
         and \texttt{::2} on the second core of each campus.
   \item The non-designated core keeps its IPv6 address on the SVI but suppresses
         Router Advertisements on that VLAN, so exactly one core advertises per
-        VLAN.
+        VLAN. The RA sender per VLAN is therefore the HSRP Active core.
   \item \textbf{IPv6 has no first-hop redundancy.} There is no HSRP for IPv6 and
-        no failover. VLAN 10, 30, and 50 depend on \texttt{A-CORE-SW1}, and VLAN
+        no IPv6 failover. VLAN 10, 30, and 50 depend on \texttt{A-CORE-SW1}, and VLAN
         20, 40, and 60 depend on \texttt{A-CORE-SW2}. If the designated core
         fails, IPv6 is lost on its VLANs while IPv4 continues through HSRP. This
         is a recorded single point of failure.
@@ -708,7 +710,8 @@ cd 02-Architecture/diagrams
 uv run python -m topology_scene.cli render --scene logical --formats svg,pdf,png --target a3
 \end{lstlisting}
 
-The scene carries the \texttt{A-} labels. There is no second scene and no second
+The scene carries the \texttt{A-} infrastructure labels and the B-mirror note;
+endpoint labels stay grouped and generic. There is no second scene and no second
 drawing for Campus B; the mirror is a reading convention, not a duplicate
 artifact. Device icons are original SVGs under
 \path{02-Architecture/diagrams/assets/icons3d/}; no Cisco EPS artwork is used.

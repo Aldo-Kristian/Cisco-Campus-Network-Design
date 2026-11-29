@@ -2,7 +2,7 @@
 % Included by physical-topology.tex section 8.
 
 \begingroup\small
-\captionof{table}{MDF Rack — Front (24U)}\label{tab:rack-mdf}
+\captionof{table}{A-MDF Rack — Front (24U)}\label{tab:rack-mdf}
 \begin{tabularx}{\linewidth}{@{}r l l c X@{}}
 \toprule
 \rowcolor{3timalight}\textbf{U} & \textbf{Device} & \textbf{Model / role} & \textbf{Height} & \textbf{Notes}\\
@@ -10,13 +10,13 @@
 U24 & \texttt{Patch panel 24p} & Backbone · copper PT & 1U & IDF backbone and horizontal drops\\
 U23 & \texttt{Patch panel 24p} & Horizontal copper & 1U & MDF horizontal drops\\
 U22 & \texttt{Cable manager} & 1U finger panel & 1U & Cable routing\\
-U21 & \texttt{CORE-SW1} & Cisco 3560-24PS & 1U & L3 core; Po1 G0/1\\
-U20 & \texttt{CORE-SW2} & Cisco 3560-24PS & 1U & L3 core; Po1 G0/2\\
+U21 & \texttt{A-CORE-SW1} & Cisco 3560-24PS & 1U & L3 core; Po1 G0/1\\
+U20 & \texttt{A-CORE-SW2} & Cisco 3560-24PS & 1U & L3 core; Po1 G0/2\\
 U19 & \texttt{Cable manager} & 1U finger panel & 1U & Cable routing\\
-U18 & \texttt{EDGE-R1} & Cisco 2911 & 1U & G0/0, G0/1 to cores; G0/2 to ISP\\
-U17 & \texttt{ISP-R1} & Cisco 2911 (ISP) & 1U & G0/0 to EDGE; G0/1 to INET-SRV\\
+U18 & \texttt{A-EDGE-R1} & Cisco 2911 & 1U & G0/0, G0/1 to cores; G0/2 to ISP\\
+U17 & \texttt{A-ISP-R1} & Cisco 2911 (ISP) & 1U & G0/0 to EDGE; G0/1 to INET-SRV\\
 U16 & \texttt{Cable manager} & 1U finger panel & 1U & Cable routing\\
-U14--15 & \texttt{INET-SRV} & Server-PT (external test) & 2U & 198.51.100.10/24\\
+U14--15 & \texttt{A-INET-SRV} & Server-PT (external test) & 2U & 198.51.100.10/24\\
 U12--13 & \texttt{UPS} & 2U UPS & 2U & MDF power\\
 U11 & \texttt{PDU} & 1U PDU & 1U & MDF power distribution\\
 \bottomrule
@@ -24,7 +24,7 @@ U11 & \texttt{PDU} & 1U PDU & 1U & MDF power distribution\\
 \endgroup
 
 \begingroup\small
-\captionof{table}{IDF Shared Rack — Front (24U)}\label{tab:rack-idf-shared}
+\captionof{table}{A-IDF-SHARED Rack — Front (24U)}\label{tab:rack-idf-shared}
 \begin{tabularx}{\linewidth}{@{}r l l c X@{}}
 \toprule
 \rowcolor{3timalight}\textbf{U} & \textbf{Device} & \textbf{Model / role} & \textbf{Height} & \textbf{Notes}\\
@@ -32,12 +32,12 @@ U11 & \texttt{PDU} & 1U PDU & 1U & MDF power distribution\\
 U24 & \texttt{Patch panel 24p} & Backbone · copper PT & 1U & MDF backbone and local drops\\
 U23 & \texttt{Patch panel 24p} & Horizontal copper & 1U & IDF Shared local drops\\
 U22 & \texttt{Cable manager} & 1U finger panel & 1U & Cable routing\\
-U21 & \texttt{ACC-SHARED} & Cisco 2960-24TT & 1U & G0/1, G0/2 uplinks\\
+U21 & \texttt{A-ACC-SHARED} & Cisco 2960-24TT & 1U & G0/1, G0/2 uplinks\\
 U20 & \texttt{Cable manager} & 1U finger panel & 1U & Cable routing\\
-U19 & \texttt{WLC} & WLC 3504 & 1U & F0/2 trunk; 10.30.99.20\\
-U17--18 & \texttt{DHCP-DNS-SRV} & Server-PT & 2U & 10.30.70.10\\
-U15--16 & \texttt{WEB-SRV} & Server-PT & 2U & 10.30.70.12\\
-U14 & \texttt{PC-MGMT} & PC-PT · 1U shelf & 1U & 10.30.99.30\\
+U19 & \texttt{A-WLC} & WLC 3504 & 1U & F0/2 trunk; 10.30.99.20\\
+U17--18 & \texttt{A-DHCP-DNS-SRV} & Server-PT & 2U & 10.30.70.10\\
+U15--16 & \texttt{A-WEB-SRV} & Server-PT & 2U & 10.30.70.12\\
+U14 & \texttt{A-PC-MGMT} & PC-PT · 1U shelf & 1U & 10.30.99.30\\
 U13 & \texttt{Cable manager} & 1U finger panel & 1U & Cable routing\\
 U11--12 & \texttt{UPS} & 2U UPS & 2U & IDF Shared power\\
 U10 & \texttt{PDU} & 1U PDU & 1U & IDF Shared power distribution\\
@@ -46,7 +46,7 @@ U10 & \texttt{PDU} & 1U PDU & 1U & IDF Shared power distribution\\
 \endgroup
 
 \begingroup\small
-\captionof{table}{Typical Faculty IDF — Front (12U)}\label{tab:rack-idf-faculty}
+\captionof{table}{A-IDF (Faculty) Rack — Front (12U)}\label{tab:rack-idf-faculty}
 \begin{tabularx}{\linewidth}{@{}r l l c X@{}}
 \toprule
 \rowcolor{3timalight}\textbf{U} & \textbf{Device} & \textbf{Model / role} & \textbf{Height} & \textbf{Notes}\\
@@ -54,7 +54,7 @@ U10 & \texttt{PDU} & 1U PDU & 1U & IDF Shared power distribution\\
 U12 & \texttt{Patch panel 24p} & Backbone · copper PT & 1U & MDF backbone\\
 U11 & \texttt{Patch panel 24p} & Horizontal copper & 1U & Faculty horizontal drops\\
 U10 & \texttt{Cable manager} & 1U finger panel & 1U & Cable routing\\
-U9 & \texttt{ACC-Fx} & Cisco 2960-24TT & 1U & G0/1, G0/2 uplinks\\
+U9 & \texttt{A-ACC-Fx} & Cisco 2960-24TT & 1U & G0/1, G0/2 uplinks\\
 U8 & \texttt{Cable manager} & 1U finger panel & 1U & Cable routing\\
 U6--7 & \texttt{UPS} & 2U UPS & 2U & Faculty IDF power\\
 U5 & \texttt{PDU} & 1U PDU & 1U & Faculty IDF power distribution\\

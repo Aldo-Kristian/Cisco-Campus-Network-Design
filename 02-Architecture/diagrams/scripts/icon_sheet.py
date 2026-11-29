@@ -63,7 +63,7 @@ def main() -> None:
     icons = sorted(ICON_DIR.glob("*.svg"))
     sheet = Image.new("RGB", CANVAS, BACKGROUND)
     draw = ImageDraw.Draw(sheet)
-    draw.text((GRID_X, 34), "3TIMA Device Icons", font=_font(38), fill=ACCENT)
+    draw.text((GRID_X, 34), "SRWE Class A Device Icons", font=_font(38), fill=ACCENT)
     draw.text(
         (GRID_X, 78),
         "Isometric style gate · 30° projection · layered shadows, no filters",

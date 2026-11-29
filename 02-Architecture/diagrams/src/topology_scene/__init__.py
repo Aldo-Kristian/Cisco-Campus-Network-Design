@@ -1,4 +1,4 @@
-"""Isometric scene renderer for the 3TIMA topology figures."""
+"""Isometric scene renderer for the campus topology figures."""
 
 from .checks import check_scene
 from .iso import iso_project

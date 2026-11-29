@@ -9,17 +9,17 @@ from topology_scene.conduits import validate_scene_routes
 def test_physical_has_required_devices():
     ids = {device.id for device in load_scene("physical-floor").devices}
     assert {
-        "CORE-SW1",
-        "CORE-SW2",
-        "EDGE-R1",
-        "ACC-F1",
-        "ACC-F4",
-        "ACC-SHARED",
-        "WLC",
-        "AP-1",
-        "AP-2",
-        "ISP-R1",
-        "INET-SRV",
+        "A-CORE-SW1",
+        "A-CORE-SW2",
+        "A-EDGE-R1",
+        "A-ACC-F1",
+        "A-ACC-F4",
+        "A-ACC-SHARED",
+        "A-WLC",
+        "A-AP-1",
+        "A-AP-2",
+        "A-ISP-R1",
+        "A-INET-SRV",
     } <= ids
 
 
@@ -72,8 +72,8 @@ def test_physical_scene_data_has_no_manual_placement():
 
 def test_physical_inet_server_label_is_below_device():
     scene = load_scene("physical-floor")
-    device = next(item for item in scene.devices if item.id == "INET-SRV")
-    label = next(item for item in scene.labels if item.owner_id == "INET-SRV")
+    device = next(item for item in scene.devices if item.id == "A-INET-SRV")
+    label = next(item for item in scene.labels if item.owner_id == "A-INET-SRV")
     assert label.box.top >= device.box.bottom
 
 

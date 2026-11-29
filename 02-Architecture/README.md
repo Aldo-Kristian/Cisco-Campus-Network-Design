@@ -26,15 +26,18 @@ make check      # scene, sentinel, reference, font, and PDF checks
 make clean      # remove LaTeX auxiliary files only
 ```
 
-Scene sources live in `diagrams/scene/`; original isometric icons in
+Scene sources live in `diagrams/scene/`: `logical.json`, `physical-floor.json`,
+and `inter-campus.json`. Original isometric icons are in
 `diagrams/assets/icons3d/`; rendered figures in `diagrams/rendered/`. Rack U
 positions come from `diagrams/data/rack-plan.json` and drive both the rack
 drawings and the LaTeX rack tables.
 
 Mono font: Latin Modern Mono (fallback for DejaVu Sans Mono).
 
-Print masters: `logical-topology-a3.pdf` and `physical-floor-a3.pdf` are the
-A3 landscape wall/print versions.
+Print masters: `logical-topology-a3.pdf`, `physical-floor-a3.pdf`, and
+`inter-campus-a3.pdf` are the A3 landscape wall/print versions. The shared
+logical and physical figures carry `A-` infrastructure labels and the B-mirror
+note; the inter-campus overview is the only both-sites figure.
 
 Layout engines: logical and physical figures use the deterministic Python
 isometric renderer under `diagrams/src/topology_scene/`; rack elevations use D2
@@ -63,4 +66,4 @@ these scenes; add a conduit or a label preference instead.
 
 ## Document status
 
-Design baseline v1.4 · Document Edition 1.4 · 24 November 2026.
+Design baseline v1.4 · Implementation Revision r8 · 2026-11-29.

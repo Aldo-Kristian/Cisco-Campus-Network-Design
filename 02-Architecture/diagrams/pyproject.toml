@@ -1,7 +1,7 @@
 [project]
 name = "topology-scene"
 version = "0.1.0"
-description = "Isometric scene renderer for the 3TIMA topology figures"
+description = "Isometric scene renderer for the campus topology figures"
 requires-python = ">=3.12"
 dependencies = [
   "drawsvg==2.5.1",

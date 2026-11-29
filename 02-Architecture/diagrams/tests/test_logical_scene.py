@@ -17,7 +17,7 @@ def test_logical_contains_v14_facts():
     assert "WLC 3504" in labels and "3702i" in labels
     assert "Po1" in labels and "VLAN 100" in labels
     assert "10.30.100.8/30" in labels
-    assert "3TIMA-Corporate" in labels and "3TIMA-Guest" in labels
+    assert "Campus-Corporate" in labels and "Campus-Guest" in labels
 
 
 def test_logical_pipes_have_labels():
@@ -113,9 +113,9 @@ def test_logical_internet_label_is_above_cloud():
 def test_logical_shared_server_labels_stay_in_the_shared_row():
     scene = load_scene("logical")
     devices = {device.id: device for device in scene.devices}
-    for device_id in ("DHCP-DNS-SRV", "WEB-SRV", "PC-MGMT"):
+    for device_id in ("A-DHCP-DNS-SRV", "A-WEB-SRV", "A-PC-MGMT"):
         label = next(item for item in scene.labels if item.owner_id == device_id)
-        assert label.box.top < devices["WLC"].y
+        assert label.box.top < devices["A-WLC"].y
 
 
 def test_logical_pipe_labels_clear_their_pipes():

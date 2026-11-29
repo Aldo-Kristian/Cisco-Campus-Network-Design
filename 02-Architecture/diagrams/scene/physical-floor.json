@@ -12,7 +12,7 @@
   "rooms": [
     {
       "id": "mdf",
-      "label": "MDF / SERVER ROOM",
+      "label": "A-MDF / SERVER ROOM",
       "font_size": 22,
       "plan": [
         40,
@@ -25,7 +25,7 @@
     },
     {
       "id": "shared",
-      "label": "SHARED SERVICES — IDF SHARED",
+      "label": "A-IDF-SHARED \u2014 SHARED SERVICES",
       "font_size": 22,
       "plan": [
         500,
@@ -50,7 +50,7 @@
     },
     {
       "id": "faculty-a",
-      "label": "FACULTY A — IDF A",
+      "label": "A-IDF-A \u2014 FACULTY A",
       "font_size": 20,
       "plan": [
         40,
@@ -63,7 +63,7 @@
     },
     {
       "id": "faculty-b",
-      "label": "FACULTY B — IDF B",
+      "label": "A-IDF-B \u2014 FACULTY B",
       "font_size": 20,
       "plan": [
         300,
@@ -76,7 +76,7 @@
     },
     {
       "id": "faculty-c",
-      "label": "FACULTY C — IDF C",
+      "label": "A-IDF-C \u2014 FACULTY C",
       "font_size": 20,
       "plan": [
         560,
@@ -89,7 +89,7 @@
     },
     {
       "id": "faculty-d",
-      "label": "FACULTY D — IDF D",
+      "label": "A-IDF-D \u2014 FACULTY D",
       "font_size": 20,
       "plan": [
         820,
@@ -127,7 +127,7 @@
   ],
   "devices": [
     {
-      "id": "CORE-SW1",
+      "id": "A-CORE-SW1",
       "icon": "l3-switch.svg",
       "room": "mdf",
       "plan": [
@@ -139,7 +139,7 @@
       "label_pref": "left"
     },
     {
-      "id": "CORE-SW2",
+      "id": "A-CORE-SW2",
       "icon": "l3-switch.svg",
       "room": "mdf",
       "plan": [
@@ -151,7 +151,7 @@
       "label_pref": "right"
     },
     {
-      "id": "EDGE-R1",
+      "id": "A-EDGE-R1",
       "icon": "router.svg",
       "room": "mdf",
       "plan": [
@@ -160,11 +160,11 @@
       ],
       "w": 70,
       "h": 70,
-      "label_text": "EDGE-R1 · 2911",
+      "label_text": "A-EDGE-R1 \u00b7 2911",
       "label_pref": "below"
     },
     {
-      "id": "ACC-SHARED",
+      "id": "A-ACC-SHARED",
       "icon": "l2-switch.svg",
       "room": "shared",
       "plan": [
@@ -176,7 +176,7 @@
       "label_pref": "left"
     },
     {
-      "id": "DHCP-DNS-SRV",
+      "id": "A-DHCP-DNS-SRV",
       "icon": "server.svg",
       "room": "shared",
       "plan": [
@@ -188,7 +188,7 @@
       "label_pref": "below"
     },
     {
-      "id": "WEB-SRV",
+      "id": "A-WEB-SRV",
       "icon": "server.svg",
       "room": "shared",
       "plan": [
@@ -200,7 +200,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-MGMT",
+      "id": "A-PC-MGMT",
       "icon": "pc.svg",
       "room": "shared",
       "plan": [
@@ -212,7 +212,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-ADMIN",
+      "id": "A-PC-ADMIN",
       "icon": "pc.svg",
       "room": "shared",
       "plan": [
@@ -224,7 +224,7 @@
       "label_pref": "below"
     },
     {
-      "id": "WLC",
+      "id": "A-WLC",
       "icon": "wlc.svg",
       "room": "shared",
       "plan": [
@@ -236,7 +236,7 @@
       "label_pref": "below"
     },
     {
-      "id": "AP-1",
+      "id": "A-AP-1",
       "icon": "ap.svg",
       "room": "shared",
       "plan": [
@@ -248,7 +248,7 @@
       "label_pref": "below"
     },
     {
-      "id": "AP-2",
+      "id": "A-AP-2",
       "icon": "ap.svg",
       "room": "shared",
       "plan": [
@@ -260,7 +260,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-LIB",
+      "id": "A-PC-LIB",
       "icon": "pc.svg",
       "room": "shared",
       "plan": [
@@ -272,7 +272,7 @@
       "label_pref": "below"
     },
     {
-      "id": "ACC-F1",
+      "id": "A-ACC-F1",
       "icon": "l2-switch.svg",
       "room": "faculty-a",
       "plan": [
@@ -284,7 +284,7 @@
       "label_pref": "left"
     },
     {
-      "id": "PC-F1A",
+      "id": "A-PC-F1A",
       "icon": "pc.svg",
       "room": "faculty-a",
       "plan": [
@@ -296,7 +296,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F1B",
+      "id": "A-PC-F1B",
       "icon": "pc.svg",
       "room": "faculty-a",
       "plan": [
@@ -308,7 +308,7 @@
       "label_pref": "below"
     },
     {
-      "id": "ACC-F2",
+      "id": "A-ACC-F2",
       "icon": "l2-switch.svg",
       "room": "faculty-b",
       "plan": [
@@ -320,7 +320,7 @@
       "label_pref": "left"
     },
     {
-      "id": "PC-F2A",
+      "id": "A-PC-F2A",
       "icon": "pc.svg",
       "room": "faculty-b",
       "plan": [
@@ -332,7 +332,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F2B",
+      "id": "A-PC-F2B",
       "icon": "pc.svg",
       "room": "faculty-b",
       "plan": [
@@ -344,7 +344,7 @@
       "label_pref": "below"
     },
     {
-      "id": "ACC-F3",
+      "id": "A-ACC-F3",
       "icon": "l2-switch.svg",
       "room": "faculty-c",
       "plan": [
@@ -356,7 +356,7 @@
       "label_pref": "left"
     },
     {
-      "id": "PC-F3A",
+      "id": "A-PC-F3A",
       "icon": "pc.svg",
       "room": "faculty-c",
       "plan": [
@@ -368,7 +368,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F3B",
+      "id": "A-PC-F3B",
       "icon": "pc.svg",
       "room": "faculty-c",
       "plan": [
@@ -380,7 +380,7 @@
       "label_pref": "below"
     },
     {
-      "id": "ACC-F4",
+      "id": "A-ACC-F4",
       "icon": "l2-switch.svg",
       "room": "faculty-d",
       "plan": [
@@ -392,7 +392,7 @@
       "label_pref": "left"
     },
     {
-      "id": "PC-F4A",
+      "id": "A-PC-F4A",
       "icon": "pc.svg",
       "room": "faculty-d",
       "plan": [
@@ -404,7 +404,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F4B",
+      "id": "A-PC-F4B",
       "icon": "pc.svg",
       "room": "faculty-d",
       "plan": [
@@ -428,7 +428,7 @@
       "label_pref": "none"
     },
     {
-      "id": "ISP-R1",
+      "id": "A-ISP-R1",
       "icon": "router.svg",
       "room": "isp",
       "w": 64,
@@ -440,7 +440,7 @@
       "label_pref": "below"
     },
     {
-      "id": "INET-SRV",
+      "id": "A-INET-SRV",
       "icon": "server.svg",
       "room": "isp",
       "w": 54,
@@ -455,8 +455,8 @@
   "links": [
     {
       "id": "po1",
-      "from": "CORE-SW1",
-      "to": "CORE-SW2",
+      "from": "A-CORE-SW1",
+      "to": "A-CORE-SW2",
       "kind": "trunk",
       "label": "Po1",
       "from_anchor": "right",
@@ -464,8 +464,8 @@
     },
     {
       "id": "core1-edge",
-      "from": "CORE-SW1",
-      "to": "EDGE-R1",
+      "from": "A-CORE-SW1",
+      "to": "A-EDGE-R1",
       "kind": "routed",
       "label": "",
       "from_anchor": "bottom",
@@ -473,8 +473,8 @@
     },
     {
       "id": "core2-edge",
-      "from": "CORE-SW2",
-      "to": "EDGE-R1",
+      "from": "A-CORE-SW2",
+      "to": "A-EDGE-R1",
       "kind": "routed",
       "label": "",
       "from_anchor": "bottom",
@@ -482,8 +482,8 @@
     },
     {
       "id": "edge-isp",
-      "from": "EDGE-R1",
-      "to": "ISP-R1",
+      "from": "A-EDGE-R1",
+      "to": "A-ISP-R1",
       "kind": "wan",
       "label": "",
       "from_anchor": "bottom",
@@ -499,7 +499,7 @@
     {
       "id": "internet-isp",
       "from": "INTERNET",
-      "to": "ISP-R1",
+      "to": "A-ISP-R1",
       "kind": "routed",
       "label": "",
       "from_anchor": "bottom",
@@ -507,8 +507,8 @@
     },
     {
       "id": "isp-inet",
-      "from": "ISP-R1",
-      "to": "INET-SRV",
+      "from": "A-ISP-R1",
+      "to": "A-INET-SRV",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -516,8 +516,8 @@
     },
     {
       "id": "bb-f1",
-      "from": "CORE-SW1",
-      "to": "ACC-F1",
+      "from": "A-CORE-SW1",
+      "to": "A-ACC-F1",
       "kind": "backbone",
       "label": "",
       "from_anchor": "bottom-left",
@@ -532,8 +532,8 @@
     },
     {
       "id": "bb-f2",
-      "from": "CORE-SW1",
-      "to": "ACC-F2",
+      "from": "A-CORE-SW1",
+      "to": "A-ACC-F2",
       "kind": "backbone",
       "label": "",
       "from_anchor": "bottom-left",
@@ -548,8 +548,8 @@
     },
     {
       "id": "bb-f3",
-      "from": "CORE-SW1",
-      "to": "ACC-F3",
+      "from": "A-CORE-SW1",
+      "to": "A-ACC-F3",
       "kind": "backbone",
       "label": "",
       "from_anchor": "bottom-left",
@@ -564,8 +564,8 @@
     },
     {
       "id": "bb-f4",
-      "from": "CORE-SW1",
-      "to": "ACC-F4",
+      "from": "A-CORE-SW1",
+      "to": "A-ACC-F4",
       "kind": "backbone",
       "label": "",
       "from_anchor": "bottom-left",
@@ -580,8 +580,8 @@
     },
     {
       "id": "bb-shared",
-      "from": "CORE-SW2",
-      "to": "ACC-SHARED",
+      "from": "A-CORE-SW2",
+      "to": "A-ACC-SHARED",
       "kind": "backbone",
       "label": "",
       "from_anchor": "bottom-right",
@@ -595,8 +595,8 @@
     },
     {
       "id": "cat6-f1a",
-      "from": "ACC-F1",
-      "to": "PC-F1A",
+      "from": "A-ACC-F1",
+      "to": "A-PC-F1A",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -610,8 +610,8 @@
     },
     {
       "id": "cat6-f1b",
-      "from": "ACC-F1",
-      "to": "PC-F1B",
+      "from": "A-ACC-F1",
+      "to": "A-PC-F1B",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -625,8 +625,8 @@
     },
     {
       "id": "cat6-f2a",
-      "from": "ACC-F2",
-      "to": "PC-F2A",
+      "from": "A-ACC-F2",
+      "to": "A-PC-F2A",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -640,8 +640,8 @@
     },
     {
       "id": "cat6-f2b",
-      "from": "ACC-F2",
-      "to": "PC-F2B",
+      "from": "A-ACC-F2",
+      "to": "A-PC-F2B",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -655,8 +655,8 @@
     },
     {
       "id": "cat6-f3a",
-      "from": "ACC-F3",
-      "to": "PC-F3A",
+      "from": "A-ACC-F3",
+      "to": "A-PC-F3A",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -670,8 +670,8 @@
     },
     {
       "id": "cat6-f3b",
-      "from": "ACC-F3",
-      "to": "PC-F3B",
+      "from": "A-ACC-F3",
+      "to": "A-PC-F3B",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -685,8 +685,8 @@
     },
     {
       "id": "cat6-f4a",
-      "from": "ACC-F4",
-      "to": "PC-F4A",
+      "from": "A-ACC-F4",
+      "to": "A-PC-F4A",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -700,8 +700,8 @@
     },
     {
       "id": "cat6-f4b",
-      "from": "ACC-F4",
-      "to": "PC-F4B",
+      "from": "A-ACC-F4",
+      "to": "A-PC-F4B",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -715,8 +715,8 @@
     },
     {
       "id": "cat6-dhcp",
-      "from": "ACC-SHARED",
-      "to": "DHCP-DNS-SRV",
+      "from": "A-ACC-SHARED",
+      "to": "A-DHCP-DNS-SRV",
       "kind": "cable",
       "label": "",
       "from_anchor": "top",
@@ -730,8 +730,8 @@
     },
     {
       "id": "cat6-wlc",
-      "from": "ACC-SHARED",
-      "to": "WLC",
+      "from": "A-ACC-SHARED",
+      "to": "A-WLC",
       "kind": "cable",
       "label": "",
       "from_anchor": "right",
@@ -747,7 +747,7 @@
   "annotations": [
     {
       "id": "title",
-      "text": "3TIMA CAMPUS NETWORK — PHYSICAL FLOOR",
+      "text": "SRWE CLASS A CAMPUS NETWORK \u2014 PHYSICAL FLOOR",
       "pos": [
         80,
         40
@@ -758,7 +758,7 @@
     },
     {
       "id": "subtitle",
-      "text": "Design Baseline v1.4 · Document Edition 1.4 · 24 November 2026",
+      "text": "Design Baseline v1.4 \u00b7 Document Edition 1.4 \u00b7 24 November 2026",
       "pos": [
         82,
         92
@@ -768,7 +768,7 @@
     },
     {
       "id": "legend",
-      "text": "Green = Cat6 backbone (PT build; fiber = production recommendation) · orange = routed / ISP · dashed orange = overhead WAN conduit\nGray = local Cat6 · blue = Po1 · 2× backbone to every IDF (one link per core).\nNot to scale; rack elevations are separate figures. Illustrative floor plan, not a surveyed building layout.",
+      "text": "Green = Cat6 backbone (PT build; fiber = production recommendation) \u00b7 orange = routed / ISP \u00b7 dashed orange = overhead WAN conduit\nGray = local Cat6 \u00b7 blue = Po1 \u00b7 2\u00d7 backbone to every IDF (one link per core).\nNot to scale; rack elevations are separate figures. Illustrative floor plan, not a surveyed building layout.",
       "pos": [
         80,
         760
@@ -785,6 +785,16 @@
       ],
       "font_size": 20,
       "color": "#1F2933"
+    },
+    {
+      "id": "b-mirror",
+      "text": "B-mirror: B- prefix \u00b7 10.31.0.0/16 \u00b7 2001:DB8:3001::/48.",
+      "pos": [
+        80,
+        856
+      ],
+      "font_size": 21,
+      "color": "#52606D"
     }
   ],
   "conduits": {

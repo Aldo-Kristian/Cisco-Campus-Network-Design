@@ -64,16 +64,17 @@ from topology_scene.checks import check_layout, scene_hash
 from topology_scene.cli import load_scene
 
 for name in ("physical-floor", "logical", "inter-campus"):
-    scene = load_scene(name)
-    issues = check_layout(scene, target="a4")
-    if issues:
-        for issue in issues:
-            print(issue)
-        raise SystemExit(1)
-    second = load_scene(name)
-    if scene_hash(scene) != scene_hash(second):
-        raise SystemExit(f"{name}: non-deterministic scene layout")
-print("PASS: solver labels, conduit routes, and scene hashes are deterministic")
+    for target in ("a4", "a3"):
+        scene = load_scene(name)
+        issues = check_layout(scene, target=target)
+        if issues:
+            for issue in issues:
+                print(issue)
+            raise SystemExit(1)
+        second = load_scene(name)
+        if scene_hash(scene) != scene_hash(second):
+            raise SystemExit(f"{name}: non-deterministic scene layout at {target}")
+print("PASS: solver labels, conduit routes, and scene hashes are deterministic at a4 and a3")
 PY
 ) || fail "scene layout checks failed"
 pass "scene renderer tests and scene checks pass"
@@ -106,6 +107,26 @@ for a3 in 02-Architecture/logical-topology-a3.pdf 02-Architecture/physical-floor
 done
 pass "A3 landscape print masters exist"
 
+grep -qF '../02-Architecture/diagrams/rendered/inter-campus.pdf' 04-Implementation/inter-campus.tex \
+  || fail "inter-campus appendix does not embed the rendered overview"
+
+for fig in logical-topology physical-floor; do
+  pdftotext "$OUT/$fig.pdf" "$TMP/$fig-figure.txt"
+  if grep -qE '3TIMA|KampusB|CampusB' "$TMP/$fig-figure.txt"; then
+    fail "$fig figure carries a retired label"
+  fi
+done
+for needle in "A-CORE-SW1" "A-ACC-F1" "A-EDGE-R1" "A-WLC" "A-AP-1" "B-mirror"; do
+  grep -qF "$needle" "$TMP/logical-topology-figure.txt" \
+    || fail "logical figure missing: $needle"
+done
+for needle in \
+  "A-CORE-SW1" "A-ACC-F1" "A-EDGE-R1" "A-IDF-A" "A-IDF-SHARED" "B-mirror"; do
+  grep -qF "$needle" "$TMP/physical-floor-figure.txt" \
+    || fail "physical figure missing: $needle"
+done
+pass "shared figures carry A- labels and the B-mirror note, with no retired labels"
+
 pdftotext 02-Architecture/inter-campus-a3.pdf "$TMP/inter-campus-a3.txt"
 for needle in \
   "Campus A — Batam" "Campus B — Tanjung Pinang" "203.0.113.8/30" \
@@ -134,9 +155,10 @@ if grep -qF 'Dashed boxes' 02-Architecture/physical-topology.tex; then
   fail "reading guide still claims dashed boxes"
 fi
 for needle in \
-  "CORE-SW1" "CORE-SW2" "ACC-F1" "ACC-F4" "ACC-SHARED" \
+  "A-CORE-SW1" "A-CORE-SW2" "A-ACC-F1" "A-ACC-F4" "A-ACC-SHARED" \
   "VLAN 100" "10.30.100.8/30" "HSRP" "10,30,50,70,90" "20,40,60,80,99" \
-  "203.0.113.0/30" "198.51.100.0/24" "3TIMA-Corporate" "3TIMA-Guest" \
+  "203.0.113.0/30" "198.51.100.0/24" "Campus-Corporate" "Campus-Guest" \
+  "campus.test" \
   "WLC 3504" "3702i" "Po1" "LACP" "native 999" "PAT" "10.30.70.10" \
   "VLAN 30–60" "RA sender per VLAN" "planned"; do
   grep -qF "$needle" "$TMP/logical.txt" || fail "logical PDF missing: $needle"
@@ -152,8 +174,9 @@ if grep -qF 'DHCPv6 (stateful' "$TMP/logical.txt"; then
 fi
 
 for needle in \
-  "MDF" "IDF A" "IDF B" "IDF C" "IDF D" "SHARED SERVICES" \
-  "CORE-SW1" "ACC-SHARED" "WLC" "WLC 3504" "AP-1" "AP-2" "3702i" \
+  "A-MDF" "A-IDF-A" "A-IDF-B" "A-IDF-C" "A-IDF-D" "A-IDF-SHARED" \
+  "SHARED SERVICES" "B-mirror note" \
+  "A-CORE-SW1" "A-ACC-SHARED" "WLC" "WLC 3504" "AP-1" "AP-2" "3702i" \
   "10.30.100.8/30" "198.51.100.10" "Cat6 UTP" "production recommendation" \
   "2× backbone to every IDF" "U24" "U21" "U14" \
   "DHCP-DNS-SRV" "WEB-SRV" "PC-MGMT"; do
@@ -171,7 +194,9 @@ if grep -rqE 'logical-topology\.md[^\n]*(§|section)|physical-topology\.md[^\n]*
   --exclude-dir=.git --exclude-dir=.superpowers 02-Architecture 03-Addressing 04-Implementation; then
   fail "stale .md section citation remains"
 fi
-if grep -rqE '\.drawio|draw\.io' --exclude-dir=.git --exclude-dir=.superpowers --exclude=check.sh .; then
+if grep -rqE '\.drawio|draw\.io' --exclude-dir=.git --exclude-dir=.superpowers \
+  --exclude-dir=__pycache__ --exclude-dir=.venv \
+  --exclude=check.sh --exclude=check_project.py .; then
   fail "stale draw.io reference remains"
 fi
 for pair in \
