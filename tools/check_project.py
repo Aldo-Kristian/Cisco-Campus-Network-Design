@@ -452,7 +452,7 @@ BINARY_SUFFIXES = {
 }
 
 STALE_VERSION_RE = re.compile(r"baseline\s+v1\.[0-3]", re.IGNORECASE)
-EVIDENCE_RE = re.compile(r"^EV-(?P<test>.+)-(?P<seq>\d{2})\.(?P<ext>[A-Za-z0-9]+)$")
+EVIDENCE_RE = re.compile(r"^EV-(?P<test>.+)-(?P<seq>\d{2})\.(?P<ext>png|txt|pdf|log)$")
 
 TOKEN_RE = re.compile(
     "|".join(re.escape(token) for token in TEXT_TOKENS), re.IGNORECASE
@@ -944,6 +944,14 @@ def check_tests(strict: bool = False) -> list[str]:
                 errors.append(
                     f"{name}:{row_number}: {test_id} campus {campus or 'missing'!r} "
                     f"must be {expected_campus!r}"
+                )
+        elif campus == "Both":
+            command = cell(row, "Command / Action")
+            expected = cell(row, "Expected Result")
+            if "At Campus B" not in command or "At Campus B" not in expected:
+                errors.append(
+                    f"{name}:{row_number}: {test_id}: Both scope requires explicit "
+                    "Campus B command and expected result"
                 )
 
         for column in TEST_COLUMNS:

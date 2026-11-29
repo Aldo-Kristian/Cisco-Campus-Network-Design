@@ -740,7 +740,7 @@ TEST_ROWS = [
         "Verify VLAN creation and naming on every switch.",
         "show vlan brief on every switch.",
         "VLANs 10 to 90, 99, 998, and 999 exist with the documented names; each access switch carries only its permitted VLANs; VLAN 1 is not used for user or management traffic.",
-        "Covers the VLAN creation check from the old matrix.",
+        "Covers the VLAN creation check in the architecture verification plan.",
     ),
     TestRow(
         "L2-002",
@@ -828,8 +828,8 @@ TEST_ROWS = [
         "L3",
         "FR-03; NFR-02; SRWE-03",
         "Verify VLAN subnet allocation.",
-        "Inspect SVI and client addressing in every VLAN.",
-        "Every VLAN uses its assigned /24; no subnet appears on two VLANs; VLAN 100 uses 10.30.100.8/30 or 10.31.100.8/30.",
+        "Inspect SVI and client addressing in every user VLAN.",
+        "Every user VLAN uses its assigned /24; no subnet appears on two user VLANs; VLAN 100 uses 10.30.100.8/30 or 10.31.100.8/30.",
         "",
     ),
     TestRow(
@@ -859,7 +859,7 @@ TEST_ROWS = [
         "FR-15; SRWE-15",
         "Verify static and default routes.",
         "show ip route on the cores and the edge router.",
-        "The required static and default routes exist with reachable next hops, and the floating default appears at the documented distance.",
+        "The required static and default routes exist with reachable next hops: the primary default is at AD 1 and the floating default is at AD 10.",
         "",
     ),
     TestRow(
@@ -889,7 +889,7 @@ TEST_ROWS = [
         "FR-06; FR-15; SRWE-15",
         "Verify VLAN 100 transit.",
         "show interfaces trunk on Port-Channel 1; show ip route on the cores.",
-        "VLAN 100 appears only on Port-Channel 1 and the core-to-edge links, and the core VLAN 100 addresses are reachable.",
+        "VLAN 100 is carried only on Port-Channel 1; the core-to-edge links are routed /30 transit links, not VLAN 100 trunks; the core VLAN 100 addresses are reachable over Port-Channel 1.",
         "",
     ),
     TestRow(
@@ -919,8 +919,8 @@ TEST_ROWS = [
         "FR-17",
         "Verify DNS resolution.",
         "nslookup portal.campus.test, nslookup www.campus.test, and nslookup www.internet.test from a wired and a wireless client.",
-        "portal.campus.test resolves to 10.30.70.12 or 10.31.70.12, and www.internet.test resolves to 198.51.100.10.",
-        "",
+        "The configured portal FQDN resolves to 10.30.70.12 or 10.31.70.12; its www alias resolves to the same address through the CNAME to the portal name; www.internet.test resolves to 198.51.100.10.",
+        "The canonical command uses the campus.test name; if the build retains a legacy cosmetic label, substitute the configured portal FQDN and map it in non-public notes. The expected address is unchanged.",
     ),
     TestRow(
         "L3-013",
@@ -930,7 +930,7 @@ TEST_ROWS = [
         "Verify the HTTPS portal by name and address.",
         "Browse https://portal.campus.test, https://10.30.70.12 or https://10.31.70.12, and http://portal.campus.test.",
         "HTTPS loads the Campus Network Portal page and HTTP fails because the service is HTTPS-only.",
-        "",
+        "The canonical command uses the campus.test name; if the build retains a legacy cosmetic label, substitute the configured portal FQDN and map it in non-public notes. The expected address is unchanged.",
     ),
     TestRow(
         "DHCP-001",
@@ -959,7 +959,7 @@ TEST_ROWS = [
         "FR-07",
         "Verify DHCP options.",
         "ipconfig /all; show ip dhcp pool.",
-        "Every lease carries the campus DNS server and the correct mask and gateway.",
+        "Every user-VLAN lease carries the campus DNS server and the correct mask and gateway; the access-point pool does not require a DNS option.",
         "",
     ),
     TestRow(
@@ -1079,8 +1079,8 @@ TEST_ROWS = [
         "FR-08",
         "Verify the SDM template for IPv6.",
         "show sdm prefer on both cores.",
-        "The dual-stack template is active and matches the plan; record the observed output even if the simulator exposes no template.",
-        "Plan-only check; absent from the old matrix.",
+        "show sdm prefer reports dual-ipv4-and-ipv6 default on both cores. If Packet Tracer cannot expose the template, record the observed output and set Limitation; never set Verified.",
+        "If the template is not observable, this row is a Limitation, not a pass.",
     ),
     TestRow(
         "V6-011",
@@ -1189,12 +1189,12 @@ TEST_ROWS = [
         "FR-11; SRWE-11",
         "Verify Layer 2 hardening.",
         "show port-security interface; show interfaces status; violation test; show ip dhcp snooping.",
-        "Port security is active on endpoint ports; unused ports are shut in VLAN 998; native VLAN 999 is used; a violation produces the configured action; DHCP snooping trusts only the documented uplinks.",
+        "Port security is active on endpoint ports; unused ports are shut in VLAN 998; switch-to-switch trunks use native VLAN 999 while the A-ACC-SHARED WLC trunk uses native VLAN 99; a violation produces the configured action; DHCP snooping trusts only the documented uplinks.",
         "Record unsupported features as limitations.",
     ),
     TestRow(
         "SEC-003",
-        "Both",
+        "A",
         "SEC",
         "FR-22",
         "Verify IPv6 filtering where configured.",
@@ -1204,22 +1204,22 @@ TEST_ROWS = [
     ),
     TestRow(
         "SEC-004",
-        "Both",
+        "A",
         "SEC",
         "FR-22",
         "Verify IPv6 ACL parity on VLAN 10 and VLAN 20.",
         "show ipv6 access-list; show running-config interface vlan 10 and interface vlan 20 on both cores; ICMPv6 and denied IPv6 test.",
-        "V6_CLIENT_IN is applied inbound on VLAN 10 and VLAN 20 on both cores; ICMPv6 and forwarded DHCPv6 pass; other IPv6 traffic is denied.",
+        "V6_CLIENT_IN is applied inbound on VLAN 10 and VLAN 20 on both A cores; ICMPv6 and forwarded DHCPv6 pass; other IPv6 traffic is denied.",
         "",
     ),
     TestRow(
         "SEC-005",
-        "Both",
+        "A",
         "SEC",
         "FR-22",
         "Verify IPv6 ACL parity on VLAN 30 to VLAN 60 when applied.",
         "show ipv6 access-list; inspect interfaces vlan 30 to vlan 60 on both cores; ICMPv6 and non-ICMP test per client.",
-        "V6_CLIENT_IN is applied inbound on VLAN 30 to VLAN 60 on both cores; ICMPv6 passes and other IPv6 is denied, or the rejection is recorded as a limitation.",
+        "V6_CLIENT_IN is applied inbound on VLAN 30 to VLAN 60 on both A cores; ICMPv6 passes and other IPv6 is denied, or the rejection is recorded as a limitation.",
         "Planned scope.",
     ),
     TestRow(
@@ -1250,7 +1250,7 @@ TEST_ROWS = [
         "Verify WLAN association and addressing.",
         "Associate A-LAP-CORP and A-LAP-GUEST; ipconfig /all on each.",
         "Campus-Corporate associates on VLAN 90 and Campus-Guest on VLAN 80; each client receives an address in its own subnet with the .1 gateway on the secured WPA2-PSK (AES) SSID.",
-        "",
+        "If the build retains legacy cosmetic SSID or controller names, test the label actually configured and map it to Campus-Corporate/Campus-Guest in non-public notes; the VLAN and address expectations are unchanged.",
     ),
     TestRow(
         "WLAN-002",
@@ -1289,7 +1289,7 @@ TEST_ROWS = [
         "FR-07; FR-13",
         "Verify access-point join through DHCP option 150.",
         "show running-config | section dhcp pool and show ip dhcp binding on the core; WLC GUI Wireless > Access Points.",
-        "The management pool carries option 150 with the controller address and no option 43; the access points lease .100 to .119 and register without a manual controller address.",
+        "The management pool advertises only option 150 with the controller address; the access points lease .100 to .119 and register without a manual controller address.",
         "",
     ),
     TestRow(
@@ -1424,6 +1424,244 @@ TEST_ROWS = [
     ),
 ]
 
+# Explicit Campus B command and expected-result clauses for every non-XC row
+# whose Campus value is Both. XC rows already name both endpoints in the
+# inter-campus appendix and are excluded here.
+CAMPUS_B = {
+    "L2-001": (
+        "repeat `show vlan brief` on B-CORE-SW1, B-CORE-SW2, and every B access switch.",
+        "the same VLAN set and naming appear, with only the documented B access assignments.",
+    ),
+    "L2-002": (
+        "repeat `show interfaces trunk` on the B cores and B access switches, including B-ACC-SHARED F0/2.",
+        "the same two-trunk pattern holds, with native VLAN 999 on switch trunks, native VLAN 99 on the B-ACC-SHARED WLC trunk, and the same allowed lists.",
+    ),
+    "L2-003": (
+        "repeat `show mac address-table` and same-VLAN pings on B access switches and B clients.",
+        "addresses are learned in the correct B VLAN and port and same-VLAN traffic is forwarded.",
+    ),
+    "L2-004": (
+        "repeat `show spanning-tree vlan <id>` on B-CORE-SW1, B-CORE-SW2, and the B access switches.",
+        "B-CORE-SW1 is root for VLAN 10, 30, 50, 70, 90 and B-CORE-SW2 for VLAN 20, 40, 60, 80, 99, with the B access switches non-root.",
+    ),
+    "L2-005": (
+        "repeat `show etherchannel summary` and `show interfaces port-channel 1` on both B cores.",
+        "B Port-Channel 1 is in use (SU) with both B member links bundled (P) over LACP and carries VLAN 100.",
+    ),
+    "L2-006": (
+        "repeat on B-CORE-SW1 G0/1 during a continuous ping across the B channel, then restore it.",
+        "B Port-Channel 1 stays up on the remaining member and re-bundles after restore.",
+    ),
+    "L2-007": (
+        "repeat on B-CORE-SW1, shutting the B-ACC-F1 uplink during a continuous ping from B-PC-F1.",
+        "B spanning tree reconverges through the other B uplink and connectivity resumes.",
+    ),
+    "L3-001": (
+        "repeat the permitted and denied pings from B clients through both B cores.",
+        "the same permitted pairs are routed and the same denied pairs are blocked.",
+    ),
+    "L3-002": (
+        "repeat `show ip route` on both B cores and B-EDGE-R1 and ping B-ISP-R1.",
+        "the B cores use the default toward B-EDGE-R1, B-EDGE-R1 uses the default via 203.0.113.5, and the documented B return routes are present.",
+    ),
+    "L3-003": (
+        "inspect the B core SVIs and a B client in each B user VLAN.",
+        "every B user VLAN uses its assigned /24 from 10.31.0.0/16 and B VLAN 100 uses 10.31.100.8/30.",
+    ),
+    "L3-004": (
+        "repeat `show ip interface brief` on B-CORE-SW1 and B-CORE-SW2.",
+        "B-CORE-SW1 uses .2 and B-CORE-SW2 uses .3 in every routed VLAN.",
+    ),
+    "L3-005": (
+        "repeat the authorized pings from B clients through each B core.",
+        "authorized traffic succeeds through either B core.",
+    ),
+    "L3-006": (
+        "repeat `show ip route` on both B cores and B-EDGE-R1.",
+        "the same static, AD 1 default, and AD 10 floating default routes exist with B next hops.",
+    ),
+    "L3-007": (
+        "repeat from a B client, pinging and browsing https://198.51.100.10.",
+        "the B client reaches A-INET-SRV through the B PAT path and the inter-campus link.",
+    ),
+    "L3-008": (
+        "repeat `show ip nat translations` on B-EDGE-R1 during a B client external ping.",
+        "B-EDGE-R1 translates 10.31.x.x to 203.0.113.6 while 198.51.100.10 is reached.",
+    ),
+    "L3-009": (
+        "repeat `show interfaces trunk` on B Port-Channel 1 and `show ip route` on both B cores.",
+        "VLAN 100 is carried only on B Port-Channel 1, the B core-to-edge links are routed /30 transit links, and 10.31.100.9/.10 are reachable over B Port-Channel 1.",
+    ),
+    "L3-010": (
+        "repeat by shutting B-CORE-SW1 F0/24, checking `show ip route`, and pinging the external destination from a B client.",
+        "the B default moves to the floating route through B-CORE-SW2 and reachability recovers.",
+    ),
+    "L3-011": (
+        "repeat by shutting B-CORE-SW1 F0/24 during a continuous B VLAN 10 ping to 198.51.100.10 and checking `show ip route` on B-EDGE-R1.",
+        "the B return route moves to the distance-5 backup via 10.31.100.5 and connectivity recovers.",
+    ),
+    "L3-012": (
+        "repeat the three lookups from a B wired and a B wireless client.",
+        "the configured portal FQDN and its www alias resolve to 10.31.70.12 and www.internet.test resolves to 198.51.100.10.",
+    ),
+    "L3-013": (
+        "repeat the HTTPS and HTTP checks from a B client.",
+        "HTTPS loads the portal from 10.31.70.12 and HTTP fails.",
+    ),
+    "DHCP-001": (
+        "repeat `ipconfig /all` on a B client in each B user VLAN and `show ip dhcp binding` on B-DHCP-DNS-SRV.",
+        "B clients receive 10.31.x addresses, the .1 gateway, and 10.31.70.10 as DNS.",
+    ),
+    "DHCP-002": (
+        "repeat `show ip dhcp binding` and the exclusion check on B-DHCP-DNS-SRV.",
+        "no reserved address is leased and the B access-point pool uses only .100 to .119.",
+    ),
+    "DHCP-003": (
+        "repeat `ipconfig /all` and `show ip dhcp pool` on B-DHCP-DNS-SRV for a B user-VLAN client.",
+        "each B user-VLAN lease carries 10.31.70.10 and the correct mask and gateway.",
+    ),
+    "DHCP-004": (
+        "repeat the SVI helper check and renew a lease on a B remote-VLAN client.",
+        "every B client SVI points at 10.31.70.10 and the B client obtains a lease.",
+    ),
+    "DHCP-005": (
+        "repeat the pool and binding checks on B-CORE-SW2 and B-DHCP-DNS-SRV and the join check on B-WLC.",
+        "B-AP-1 and B-AP-2 lease .100 to .119 and learn only option 150 with 10.31.99.20.",
+    ),
+    "V6-001": (
+        "repeat `show ipv6 interface brief` on B-CORE-SW1 and B-CORE-SW2.",
+        "::1 and ::2 appear on the designated SVIs in 2001:DB8:3001::/48.",
+    ),
+    "V6-002": (
+        "repeat `ipconfig /all` on a B VLAN 10 client and `show ipv6 interface vlan 10` on B-CORE-SW1.",
+        "the B client forms an address in 2001:DB8:3001:10::/64 and reaches the B gateway.",
+    ),
+    "V6-003": (
+        "repeat `ipconfig /all` and `show ipv6 neighbors` on the B VLAN 10 client.",
+        "the B client learns the 2001:DB8:3001:10::/64 prefix and one B default router.",
+    ),
+    "V6-004": (
+        "repeat `ipconfig /all` on a B VLAN 20 client and `show ipv6 interface vlan 20` on B-CORE-SW2.",
+        "the B client forms an address in 2001:DB8:3001:20::/64 and reaches the B gateway.",
+    ),
+    "V6-005": (
+        "repeat the command-help capture on B-CORE-SW2.",
+        "the same DHCPv6 limitation is recorded and V5 remains recorded.",
+    ),
+    "V6-006": (
+        "repeat the IPv6 gateway ping from a B dual-stack client.",
+        "the B client reaches its B VLAN 10 and VLAN 20 gateways.",
+    ),
+    "V6-007": (
+        "repeat `show ipv6 route` on both B cores.",
+        "the 2001:DB8:3001:10::/64 and 2001:DB8:3001:20::/64 prefixes are present with B next hops.",
+    ),
+    "V6-008": (
+        "repeat the IPv6 pings and `tracert -6` between authorized B segments.",
+        "authorized Campus B IPv6 traffic reaches its destination.",
+    ),
+    "V6-009": (
+        "repeat `show ipv6 interface vlan <id>` on both B cores and `ipconfig /all` on B clients.",
+        "only the designated B core advertises and each B client lists one default router.",
+    ),
+    "V6-010": (
+        "repeat `show sdm prefer` on B-CORE-SW1 and B-CORE-SW2.",
+        "`show sdm prefer` reports dual-ipv4-and-ipv6 default, or records a Limitation with the observed output.",
+    ),
+    "V6-011": (
+        "repeat on a B VLAN 30 client and B-CORE-SW1 when applied.",
+        "the B client forms an address in 2001:DB8:3001:30::/64 and reaches the B core.",
+    ),
+    "V6-012": (
+        "repeat on a B VLAN 40 client and B-CORE-SW2 when applied.",
+        "the B client forms an address in 2001:DB8:3001:40::/64 and reaches the B core.",
+    ),
+    "V6-013": (
+        "repeat on a B VLAN 50 client and B-CORE-SW1 when applied.",
+        "the B client forms an address in 2001:DB8:3001:50::/64 and reaches the B core.",
+    ),
+    "V6-014": (
+        "repeat on a B VLAN 60 client and B-CORE-SW2 when applied.",
+        "the B client forms an address in 2001:DB8:3001:60::/64 and reaches the B core.",
+    ),
+    "FHRP-001": (
+        "repeat `show standby brief` on B-CORE-SW1 and B-CORE-SW2.",
+        "the role split mirrors Campus A with B group numbers, priorities, and preemption.",
+    ),
+    "FHRP-002": (
+        "repeat `show standby brief` and `ipconfig /all` on B clients.",
+        "the .1 virtual gateway answers on every B routed VLAN and B clients use it.",
+    ),
+    "FHRP-003": (
+        "repeat the continuous ping from a B client while shutting the active B core SVI, then restore it.",
+        "the B client keeps gateway reachability through the standby B core and preemption restores the role.",
+    ),
+    "FHRP-004": (
+        "repeat by powering off B-CORE-SW1 during continuous pings from B VLAN 10 and VLAN 50.",
+        "B-CORE-SW2 becomes Active for the same B VLAN groups and gateway, DHCP relay, and external reachability continue.",
+    ),
+    "FHRP-005": (
+        "repeat by powering off B-CORE-SW2 during continuous pings from B VLAN 20 and VLAN 60.",
+        "B-CORE-SW1 becomes Active for the same B VLAN groups and gateway and external reachability continue.",
+    ),
+    "SEC-001": (
+        "repeat from B-LAP-GUEST against B VLAN 10, 50, 70, and 99 hosts.",
+        "guest isolation denies the same internal destinations.",
+    ),
+    "SEC-002": (
+        "repeat the hardening checks on the B access switches, including B-ACC-SHARED F0/2.",
+        "the same hardening applies with native VLAN 999 on switch trunks and native VLAN 99 on the B-ACC-SHARED WLC trunk.",
+    ),
+    "SEC-006": (
+        "repeat the HTTP and HTTPS checks from a B client.",
+        "HTTPS succeeds and HTTP fails.",
+    ),
+    "SEC-007": (
+        "repeat every permitted and denied matrix pair from B clients through both B cores.",
+        "the same pairs are permitted and denied identically on both B cores.",
+    ),
+    "WLAN-001": (
+        "repeat with B-LAP-CORP and B-LAP-GUEST.",
+        "the B clients associate to the same SSIDs and receive 10.31.90.x or 10.31.80.x addresses with gateway .1.",
+    ),
+    "WLAN-002": (
+        "repeat `show interfaces status` and `show vlan brief` on B-ACC-SHARED.",
+        "B-AP-1 is on F0/5 and B-AP-2 on F0/6, both up in VLAN 99 and reachable.",
+    ),
+    "WLAN-003": (
+        "repeat the WLC GUI check and `show interfaces trunk` on B-ACC-SHARED F0/2.",
+        "the B access points join in default, and F0/2 is a trunk with native VLAN 99 carrying VLANs 80, 90, and 99.",
+    ),
+    "WLAN-004": (
+        "browse https://10.31.99.20 from B-PC-MGMT and B-PC-ADMIN.",
+        "the B GUI opens from B-PC-MGMT and is blocked from B-PC-ADMIN by ACL_ADMIN_IN.",
+    ),
+    "WLAN-005": (
+        "repeat the pool, binding, and join checks on B-CORE-SW2, B-DHCP-DNS-SRV, and B-WLC.",
+        "the B management pool advertises only option 150 with 10.31.99.20 and B-AP-1 and B-AP-2 lease .100 to .119 and join.",
+    ),
+    "WLAN-006": (
+        "repeat `ipconfig /all` on B-LAP-CORP and B-LAP-GUEST.",
+        "the B corporate laptop receives 10.31.90.21 or above and the B guest laptop 10.31.80.21 or above, each with gateway .1.",
+    ),
+    "WLAN-007": (
+        "repeat the WLC GUI interface and WLAN checks on B-WLC.",
+        "B corp-int is VLAN 90 and B guest-int VLAN 80, both using the B DHCP server and WPA2-PSK (AES).",
+    ),
+    "MGMT-001": (
+        "repeat the identity, management-address, authentication, banner, and saved-configuration checks on every B device.",
+        "every B device shows its B- hostname, a 10.31.99.x management address, and the same local controls.",
+    ),
+    "MGMT-002": (
+        "ping the B VLAN 99 addresses from B-PC-MGMT and attempt access from a B non-management VLAN.",
+        "B cores, B access switches, and B-WLC are reachable on VLAN 99; B user and guest VLANs cannot manage devices.",
+    ),
+    "MGMT-003": (
+        "SSH from B-PC-MGMT to B-CORE-SW1 and from B-PC-F1 and B-LAP-CORP to the same B core.",
+        "SSH succeeds from 10.31.99.30 and fails from B non-management VLANs, and Telnet is disabled.",
+    ),
+}
+
 
 def normalise_archive(path: Path) -> None:
     """Rewrite the xlsx zip with fixed timestamps so regeneration is byte-stable."""
@@ -1520,7 +1758,24 @@ def build_tests(path: Path = TEST_MATRIX_PATH) -> None:
     sheet.title = TEST_SHEET_NAME
 
     sheet.append(TEST_HEADERS)
+    both_required = {
+        row.test_id
+        for row in TEST_ROWS
+        if row.campus == "Both" and not row.test_id.startswith("XC-")
+    }
+    missing_campus_b = both_required - set(CAMPUS_B)
+    if missing_campus_b:
+        raise ValueError(
+            "Campus B clauses are missing for: " + ", ".join(sorted(missing_campus_b))
+        )
+
     for row in TEST_ROWS:
+        command = row.command
+        expected = row.expected
+        if row.campus == "Both" and row.test_id in CAMPUS_B:
+            b_command, b_expected = CAMPUS_B[row.test_id]
+            command = f"{command} At Campus B, {b_command}"
+            expected = f"{expected} At Campus B, {b_expected}"
         sheet.append(
             [
                 row.test_id,
@@ -1528,8 +1783,8 @@ def build_tests(path: Path = TEST_MATRIX_PATH) -> None:
                 row.area,
                 row.requirement,
                 row.description,
-                row.command,
-                row.expected,
+                command,
+                expected,
                 "",
                 "Not Run",
                 "",

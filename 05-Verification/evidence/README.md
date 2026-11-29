@@ -26,15 +26,43 @@ each name in the matrix `Evidence File` cell separated by `;`.
 Every capture must show the device prompt or client command together with the
 observed output. A screenshot of a result without the command is not evidence.
 
-- `L2`, `L3`, `DHCP`, `V6`, `FHRP`, `SEC`, `MGMT`: the switch or router prompt,
-  the exact `show` command from the matrix, and the output region that proves
-  the expected result. Client captures show the command (for example
-  `ipconfig /all`, `ping`, `nslookup`) and the reply.
-- `WLAN`: the controller GUI page or the access-point and client command that
-  proves the join, trunk, dynamic interface, or lease.
-- `XC`: the ISP or edge router prompt with the exact `show` command, or the
-  client command and reply. For `XC-006` and `XC-007` the expected result is
-  failure, so the capture must show the failed attempt and the absent route.
+The `Command / Action` cell in the matrix row is authoritative. The table below
+is a summary of the prompt and command families; if the two differ, follow the
+matrix row. The prompt must name the tested device. For a `Both` row, capture
+Campus A and Campus B separately, using the `B-` device names and `10.31.x.x` or
+`2001:DB8:3001::/48` addressing; Campus A output never verifies Campus B.
+
+| Area | Prompt to show | Exact commands or actions |
+|---|---|---|
+| `L2` | `A-CORE-SW1#`, `A-CORE-SW2#`, or `A-ACC-… #` | `show vlan brief`; `show interfaces trunk`; `show mac address-table`; `show spanning-tree vlan <id>`; `show etherchannel summary`; `show interfaces port-channel 1` |
+| `L3` | `A-CORE-SW1#`, `A-EDGE-R1#`, or `A-ISP-R1#` | `show ip route`; `show ip interface brief`; `show ip nat translations`; `ping`; `traceroute`; `nslookup`; browser to the portal and external server |
+| `DHCP` | `A-CORE-SW2#` or `A-DHCP-DNS-SRV` | `show ip dhcp binding`; `show running-config \| section dhcp pool`; `show running-config \| include excluded`; `ipconfig /all` |
+| `V6` | `A-CORE-SW1#`, `A-CORE-SW2#`, or a dual-stack client | `show ipv6 interface brief`; `show ipv6 interface vlan <id>`; `show ipv6 route`; `show ipv6 neighbors`; `show sdm prefer`; `ipconfig /all`; `ping`; `tracert -6` |
+| `FHRP` | `A-CORE-SW1#` and `A-CORE-SW2#` | `show standby brief`; the documented shutdown or power-off action; client `ping` |
+| `SEC` | `A-CORE-SW1#`, an A access switch prompt, or a client | `show port-security interface`; `show interfaces status`; `show ip dhcp snooping`; `show ipv6 access-list`; `show access-lists`; browser and `ping` |
+| `WLAN` | the `A-WLC` GUI, `A-ACC-SHARED#`, or an A wireless client | WLC `Wireless > Access Points` and `Controller > Interfaces`; `show interfaces trunk`; `show ip dhcp binding`; `ipconfig /all` |
+| `MGMT` | `A-PC-MGMT` or a managed device prompt | `ssh`; `ping`; `show running-config`; `show ip interface brief` |
+| `XC` | `A-ISP-R1#`, `B-ISP-R1#`, or `B-EDGE-R1#` | the `show ip route`, `show ip nat translations`, and `show ipv6` commands named in the XC matrix rows |
+
+For `XC-006` and `XC-007` the expected result is failure, so the capture must
+show the failed attempt and the absent route.
+
+## Packet Tracer 9.0.1.0858 limitations
+
+- `terminal length 0` is not supported in Packet Tracer 9.0.1.0858. Do not use
+  it. Use `show ... | include` or `show ... | section` where the command
+  supports it; otherwise accept the paged output and capture every page. Record
+  `terminal length 0` as an unsupported Packet Tracer limitation in the test
+  Notes when paging affects the capture.
+- If the build retains legacy cosmetic labels, test the label actually
+  configured in the build and map it to the canonical
+  `Campus-Corporate`/`Campus-Guest`/`campus.test` names in the non-public
+  working notes. The VLAN and address expected results are unchanged. Keep the
+  canonical command text, but substitute the configured label when the build
+  uses a legacy one.
+- For DNS, the expected result remains the portal address `10.30.70.12` at
+  Campus A or `10.31.70.12` at Campus B. The FQDN is the configured portal name
+  under the substitution rule.
 
 ## Status definitions
 
