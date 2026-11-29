@@ -1414,8 +1414,9 @@ stay in VLAN~998 and are shut down.
 \label{sec:accdeltas}
 
 Build the other three faculty switches from the \texttt{A-ACC-F1} block. Change
-only the values in Table~\ref{tab:accdeltas}; the hardening, DHCP snooping,
-errdisable recovery, and VTY blocks do not change.
+only the values in Table~\ref{tab:accdeltas}; the hardening, errdisable
+recovery, and VTY blocks do not change. The DHCP snooping VLAN list changes per
+the table.
 
 \begin{table}[H]
 \centering
@@ -2174,7 +2175,7 @@ the service when DNS is bypassed. The simulated internet site must load at
 \label{tab:verifywireless}
 \end{table}
 
-Wireless join, trunk-tagging, and client DHCP evidence is \texttt{Not Run}
+Evidence for wireless join, trunk tagging, and client DHCP is \texttt{Not Run}
 until the controller, both access points, and both laptops are exercised end
 to end. The table defines the evidence to capture; it is not a result claim.
 
