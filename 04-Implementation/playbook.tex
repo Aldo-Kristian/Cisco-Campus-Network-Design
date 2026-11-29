@@ -84,9 +84,10 @@ paste order, and the expected output. It does not add design intent of its own.
   \item Policy ACLs and the VTY access list are applied last, during build
         phase I. If policy is applied before connectivity is known good, a
         routing fault and a policy fault look the same.
-  \item The SDM block and the VTY block close with \texttt{end} and
-        \texttt{write memory}; all other blocks end in global configuration.
-        Save the Packet Tracer file at the end of each phase.
+  \item The SDM block, the VTY block, and the console-managed ISP block close
+        with \texttt{end} and \texttt{write memory}; all other blocks end in
+        global configuration. Save the Packet Tracer file at the end of each
+        phase.
   \item Do not claim a rejected command as successful. Record it in the
         limitation log and keep the design status at \texttt{Not Run} or
         \texttt{Limitation}.
@@ -175,13 +176,15 @@ Core transit, VLAN~100 & \texttt{10.30.100.8/30} & \texttt{10.31.100.8/30} \\
 Edge-to-ISP subnet & \texttt{203.0.113.0/30} & \texttt{203.0.113.4/30} \\
 ISP-side address & \texttt{203.0.113.1} & \texttt{203.0.113.5} \\
 PAT outside address & \texttt{203.0.113.2} & \texttt{203.0.113.6} \\
+B ISP \texttt{G0/1} exception & \texttt{A-ISP-R1 G0/2} \texttt{203.0.113.9/30} &
+  \texttt{B-ISP-R1 G0/1} \texttt{203.0.113.10/30}; Campus B has no \texttt{198.51.100.0/24} \\
 Inter-campus link & \texttt{203.0.113.8/30}, A side \texttt{.9} &
   \texttt{203.0.113.8/30}, B side \texttt{.10}; owned by the inter-campus appendix \\
 External test server & \texttt{A-INET-SRV} \texttt{198.51.100.10} &
   None; Campus B reaches \texttt{A-INET-SRV} through the inter-campus link \\
 \bottomrule
 \end{tabularx}
-\caption{Site substitution table. Every other command is identical.}
+\caption{Site substitution table. Every other per-campus value is identical.}
 \label{tab:substitution}
 \end{table}
 
@@ -195,6 +198,9 @@ Rules for the substitution:
         IPv6 blocks.
   \item ACL names and line order do not change between sites. Only the address
         text changes, and it changes consistently on both cores.
+  \item The B-ISP-R1 \texttt{G0/1} row is an explicit exception: Campus B has
+        no external test LAN, so that port uses \texttt{203.0.113.10/30} toward
+        \texttt{A-ISP-R1 G0/2} instead of \texttt{198.51.100.1/24}.
   \item Campus B is never validated by Campus A evidence. Its test status
         starts at \texttt{Not Run}.
 \end{itemize}
@@ -423,10 +429,12 @@ line con 0
  exec-timeout 5 0
  logging synchronous
  login local
+exit
 line vty 0 4
  exec-timeout 5 0
  login local
  transport input ssh
+exit
 line vty 5 15
  exec-timeout 5 0
  login local
@@ -468,10 +476,12 @@ line con 0
  exec-timeout 5 0
  logging synchronous
  login local
+exit
 line vty 0 4
  exec-timeout 5 0
  login local
  transport input ssh
+exit
 line vty 5 15
  exec-timeout 5 0
  login local
@@ -491,8 +501,10 @@ device except the ISP router, after connectivity is known good (phase~I).
 \begin{lstlisting}
 ip access-list standard ACL_VTY_MGMT
  permit host 10.30.99.30
+exit
 line vty 0 4
  access-class ACL_VTY_MGMT in
+exit
 line vty 5 15
  access-class ACL_VTY_MGMT in
 end
@@ -534,6 +546,7 @@ ip access-list extended ACL_FACULTY_IN
  deny   ip any 10.30.90.0 0.0.0.255
  deny   ip any 10.30.99.0 0.0.0.255
  permit ip any any
+exit
 
 ip access-list extended ACL_ADMIN_IN
  permit udp any eq 68 any eq 67
@@ -557,6 +570,7 @@ ip access-list extended ACL_ADMIN_IN
  deny   ip any 10.30.90.0 0.0.0.255
  deny   ip any 10.30.99.0 0.0.0.255
  permit ip any any
+exit
 
 ip access-list extended ACL_LIBRARY_IN
  permit udp any eq 68 any eq 67
@@ -567,6 +581,7 @@ ip access-list extended ACL_LIBRARY_IN
  permit icmp any 10.30.70.0 0.0.0.255
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
+exit
 
 ip access-list extended ACL_GUEST_IN
  permit udp any eq 68 any eq 67
@@ -576,6 +591,7 @@ ip access-list extended ACL_GUEST_IN
  permit tcp any host 10.30.70.12 eq 443
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
+exit
 
 ip access-list extended ACL_CORP_IN
  permit udp any eq 68 any eq 67
@@ -598,9 +614,11 @@ ip access-list extended ACL_CORP_IN
  deny   ip any 10.30.80.0 0.0.0.255
  deny   ip any 10.30.99.0 0.0.0.255
  permit ip any any
+exit
 
 ip access-list extended ACL_MGMT_IN
  permit ip any any
+exit
 
 interface Vlan10
  ip access-group ACL_FACULTY_IN in
@@ -789,6 +807,7 @@ interface range FastEthernet0/6 - 23
  switchport mode access
  switchport access vlan 998
  shutdown
+exit
 
 spanning-tree vlan 10,30,50,70,90 root primary
 spanning-tree vlan 20,40,60,80,99 root secondary
@@ -895,6 +914,7 @@ interface FastEthernet0/24
  no switchport
  ip address 10.30.100.1 255.255.255.252
  no shutdown
+exit
 
 ip route 0.0.0.0 0.0.0.0 10.30.100.2
 ip route 0.0.0.0 0.0.0.0 10.30.100.10 10
@@ -1099,6 +1119,7 @@ interface range FastEthernet0/6 - 23
  switchport mode access
  switchport access vlan 998
  shutdown
+exit
 
 spanning-tree vlan 20,40,60,80,99 root primary
 spanning-tree vlan 10,30,50,70,90 root secondary
@@ -1202,6 +1223,7 @@ interface FastEthernet0/24
  no switchport
  ip address 10.30.100.5 255.255.255.252
  no shutdown
+exit
 
 ip route 0.0.0.0 0.0.0.0 10.30.100.6
 ip route 0.0.0.0 0.0.0.0 10.30.100.9 10
@@ -1341,10 +1363,11 @@ interface Vlan99
  description MANAGEMENT
  ip address 10.30.99.10 255.255.255.0
  no shutdown
+exit
 ip default-gateway 10.30.99.1
 
 ip dhcp snooping
-ip dhcp snooping vlan 10,20,30,40,50,60,70,80,90,99
+ip dhcp snooping vlan 10,99
 no ip dhcp snooping information option
 
 interface range GigabitEthernet0/1 - 2
@@ -1374,6 +1397,7 @@ interface range FastEthernet0/21 - 24
  switchport access vlan 998
  switchport nonegotiate
  shutdown
+exit
 
 errdisable recovery cause bpduguard
 errdisable recovery cause psecure-violation
@@ -1383,7 +1407,8 @@ errdisable recovery interval 300
 Port security is sticky with a maximum of one MAC address and a shutdown
 violation. PortFast and BPDU Guard apply to the same twenty endpoint ports.
 Both uplinks are DHCP-snooping trusted; no endpoint port is trusted. The
-parking ports stay in VLAN~998 and are shut down.
+snooping VLAN list is the local faculty VLAN plus VLAN~99. The parking ports
+stay in VLAN~998 and are shut down.
 
 \subsection{Deltas for A-ACC-F2, A-ACC-F3, and A-ACC-F4}
 \label{sec:accdeltas}
@@ -1404,6 +1429,7 @@ Hostname & \texttt{A-ACC-F2} & \texttt{A-ACC-F3} & \texttt{A-ACC-F4} \\
 Faculty VLAN & \texttt{20}, \texttt{FACULTY\_B} & \texttt{30}, \texttt{FACULTY\_C} & \texttt{40}, \texttt{FACULTY\_D} \\
 Management address & \texttt{10.30.99.11} & \texttt{10.30.99.12} & \texttt{10.30.99.13} \\
 Uplink allowed list & \texttt{20,99} & \texttt{30,99} & \texttt{40,99} \\
+DHCP snooping VLAN list & \texttt{20,99} & \texttt{30,99} & \texttt{40,99} \\
 Endpoint access VLAN & \texttt{20} & \texttt{30} & \texttt{40} \\
 Endpoint description & Faculty B endpoints & Faculty C endpoints & Faculty D endpoints \\
 \bottomrule
@@ -1473,10 +1499,11 @@ interface Vlan99
  description MANAGEMENT
  ip address 10.30.99.14 255.255.255.0
  no shutdown
+exit
 ip default-gateway 10.30.99.1
 
 ip dhcp snooping
-ip dhcp snooping vlan 10,20,30,40,50,60,70,80,90,99
+ip dhcp snooping vlan 50,60,70,80,90,99
 no ip dhcp snooping information option
 
 interface range GigabitEthernet0/1 - 2
@@ -1590,6 +1617,7 @@ interface range FastEthernet0/13 - 24
  switchport access vlan 998
  switchport nonegotiate
  shutdown
+exit
 
 errdisable recovery cause bpduguard
 errdisable recovery cause psecure-violation
@@ -1643,6 +1671,7 @@ interface GigabitEthernet0/2
  ip address 203.0.113.2 255.255.255.252
  ip nat outside
  no shutdown
+exit
 
 access-list 1 permit 10.30.0.0 0.0.255.255
 ip nat inside source list 1 interface GigabitEthernet0/2 overload
@@ -1705,6 +1734,10 @@ banner motd # Simulated ISP - Console Only #
 line con 0
  exec-timeout 5 0
  logging synchronous
+ login local
+exit
+line vty 0 4
+ transport input none
 exit
 
 interface GigabitEthernet0/0
@@ -1941,10 +1974,12 @@ The APs obtain a management address from the \texttt{MGMT\_AP} pool on
 
 The 3702i does not join through option~43. If the automatic join does not
 happen, enter the controller address \texttt{10.30.99.20} manually in the AP
-configuration and record the fallback (V20). If the 3504 still cannot manage a
-3702i in the installed Packet Tracer build, use a standalone
-\texttt{AccessPoint-PT} with WPA2-PSK and record V18; do not claim the
-controller-managed result.
+configuration and record the fallback (V20). If the \texttt{MGMT\_AP} pool is
+unavailable, configure \texttt{10.30.99.21} and \texttt{10.30.99.22} as static
+AP management addresses; both sit outside the pool and are a recorded
+fallback. If the 3504 still cannot manage a 3702i in the installed Packet
+Tracer build, use a standalone \texttt{AccessPoint-PT} with WPA2-PSK and
+record V18; do not claim the controller-managed result.
 
 \section{Endpoint Configuration}
 \label{sec:endpoints}
@@ -2060,6 +2095,10 @@ trusted; port security appears only on \texttt{F0/3}, \texttt{F0/4}, and
 \texttt{F0/8}; and PortFast plus BPDU Guard appear on \texttt{F0/3} to
 \texttt{F0/6} and \texttt{F0/8}.
 
+The \texttt{show port-security interface FastEthernet0/1} line is a
+faculty-switch check. On \texttt{A-ACC-SHARED}, run the same command for
+\texttt{F0/3}, \texttt{F0/4}, and \texttt{F0/8}.
+
 \subsection{Edge and ISP}
 \label{sec:verifyedge}
 
@@ -2104,8 +2143,10 @@ name resolves to \texttt{10.30.70.12}; and the internet name resolves to
 
 In the client browser, the portal must load at
 \url{https://portal.campus.test} and must fail at
-\url{http://portal.campus.test} because HTTP is off. The simulated internet
-site must load at \url{https://www.internet.test} through PAT.
+\url{http://portal.campus.test} because HTTP is off. The same portal must load
+by address at \url{https://10.30.70.12}; the name check alone does not prove
+the service when DNS is bypassed. The simulated internet site must load at
+\url{https://www.internet.test} through PAT.
 
 \subsection{Wireless}
 \label{sec:verifywireless}
@@ -2123,12 +2164,19 @@ site must load at \url{https://www.internet.test} through PAT.
 \texttt{A-CORE-SW2} & \texttt{show ip dhcp binding} & Each AP holds an address in \texttt{10.30.99.100} to \texttt{.119} \\
 \texttt{A-ACC-SHARED} & \texttt{show interfaces trunk} & \texttt{F0/2} is trunking, native~99, allowed 80,90,99 \\
 \texttt{A-LAP-CORP} & \texttt{ipconfig /all} & Address in \texttt{10.30.90.21+}, SSID \texttt{Campus-Corporate} \\
+\texttt{A-LAP-CORP} & \texttt{nslookup portal.campus.test} & Resolves to \texttt{10.30.70.12} \\
+\texttt{A-LAP-CORP} & \texttt{ping 10.30.90.1} & Reply from the VLAN~90 gateway \\
 \texttt{A-LAP-GUEST} & \texttt{ipconfig /all} & Address in \texttt{10.30.80.21+}, SSID \texttt{Campus-Guest} \\
+\texttt{A-LAP-GUEST} & \texttt{ping 10.30.80.1} & Reply from the VLAN~80 gateway \\
 \bottomrule
 \end{tabularx}
 \caption{Wireless verification checks.}
 \label{tab:verifywireless}
 \end{table}
+
+Wireless join, trunk-tagging, and client DHCP evidence is \texttt{Not Run}
+until the controller, both access points, and both laptops are exercised end
+to end. The table defines the evidence to capture; it is not a result claim.
 
 \subsection{Management plane}
 \label{sec:verifymgmt}
@@ -2185,7 +2233,8 @@ Campus B is built by applying the table in Section~\ref{sec:substitution} to
 the Campus A blocks. It is not a second playbook, not a second topology, and
 not a clone of the Campus A Packet Tracer file. The prefix becomes \texttt{B-},
 the supernet becomes \texttt{10.31.0.0/16}, and the IPv6 prefix becomes
-\texttt{2001:DB8:3001::/48}. Edge, ISP, and PAT addresses follow the same table.
+\texttt{2001:DB8:3001::/48}. Edge, ISP, and PAT addresses follow the same table,
+except for the explicit \texttt{B-ISP-R1 G0/1} row.
 The \texttt{203.0.113.8/30} inter-campus link is not part of the per-campus
 substitution; it is owned by \path{04-Implementation/inter-campus.tex}.
 
