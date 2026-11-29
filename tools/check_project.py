@@ -88,6 +88,32 @@ TRACEABILITY_STALE_RE = re.compile(
 NAMING_DOC = "00-Project/naming-conventions.tex"
 NAMING_STRINGS = {"3tima", "3timb", "kampusb", "campusb", "kampus a"}
 
+REGISTER_FILE = "03-Addressing/address-register.csv"
+REGISTER_HEADER = [
+    "site",
+    "device",
+    "interface",
+    "vlan",
+    "address",
+    "prefix_or_mask",
+    "gateway",
+    "purpose",
+    "assignment",
+    "notes",
+]
+REGISTER_SITES = ("A", "B")
+REGISTER_ROUTED_VLANS = (10, 20, 30, 40, 50, 60, 70, 80, 90, 99, 100)
+REGISTER_ASSIGNMENTS = {"static", "dhcp", "reserved", "virtual", "transit"}
+REGISTER_SENTINELS = [
+    {"site": "A", "device": "A-CORE-SW1", "vlan": "100", "address": "10.30.100.9"},
+    {"site": "B", "device": "B-CORE-SW2", "vlan": "100", "address": "10.31.100.10"},
+    {"site": "A", "device": "A-EDGE-R1", "interface": "G0/2", "address": "203.0.113.2"},
+    {"site": "B", "device": "B-EDGE-R1", "interface": "G0/2", "address": "203.0.113.6"},
+    {"site": "A", "device": "A-ISP-R1", "interface": "G0/2", "address": "203.0.113.9"},
+    {"site": "B", "device": "B-ISP-R1", "interface": "G0/1", "address": "203.0.113.10"},
+    {"site": "A", "device": "A-INET-SRV", "address": "198.51.100.10"},
+]
+
 TEXT_TOKENS = [token for token in FORBIDDEN if token not in {"latest", "copy"}]
 FILE_TOKENS = FORBIDDEN
 
@@ -631,57 +657,119 @@ def check_matrices(strict: bool) -> list[str]:
     return errors
 
 
-def check_register(strict: bool) -> list[str]:
-    if not strict:
-        return []
-    path = ROOT / "03-Addressing/address-register.csv"
+def register_cell(row: dict[str, str], column: str) -> str:
+    value = row.get(column)
+    return value.strip() if isinstance(value, str) else ""
+
+
+def check_register() -> list[str]:
+    path = ROOT / REGISTER_FILE
+    rel = relative(path)
     if not path.is_file():
-        return [f"missing address register: {relative(path)}"]
-    errors: list[str] = []
+        return [f"missing address register: {rel}"]
     try:
         with path.open(encoding="utf-8", newline="") as handle:
             reader = csv.DictReader(handle)
-            rows = list(reader)
-            fieldnames = [name.strip() for name in (reader.fieldnames or []) if name]
+            fieldnames = list(reader.fieldnames or [])
+            rows = list(enumerate(reader, start=2))
     except (OSError, csv.Error, UnicodeDecodeError) as exc:
-        return [f"{relative(path)}: {exc}"]
+        return [f"{rel}: {exc}"]
+
+    errors: list[str] = []
+    expected = ",".join(REGISTER_HEADER)
+    if fieldnames != REGISTER_HEADER:
+        return [f"{rel}: header must be {expected!r}"]
     if not rows:
-        return [f"{relative(path)}: register is empty"]
-    by_lower = {header.lower(): header for header in fieldnames}
-    site_header = by_lower.get("site")
-    if site_header is None:
-        site_header = next(
-            (original for lowered, original in by_lower.items() if "campus" in lowered),
-            None,
-        )
-    address_header = next(
-        (
-            by_lower[key]
-            for key in ("address", "ipv4", "ipv6", "addresses", "ip address")
-            if key in by_lower
-        ),
-        None,
-    )
-    if site_header is None:
-        errors.append(f"{relative(path)}: missing site column")
-    if address_header is None:
-        errors.append(f"{relative(path)}: missing address column")
-    if site_header is not None:
-        values = {str(row.get(site_header, "")).strip().upper() for row in rows}
-        values.discard("")
-        if "A" not in values:
-            errors.append(f"{relative(path)}: no site A rows")
-        if "B" not in values:
-            errors.append(f"{relative(path)}: no site B rows")
-        unexpected = sorted(values - {"A", "B"})
-        if unexpected:
+        return [f"{rel}: register is empty"]
+
+    seen: dict[tuple[str, str, str], int] = {}
+    vlan_coverage: set[tuple[str, int]] = set()
+
+    for number, row in rows:
+        if None in row:
+            errors.append(f"{rel}:{number}: row has more fields than the header")
+        site = register_cell(row, "site").upper()
+        device = register_cell(row, "device")
+        vlan = register_cell(row, "vlan")
+        address = register_cell(row, "address")
+        assignment = register_cell(row, "assignment")
+        if not any(register_cell(row, column) for column in REGISTER_HEADER):
+            continue
+
+        if site not in REGISTER_SITES:
+            errors.append(f"{rel}:{number}: site {site or 'missing'!r} is not A or B")
+        if not device:
+            errors.append(f"{rel}:{number}: missing device")
+        elif site in REGISTER_SITES and not device.startswith(f"{site}-"):
             errors.append(
-                f"{relative(path)}: unexpected site value(s): {', '.join(unexpected)}"
+                f"{rel}:{number}: device {device!r} does not start with {site}-"
             )
-    for row in rows:
-        for value in row.values():
-            if isinstance(value, str):
-                errors.extend(scan_forbidden(relative(path), value, allow_naming=False))
+        if not address:
+            errors.append(f"{rel}:{number}: missing address")
+        if assignment not in REGISTER_ASSIGNMENTS:
+            errors.append(
+                f"{rel}:{number}: assignment {assignment or 'missing'!r} is not "
+                f"one of {', '.join(sorted(REGISTER_ASSIGNMENTS))}"
+            )
+        if vlan:
+            if not vlan.isdigit():
+                errors.append(f"{rel}:{number}: vlan {vlan!r} is not numeric")
+            else:
+                vlan_coverage.add((site, int(vlan)))
+        if address:
+            key = (site, vlan, address.lower())
+            if key in seen:
+                errors.append(
+                    f"{rel}:{number}: duplicate (site, vlan, address) "
+                    f"{site}/{vlan or '-'}/{address} also at row {seen[key]}"
+                )
+            else:
+                seen[key] = number
+
+    for site in REGISTER_SITES:
+        for vlan in REGISTER_ROUTED_VLANS:
+            if (site, vlan) not in vlan_coverage:
+                errors.append(f"{rel}: site {site} has no row for routed VLAN {vlan}")
+
+    for sentinel in REGISTER_SENTINELS:
+        found = False
+        for _, row in rows:
+            if register_cell(row, "site").upper() != sentinel["site"]:
+                continue
+            if register_cell(row, "device") != sentinel["device"]:
+                continue
+            if register_cell(row, "address") != sentinel["address"]:
+                continue
+            if "vlan" in sentinel and register_cell(row, "vlan") != sentinel["vlan"]:
+                continue
+            if (
+                "interface" in sentinel
+                and register_cell(row, "interface") != sentinel["interface"]
+            ):
+                continue
+            found = True
+            break
+        if not found:
+            parts = [f"site {sentinel['site']}", f"device {sentinel['device']}"]
+            if "interface" in sentinel:
+                parts.append(f"interface {sentinel['interface']}")
+            if "vlan" in sentinel:
+                parts.append(f"VLAN {sentinel['vlan']}")
+            parts.append(f"address {sentinel['address']}")
+            errors.append(f"{rel}: missing sentinel row ({', '.join(parts)})")
+
+    for number, row in rows:
+        for column, raw in row.items():
+            values = raw if isinstance(raw, list) else [raw]
+            label = column if column is not None else "extra fields"
+            for value in values:
+                if not isinstance(value, str):
+                    continue
+                for match in TOKEN_RE.finditer(value):
+                    errors.append(
+                        f"{rel}:{number}: column {label}: forbidden string "
+                        f"{match.group(0)!r}"
+                    )
     return errors
 
 
@@ -779,6 +867,11 @@ def main(argv: list[str] | None = None) -> int:
         help="check the requirements traceability matrix",
     )
     group.add_argument(
+        "--register",
+        action="store_true",
+        help="check the address register",
+    )
+    group.add_argument(
         "--submission", action="store_true", help="run strict submission checks"
     )
     args = parser.parse_args(argv)
@@ -790,6 +883,9 @@ def main(argv: list[str] | None = None) -> int:
     elif args.traceability:
         errors.extend(check_traceability())
         label = "traceability"
+    elif args.register:
+        errors.extend(check_register())
+        label = "register"
     else:
         strict = args.submission
         errors.extend(check_required(strict))
@@ -797,7 +893,7 @@ def main(argv: list[str] | None = None) -> int:
         errors.extend(check_stubs(strict))
         errors.extend(check_versions(strict))
         errors.extend(check_matrices(strict))
-        errors.extend(check_register(strict))
+        errors.extend(check_register())
         errors.extend(check_evidence(strict))
         if strict:
             for entry in canonical_tex_docs(strict):
