@@ -839,7 +839,7 @@ TEST_ROWS = [
         "FR-04; SRWE-04",
         "Verify core SVI addresses.",
         "show ip interface brief on both cores.",
-        "The first core uses .2 and the second core uses .3 in every routed VLAN.",
+        "The first core uses .2 and the second core uses .3 in every routed user VLAN; VLAN 100 uses the .9/.10 transit exception.",
         "",
     ),
     TestRow(
@@ -919,7 +919,7 @@ TEST_ROWS = [
         "FR-17",
         "Verify DNS resolution.",
         "nslookup portal.campus.test, nslookup www.campus.test, and nslookup www.internet.test from a wired and a wireless client.",
-        "The configured portal FQDN resolves to 10.30.70.12 or 10.31.70.12; its www alias resolves to the same address through the CNAME to the portal name; www.internet.test resolves to 198.51.100.10.",
+        "The configured portal FQDN resolves to 10.30.70.12; its www alias resolves to the same address through the CNAME to the portal name; www.internet.test resolves to 198.51.100.10.",
         "The canonical command uses the campus.test name; if the build retains a legacy cosmetic label, substitute the configured portal FQDN and map it in non-public notes. The expected address is unchanged.",
     ),
     TestRow(
@@ -1139,7 +1139,7 @@ TEST_ROWS = [
         "FR-09",
         "Verify the HSRP virtual gateway.",
         "show standby brief; ipconfig /all on clients.",
-        "The virtual address .1 responds on every routed VLAN and clients use it as the default gateway; VLAN 100 has no virtual address.",
+        "The virtual address .1 responds on every routed user VLAN and clients use it as the default gateway; VLAN 100 has no virtual address.",
         "",
     ),
     TestRow(
@@ -1470,7 +1470,7 @@ CAMPUS_B = {
     ),
     "L3-004": (
         "repeat `show ip interface brief` on B-CORE-SW1 and B-CORE-SW2.",
-        "B-CORE-SW1 uses .2 and B-CORE-SW2 uses .3 in every routed VLAN.",
+        "B-CORE-SW1 uses .2 and B-CORE-SW2 uses .3 in every B routed user VLAN; B VLAN 100 uses the .9/.10 transit exception.",
     ),
     "L3-005": (
         "repeat the authorized pings from B clients through each B core.",
@@ -1590,7 +1590,7 @@ CAMPUS_B = {
     ),
     "FHRP-002": (
         "repeat `show standby brief` and `ipconfig /all` on B clients.",
-        "the .1 virtual gateway answers on every B routed VLAN and B clients use it.",
+        "the .1 virtual gateway answers on every B routed user VLAN and B clients use it; VLAN 100 has no virtual address.",
     ),
     "FHRP-003": (
         "repeat the continuous ping from a B client while shutting the active B core SVI, then restore it.",

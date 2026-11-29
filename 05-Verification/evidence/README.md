@@ -28,9 +28,11 @@ observed output. A screenshot of a result without the command is not evidence.
 
 The `Command / Action` cell in the matrix row is authoritative. The table below
 is a summary of the prompt and command families; if the two differ, follow the
-matrix row. The prompt must name the tested device. For a `Both` row, capture
-Campus A and Campus B separately, using the `B-` device names and `10.31.x.x` or
-`2001:DB8:3001::/48` addressing; Campus A output never verifies Campus B.
+matrix row. The prompt must name the tested device. For a non-XC `Both` row,
+capture Campus A and Campus B separately, using the `B-` device names and
+`10.31.x.x` or `2001:DB8:3001::/48` addressing; Campus A output never verifies
+Campus B. The XC `Both` rows use the `203.0.113.x` endpoints named in their
+matrix rows.
 
 | Area | Prompt to show | Exact commands or actions |
 |---|---|---|
