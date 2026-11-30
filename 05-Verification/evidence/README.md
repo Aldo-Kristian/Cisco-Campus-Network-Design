@@ -11,15 +11,28 @@ different build must record that version in the test Notes.
 
 ## Naming
 
-`EV-<test>-<nn>.<ext>`
+`EV-<test>-<nn>.<ext>` or `EV-<test>-<nn>__<suffix>.<ext>`
 
 - `<test>` is a canonical test ID such as `L2-001`, `DHCP-004`, or `XC-001`.
 - `<nn>` is a two-digit sequence that starts at `01`.
+- `<suffix>` is optional. It names the device and command so the capture is
+  readable at a glance, for example `A-CORE-SW1__show-ip-route`. Use only
+  letters, digits, dots, underscores, and hyphens.
 - `<ext>` is a lowercase file extension: `png`, `txt`, `pdf`, or `log`.
 
 The first evidence file for `XC-001` is `EV-XC-001-01.png`. A second file for
-the same test is `EV-XC-001-02.png`. A test may have more than one file; list
-each name in the matrix `Evidence File` cell separated by `;`.
+the same test is `EV-XC-001-02.png`. A capture with a descriptive suffix is
+`EV-L3-002-01__A-CORE-SW1__show-ip-route.png`.
+
+The canonical `EV-<test>-<nn>` prefix, not the descriptive suffix, is the
+matrix key: the `Evidence File` cell and the `--submission` evidence check read
+the test ID from that prefix. Every file must still carry the prefix that
+matches a matrix row.
+
+A single capture may prove more than one test. Duplicate or rename it for each
+row, giving every row its own canonical-prefix filename. A test may have more
+than one file; list each name in the matrix `Evidence File` cell separated by
+`;`.
 
 ## Capture contents
 

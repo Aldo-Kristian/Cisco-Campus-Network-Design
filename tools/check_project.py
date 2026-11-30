@@ -452,7 +452,11 @@ BINARY_SUFFIXES = {
 }
 
 STALE_VERSION_RE = re.compile(r"baseline\s+v1\.[0-3]", re.IGNORECASE)
-EVIDENCE_RE = re.compile(r"^EV-(?P<test>.+)-(?P<seq>\d{2})\.(?P<ext>png|txt|pdf|log)$")
+EVIDENCE_RE = re.compile(
+    r"^EV-(?P<test>.+?)-(?P<seq>\d{2})"
+    r"(?:__(?P<suffix>[A-Za-z0-9._-]+))?"
+    r"\.(?P<ext>png|txt|pdf|log)$"
+)
 
 TOKEN_RE = re.compile(
     "|".join(re.escape(token) for token in TEXT_TOKENS), re.IGNORECASE
@@ -969,7 +973,8 @@ def check_tests(strict: bool = False) -> list[str]:
             if not matches:
                 errors.append(
                     f"{name}:{row_number}: {test_id}: Verified requires an evidence "
-                    "file named EV-<test>-<nn>.<ext>"
+                    "file named EV-<test>-<nn>.<ext> or "
+                    "EV-<test>-<nn>__<suffix>.<ext>"
                 )
             for match in matches:
                 token = match.group(0)
