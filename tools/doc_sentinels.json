@@ -190,5 +190,15 @@
     "EV-FLT-05-00",
     "show running-config | include ip route",
     "Not Run"
+  ],
+  "07-Documentation/final-report.tex": [
+    "Report Edition 1.0",
+    "Design Baseline v1.4",
+    "Implementation Revision r8",
+    "Campus A — Batam",
+    "Campus B — Tanjung Pinang",
+    "XC-",
+    "EV-",
+    "Not Run"
   ]
 }
