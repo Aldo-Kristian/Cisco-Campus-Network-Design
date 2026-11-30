@@ -74,7 +74,9 @@ addressing documents; command-level detail is owned by the implementation
 documents; the five fault reports are owned by the troubleshooting document. Where
 the report restates a value, the owning document remains authoritative. Three
 version labels appear in the submission: Design Baseline v1.4, Implementation
-Revision r8, and Report Edition 1.0.
+Revision r8, and Report Edition 1.0. This edition records the placeholder-marker
+sentinel as \texttt{Not Run}. No other placeholder marker remains in this
+edition, and the project checker was reviewed and required no change.
 
 \newpage
 \tableofcontents
@@ -122,7 +124,7 @@ matrix will test, and what must exist before submission.
 \textbf{Area} & \textbf{Artefact} & \textbf{State at this edition}\\
 \midrule
 Design & Scope, architecture, logical and physical topology & Frozen at Design Baseline v1.4 (2026-11-24) \\
-Requirements & 24 functional, 10 non-functional, and 8 inter-campus requirement rows & Specified; every traceability row \texttt{Not Run} \\
+Requirements & 58 requirement rows: 24 functional, 16 SRWE module, 10 non-functional, and 8 inter-campus & Specified; every traceability row \texttt{Not Run} \\
 Addressing & VLAN, IPv4, IPv6, DHCP, and external plans plus the address register & Frozen at Design Baseline v1.4 \\
 Implementation & Playbook and inter-campus appendix & Specified at Implementation Revision r8 (2026-11-26); execution not evidenced \\
 Verification & 69-row test matrix and evidence grammar & 0 of 69 verified; 69 \texttt{Not Run}; 0 evidence files \\
@@ -218,18 +220,18 @@ mapping is structural; it does not imply that any module is verified.
 1 & Basic Device Configuration & FR-01 & \texttt{MGMT-001} to \texttt{MGMT-003} \\
 2 & Switching Concepts & FR-02 & \texttt{L2-003} \\
 3 & VLANs & FR-03 & \texttt{L2-001}, \texttt{L2-002} \\
-4 & Inter-VLAN Routing & FR-04, FR-20 & \texttt{L3-001}, \texttt{SEC-006} \\
+4 & Inter-VLAN Routing & FR-04, FR-20 & \texttt{L3-001}, \texttt{L3-005}, \texttt{SEC-007} \\
 5 & STP & FR-05 & \texttt{L2-004}, \texttt{L2-007} \\
 6 & EtherChannel & FR-06 & \texttt{L2-005}, \texttt{L2-006} \\
 7 & DHCPv4 & FR-07 & \texttt{DHCP-001} to \texttt{DHCP-005} \\
 8 & SLAAC and DHCPv6 & FR-08 & \texttt{V6-001} to \texttt{V6-014} \\
 9 & FHRP & FR-09 & \texttt{FHRP-001} to \texttt{FHRP-005} \\
 10 & LAN Security Concepts & FR-10 & \texttt{SEC-001}, \texttt{SEC-002} \\
-11 & Switch Security & FR-11 & \texttt{SEC-003}, \texttt{SEC-004} \\
+11 & Switch Security & FR-11 & \texttt{SEC-002} \\
 12 & WLAN Concepts & FR-12 & \texttt{WLAN-002} \\
 13 & WLAN Configuration & FR-13 & \texttt{WLAN-001}, \texttt{WLAN-003} to \texttt{WLAN-007} \\
-14 & Routing Concepts & FR-14 & \texttt{L3-004}, \texttt{L3-005} \\
-15 & Static Routing & FR-15 & \texttt{L3-006}, \texttt{L3-007}, \texttt{L3-009} \\
+14 & Routing Concepts & FR-14 & \texttt{L3-006} \\
+15 & Static Routing & FR-15 & \texttt{L3-002}, \texttt{L3-006}, \texttt{L3-008}, \texttt{L3-009}, \texttt{L3-010} \\
 16 & Static and Default Route Troubleshooting & FR-16 & \texttt{FLT-02} (fault report) \\
 \end{longtable}
 }
@@ -318,7 +320,9 @@ architecture and implementation documents; this report adds no drawing of its ow
 The logical view shows the collapsed core with a two-member Port-Channel between
 \texttt{CORE-SW1} and \texttt{CORE-SW2}, five access switches each with two
 uplinks, the shared-services IDF carrying the controller and both access points,
-and the edge and provider path that leaves through the \texttt{100.8/30} transit.
+and the edge and provider path that runs through the \texttt{10.30.100.0/30} and
+\texttt{10.30.100.4/30} core-to-edge links and the \texttt{203.0.113.0/30}
+provider link.
 The physical view places both cores and the edge and provider devices in the MDF
 rack, the four faculty switches in their IDFs, and the shared-services switch
 with the controller, access points, servers, and management host in the
@@ -499,12 +503,12 @@ learns exactly one default router.
 \toprule
 \textbf{VLAN} & \textbf{Campus A prefix} & \textbf{Campus B prefix} & \textbf{RA sender A} & \textbf{RA sender B}\\
 \midrule
-10 & \texttt{2001:DB8:3000:10::/64} & \texttt{2001:DB8:3001:10::/64} & \texttt{CORE-SW1} & \texttt{CORE-SW1} \\
-20 & \texttt{2001:DB8:3000:20::/64} & \texttt{2001:DB8:3001:20::/64} & \texttt{CORE-SW2} & \texttt{CORE-SW2} \\
-30 & \texttt{2001:DB8:3000:30::/64} & \texttt{2001:DB8:3001:30::/64} & \texttt{CORE-SW1} & \texttt{CORE-SW1} \\
-40 & \texttt{2001:DB8:3000:40::/64} & \texttt{2001:DB8:3001:40::/64} & \texttt{CORE-SW2} & \texttt{CORE-SW2} \\
-50 & \texttt{2001:DB8:3000:50::/64} & \texttt{2001:DB8:3001:50::/64} & \texttt{CORE-SW1} & \texttt{CORE-SW1} \\
-60 & \texttt{2001:DB8:3000:60::/64} & \texttt{2001:DB8:3001:60::/64} & \texttt{CORE-SW2} & \texttt{CORE-SW2} \\
+10 & \texttt{2001:DB8:3000:10::/64} & \texttt{2001:DB8:3001:10::/64} & \texttt{CORE-SW1} & \texttt{B-CORE-SW1} \\
+20 & \texttt{2001:DB8:3000:20::/64} & \texttt{2001:DB8:3001:20::/64} & \texttt{CORE-SW2} & \texttt{B-CORE-SW2} \\
+30 & \texttt{2001:DB8:3000:30::/64} & \texttt{2001:DB8:3001:30::/64} & \texttt{CORE-SW1} & \texttt{B-CORE-SW1} \\
+40 & \texttt{2001:DB8:3000:40::/64} & \texttt{2001:DB8:3001:40::/64} & \texttt{CORE-SW2} & \texttt{B-CORE-SW2} \\
+50 & \texttt{2001:DB8:3000:50::/64} & \texttt{2001:DB8:3001:50::/64} & \texttt{CORE-SW1} & \texttt{B-CORE-SW1} \\
+60 & \texttt{2001:DB8:3000:60::/64} & \texttt{2001:DB8:3001:60::/64} & \texttt{CORE-SW2} & \texttt{B-CORE-SW2} \\
 \bottomrule
 \end{tabularx}
 \caption{IPv6 prefixes and designated Router Advertisement senders. VLAN~10 and
@@ -562,9 +566,9 @@ Core device & Two cores with split HSRP and STP roles & \texttt{FHRP-004}, \text
 Core interconnect & Two-member LACP Port-Channel~1 & \texttt{L2-005}, \texttt{L2-006} \\
 Access uplink & Two trunks, one per core, with STP & \texttt{L2-004}, \texttt{L2-007} \\
 IPv4 gateway & HSRP priority 110 and 100, preemption & \texttt{FHRP-001} to \texttt{FHRP-003} \\
-Core default & Floating default across VLAN~100, distance~10 & \texttt{L3-006}, \texttt{L3-007} \\
-External return path & Per-group return routes with a distance~5 backup & \texttt{L3-008} \\
-PAT & Overload on the outside interface & \texttt{L3-010}, \texttt{L3-011} \\
+Core default & Floating default across VLAN~100, distance~10 & \texttt{L3-006}, \texttt{L3-010} \\
+External return path & Per-group return routes with a distance~5 backup & \texttt{L3-011} \\
+PAT & Overload on the outside interface & \texttt{L3-007}, \texttt{L3-008} \\
 IPv6 first hop & Router Advertisement from one designated core & \texttt{V6-003}, \texttt{V6-006} \\
 \bottomrule
 \end{tabularx}
@@ -679,7 +683,7 @@ L3 & \texttt{L3-001} to \texttt{L3-013} & 13 & \texttt{Both} & \texttt{EV-L3-} &
 DHCP & \texttt{DHCP-001} to \texttt{DHCP-005} & 5 & \texttt{Both} & \texttt{EV-DHCP-} & 0 & \texttt{Not Run} \\
 V6 & \texttt{V6-001} to \texttt{V6-014} & 14 & \texttt{Both} & \texttt{EV-V6-} & 0 & \texttt{Not Run} \\
 FHRP & \texttt{FHRP-001} to \texttt{FHRP-005} & 5 & \texttt{Both} & \texttt{EV-FHRP-} & 0 & \texttt{Not Run} \\
-SEC & \texttt{SEC-001} to \texttt{SEC-007} & 7 & \texttt{Both} & \texttt{EV-SEC-} & 0 & \texttt{Not Run} \\
+SEC & \texttt{SEC-001} to \texttt{SEC-007} & 7 & 4 \texttt{Both}, 3 \texttt{A} & \texttt{EV-SEC-} & 0 & \texttt{Not Run} \\
 WLAN & \texttt{WLAN-001} to \texttt{WLAN-007} & 7 & \texttt{Both} & \texttt{EV-WLAN-} & 0 & \texttt{Not Run} \\
 MGMT & \texttt{MGMT-001} to \texttt{MGMT-003} & 3 & \texttt{Both} & \texttt{EV-MGMT-} & 0 & \texttt{Not Run} \\
 XC & \texttt{XC-001} to \texttt{XC-008} & 8 & \texttt{Both}, \texttt{A}, and \texttt{B} & \texttt{EV-XC-} & 0 & \texttt{Not Run} \\
@@ -697,7 +701,9 @@ XC & \texttt{XC-001} to \texttt{XC-008} & 8 & \texttt{Both}, \texttt{A}, and \te
 No evidence file exists yet. The register below records the file families that
 must exist and the area each proves; it is a capture plan, not a result record.
 Every row currently shows zero verified captures and the status
-\texttt{Not Run}.
+\texttt{Not Run}. The ranges show one sequence per test; a \texttt{Both} row
+needs a Campus A and a Campus B capture, so its evidence set is larger than the
+range suggests.
 
 \begin{table}[H]
 \centering
@@ -729,8 +735,12 @@ second capture of the same test is \texttt{-02}. Bench and fault baselines use
 The submission gate is strict: every matrix row must end as \texttt{Verified}
 with an existing evidence file, or as \texttt{Limitation} with a recorded reason
 in the matrix notes. \texttt{Not Run} is not a final submission status. At this
-edition the gate is open, and the strict submission check fails on exactly that
-condition. The failure is the evidence gap, not a defect of this report.
+edition the gate is open. The matrix portion of the strict submission check fails
+because all 69 rows are \texttt{Not Run}; that portion is the evidence gap. The
+same check also reports items outside this document, including missing
+\path{08-Packet-Tracer} artefacts, Markdown stubs, backup filenames, and other
+pre-existing checker findings. Those are outside this document, not defects of
+this report.
 
 \section{Fault Reports Summary}
 \label{sec:faults}
