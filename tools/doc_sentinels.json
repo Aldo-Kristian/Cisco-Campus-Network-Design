@@ -183,6 +183,12 @@
     "Corrective Action and Verification",
     "Lesson Learned",
     "EV-FLT-",
+    "EV-FLT-01-00",
+    "EV-FLT-02-00",
+    "EV-FLT-03-00",
+    "EV-FLT-04-00",
+    "EV-FLT-05-00",
+    "show running-config | include ip route",
     "Not Run"
   ]
 }
