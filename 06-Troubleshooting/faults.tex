@@ -215,7 +215,7 @@ contains the named prompt, the command, and the output.
 \endhead
 \bottomrule
 \endfoot
-\texttt{EV-FLT-01-00.png} & \texttt{A-ACC-F1\# show interfaces trunk}; \texttt{A-CORE-SW1\# show interfaces trunk}; \texttt{A-PC-F1> ping 10.30.10.1} and \texttt{ping 198.51.100.10} & Baseline before injection: native VLAN~999 on both ends and both pings succeed & Not Run \\
+\texttt{EV-FLT-01-00.png} & \texttt{A-ACC-F1\# show interfaces trunk}; \texttt{A-CORE-SW1\# show interfaces trunk}; \texttt{A-CORE-SW2\# show interfaces trunk}; \texttt{A-PC-F1> ping 10.30.10.1}, \texttt{ping 10.30.70.10}, and \texttt{ping 198.51.100.10} & Baseline before injection: native VLAN~999 on all three trunk views and all three pings succeed & Not Run \\
 \texttt{EV-FLT-01-01.png} & \texttt{A-ACC-F1\# show interfaces trunk}; \texttt{A-CORE-SW1\# show interfaces trunk} & \texttt{Gi0/1} and \texttt{Gi0/2} report native VLAN~10 on the access switch while \texttt{Fa0/1} reports native VLAN~999 on the core & Not Run \\
 \texttt{EV-FLT-01-02.png} & \texttt{A-ACC-F1\# show logging} & The CDP native VLAN mismatch message naming \texttt{Gi0/1}, VLAN~10, and the core port at VLAN~999 & Not Run \\
 \texttt{EV-FLT-01-03.png} & \texttt{A-PC-F1> ipconfig /all}; \texttt{ping 10.30.10.1} & The lease is still present and the gateway ping fails & Not Run \\
@@ -397,10 +397,10 @@ files and the prompt, command, and output each must contain.
 \endhead
 \bottomrule
 \endfoot
-\texttt{EV-FLT-02-00.png} & \texttt{A-CORE-SW1\# show ip route}; \texttt{show running-config | include ip route}; \texttt{A-PC-F1> ping 10.30.10.1} and \texttt{ping 198.51.100.10} & Baseline before injection: gateway of last resort \texttt{10.30.100.2}, both static lines present, and both pings succeed & Not Run \\
+\texttt{EV-FLT-02-00.png} & \texttt{A-CORE-SW1\# show ip route}; \texttt{show running-config | include ip route}; \texttt{A-PC-F1> ping 10.30.10.1}, \texttt{ping 10.30.70.10}, and \texttt{ping 198.51.100.10} & Baseline before injection: gateway of last resort \texttt{10.30.100.2}, both static lines present, and all three pings succeed & Not Run \\
 \texttt{EV-FLT-02-01.png} & \texttt{A-CORE-SW1\# show ip route}; \texttt{show running-config | include ip route} & No \texttt{S*} default, gateway of last resort not set, and no \texttt{ip route} line remains, so the core has no default route & Not Run \\
 \texttt{EV-FLT-02-02.png} & \texttt{A-PC-F1> ping 10.30.10.1}, \texttt{ping 10.30.70.10}, and \texttt{ping 198.51.100.10} & Both internal pings succeed and the external ping fails & Not Run \\
-\texttt{EV-FLT-02-03.png} & \texttt{A-EDGE-R1\# show ip route}; \texttt{show ip nat translations} & The VLAN~10 return route is present, but no translation exists for \texttt{10.30.10.x} because the packets never arrive & Not Run \\
+\texttt{EV-FLT-02-03.png} & \texttt{A-EDGE-R1\# show ip route}; \texttt{show ip nat translations} & The VLAN~10 return route is present, but no translation for \texttt{10.30.10.x} is created by the current attempt; the baseline external ping can leave an older entry, so do not expect an empty table & Not Run \\
 \texttt{EV-FLT-02-04.png} & \texttt{A-PC-F2> ping 198.51.100.10} & The VLAN~20 client succeeds, isolating the fault to \texttt{A-CORE-SW1} & Not Run \\
 \texttt{EV-FLT-02-05.png} & \texttt{A-CORE-SW1\# show ip route 0.0.0.0}; \texttt{show running-config | include ip route}; \texttt{A-PC-F1> tracert 198.51.100.10} & The primary default returns via \texttt{10.30.100.2}, both statics are configured, and the trace completes & Not Run \\
 \end{longtable}
@@ -426,9 +426,11 @@ files and the prompt, command, and output each must contain.
         not a failed link.
   \item On \texttt{A-EDGE-R1}, run \texttt{show ip route} and
         \texttt{show ip nat translations}. The per-VLAN return route to
-        \texttt{10.30.10.0/24} is present; the translation table has no entry
-        for \texttt{10.30.10.x}, which proves the request never reached
-        \texttt{G0/0}.
+        \texttt{10.30.10.0/24} is present; the translation table gains no new
+        entry for \texttt{10.30.10.x} during the failed attempt, which shows
+        that the request never reached \texttt{G0/0}. The baseline external
+        ping can leave an older entry, so do not expect an empty table and
+        judge the attempt by the absence of a new entry.
   \item On \texttt{A-CORE-SW2}, run \texttt{show ip route 0.0.0.0} and
         \texttt{show running-config | include ip route}. The primary via
         \texttt{10.30.100.6} is installed and both static lines are configured,
@@ -449,7 +451,7 @@ and is dropped at the SVI. The alternatives are an edge default fault (ruled
 out by the working VLAN~20 path and the edge default to \texttt{203.0.113.1}),
 a failed core-to-edge link (ruled out by the up/up interface and the successful
 ping to \texttt{10.30.100.2}), a PAT fault (ruled out by the control client and
-by the absence of any translation attempt), and a missing return route (ruled
+by no new translation for the failed attempt), and a missing return route (ruled
 out by the edge routing table and by the fact that the request never arrives).
 
 \subsection{Root Cause}
@@ -606,7 +608,7 @@ selected so the empty lease list is visible.
 \endhead
 \bottomrule
 \endfoot
-\texttt{EV-FLT-03-00.png} & \texttt{A-PC-F2> ipconfig /all}; \texttt{A-CORE-SW1\# show running-config interface Vlan20}; the same on \texttt{A-CORE-SW2} & Baseline before injection: a valid lease with gateway \texttt{10.30.20.1}, and one helper on each core & Not Run \\
+\texttt{EV-FLT-03-00.png} & \texttt{A-PC-F2> ipconfig /all}; \texttt{ping 10.30.70.10}; \texttt{A-CORE-SW1\# show running-config interface Vlan20}; the same on \texttt{A-CORE-SW2} & Baseline before injection: a valid lease with gateway \texttt{10.30.20.1}, a successful server ping, and one helper on each core & Not Run \\
 \texttt{EV-FLT-03-01.png} & \texttt{A-PC-F2> ipconfig /all} & No DHCP address; either no address or an APIPA address, with no gateway and no DNS server & Not Run \\
 \texttt{EV-FLT-03-02.png} & \texttt{A-CORE-SW1\# show running-config interface Vlan20}; \texttt{show running-config interface Vlan10}; the same on \texttt{A-CORE-SW2} & Both VLAN~20 SVIs lack \texttt{ip helper-address}, while the same command on \texttt{interface Vlan10} shows the helper present & Not Run \\
 \texttt{EV-FLT-03-03.png} & \texttt{A-DHCP-DNS-SRV} DHCP service, \texttt{FACULTY\_B} pool; \texttt{A-CORE-SW1\# ping 10.30.70.10} & The lease list has no entry for the \texttt{A-PC-F2} MAC, while the core can reach the server & Not Run \\
@@ -699,7 +701,7 @@ procedure is:
         address.
   \item \texttt{A-PC-F2} pings \texttt{10.30.20.1} and \texttt{10.30.70.10};
         \texttt{nslookup portal.campus.test} returns \texttt{10.30.70.12}.
-  \item The six captures exist as \texttt{EV-FLT-03-00} through
+  \item The five captures exist as \texttt{EV-FLT-03-00} through
         \texttt{EV-FLT-03-04}.
 \end{enumerate}
 
@@ -792,7 +794,7 @@ client-only screenshot is not sufficient to prove the mapping.
 \endhead
 \bottomrule
 \endfoot
-\texttt{EV-FLT-04-00.png} & \texttt{A-LAP-CORP> ipconfig /all} and the SSID association; \texttt{A-WLC} WLAN edit page & Baseline before injection: an address in \texttt{10.30.90.21}--\texttt{10.30.90.254} with gateway \texttt{10.30.90.1}, and the interface field is \texttt{corp-int} & Not Run \\
+\texttt{EV-FLT-04-00.png} & \texttt{A-LAP-CORP> ipconfig /all}, \texttt{ping 10.30.90.1}, and \texttt{ping 10.30.70.10}; the SSID association; \texttt{A-WLC} WLAN edit page & Baseline before injection: an address in \texttt{10.30.90.21}--\texttt{10.30.90.254} with gateway \texttt{10.30.90.1}, both pings succeed, and the interface field is \texttt{corp-int} & Not Run \\
 \texttt{EV-FLT-04-01.png} & \texttt{A-LAP-CORP> ipconfig /release}, \texttt{ipconfig /renew}, \texttt{ipconfig /all}, and the SSID association & After the renew: an address in \texttt{10.30.80.21}--\texttt{10.30.80.254}, gateway \texttt{10.30.80.1}, while associated to \texttt{Campus-Corporate} & Not Run \\
 \texttt{EV-FLT-04-02.png} & \texttt{A-WLC} GUI, \textbf{WLANs} $\rightarrow$ \texttt{Campus-Corporate} $\rightarrow$ \textbf{Edit} & The Interface field is \texttt{guest-int}; \texttt{Controller} $\rightarrow$ \textbf{Interfaces} shows \texttt{corp-int} VLAN~90 and \texttt{guest-int} VLAN~80 & Not Run \\
 \texttt{EV-FLT-04-03.png} & \texttt{A-ACC-SHARED\# show interfaces trunk} & \texttt{F0/2} is trunking with native VLAN~99 and allowed VLANs 80, 90, 99, ruling out the trunk & Not Run \\
@@ -965,7 +967,7 @@ addresses only as roles, not as fixed values.
 \endhead
 \bottomrule
 \endfoot
-\texttt{EV-FLT-05-00.png} & \texttt{A-ACC-F1\# show port-security interface FastEthernet0/1}; \texttt{show port-security address}; \texttt{A-PC-F1> ping 10.30.10.1} & Baseline before injection: secure-up with one sticky address, and the gateway ping succeeds & Not Run \\
+\texttt{EV-FLT-05-00.png} & \texttt{A-ACC-F1\# show port-security interface FastEthernet0/1}; \texttt{show port-security address}; \texttt{A-PC-F1> ping 10.30.10.1} and \texttt{ping 10.30.70.10} & Baseline before injection: secure-up with one sticky address, and both pings succeed & Not Run \\
 \texttt{EV-FLT-05-01.png} & \texttt{A-ACC-F1\# show interfaces status} & \texttt{Fa0/1} is \texttt{err-disabled} while the other endpoint ports are not & Not Run \\
 \texttt{EV-FLT-05-02.png} & \texttt{A-ACC-F1\# show port-security interface FastEthernet0/1} & Port status secure-shutdown, violation shutdown, maximum~1, and the last source address is the violating MAC & Not Run \\
 \texttt{EV-FLT-05-03.png} & \texttt{A-ACC-F1\# show port-security address}; \texttt{show logging} & The sticky entry for the original MAC and the port-security violation and errdisable log lines & Not Run \\
