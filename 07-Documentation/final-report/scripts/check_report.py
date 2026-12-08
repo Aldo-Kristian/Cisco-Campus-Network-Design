@@ -59,7 +59,9 @@ LINK_RE = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 FOOTNOTE_REF_RE = re.compile(r"\[\^[^\]]+\]")
 WORD_RE = re.compile(r"[0-9A-Za-zÀ-ÖØ-öø-ÿ]+(?:[-’'][0-9A-Za-zÀ-ÖØ-öø-ÿ]+)*")
 
-NEGATION_RE = re.compile(r"\b(?:tidak|belum|bukan|tanpa)\b", re.IGNORECASE)
+CLAUSE_SPLIT_RE = re.compile(
+    r"[.;:!?]|\b(?:tetapi|namun|melainkan|sedangkan)\b", re.IGNORECASE
+)
 LEGACY_NOTE_RE = re.compile(
     r"pemetaan\s+label\s+lama|dipetakan\s+dari\s+label\s+lama", re.IGNORECASE
 )
@@ -204,14 +206,29 @@ def word_count(text: str) -> int:
     return len(WORD_RE.findall(prose_text(text)))
 
 
+def is_negated(line: str, match_start: int) -> bool:
+    clause = CLAUSE_SPLIT_RE.split(line[:match_start])[-1]
+    if re.search(r"bukan\s+hanya", clause, re.IGNORECASE):
+        return False
+    if re.search(r"tidak\s+dapat\s+dipungkiri", clause, re.IGNORECASE):
+        return False
+    return (
+        re.search(
+            r"\b(?:tidak|belum|bukan|tanpa)\b[^.;:!?]{0,25}$",
+            clause,
+            re.IGNORECASE,
+        )
+        is not None
+    )
+
+
 def find_forbidden_claims(sources: dict[str, str]) -> list[str]:
     findings: list[str] = []
     for name, text in sources.items():
         for lineno, line in enumerate(text.splitlines(), start=1):
             for pattern, label in FORBIDDEN_CLAIMS:
                 for match in re.finditer(pattern, line, re.IGNORECASE):
-                    prefix = line[max(0, match.start() - 40) : match.start()]
-                    if NEGATION_RE.search(prefix):
+                    if is_negated(line, match.start()):
                         continue
                     snippet = line.strip()
                     if len(snippet) > 110:
@@ -254,10 +271,10 @@ def find_empty_headings(sources: dict[str, str]) -> list[str]:
 
 
 def find_unresolved_appendices(sources: dict[str, str]) -> list[str]:
-    references: set[int] = set()
+    references: set[str] = set()
     for text in sources.values():
-        for match in re.finditer(r"\bLampiran\s+(\d+)\b", text, re.IGNORECASE):
-            references.add(int(match.group(1)))
+        for match in re.finditer(r"\bLampiran\s+([A-Za-z0-9]+)\b", text, re.IGNORECASE):
+            references.add(match.group(1))
 
     if not references:
         return []
@@ -268,21 +285,22 @@ def find_unresolved_appendices(sources: dict[str, str]) -> list[str]:
             appendix_text += "\n" + read(path)
 
     unresolved: list[str] = []
-    for number in sorted(references):
+    for reference in sorted(references):
         pattern = re.compile(
-            rf"^#+\s+Lampiran\s+{number}\b|Lampiran\s+{number}\s*:",
+            rf"^#+\s+Lampiran\s+{re.escape(reference)}\b|"
+            rf"Lampiran\s+{re.escape(reference)}\s*:",
             re.IGNORECASE | re.MULTILINE,
         )
         if not pattern.search(appendix_text):
-            unresolved.append(f"Lampiran {number}")
+            unresolved.append(f"Lampiran {reference}")
     return unresolved
 
 
-def check_common(
-    report: Report, sources: dict[str, str], all_text: str, draft: bool
-) -> None:
+def check_common(report: Report, sources: dict[str, str], draft: bool) -> None:
+    bab1_text = sources.get("01-bab1.qmd", "")
+
     for heading in ["BAB I"] + BAB1_HEADINGS:
-        present = has_heading(all_text, heading)
+        present = has_heading(bab1_text, heading)
         report.add(
             f"Judul '{heading}'",
             present,
@@ -290,7 +308,7 @@ def check_common(
         )
 
     for heading in BAB1_HEADINGS[:2]:
-        body = section_body(all_text, heading)
+        body = section_body(bab1_text, heading)
         count = word_count(body or "")
         report.add(
             f"Isi '{heading}'",
@@ -298,9 +316,9 @@ def check_common(
             f"{count} kata" if count else "bagian kosong",
         )
 
-    context_words = word_count(section_body(all_text, "1.1 Latar Belakang") or "")
+    context_words = word_count(section_body(bab1_text, "1.1 Latar Belakang") or "")
     context_words += word_count(
-        section_body(all_text, "1.2 Kebutuhan Bisnis dan Pengguna Akhir") or ""
+        section_body(bab1_text, "1.2 Kebutuhan Bisnis dan Pengguna Akhir") or ""
     )
     context_ok = 1200 <= context_words <= 2000
     report.add(
@@ -309,12 +327,12 @@ def check_common(
         f"{context_words} kata",
     )
 
-    bab1_words = word_count(sources.get("01-bab1.qmd", ""))
-    if draft:
-        report.info(
-            "Jumlah kata BAB I",
-            f"{bab1_words} kata; target akhir 1.800-3.000",
-        )
+    bab1_words = word_count(bab1_text)
+    report.add(
+        "Jumlah kata BAB I (target 1.800-3.000)",
+        1800 <= bab1_words <= 3000,
+        f"{bab1_words} kata",
+    )
 
     scan = hygiene_sources(sources)
 
@@ -344,7 +362,7 @@ def check_common(
 
 
 def check_final(report: Report, sources: dict[str, str], all_text: str) -> None:
-    check_common(report, sources, all_text, draft=False)
+    check_common(report, sources, draft=False)
 
     missing_files = [
         name
@@ -379,14 +397,6 @@ def check_final(report: Report, sources: dict[str, str], all_text: str) -> None:
         f"{total_words} kata",
     )
 
-    bab1 = sources.get("01-bab1.qmd", "")
-    bab1_words = word_count(bab1)
-    report.add(
-        "Jumlah kata BAB I (target 1.800-3.000)",
-        1800 <= bab1_words <= 3000,
-        f"{bab1_words} kata",
-    )
-
     unresolved = find_unresolved_appendices(sources)
     report.add(
         "Semua rujukan Lampiran terselesaikan",
@@ -416,7 +426,7 @@ def main(argv: list[str] | None = None) -> int:
     mode = "draft" if args.draft else "final"
     report = Report(mode)
     if args.draft:
-        check_common(report, sources, all_text, draft=True)
+        check_common(report, sources, draft=True)
     else:
         check_final(report, sources, all_text)
 

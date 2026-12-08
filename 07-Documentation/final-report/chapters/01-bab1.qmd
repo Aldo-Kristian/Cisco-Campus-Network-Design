@@ -14,7 +14,7 @@ Tanjungpinang memiliki konteks yang berbeda. Kota ini merupakan pusat pemerintah
 
 Perbedaan geografis turut memengaruhi pasokan internet. Pada perancangan ini, konektivitas di wilayah kepulauan diperlakukan sebagai sumber daya yang lebih terbatas dan lebih mahal daripada di Batam. Angka bandwidth yang dipakai dalam perhitungan adalah asumsi perencanaan, bukan tarif atau kapasitas aktual penyedia layanan. Karena pasokan tidak sebanding dengan kebutuhan puncak, pemakaian pada segmen tamu dan asrama perlu dibatasi agar layanan akademik tetap memperoleh prioritas.
 
-Tekanan pertama pada jaringan berasal dari jumlah pengguna. Dokumen perencanaan proyek menetapkan sekitar 4.000 mahasiswa terdaftar di Kampus A dan 3.000 mahasiswa di Kampus B, dengan sekitar 1.200 dan 1.000 mahasiswa online bersamaan pada jam puncak siang.[^kapasitas] Setiap mahasiswa diasumsikan membawa satu telepon pintar dan satu laptop, sehingga jumlah perangkat aktif dapat mencapai dua kali jumlah pengguna. Angka-angka tersebut adalah asumsi perencanaan, bukan statistik resmi institusi. Fungsinya adalah memberi batas bawah yang konsisten untuk menghitung alamat IP, jumlah access point, dan kapasitas uplink.
+Tekanan pertama pada jaringan berasal dari jumlah pengguna. Dokumen perencanaan proyek menetapkan sekitar 4.000 mahasiswa terdaftar di Kampus A dan 3.000 mahasiswa di Kampus B, dengan sekitar 1.200 dan 1.000 mahasiswa online bersamaan pada jam puncak siang.[^kapasitas] Setiap mahasiswa diasumsikan membawa satu telepon pintar dan satu laptop, sehingga jumlah perangkat aktif dapat mencapai dua kali jumlah pengguna pada jam puncak siang. Angka-angka tersebut adalah asumsi perencanaan, bukan statistik resmi institusi. Fungsinya adalah memberi batas bawah yang konsisten untuk menghitung alamat IP, jumlah access point, dan kapasitas uplink.
 
 Tekanan kedua berasal dari ujian berbasis komputer yang dilaksanakan serentak. Pada skenario puncak, seribu mahasiswa atau lebih membuka server ujian dan portal kampus pada jam yang sama. Semua permintaan menuju satu host di VLAN 70, yaitu WEB-SRV pada `10.30.70.12` untuk Kampus A dan `10.31.70.12` untuk Kampus B. Jika jaringan gagal pada saat itu, ujian tidak dapat dilanjutkan dan tidak ada penggantian waktu yang setara. Skenario ini menjadi dasar untuk menuntut jumlah alamat IP yang cukup, access point yang tersebar, lease DHCP yang pendek, dua core dengan HSRP, serta izin HTTPS yang eksplisit dari VLAN mahasiswa menuju server ujian.
 
@@ -53,6 +53,8 @@ Pengguna jaringan tidak hanya manusia. Access point, pengendali WLAN, switch, da
 | Pengguna dan sensor stasiun laut | Staf, sensor, dan access point lokal Kampus B | Mengumpulkan data sensor dan menyediakan layanan nirkabel lokal | Lokasi terpencil hanya memiliki satu uplink dan harus terpisah dari VLAN kampus lain |
 | Perangkat jaringan | Access point, WLC, switch, dan server | Menyediakan akses, manajemen, DHCP/DNS, portal, dan kendali access point | Infrastruktur memerlukan VLAN sendiri dan tidak boleh berbagi VLAN pengguna |
 
+Sumber: `00-Foundation/01-latar-belakang.md` ("Siapa butuh apa"); `01-Requirements/project-requirements.md` (FR-24–FR-27); `07-Documentation/project-master-blueprint.md` (1.2A).
+
 ### 1.2.3 Zona Keamanan Z01 sampai Z15
 
 Zona menggabungkan fungsi bisnis, bukan VLAN. Satu zona dapat memuat beberapa VLAN pada satu atau kedua kampus. Dengan cara ini, kebijakan akses dapat dibahas pada tingkat layanan, sedangkan VLAN tetap menjadi detail implementasi di BAB II. Tabel 1.2 memakai kolom yang sama dengan matriks zona pada dokumen desain proyek, yaitu identitas zona, kelompok pengguna, lokasi, jumlah pengguna atau perangkat terkelola, sensitivitas, dan kontrol teknis yang diwajibkan.
@@ -72,12 +74,14 @@ Zona menggabungkan fungsi bisnis, bukan VLAN. Satu zona dapat memuat beberapa VL
 | Z11 | Manajemen infrastruktur | Kampus A dan B | 22 → 28 | Tinggi | `ACL_MGMT_IN`; `ACL_VTY_MGMT`; SSH v2; hanya PC-MGMT |
 | Z12 | Laboratorium industri | ACC-F1, Kampus A | 1 → 2 | Tinggi | `ACL_LAB_INDUSTRI_IN`; alamat statis; ICMP hanya ke gateway |
 | Z13 | Laboratorium siber | ACC-F2, Kampus A | 1 → 2 | Tinggi | `ACL_CYBER_IN`; tanpa akses VLAN klien dan VLAN 99; hanya internet |
-| Z14 | Asrama | Asrama A; asrama B | 550 → 688 | Sedang | `ACL_ASRAMA_IN`; WLC local mode; HTTPS ke WEB-SRV `.12` |
-| Z15 | Stasiun laut | ACC-LAUT-B, Kampus B | 1 → 2 | Sedang | `ACL_LAUT_IN`; satu uplink; HTTPS ke WEB-SRV `.12` |
+| Z14 | Asrama | Asrama A; asrama B | 550 → 688 | Sedang | `ACL_ASRAMA_IN`; WLC local mode; tanpa akses VLAN klien dan VLAN 99; HTTPS ke WEB-SRV `.12` |
+| Z15 | Stasiun laut | ACC-LAUT-B, Kampus B | 1 → 2 | Sedang | `ACL_LAUT_IN`; satu uplink; tanpa akses VLAN klien dan VLAN 99; HTTPS ke WEB-SRV `.12` |
+
+Sumber: `00-Foundation/01-latar-belakang.md` ("Siapa butuh apa"); `00-Foundation/02-kapasitas.md` ("Hasil per segmen"); `01-Requirements/project-requirements.md` (7.1); `07-Documentation/project-master-blueprint.md` (1.2B).
 
 Arti angka pada kolom pengguna bergantung pada jenis zonanya. Pada zona manusia, angka tersebut adalah jumlah pengguna bila proyek memiliki hitungannya. Z01, Z03, Z05, Z12, Z13, dan Z15 memakai batas bawah jumlah port akses yang terdokumentasi, dengan satu perangkat per port, bukan jumlah pengguna aktual. Z06, Z07, Z10, dan Z11 memakai jumlah server, server DMZ, access point terkelola, dan perangkat infrastruktur yang terdokumentasi. Angka Tahun 3 dihitung dengan asumsi pertumbuhan 25% dari angka kini dan pembulatan ke atas. Pembedaan ini penting agar tabel tidak dibaca sebagai sensus pengguna.
 
-Sensitivitas zona ditentukan oleh jenis data dan tingkat keterbukaan layanan. Zona bertanda tinggi memuat data nilai, keuangan, manajemen, atau peralatan yang dapat menimbulkan kerugian bila disalahgunakan. Zona bertanda sedang memuat layanan yang tetap perlu dibatasi, tetapi tidak menyimpan data keuangan atau kendali infrastruktur. Zona tamu diberi tanda rendah karena tujuannya hanya internet dan portal publik. Label ini tidak menggantikan analisis risiko; label hanya menunjukkan prioritas kontrol dan kedalaman pemeriksaan pada tahap verifikasi.
+Sensitivitas zona ditentukan oleh jenis data dan tingkat keterbukaan layanan. Zona bertanda tinggi memuat data nilai, keuangan, manajemen, atau peralatan yang dapat menimbulkan kerugian bila disalahgunakan. Zona bertanda sedang memuat layanan yang tetap perlu dibatasi, tetapi tidak menyimpan data keuangan atau kendali inti jaringan; Z10 menjadi pengecualian karena mengelola akses access point. Zona tamu diberi tanda rendah karena tujuannya hanya internet dan portal publik. Label ini tidak menggantikan analisis risiko; label hanya menunjukkan prioritas kontrol dan kedalaman pemeriksaan pada tahap verifikasi.
 
 ### 1.2.4 Peta Zona ke VLAN
 
@@ -101,6 +105,8 @@ Peta zona ke VLAN menghubungkan bahasa bisnis pada Tabel 1.2 dengan konfigurasi 
 | Z14 | 150 (A); 150 dan 151 (B) | `10.30.148.0/23`; `10.31.148.0/22`; `10.31.152.0/22` |
 | Z15 | 115 (B saja) | `10.31.115.0/24` |
 
+Sumber: `01-Requirements/project-requirements.md` (7.1); `07-Documentation/project-master-blueprint.md` (1.2B, peta zona ke VLAN).
+
 VLAN Wi-Fi klien, yaitu 11, 21, 31, 41, 61, 150, dan 151, hanya berada pada jalur WLC ke core. VLAN tersebut tidak dikonfigurasi sebagai VLAN akses pada switch biasa dan tidak diizinkan pada trunk menuju access switch. Pemisahan ini mencegah klien nirkabel muncul di trunk gedung dan menjaga agar kebijakan Wi-Fi tetap berada di WLC. VLAN 95 membawa manajemen access point, sedangkan VLAN 99 membawa manajemen perangkat dan hanya dapat dijangkau dari PC-MGMT.
 
 ### 1.2.5 Matriks Komunikasi Antarzona
@@ -123,7 +129,9 @@ Matriks antarzona menetapkan apakah satu zona boleh berkomunikasi dengan zona la
 | Z12 | D | D | D | D | D | D | D | D | D | D | D | P | D | D | D | D |
 | Z13 | D | D | D | D | D | D | D | D | D | D | D | D | P | D | D | P |
 | Z14 | D | D | D | D | D | L | D | D | D | D | D | D | D | D | D | P |
-| Z15 | D | D | D | D | D | L | D | D | D | D | D | D | D | D | D | P |
+| Z15 | D | D | D | D | D | L | D | D | D | D | D | D | D | D | P | P |
+
+Sumber: `01-Requirements/project-requirements.md` (FR-20); `07-Documentation/project-master-blueprint.md` (1.2C).
 
 Diagonal matriks menandai pasangan di dalam zona yang sama. Untuk zona satu VLAN, diagonal berarti lalu lintas di dalam VLAN tersebut. Untuk zona yang memiliki beberapa VLAN, diagonal meringkas lalu lintas antarvlan di dalam zona dan mengikuti ACL sumber: Z01 dan Z09 hanya menyisakan ICMP, sedangkan Z02 dan Z14 menolak lalu lintas antarvlan. Seluruh lalu lintas privat dari Kampus A ke Kampus B ditolak karena tidak ada rute privat di antara keduanya; matriks ini menggambarkan pasangan zona dalam kampus yang sama. Kolom terakhir menunjukkan akses ke internet melalui PAT di edge router.
 
