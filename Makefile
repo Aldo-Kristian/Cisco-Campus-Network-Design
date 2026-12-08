@@ -28,3 +28,4 @@ clean:
 	latexmk -cd -c 02-Architecture/physical-topology.tex 2>/dev/null || true
 	latexmk -cd -c 02-Architecture/logical-topology-a3.tex 2>/dev/null || true
 	latexmk -cd -c 02-Architecture/physical-floor-a3.tex 2>/dev/null || true
+	$(MAKE) -C 07-Documentation/final-report clean

@@ -35,14 +35,16 @@ Urutan prioritas isi konfigurasi ada di `OPENCODE-BUILD-PKT.md`. Folder
 
 ```bash
 make diagrams   # render diagram dan rack elevation
-make docs       # compile dokumen LaTeX dan master A3
+make docs       # compile dokumen LaTeX, master A3, dan laporan DOCX
 make report     # build laporan akhir DOCX (Quarto)
 make all        # diagrams + docs
 make check      # cek diagram, label, font, dan PDF
-make clean      # hapus file bantu LaTeX
+make clean      # hapus file bantu LaTeX dan hasil build laporan
 ```
 
-Kebutuhan tool dan detail render ada di `02-Architecture/README.md`.
+Kebutuhan tool (D2, Python/uv, LuaLaTeX, Quarto, Pandoc, LibreOffice) dan
+detail render ada di `02-Architecture/README.md`. Versi tool dan perintah
+build laporan ada di `07-Documentation/final-report/README.md`.
 
 ## Berkas lokal (bukan deliverable)
 
