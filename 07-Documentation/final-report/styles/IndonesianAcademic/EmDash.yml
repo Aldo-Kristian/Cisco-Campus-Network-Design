@@ -1,0 +1,6 @@
+extends: existence
+message: "Batasi em dash; gunakan koma, titik dua, atau kalimat terpisah."
+level: suggestion
+nonword: true
+tokens:
+  - "—"

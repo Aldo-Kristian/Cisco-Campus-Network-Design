@@ -1,0 +1,13 @@
+extends: existence
+message: "Ganti kata tidak baku '%s' dengan bentuk akademik."
+level: suggestion
+ignorecase: true
+tokens:
+  - nggak
+  - gak
+  - banget
+  - gimana
+  - bikin
+  - dll\.
+  - dsb\.
+  - dkk\.

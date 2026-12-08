@@ -1,0 +1,9 @@
+extends: existence
+message: "Klaim '%s' tidak boleh dipakai untuk pengujian yang belum dijalankan."
+level: error
+ignorecase: true
+tokens:
+  - \bVerified\b
+  - berhasil diuji
+  - lulus pengujian
+  - \bterbukti\b

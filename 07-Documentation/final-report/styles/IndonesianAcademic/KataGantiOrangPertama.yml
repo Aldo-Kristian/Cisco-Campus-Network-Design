@@ -1,0 +1,9 @@
+extends: existence
+message: "Hindari kata ganti orang pertama '%s'; gunakan kalimat impersonal."
+level: warning
+ignorecase: true
+tokens:
+  - kita
+  - kami
+  - aku
+  - saya
