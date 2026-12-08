@@ -1,0 +1,107 @@
+# BAB II LANDASAN TEORI, TOPOLOGI, DAN ALOKASI VLAN
+
+## 2.1 Dasar Teori yang Dipakai
+
+Subbab ini memaparkan konsep yang dipakai untuk mengambil keputusan pada bab berikutnya, bukan uraian teori yang lengkap. Uraian luas beserta perbandingan alternatif ditempatkan pada Lampiran 1: Kajian Teori dan Konsep (termasuk catatan IPv6). Setiap konsep dijelaskan sejauh diperlukan untuk menilai pilihan desain dan batas konfigurasinya.
+
+**VLAN dan 802.1Q.** VLAN membagi satu infrastruktur fisik menjadi beberapa domain siaran yang terpisah. Standar IEEE 802.1Q menambahkan penanda empat bita pada bingkai Ethernet sehingga satu tautan dapat membawa beberapa VLAN. Tautan semacam itu disebut trunk, sedangkan port yang melayani satu VLAN disebut access port. Pada rancangan ini, setiap fakultas memperoleh VLAN kabel sendiri, layanan bersama memperoleh VLAN tersendiri, dan setiap trunk memakai daftar VLAN yang dibatasi. VLAN 1 tidak dipakai untuk pengguna maupun manajemen. VLAN native trunk adalah 999 agar bingkai tanpa tag tidak masuk ke VLAN pengguna, dengan satu pengecualian: trunk WLC memakai VLAN 99 karena pengendali mengirim manajemennya tanpa tag.
+
+**VLSM.** VLSM memungkinkan setiap segmen memakai panjang prefiks sesuai jumlah hostnya. Rancangan ini memakai /22 untuk VLAN Wi-Fi mahasiswa per gedung yang menampung 1.022 host, /23 untuk VLAN Wi-Fi yang lebih kecil, /24 untuk VLAN kabel dan layanan, serta /30 untuk tautan routed titik ke titik. Pembagian itu mencegah alamat habis pada segmen besar dan terbuang pada tautan yang hanya memakai dua alamat.
+
+**HSRP.** HSRP membuat dua router Layer 3 berbagi satu alamat IP dan MAC virtual. Klien memakai alamat virtual itu sebagai gateway, sehingga kegagalan satu router tidak mengubah konfigurasi klien. Setiap VLAN pengguna dan layanan memakai alamat virtual `.1`, CORE-SW1 memakai `.2`, dan CORE-SW2 memakai `.3`. Nomor grup HSRP disamakan dengan nomor VLAN, dan preemption diaktifkan agar pembagian beban kembali ke pola semula setelah gangguan berakhir.
+
+**Rapid PVST+.** Rapid PVST+ menjalankan satu pohon spanning tree per VLAN dengan konvergensi cepat untuk mencegah loop Layer 2 pada topologi dua core. Jembatan akar setiap VLAN diletakkan pada core yang sama dengan router HSRP aktif. Dengan begitu, jalur Layer 2 dan Layer 3 untuk VLAN tersebut mengarah ke perangkat yang sama.
+
+**LACP.** LACP menggabungkan beberapa tautan fisik menjadi satu port-channel logis dan menegosiasikan keanggotaannya secara aktif. Rancangan ini memakai Po1 yang terdiri atas dua tautan Gigabit antara kedua core. Po1 membawa VLAN 100, yaitu transit routed /30 yang menjadi next hop default mengambang. Jika satu anggota gagal, tautan yang tersisa tetap menjadi jalur, dan VLAN 100 tidak boleh muncul pada trunk access.
+
+**DHCP relay.** DHCP relay meneruskan permintaan DHCP klien ke server di subnet lain melalui `ip helper-address` pada antarmuka Layer 3. Tanpa relay, server terpusat tidak menerima siaran DHCP dari VLAN lain. Server DHCP dan DNS berada di VLAN 70, sedangkan klien berada di VLAN kabel dan Wi-Fi, sehingga relay dipasang pada SVI VLAN klien. Relay tidak dipasang pada VLAN 70, 99, dan 110 karena memakai alamat statis. VLAN 95 memakai pool `AP_POOL` pada CORE-SW2 dengan option 150 yang menunjuk WLC.
+
+**ACL.** ACL menyaring paket berdasarkan alamat sumber, alamat tujuan, protokol, dan port. Rancangan ini memakai ACL bernama yang dipasang masuk pada setiap SVI VLAN klien di kedua core, sehingga satu kebijakan berlaku untuk seluruh port pada VLAN itu. ACL membatasi lalu lintas antarvlan, mengizinkan DHCP, DNS, HTTPS ke server ujian, dan ICMP diagnostik, serta menolak akses ke VLAN manajemen. Matriks kebijakannya berada pada BAB I dan penerapannya dibahas pada bab implementasi.
+
+**NAT/PAT.** NAT menerjemahkan alamat privat menjadi alamat publik, sedangkan PAT memakai satu alamat publik untuk banyak koneksi dengan membedakan port sumber. PAT pada EDGE-R1 dan EDGE-R1-B menjaga agar `10.30.0.0/16` dan `10.31.0.0/16` tidak dirutekan ke penyedia layanan. DMZ Kampus A memakai NAT statis untuk membuka portal dari luar tanpa menempatkan server di jaringan dalam.
+
+**WLC dan access point.** WLC mengelola access point ringan melalui terowongan CAPWAP, dan access point meneruskan lalu lintas klien ke WLC pada mode local. Karena itu, VLAN klien Wi-Fi tidak perlu dikonfigurasi pada switch access; port access point cukup access VLAN 95, dan VLAN klien baru muncul pada trunk WLC menuju core. Rancangan ini memakai satu WLC 3504 per kampus, SSID terpisah untuk mahasiswa, staf, tamu, dan asrama, serta pemetaan SSID ke VLAN melalui antarmuka dinamis.
+
+## 2.2 Topologi Logis dan Fisik
+
+Setiap kampus memakai pola collapsed core. Dua switch Layer 3, CORE-SW1 dan CORE-SW2, memikul SVI, HSRP, kebijakan antarvlan, dan menjadi jembatan akar Rapid PVST+. Keduanya dihubungkan oleh Po1 dan masing-masing memiliki tautan routed /30 menuju edge router, yang meneruskan lalu lintas ke router ISP tiruan dan server internet. Access switch setiap gedung terhubung ke kedua core, kecuali ACC-LAUT-B yang hanya memiliki satu uplink. Pola ini menghapus chassis distribusi terpisah dan menempatkan keputusan Layer 3 di dua perangkat yang dapat saling menggantikan.
+
+Gambar 2.1 menampilkan topologi logis Kampus A. Access switch fakultas, layanan bersama, dan perpustakaan berada di lapisan bawah; dua core di tengah; edge router, router ISP, dan server internet di atas. WLC terhubung ke ACC-SHARED melalui trunk native VLAN 99, sedangkan access point di setiap gedung terhubung ke access switch melalui port access VLAN 95. Gambar ini adalah gambar rancangan, bukan tangkapan layar Packet Tracer. Tangkapan layar build Packet Tracer untuk workspace logis dan fisik ditempatkan pada Lampiran 3: Rencana dan Format Bukti Verifikasi, bukan pada bab ini.
+
+![Gambar 2.1 Topologi logis Kampus A](assets/figures/logical-topology.png){width=14cm}
+
+Sumber: `02-Architecture/logical-topology.md` (bagian 2 dan 5); `02-Architecture/diagrams/rendered/logical-topology.png`.
+
+Kampus B memakai pola yang sama dengan perangkat berakhiran `-B`, tetapi tidak identik. Kampus B tidak memiliki ACC-LIB karena perpustakaan menyatu dengan gedung rektorat. Kampus B memiliki ACC-LAUT-B dengan satu uplink dan asrama terpisah menjadi VLAN 150 untuk putra serta VLAN 151 untuk putri. Kampus B juga tidak memiliki DMZ, laboratorium industri, dan laboratorium siber. Sebaliknya, Kampus A memiliki ACC-LIB, DMZ pada VLAN 71, VLAN 110, dan VLAN 120. Perbedaan itu berasal dari kebutuhan pengguna, bukan variasi kosmetik.
+
+Bentuk lahan menentukan bentuk bangunan dan jenis kabel. Lahan Kampus A diperlakukan sebagai lahan sempit sekitar 10 hektar dengan bangunan lima lantai yang berdekatan, sedangkan Kampus B sebagai lahan terbuka sekitar 25 hektar dengan bangunan dua sampai tiga lantai yang tersebar. Jarak antarbangunan di Kampus A mencapai sekitar 300 meter, sedangkan di Kampus B sekitar 300 sampai 900 meter. Angka itu adalah asumsi perencanaan, bukan data resmi institusi. Karena UTP dibatasi 100 meter, bangunan bertingkat memerlukan switch di setiap lantai pada ruang IDF; tautan antarbangunan memakai fiber multimode di Kampus A dan single-mode di Kampus B. Dua ruang core Kampus A berada di lantai berbeda dalam satu gedung, sedangkan dua ruang core Kampus B berada di dua gedung.
+
+Gambar 2.2 menampilkan denah fisik lantai Kampus A sebagai contoh. Denah memperlihatkan ruang MDF, IDF layanan bersama, koridor, empat IDF fakultas, serta jalur kabel backbone dan kabel lokal. Setiap IDF memperoleh dua tautan backbone, satu untuk setiap core, kecuali stasiun laut Kampus B yang hanya memiliki satu tautan. Kabel lokal memakai Cat6 dan tautan antarbangunan memakai fiber. Lantai, ruang IDF, jenis fiber, dan access point luar ruang tidak dimodelkan di Packet Tracer; build memakai satu switch untuk satu gedung, dan tangkapan layarnya berada pada Lampiran 3: Rencana dan Format Bukti Verifikasi.
+
+![Gambar 2.2 Denah fisik lantai Kampus A](assets/figures/physical-floor.png){width=14cm}
+
+Sumber: `02-Architecture/physical-topology.md` (bagian 2 sampai 5); `02-Architecture/diagrams/rendered/physical-floor.png`.
+
+Perbedaan topologi kedua kampus dapat diringkas menjadi tiga hal. Kampus A memusatkan laboratorium berisiko dan portal mitra, sehingga memerlukan VLAN 110, VLAN 120, dan DMZ terisolasi. Kampus B melayani penghuni asrama dalam jumlah besar dan stasiun laut terpencil, sehingga memerlukan dua VLAN asrama dan satu uplink tunggal. Bentuk lahan mengubah jenis fiber dan jumlah access point luar ruang, tetapi tidak mengubah pola collapsed core, HSRP, maupun daftar VLAN inti.
+
+## 2.3 Alokasi VLAN dan Trunk
+
+Alokasi VLAN mengikuti satu prinsip: satu VLAN untuk satu fungsi yang memiliki kebutuhan keamanan atau kapasitas berbeda. Empat fakultas memakai VLAN kabel 10, 20, 30, dan 40. Layanan bersama memakai VLAN 50 untuk administrasi, 60 untuk perpustakaan, 70 untuk server, dan 71 untuk DMZ Kampus A. Wi-Fi memakai VLAN 80 untuk tamu, 90 untuk staf, dan VLAN klien per gedung 11, 21, 31, 41, serta 61. Manajemen dipisahkan menjadi VLAN 95 untuk access point dan VLAN 99 untuk perangkat jaringan. Kampus A menambahkan VLAN 110, 120, dan 150; Kampus B menambahkan VLAN 115, 150, dan 151. VLAN 100 menjadi transit core, VLAN 998 memarkir port yang tidak terpakai, dan VLAN 999 menjadi native trunk. Tabel 2.1 merangkum seluruh VLAN beserta subnet dan port aksesnya.
+
+: Tabel 2.1 Alokasi VLAN, subnet, dan port akses per kampus
+
+| VLAN | Nama (A / B) | Subnet Kampus A | Subnet Kampus B | Zona | Port akses dan catatan |
+|----:|----------|--------|--------|---:|---------|
+| 10 | FTIM / FKP | `10.30.10.0/24` | `10.31.10.0/24` | Z01 | ACC-F1 F0/11-19; ACC-F1-B F0/11-20 |
+| 20 | FTDS / FPP | `10.30.20.0/24` | `10.31.20.0/24` | Z01 | ACC-F2 F0/11-19; ACC-F2-B F0/11-20 |
+| 30 | FMPL / FAPP | `10.30.30.0/24` | `10.31.30.0/24` | Z01 | ACC-F3 F0/11-20; ACC-F3-B F0/11-20 |
+| 40 | FBPI / FKBM | `10.30.40.0/24` | `10.31.40.0/24` | Z01 | ACC-F4 F0/11-20; ACC-F4-B F0/11-20 |
+| 50 | ADMIN | `10.30.50.0/24` | `10.31.50.0/24` | Z05 | ACC-SHARED F0/3; ACC-SHARED-B F0/3 |
+| 60 | LIBRARY | `10.30.60.0/24` | `10.31.60.0/24` | Z03 | ACC-LIB F0/7-20; ACC-SHARED-B F0/4 |
+| 70 | SERVER_FARM | `10.30.70.0/24` | `10.31.70.0/24` | Z06 | ACC-SHARED F0/1, F0/7; ACC-SHARED-B F0/1, F0/7 |
+| 80 | GUEST | `10.30.80.0/24` | `10.31.80.0/23` | Z08 | Antarmuka dinamis WLC; tanpa port akses |
+| 90 | WLAN_CORP | `10.30.90.0/23` | `10.31.90.0/23` | Z09 | Antarmuka dinamis WLC; tanpa port akses |
+| 95 | AP_MGMT | `10.30.95.0/24` | `10.31.95.0/24` | Z10 | Port AP di semua access switch |
+| 99 | MANAGEMENT | `10.30.99.0/24` | `10.31.99.0/24` | Z11 | PC-MGMT ACC-SHARED F0/8; SVI manajemen |
+| 11 | WIFI_MHS_F1 | `10.30.128.0/22` | `10.31.128.0/22` | Z02 | Hanya jalur WLC; tanpa port akses |
+| 21 | WIFI_MHS_F2 | `10.30.132.0/22` | `10.31.132.0/22` | Z02 | Hanya jalur WLC; tanpa port akses |
+| 31 | WIFI_MHS_F3 | `10.30.136.0/22` | `10.31.136.0/22` | Z02 | Hanya jalur WLC; tanpa port akses |
+| 41 | WIFI_MHS_F4 | `10.30.140.0/22` | `10.31.140.0/22` | Z02 | Hanya jalur WLC; tanpa port akses |
+| 61 | WIFI_PUSTAKA | `10.30.144.0/22` | `10.31.144.0/23` | Z04 | Hanya jalur WLC; tanpa port akses |
+| 71 | DMZ | `10.30.71.0/24` | - | Z07 | ACC-SHARED F0/9 |
+| 110 | LAB_INDUSTRI | `10.30.110.0/24` | - | Z12 | ACC-F1 F0/20 |
+| 120 | CYBER_LAB | `10.30.120.0/24` | - | Z13 | ACC-F2 F0/20 |
+| 150 | ASRAMA_INTL / ASRAMA_PUTRA | `10.30.148.0/23` | `10.31.148.0/22` | Z14 | Hanya jalur WLC; tanpa port akses |
+| 151 | - / ASRAMA_PUTRI | - | `10.31.152.0/22` | Z14 | Hanya jalur WLC Kampus B; tanpa port akses |
+| 115 | - / STASIUN_LAUT | - | `10.31.115.0/24` | Z15 | ACC-LAUT-B F0/1 |
+| 100 | CORE_TRANSIT | `10.30.100.8/30` | `10.31.100.8/30` | - | Po1 saja; tanpa port akses |
+| 998 | PARKING | - | - | - | Port tidak terpakai; dimatikan |
+| 999 | NATIVE | - | - | - | Native semua trunk kecuali WLC F0/2 |
+
+Sumber: `03-Addressing/vlan-ip-plan.md` (bagian 2, 3, dan 7); `01-Requirements/project-requirements.md` (7.1); `07-Documentation/project-master-blueprint.md` (2.2).
+
+VLAN klien Wi-Fi, yaitu 11, 21, 31, 41, 61, 150, dan 151, hanya berada pada jalur WLC ke core. VLAN itu tidak dikonfigurasi sebagai VLAN akses pada switch biasa dan tidak diizinkan pada trunk access. Alasannya adalah mode local: access point membungkus lalu lintas klien dalam terowongan CAPWAP menuju WLC, dan WLC yang melepasnya ke VLAN klien, sehingga VLAN klien baru terlihat setelah keluar dari WLC. Port access point cukup access VLAN 95. VLAN 95 dipisahkan dari VLAN 99 karena access point banyak dan tersebar di area publik, sedangkan VLAN 99 memuat switch, WLC, dan PC-MGMT. Pemisahan itu memungkinkan ACL VLAN 95 dibatasi pada DHCP, CAPWAP, dan ICMP diagnostik.
+
+Trunk pada rancangan ini bersifat statis. DTP dimatikan dengan `switchport nonegotiate`, mode ditetapkan sebagai trunk, dan setiap trunk memakai daftar VLAN eksplisit yang hanya memuat VLAN aktif di ujungnya. Trunk access biasa membawa VLAN kabel lokal, VLAN 95, dan VLAN 99; ACC-F1 menambahkan VLAN 110 dan ACC-F2 menambahkan VLAN 120. Trunk ACC-SHARED dan ACC-SHARED-B membawa VLAN layanan bersama ditambah seluruh VLAN klien Wi-Fi kampus itu karena merupakan bagian dari jalur WLC ke core. Trunk WLC memakai native VLAN 99, sedangkan trunk lain memakai native VLAN 999. VLAN 100 hanya muncul pada Po1 dan tidak diizinkan pada trunk access. Tabel 2.2 merangkum aturan tersebut.
+
+: Tabel 2.2 Aturan trunk, native VLAN, dan VLAN yang diizinkan
+
+| Trunk | Native | VLAN yang diizinkan | Catatan |
+|------|---:|---------|------|
+| Po1 CORE-SW1 ke CORE-SW2 (A) | 999 | 10-99, 100, 110, 120, 150 | VLAN 100 hanya di Po1 |
+| Po1 CORE-SW1-B ke CORE-SW2-B (B) | 999 | 10-99, 100, 115, 150, 151 | VLAN 100 hanya di Po1 |
+| ACC-F1 sampai ACC-F4 ke kedua core (A) | 999 | VLAN lokal, 95, 99; ACC-F1 + 110; ACC-F2 + 120 | Tanpa VLAN klien Wi-Fi |
+| ACC-F1-B sampai ACC-F4-B ke kedua core (B) | 999 | VLAN lokal, 95, 99 | Tanpa VLAN klien Wi-Fi |
+| ACC-LIB dan ACC-ASRAMA ke kedua core (A) | 999 | 60, 95, 99; 95, 99 | Tanpa VLAN klien Wi-Fi |
+| ACC-ASRAMA-B ke kedua core (B) | 999 | 95, 99 | Tanpa VLAN klien Wi-Fi |
+| ACC-LAUT-B ke CORE-SW1-B (B) | 999 | 115, 95, 99 | Satu uplink |
+| ACC-SHARED ke kedua core (A) | 999 | 50, 60, 70, 71, 80, 90, 95, 99, 11, 21, 31, 41, 61, 150 | Jalur WLC ke core |
+| ACC-SHARED-B ke kedua core (B) | 999 | 50, 60, 70, 80, 90, 95, 99, 11, 21, 31, 41, 61, 150, 151 | Jalur WLC ke core |
+| ACC-SHARED F0/2 ke WLC (A) | 99 | 11, 21, 31, 41, 61, 80, 90, 99, 150 | WLC mengirim manajemen tanpa tag |
+| ACC-SHARED-B F0/2 ke WLC-B (B) | 99 | 11, 21, 31, 41, 61, 80, 90, 99, 150, 151 | WLC mengirim manajemen tanpa tag |
+
+Sumber: `03-Addressing/vlan-ip-plan.md` (bagian 7 dan 8); `00-Foundation/04-wireless.md` ("WLC dan trunk"); `04-Implementation/campus-cli-per-device.md` dan `04-Implementation/campus-cli-per-device-KampusB.md` (blok trunk).
+
+Access point memperoleh alamat dari pool `AP_POOL` pada VLAN 95, dengan rentang `.10` sampai `.250` dan option 150 yang menunjuk WLC pada `10.30.99.20` atau `10.31.99.20`. Pool lama `MGMT_AP` pada VLAN 99 dipertahankan sebagai cadangan karena jumlah alamatnya tidak cukup untuk 56 sampai 72 access point. WLC dan antarmuka dinamisnya memakai alamat `.20` pada subnet masing-masing, di bawah awal rentang DHCP `.21`, sehingga alamat gateway, core, WLC, dan klien tidak bertabrakan.
+
+Aturan port melengkapi aturan trunk. Port access point selalu access VLAN 95 dengan PortFast dan BPDU Guard. Port PC atau server memakai VLAN kabel sesuai fungsi dan dilindungi port security. Port yang tidak terpakai dimasukkan ke VLAN 998 dan dimatikan. Port access switch menuju core dan port core menuju access switch memakai root guard agar access switch tidak menjadi root bridge. ACC-LAUT-B menjadi satu-satunya access switch dengan uplink tunggal, dan keadaan itu dicatat sebagai risiko yang diterima. Seluruh aturan pada Tabel 2.2 menjadi dasar konfigurasi pada bab implementasi dan kriteria pemeriksaan pada bab verifikasi.
