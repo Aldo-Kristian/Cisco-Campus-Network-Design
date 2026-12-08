@@ -24,7 +24,10 @@ BAB1_HEADINGS = [
     "1.3 Kapasitas",
     "1.4 Pemilihan Perangkat",
     "1.5 Rumusan Masalah",
+    "1.6 Pertanyaan Penelitian",
+    "1.7 Tujuan dan Manfaat",
     "1.8 Ruang Lingkup",
+    "1.9 Sistematika Penulisan",
 ]
 
 REQUIRED_CHAPTER_FILES = [
