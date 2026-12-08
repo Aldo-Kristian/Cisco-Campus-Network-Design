@@ -139,6 +139,89 @@ Baris Z06 seluruhnya berisi **P** karena VLAN 70 tidak memiliki ACL masuk pada k
 
 Matriks pada Tabel 1.4 menjadi dasar untuk dua hal. Pertama, matriks menentukan ACL mana yang harus dipasang pada SVI klien dan arah mana yang perlu diperiksa. Kedua, matriks memberi kriteria uji yang objektif: setiap sel **D** harus menghasilkan penolakan, setiap sel **L** hanya boleh membuka layanan yang disebut, dan setiap sel **P** harus tetap dapat dijangkau. Dengan cara ini, pengujian kebijakan tidak bergantung pada kesan penguji, tetapi pada pasangan sumber dan tujuan yang telah disepakati.
 
+## 1.3 Kapasitas dan Pertumbuhan Tiga Tahun
+
+Perencanaan kapasitas berangkat dari populasi pada Subbab 1.2 dan diperluas ke tiga tahun. Pertumbuhan diperlakukan seragam untuk setiap segmen, yaitu 8% pada Tahun 1, 16% pada Tahun 2, dan 25% pada Tahun 3, dengan jumlah host Tahun 3 dihitung sebagai pembulatan ke atas dari populasi kini dikalikan 1,25. Angka tersebut adalah asumsi desain, bukan prakiraan institusi, dan tidak mengubah subnet yang sudah ada. Tabel 1.5 merangkum populasi dan perangkat pada kedua kampus.
+
+| Komponen | Kampus A kini | Kampus A Tahun 3 | Kampus B kini | Kampus B Tahun 3 |
+|---|---:|---:|---:|---:|
+| Mahasiswa terdaftar | 4.000 | 5.000 | 3.000 | 3.750 |
+| Online puncak siang | 1.200 | 1.500 | 1.000 | 1.250 |
+| Penghuni asrama | 150 | 188 | 400 | 500 |
+| Dosen dan staf | 150 | 188 | 120 | 150 |
+| Perangkat tamu saat puncak | 150 | 188 | 250 | 313 |
+| Perangkat Wi-Fi mahasiswa | 2.400 | 3.000 | 2.000 | 2.500 |
+| Total klien puncak siang | 2.850 | 3.563 | 2.490 | 3.113 |
+| Kebutuhan bandwidth puncak | 3,0 Gbps | 3,75 Gbps | 2,5 Gbps | 3,13 Gbps |
+
+Sumber: `00-Foundation/02-kapasitas.md` ("Asumsi dasar"); `07-Documentation/project-master-blueprint.md` (1.1B, tabel pertumbuhan tiga tahun).
+
+Angka tersebut berdampak pada tiga hal. Jumlah access point dihitung dengan aturan 50 perangkat per AP, sehingga Kampus A memerlukan sekitar 56 AP dan Kampus B sekitar 72 AP. Kapasitas pengendali WLAN 3504 yang tercatat sekitar 150 AP dan 3.000 klien[^wlc] membuat puncak siang Kampus A sudah mencapai 95% pada tahun kini. Pada Tahun 3 angka itu melampaui batas, sehingga pengendali cadangan atau model lebih besar perlu direncanakan. Kebutuhan bandwidth dihitung dari 2,5 Mbps per pengguna aktif, yaitu sekitar 3 Gbps untuk Kampus A dan 2,5 Gbps untuk Kampus B. Pasokan yang diasumsikan, 2 Gbps utama ditambah 1 Gbps cadangan untuk Kampus A dan 1 Gbps untuk Kampus B, lebih kecil daripada kebutuhan puncak Kampus B; karena itu pemakaian tamu dan asrama perlu dibatasi di pengendali WLAN. Pada sisi uplink, satu gedung fakultas dengan empat switch 24 port memiliki kapasitas port 96 Gbps dan uplink 2 × 10 Gbps; rasio 4,8:1 masih di bawah pedoman 20:1.
+
+## 1.4 Pemilihan Perangkat dan Rasional Arsitektur
+
+Perangkat dipilih menurut peran arsitektur. Arsitektur yang dipakai adalah collapsed core: dua switch Layer 3 per kampus memikul SVI, HSRP, dan kebijakan antarvlan, sehingga tidak ada chassis distribusi terpisah. Tabel 1.6 memuat peran, model, jumlah desain, jumlah pada build Packet Tracer, dan alasan pemilihan. Jumlah desain dan jumlah build sengaja berbeda pada access point karena build hanya membuktikan logika satu AP per gedung, sedangkan jumlah desain mengikuti kebutuhan cakupan.
+
+| Peran arsitektur | Model | Jumlah desain | Jumlah build Packet Tracer | Alasan pemilihan |
+|---|---|---:|---:|---|
+| Core/distribusi | Cisco 3560-24PS | 4 (2 per kampus) | 4 | SVI Layer 3, HSRP, 24 port FastEthernet, dan 2 port Gigabit untuk EtherChannel serta tautan routed ke edge |
+| Edge router | Cisco 2911 | 2 | 2 | Tiga port Gigabit untuk dua tautan core dan satu tautan ISP; platform NAT/PAT pada desain |
+| Router ISP tiruan | Cisco 2911 | 2 | 2 | Menyediakan LAN ISP, tautan antarkampus, dan tujuan uji eksternal |
+| Access switch | Cisco 2960-24TT | 14 (7 per kampus) | 14 | 24 port FastEthernet dan 2 uplink Gigabit sesuai jumlah port AP dan endpoint per gedung |
+| Pengendali WLAN | Cisco WLC 3504 | 2 (satu per kampus) | 2 | Mengelola AP 3702i dan pemetaan SSID ke VLAN |
+| Access point | Cisco 3702i | 128 (56 A + 72 B) | 15 (satu per gedung) | Cakupan per gedung dengan 10 AP per gedung fakultas; build memakai satu AP per gedung untuk menunjukkan logika |
+
+Sumber: `07-Documentation/project-master-blueprint.md` (1.3); `01-Requirements/project-requirements.md` (5.2).
+
+Pemilihan 3560-24PS sebagai core menyediakan port FastEthernet untuk tautan access dan dua port Gigabit untuk EtherChannel serta tautan routed ke edge. Router 2911 menyediakan tiga port Gigabit untuk dua tautan core dan satu tautan ISP. Switch 2960-24TT tidak menyediakan PoE, sehingga access point diberi daya terpisah dan keterbatasan itu dicatat. WLC 3504 mengelola AP 3702i dan pemetaan SSID ke VLAN. Model yang dipakai adalah model yang tercatat pada build Packet Tracer; laporan tidak mengklaim kemampuan di luar catatan proyek.
+
+## 1.5 Rumusan Masalah
+
+Tekanan kapasitas, pemisahan data, dan ketersediaan pada Subbab 1.1–1.3 bertemu pada satu persoalan. Jaringan dua kampus harus tetap melayani ujian dan layanan akademik pada jam puncak, memisahkan data sensitif dari Wi-Fi umum, dan mempertahankan layanan ketika satu komponen gagal, tanpa menambah bandwidth melebihi asumsi yang tersedia. Persoalan tersebut tidak dapat diselesaikan dengan satu perangkat atau satu VLAN. Diperlukan keputusan berlapis tentang pembagian domain, pengalamatan, routing, redundansi, dan kebijakan akses yang saling konsisten. Rumusan masalah laporan ini adalah bagaimana merancang jaringan Kampus 3TIMA di Batam dan Tanjungpinang. Rancangan harus memenuhi kapasitas lebih dari seribu pengguna serentak per kampus, memisahkan kelompok pengguna dan layanan sesuai tingkat sensitivitasnya, serta menyediakan jalur redundan dan kebijakan akses yang dapat diperiksa dalam batas perangkat dan bukti yang tersedia.
+
+## 1.6 Pertanyaan Penelitian
+
+Rumusan masalah tersebut diuraikan menjadi lima pertanyaan penelitian.
+
+1. Bagaimana kebutuhan kapasitas kedua kampus dihitung dan diterjemahkan menjadi ukuran subnet, jumlah access point, bandwidth, dan rasio uplink?
+2. Bagaimana pengguna dan layanan dipisahkan ke dalam zona keamanan dan VLAN sehingga data sensitif tidak terjangkau dari jaringan umum?
+3. Bagaimana pengalamatan IPv4 dengan VLSM dan routing antarvlan disusun agar alamat cukup untuk puncak dan pertumbuhan tiga tahun?
+4. Bagaimana redundansi gateway, tautan, dan jalur keluar dirancang agar gangguan pada satu komponen tidak menghentikan layanan?
+5. Bagaimana kebijakan akses antarzona diterjemahkan menjadi ACL dan rencana verifikasi pada Packet Tracer?
+
+## 1.7 Tujuan dan Manfaat
+
+Tujuan umum laporan ini adalah menghasilkan rancangan jaringan dua kampus yang dapat dipertanggungjawabkan secara teknis dan terdokumentasi. Tujuan khususnya adalah menghitung kapasitas dan pertumbuhan tiga tahun; menyusun pengalamatan IPv4 dan pembagian VLAN; merancang topologi hierarkis dengan redundansi gateway dan tautan; menetapkan kebijakan akses antarzona; serta menyiapkan rencana verifikasi yang memisahkan perhitungan dari simulasi.
+
+Manfaat teoretisnya adalah contoh penerapan perancangan jaringan kampus yang menghubungkan kebutuhan bisnis, kapasitas, dan kebijakan keamanan dalam satu dokumen. Manfaat praktisnya adalah rujukan bagi tim IT kampus untuk membangun, memeriksa, dan mengembangkan jaringan tanpa menomori ulang alamat yang sudah dipakai. Bagi pembaca akademik, laporan ini menunjukkan cara membedakan klaim kapasitas yang dihitung dari klaim hasil simulasi yang belum dijalankan.
+
+## 1.8 Ruang Lingkup dan Batasan
+
+Ruang lingkup laporan mencakup dua kampus mandiri: Kampus A di Batam dan Kampus B di Tanjungpinang. Masing-masing kampus memiliki core, edge router, koneksi ISP, dan pengendali WLAN sendiri. Perancangan mencakup switching Layer 2, VLAN dan trunk, routing antarvlan, pengalamatan IPv4 dengan VLSM, DHCP, HSRP, WLAN dengan SSID terpisah, ACL antarzona, NAT/PAT, serta dokumentasi gedung, lahan, IDF, dan jenis kabel. Kampus B bukan cabang Kampus A; tidak ada rute privat di antara keduanya.
+
+Batasan pertama menyangkut pengalamatan. Seluruh tabel alamat pada bab-bab inti memakai IPv4. IPv6 dengan SLAAC hanya berlaku pada VLAN 10, 20, 30, 40, 50, dan 60 dan dibahas pada lampiran, sedangkan catatan ruang lingkup menjelaskan batas ini; VLAN baru pada baseline ini memakai IPv4 saja. Batas ini adalah keputusan ruang lingkup, bukan kekurangan perancangan.
+
+Batasan kedua menyangkut bukti. Packet Tracer tidak dapat menjalankan ribuan klien, sehingga simulasi hanya menunjukkan logika VLAN, DHCP, routing, ACL, HSRP, dan perpindahan jalur pada beberapa klien contoh. Kapasitas ribuan pengguna dihitung melalui tabel dan rumus. Laporan ini tidak menyajikan bukti hasil pengujian Packet Tracer; setiap perilaku perangkat diperlakukan sebagai rencana verifikasi sampai bukti tersedia. Tabel 1.7 memisahkan hal yang dihitung dari hal yang disimulasikan.
+
+| Hal | Dunia nyata | Packet Tracer |
+|---|---|---|
+| Jumlah klien | Ribuan per kampus | Satu sampai dua klien contoh per VLAN |
+| Jumlah access point | 56 di Kampus A, 72 di Kampus B | Satu AP contoh per gedung |
+| Switch per gedung | Beberapa switch bertumpuk | Satu switch mewakili satu gedung |
+| PoE | Switch PoE memberi daya AP | 2960-24TT tanpa PoE; AP diberi daya terpisah |
+| WLC high availability | Dua WLC atau model lebih besar | Satu WLC; HA tidak disimulasikan |
+| Rate limit | Diterapkan di WLC | Tidak disimulasikan |
+| Fiber, lantai, IDF | Ada | Tidak ada |
+| Kapasitas | Diukur dari trafik nyata | Dihitung dengan tabel dan rumus |
+
+Sumber: `00-Foundation/02-kapasitas.md` ("Nyata vs Packet Tracer").
+
+Hal-hal di luar baseline tidak dirancang pada laporan ini: kampus ketiga, arsitektur dual-ISP produksi, WLC high availability, rate limiting produksi, FlexConnect, switch PoE, pemasangan AP luar ruang, instalasi fiber, serta penerapan perangkat keras produksi. Semua itu boleh dibahas sebagai rekomendasi, tetapi tidak menjadi bagian dari perancangan yang dinilai.
+
+## 1.9 Sistematika Penulisan
+
+Laporan disusun dalam lima bab. BAB I memuat pendahuluan, mulai dari latar belakang hingga ruang lingkup dan sistematika. BAB II memuat landasan teori dan tinjauan arsitektur, meliputi topologi, VLAN dan trunk, VLSM, routing, layanan, wireless, dan keamanan. BAB III menjelaskan metodologi perancangan dan pengumpulan bukti. BAB IV memuat analisis perancangan, keputusan teknis, serta rencana verifikasi dan penanganan gangguan. BAB V memuat kesimpulan dan saran. Lampiran, yang memuat rencana pengalamatan IPv6 dan tabel pendukung, melengkapi bab-bab tersebut.
+
 [^bpbatam]: Badan Pengusahaan Kawasan Perdagangan Bebas dan Pelabuhan Bebas Batam, "Profil BP Batam", https://bpbatam.go.id/, diakses 9 Desember 2026.
 
 [^kepri]: Pemerintah Provinsi Kepulauan Riau, "Portal Resmi Pemerintah Provinsi Kepulauan Riau", https://kepriprov.go.id/, diakses 9 Desember 2026.
@@ -150,3 +233,5 @@ Matriks pada Tabel 1.4 menjadi dasar untuk dua hal. Pertama, matriks menentukan 
 [^perbedaan]: Dokumen Dasar Proyek 3TIMA, "Perbedaan Kampus Batam dan Tanjungpinang", bagian "Lahan dan bentuk gedung" dan "Perbedaan yang disengaja".
 
 [^kebutuhan]: Dokumen Kebutuhan Proyek 3TIMA versi 1.4, bagian 6 tentang FR-01 sampai FR-27 dan bagian 7 tentang VLAN serta pengalamatan.
+
+[^wlc]: Cisco Systems, "Cisco 3504 Wireless Controller Data Sheet", https://www.cisco.com/c/en/us/products/collateral/wireless/3504-wireless-controller/datasheet-c78-738484.html, diakses 9 Desember 2026.
