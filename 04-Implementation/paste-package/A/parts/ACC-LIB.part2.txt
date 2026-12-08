@@ -1,0 +1,120 @@
+configure terminal
+interface FastEthernet0/5
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/6
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+
+! ================= PORT ENDPOINT =================
+interface FastEthernet0/7
+ description Endpoint - VLAN 60
+ switchport mode access
+ switchport access vlan 60
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+interface FastEthernet0/8
+ description Endpoint - VLAN 60
+ switchport mode access
+ switchport access vlan 60
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+interface FastEthernet0/9
+ description Endpoint - VLAN 60
+ switchport mode access
+ switchport access vlan 60
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+interface FastEthernet0/10
+ description Endpoint - VLAN 60
+ switchport mode access
+ switchport access vlan 60
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+interface FastEthernet0/11
+ description Endpoint - VLAN 60
+ switchport mode access
+ switchport access vlan 60
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+interface FastEthernet0/12
+ description Endpoint - VLAN 60
+ switchport mode access
+ switchport access vlan 60
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+interface FastEthernet0/13
+ description Endpoint - VLAN 60
+ switchport mode access
+ switchport access vlan 60
+ switchport nonegotiate
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+end

@@ -1,0 +1,138 @@
+configure terminal
+interface FastEthernet0/7
+ switchport mode access
+ switchport access vlan 998
+ shutdown
+exit
+interface range FastEthernet0/8 - 23
+ switchport mode access
+ switchport access vlan 998
+ shutdown
+exit
+
+! ================= ROUTED KE EDGE =================
+interface FastEthernet0/24
+ description Routed link to EDGE-R1-B GigabitEthernet0/1
+ no switchport
+ ip address 10.31.100.5 255.255.255.252
+ no shutdown
+exit
+
+! ================= SVI + HSRP + ACL =================
+interface Vlan10
+ description FKP - HSRP standby
+ ip address 10.31.10.3 255.255.255.0
+ standby 10 ip 10.31.10.1
+ standby 10 priority 100
+ standby 10 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL_FACULTY_IN in
+ no shutdown
+exit
+interface Vlan20
+ description FPP - HSRP active
+ ip address 10.31.20.3 255.255.255.0
+ standby 20 ip 10.31.20.1
+ standby 20 priority 110
+ standby 20 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL_FACULTY_IN in
+ no shutdown
+exit
+interface Vlan30
+ description FAPP - HSRP standby
+ ip address 10.31.30.3 255.255.255.0
+ standby 30 ip 10.31.30.1
+ standby 30 priority 100
+ standby 30 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL_FACULTY_IN in
+ no shutdown
+exit
+interface Vlan40
+ description FKBM - HSRP active
+ ip address 10.31.40.3 255.255.255.0
+ standby 40 ip 10.31.40.1
+ standby 40 priority 110
+ standby 40 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL_FACULTY_IN in
+ no shutdown
+exit
+interface Vlan50
+ description ADMIN - HSRP standby
+ ip address 10.31.50.3 255.255.255.0
+ standby 50 ip 10.31.50.1
+ standby 50 priority 100
+ standby 50 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL_ADMIN_IN in
+ no shutdown
+exit
+interface Vlan60
+ description LIBRARY - HSRP active
+ ip address 10.31.60.3 255.255.255.0
+ standby 60 ip 10.31.60.1
+ standby 60 priority 110
+ standby 60 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL_LIBRARY_IN in
+ no shutdown
+exit
+interface Vlan70
+ description SERVER_FARM - HSRP standby
+ ip address 10.31.70.3 255.255.255.0
+ standby 70 ip 10.31.70.1
+ standby 70 priority 100
+ standby 70 preempt
+ no shutdown
+exit
+interface Vlan80
+ description GUEST - HSRP active
+ ip address 10.31.80.3 255.255.255.0
+ standby 80 ip 10.31.80.1
+ standby 80 priority 110
+ standby 80 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL_GUEST_IN in
+ no shutdown
+exit
+interface Vlan90
+ description WLAN_CORP - HSRP standby
+ ip address 10.31.90.3 255.255.254.0
+ standby 90 ip 10.31.90.1
+ standby 90 priority 100
+ standby 90 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL_CORP_IN in
+ no shutdown
+exit
+interface Vlan95
+ description AP_MGMT - HSRP standby
+ ip address 10.31.95.3 255.255.255.0
+ standby 95 ip 10.31.95.1
+ standby 95 priority 100
+ standby 95 preempt
+ ip access-group ACL_AP_IN in
+ no shutdown
+exit
+interface Vlan99
+ description MANAGEMENT - HSRP active
+ ip address 10.31.99.3 255.255.255.0
+ standby 99 ip 10.31.99.1
+ standby 99 priority 110
+ standby 99 preempt
+ ip access-group ACL_MGMT_IN in
+ no shutdown
+exit
+interface Vlan11
+ description WIFI_MHS_F1 - HSRP standby
+ ip address 10.31.128.3 255.255.252.0
+ standby 11 ip 10.31.128.1
+ standby 11 priority 100
+ standby 11 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL_WIFI_MHS_IN in
+ no shutdown
+exit
+end

@@ -1,11 +1,11 @@
 # 02 — Architecture
 
-The logical and physical topology documents are maintained in LaTeX.
+The logical and physical topology documents are maintained as Markdown working text.
 
-- Canonical sources: `logical-topology.tex`, `physical-topology.tex`
+- Working text: `logical-topology.md`, `physical-topology.md`
+- Formatted masters: `logical-topology.tex`, `physical-topology.tex`
 - Compiled deliverables: `logical-topology.pdf`, `physical-topology.pdf`
-- `logical-topology.md` and `physical-topology.md` are pointer stubs only. Do
-  not add content there; edit the `.tex` source.
+- The `.tex` and `.pdf` files are formatted outputs. Regenerate them from the Markdown before final submission so they do not show the older single-campus design.
 
 ## Build
 
@@ -63,4 +63,6 @@ these scenes; add a conduit or a label preference instead.
 
 ## Document status
 
-Design baseline v1.4 · Document Edition 1.4 · 24 November 2026.
+Design baseline 1.5 · Document Edition 1.5 · 5 December 2026.
+
+The Markdown files are the working text. The LaTeX and PDF masters are formatted outputs and must be regenerated from the Markdown before final submission.

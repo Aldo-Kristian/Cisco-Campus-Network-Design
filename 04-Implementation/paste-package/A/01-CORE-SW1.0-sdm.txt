@@ -1,0 +1,6 @@
+enable
+configure terminal
+sdm prefer dual-ipv4-and-ipv6 default
+end
+write memory
+reload

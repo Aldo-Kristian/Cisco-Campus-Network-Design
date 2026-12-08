@@ -1,0 +1,105 @@
+configure terminal
+interface GigabitEthernet0/2
+ description Trunk to CORE-SW2-B
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 50,60,70,80,90,95,99,11,21,31,41,61,150,151
+ switchport nonegotiate
+ ip dhcp snooping trust
+ no shutdown
+exit
+
+! ================= PORT TRUNK KHUSUS =================
+interface FastEthernet0/2
+ description WLC-B 10.31.99.20 - trunk native 99
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 11,21,31,41,61,80,90,99,150,151
+ switchport nonegotiate
+ ip dhcp snooping trust
+ no shutdown
+exit
+
+! ================= PORT AP (VLAN 95) =================
+interface FastEthernet0/5
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/6
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/10
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/11
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/12
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/13
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/14
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/15
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/16
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+end

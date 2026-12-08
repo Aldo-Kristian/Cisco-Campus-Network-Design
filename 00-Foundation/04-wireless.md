@@ -1,0 +1,114 @@
+# Desain Wireless 3TIMA
+
+## Ringkasan
+Wi-Fi adalah jalur utama mahasiswa. Setiap gedung punya AP sendiri yang dicolok langsung ke switch gedung. AP diatur oleh satu WLC di gedung IT. Ada tiga jenis VLAN yang harus dipisahkan: VLAN kabel, VLAN Wi-Fi klien, dan VLAN manajemen AP. Dokumen ini menjelaskan jumlah AP, mode kerja, SSID, dan risiko yang harus diuji.
+
+## Tiga jenis VLAN
+
+| Jenis | VLAN | Isi | Ada di switch access? |
+|---|---|---|---|
+| VLAN kabel | 10, 20, 30, 40, 50, 60, 70, 80, 90 | PC, server, staf, guest | Ya |
+| VLAN Wi-Fi klien | 11, 21, 31, 41, 61, 150, 151 | HP dan laptop yang lewat WLC | Tidak; hanya di jalur WLC ke core |
+| VLAN manajemen AP | 95 | AP itu sendiri | Ya, sebagai access port AP |
+
+Batas “250 pengguna” adalah batas subnet /24, bukan batas VLAN. VLAN Wi-Fi klien memakai /22 sehingga muat sekitar 1.000 alamat.
+
+## Mode kerja
+
+| Mode | Trafik klien | Kelebihan | Kekurangan | Dipakai di |
+|---|---|---|---|---|
+| Local (central switching) | Lewat WLC | Sederhana, kebijakan terpusat | Semua trafik lewat WLC; AP berhenti melayani kalau WLC putus | Baseline kedua kampus |
+| FlexConnect | Langsung di switch setempat | WLC tidak jadi hambatan; AP tetap melayani kalau WLC atau link putus | Konfigurasi lebih rumit; VLAN klien harus ada di port AP | Rekomendasi produksi untuk gedung ramai dan Stasiun Laut |
+
+Mode local adalah baseline. Di mode ini, AP membungkus trafik klien dalam terowongan CAPWAP menuju WLC. WLC melepasnya ke VLAN klien. Akibatnya VLAN Wi-Fi klien tidak ada di switch access. Port AP cukup access VLAN 95.
+
+FlexConnect hanya desain. Di Packet Tracer, VLAN klien tidak perlu ditambahkan ke port AP karena mode yang dipakai adalah local.
+
+## Jumlah AP per gedung
+
+| Gedung | Kampus A | Kampus B | Catatan |
+|---|---:|---:|---|
+| Tiap gedung fakultas (4 gedung) | 10 | 10 | A: 2 per lantai x 5. B: 3–4 per lantai x 3 |
+| Perpustakaan | 6 | digabung di rektorat | A punya ACC-LIB sendiri |
+| Rektorat dan IT | 4 | 6 | Di B termasuk perpustakaan |
+| Asrama | 6 | 20 | A: 150 penghuni. B: dua gedung, 10 per gedung |
+| Stasiun Laut | tidak ada | 2 | |
+| AP outdoor (plaza, area acara) | tidak ada | 4 | Sesuai bentuk kampus yang tersebar |
+| **Total** | **56** | **72** | Di bawah batas sekitar 150 AP untuk WLC 3504 |
+
+Port AP di tiap switch sama dengan jumlah AP di gedung itu, dan semuanya butuh PoE. Switch 2960-24TT di Packet Tracer tidak punya PoE. Di dunia nyata dipakai switch PoE. Di PT, cara AP mendapat daya dicatat sebagai limitasi.
+
+## Port AP di switch
+
+| Switch | Jumlah AP | Port AP |
+|---|---:|---|
+| ACC-F1 / F2 / F3 / F4 | 10 tiap switch | F0/1–F0/10, access VLAN 95 |
+| ACC-SHARED (A) | 4 | F0/5, F0/6, F0/10, F0/11 |
+| ACC-LIB | 6 | F0/1–F0/6 |
+| ACC-ASRAMA | 6 | F0/1–F0/6 |
+| ACC-F1-B / F2-B / F3-B / F4-B | 10 tiap switch | F0/1–F0/10 |
+| ACC-SHARED-B | 10 | F0/5, F0/6, F0/10–F0/17 |
+| ACC-ASRAMA-B | 20 | F0/1–F0/20 |
+| ACC-LAUT-B | 2 | F0/2, F0/3 |
+
+Jumlah port AP di tabel ini harus sama dengan tabel jumlah AP. Kalau port kurang di dunia nyata, yang ditambah adalah anggota stack di gedung itu, bukan switch anak di bawah switch access.
+
+## SSID dan pemetaan VLAN
+
+| SSID | Pengguna | VLAN klien | Catatan |
+|---|---|---|---|
+| Kampus-Mahasiswa | Mahasiswa | 11, 21, 31, 41, atau 61 sesuai gedung | Satu nama, VLAN mengikuti gedung (AP group) |
+| Kampus-Staf | Dosen dan staf | 90 | |
+| Kampus-Tamu | Tamu | 80 | |
+| Kampus-Asrama | Penghuni asrama | A: 150. B: 150 dan 151 | |
+
+Kalau Packet Tracer tidak mendukung AP group, buat SSID terpisah per gedung hanya untuk demo dan catat sebagai limitasi. Berpindah gedung berarti mendapat IP baru. Itu diterima karena mahasiswa jarang berpindah gedung saat sesi panjang.
+
+## VLAN 95: manajemen AP
+
+- Kampus A: `10.30.95.0/24`. Kampus B: `10.31.95.0/24`.
+- HSRP Active: CORE-SW1. Alamat virtual `.1`, CORE-SW1 `.2`, CORE-SW2 `.3`.
+- Pool DHCP `AP_POOL` di CORE-SW2 membagikan `.10` sampai `.250`, dengan option 150 yang menunjuk WLC (`10.X.99.20`). Dengan paling banyak 72 AP, /24 cukup.
+- Pool lama `MGMT_AP` di VLAN 99 hanya 20 alamat (`.100`–`.119`). Pool ini dipertahankan sebagai cadangan.
+- ACL VLAN 95 hanya mengizinkan DHCP, CAPWAP UDP 5246 dan 5247 ke WLC, dan ICMP diagnostik. Tolak yang lain.
+- VLAN 95 tidak butuh Internet, jadi tidak masuk ACL PAT dan tidak perlu route balik di EDGE-R1.
+- Kalau VLAN 99 punya ACL, balasan ke VLAN 95 harus diizinkan.
+
+## WLC dan trunk
+
+WLC berada di gedung IT, terhubung ke ACC-SHARED lewat trunk dengan native VLAN 99. Trunk ini membawa VLAN 80, 90, 99, dan semua VLAN Wi-Fi klien kampus itu.
+
+| Kampus | VLAN di trunk WLC |
+|---|---|
+| A | 11, 21, 31, 41, 61, 80, 90, 99, 150 |
+| B | 11, 21, 31, 41, 61, 80, 90, 99, 150, 151 |
+
+Trunk dari ACC-SHARED ke core juga harus membawa VLAN yang sama. Trunk access biasa (ACC-F1 dan seterusnya) tidak membawa VLAN Wi-Fi klien.
+
+## Kapasitas WLC
+
+| Kampus | Klien puncak | Batas WLC 3504 | Pemakaian | Keputusan |
+|---|---:|---:|---:|---|
+| A | 2.850 | 3.000 | 95% | Butuh WLC kedua (HA) atau model lebih besar |
+| B | 2.490 | 3.000 | 83% | Satu WLC cukup |
+
+WLC HA tidak disimulasikan. Kalau WLC gagal, seluruh Wi-Fi di kampus itu hilang. Ini dicatat di SPOF register.
+
+## Risiko yang harus diuji paling awal
+
+1. **AP join lintas VLAN.** AP di VLAN 95 harus bergabung ke WLC di VLAN 99 lewat jalur Layer 3 dengan option 150. Ini belum tentu berjalan di Packet Tracer. Uji paling awal. Kalau gagal, AP dikembalikan ke VLAN 99, pool diperluas menjadi `.100`–`.199`, dan dicatat sebagai limitasi.
+2. **Static NAT DMZ.** EDGE-R1 harus meneruskan HTTPS dari luar ke server DMZ. Packet Tracer bisa menolak static NAT dengan interface. Uji lebih awal. Kalau ditolak, catat sebagai limitasi dan gunakan port forwarding yang didukung.
+
+## Keputusan desain
+
+**Apa:** AP dicolok langsung ke switch gedung, tanpa switch anak.
+**Kenapa:** switch bertingkat menambah titik gagal, membuat uplink padat, dan menyulitkan PoE.
+**Risikonya:** jumlah port switch gedung harus cukup; kalau kurang, tambah anggota stack.
+
+**Apa:** AP punya VLAN sendiri, yaitu VLAN 95.
+**Kenapa:** AP banyak dan tersebar di area publik; jangan dicampur dengan switch dan PC-MGMT di VLAN 99.
+**Risikonya:** AP harus bergabung lintas VLAN ke WLC; ini risiko utama di Packet Tracer.
+
+**Apa:** VLAN Wi-Fi klien tidak ditulis di switch access.
+**Kenapa:** di mode local, trafik klien baru keluar dari WLC menuju core.
+**Risikonya:** trunk WLC dan trunk ACC-SHARED harus membawa semua VLAN klien; kalau ada yang lupa, klien tidak dapat IP.

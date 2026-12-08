@@ -4,16 +4,17 @@
 
 | Item | Nilai |
 |---|---|
-| Project | SRWE Final Project — Class A |
+| Project | SRWE Final Project - Class A |
 | Skenario | 3TIMA Campus Network |
-| Baseline | v1.2 (Design Improvement Pack v1.1 + double-check) |
-| Tanggal | 26 November 2026 |
-| Revisi | 8 (sinkron dengan Kampus B) — **Bagian 17 (baru): sisi Kampus A untuk link ISP-R1 ↔ ISP-R1-B** (patch ISP-R1, verifikasi, jebakan), ditambah baris tabel link/kabel, limitasi, dan Fase J. EDGE-R1 tidak berubah. Revisi 8 inti — **Blok G2 (baru, bagian 5.4 dan 6.4): delta IPv6 khusus VLAN 30, 40, 50, 60** (SVI SLAAC + `V6_CLIENT_IN` inbound) sebagai blok paste terpisah per core, dengan verifikasi dan status yang diharapkan. VLAN 10/20 dan VLAN 70, 80, 90, 99 tidak disentuh; status VLAN 30–60 tetap **Planned** sampai ada bukti klien. Revisi 7 — **Wireless diganti ke Cisco WLC 3504 + AP 3702i** (bagian 12): management WLC `10.30.99.20`, dynamic interface `corp-int`/`guest-int`, native VLAN ACC-SHARED F0/2 jadi **99**, pool `MGMT_AP` pakai **option 150**. **IPv6 SLAAC diperluas ke VLAN 30, 40, 50, 60 (status: Planned, belum diterapkan)** di bagian 3, 5.4, 6.4, Blok P-6. Revisi 6: Blok S (SDM `dual-ipv4-and-ipv6`) untuk CORE-SW1/2. **VLAN 10 dan 20 pakai SLAAC murni.** DHCPv6 stateful/stateless tidak mungkin: `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak (limitasi V5). **Blok P-6 (IPv6 ACL) berhasil dan terpasang** di kedua core, jadi filtering IPv6 aktif (V13 / FR-22 lulus) |
-| Status | Siap dibangun — tetap wajib divalidasi di versi Packet Tracer (PT) kamu |
+| Versi | 1.5 |
+| Tanggal | 5 Desember 2026 |
+| Status | Panduan build dan GUI. Konfigurasi final per device ada di `campus-cli-per-device.md` dan `campus-cli-per-device-KampusB.md`; bagian yang belum diuji berstatus Planned |
 
 ---
 
-> **Sinkron dengan Kampus B.** Kampus B (`10.31.x.x`, IPv6 `2001:DB8:3001::/48`, hostname `-B`) punya ISP sendiri (ISP-R1-B) yang disambung ke **ISP-R1 Kampus A** lewat `203.0.113.8/30`. Kampus B keluar ke internet lewat link itu menuju INET-SRV Kampus A. **EDGE-R1 dan seluruh konfigurasi Kampus A di dokumen ini tidak berubah.** Satu-satunya tambahan di sisi A adalah `Gi0/2` dan satu route di ISP-R1 (**bagian 17.2**). Tidak ada akses privat `10.30.x.x` ↔ `10.31.x.x`.
+> **Sumber konfigurasi.** Dokumen ini menjelaskan urutan build, langkah GUI, dan verifikasi. Blok CLI final ada di `campus-cli-per-device.md` (Kampus A) dan `campus-cli-per-device-KampusB.md` (Kampus B). Kalau blok di playbook berbeda dengan CLI, CLI yang dipakai.
+>
+> Kampus A (`10.30.x.x`) dan Kampus B (`10.31.x.x`) adalah dua kampus mandiri. Masing-masing punya core, edge, ISP, dan WLC sendiri. Tidak ada akses privat antar-kampus; internet Kampus B lewat ISP-R1-B ke ISP-R1 Kampus A.
 
 ## Daftar Isi
 
@@ -23,7 +24,7 @@
 4. [Blok Bersama (dipakai banyak device)](#4-blok-bersama)
 5. [CORE-SW1](#5-core-sw1)
 6. [CORE-SW2](#6-core-sw2)
-7. [ACC-F1 + delta ACC-F2/F3/F4](#7-acc-f1--delta-acc-f2f3f4)
+7. [ACC-F1 + ACC-F2/F3/F4](#7-acc-f1--acc-f2f3f4)
 8. [ACC-SHARED](#8-acc-shared)
 9. [EDGE-R1](#9-edge-r1)
 10. [ISP-R1](#10-isp-r1)
@@ -32,8 +33,10 @@
 13. [Endpoint: PC & Laptop (GUI)](#13-endpoint-pc--laptop-gui)
 14. [Verifikasi](#14-verifikasi)
 15. [Log Limitasi PT](#15-log-limitasi-pt)
-16. [Urutan Build (Fase A–J)](#16-urutan-build-fase-aj)
+16. [Urutan Build (Fase A-L)](#16-urutan-build-fase-a-l)
 17. [Inter-Campus Link ke Kampus B](#17-inter-campus-link-ke-kampus-b-isp-r1--isp-r1-b)
+18. [Perluasan Kampus A: ACC-LIB dan ACC-ASRAMA](#18-perluasan-kampus-a-acc-lib-dan-acc-asrama)
+19. [Fase K dan L](#19-fase-k-dan-l)
 
 ---
 
@@ -57,14 +60,14 @@
 
 | Device | Model PT | Cara konfigurasi |
 |---|---|---|
-| CORE-SW1, CORE-SW2 | Cisco 3560-24PS | **CLI** |
-| ACC-F1, ACC-F2, ACC-F3, ACC-F4, ACC-SHARED | Cisco 2960-24TT | **CLI** |
-| EDGE-R1, ISP-R1 | Cisco 2911 | **CLI** |
-| DHCP-DNS-SRV, WEB-SRV, INET-SRV | Server-PT | **GUI saja** (Desktop + Services) |
-| WLC | Cisco WLC 3504 | **GUI saja** (browser HTTPS dari PC-MGMT) |
-| AP-1, AP-2 | Cisco 3702i Aironet Lightweight AP | **GUI saja** (join otomatis via DHCP option 150) |
-| PC-F1…F4, PC-ADMIN, PC-LIB, PC-MGMT | PC-PT | **GUI saja** (Desktop) |
-| LAP-CORP, LAP-GUEST | Laptop-PT | **GUI saja** (Desktop + Config) |
+| CORE-SW1, CORE-SW2 | Cisco 3560-24PS | CLI |
+| ACC-F1, ACC-F2, ACC-F3, ACC-F4, ACC-SHARED, ACC-LIB, ACC-ASRAMA | Cisco 2960-24TT | CLI |
+| EDGE-R1, ISP-R1 | Cisco 2911 | CLI |
+| DHCP-DNS-SRV, WEB-SRV, DMZ-SRV, INET-SRV | Server-PT | GUI saja (Desktop + Services) |
+| WLC | Cisco WLC 3504 | GUI saja (browser HTTPS dari PC-MGMT) |
+| APs (56 secara desain, 2 contoh di PT) | Cisco 3702i Aironet Lightweight AP | GUI saja (join via DHCP option 150) |
+| PC-F1…F4, PC-ADMIN, PC-LIB, PC-MGMT, PC-CYBER, PC-PLC | PC-PT | GUI saja (Desktop) |
+| LAP-CORP, LAP-GUEST, LAP-ASRAMA | Laptop-PT | GUI saja (Desktop + Config) |
 
 ---
 
@@ -72,21 +75,35 @@
 
 ### VLAN dan HSRP
 
-| VLAN | Nama | Subnet | VIP (.1) | CORE-SW1 | CORE-SW2 | HSRP Active |
-|---:|---|---|---|---|---|---|
-| 10 | FACULTY_A | 10.30.10.0/24 | .1 | .2 | .3 | CORE-SW1 |
-| 20 | FACULTY_B | 10.30.20.0/24 | .1 | .2 | .3 | CORE-SW2 |
-| 30 | FACULTY_C | 10.30.30.0/24 | .1 | .2 | .3 | CORE-SW1 |
-| 40 | FACULTY_D | 10.30.40.0/24 | .1 | .2 | .3 | CORE-SW2 |
-| 50 | ADMIN | 10.30.50.0/24 | .1 | .2 | .3 | CORE-SW1 |
-| 60 | LIBRARY | 10.30.60.0/24 | .1 | .2 | .3 | CORE-SW2 |
-| 70 | SERVER_FARM | 10.30.70.0/24 | .1 | .2 | .3 | CORE-SW1 |
-| 80 | GUEST | 10.30.80.0/24 | .1 | .2 | .3 | CORE-SW2 |
-| 90 | WLAN_CORP | 10.30.90.0/24 | .1 | .2 | .3 | CORE-SW1 |
-| 99 | MANAGEMENT | 10.30.99.0/24 | .1 | .2 | .3 | CORE-SW2 |
-| 100 | CORE_TRANSIT | 10.30.100.8/30 | tanpa HSRP | .9 | .10 | tanpa HSRP |
-| 998 | PARKING | port tidak dipakai | | | | |
-| 999 | NATIVE | native VLAN trunk | | | | |
+| VLAN | Nama A / B | Subnet A | Subnet B | HSRP Active |
+|---:|---|---|---|---|
+| 10 | FTIM / FKP | 10.30.10.0/24 | 10.31.10.0/24 | CORE-SW1 / CORE-SW1-B |
+| 20 | FTDS / FPP | 10.30.20.0/24 | 10.31.20.0/24 | CORE-SW2 / CORE-SW2-B |
+| 30 | FMPL / FAPP | 10.30.30.0/24 | 10.31.30.0/24 | CORE-SW1 / CORE-SW1-B |
+| 40 | FBPI / FKBM | 10.30.40.0/24 | 10.31.40.0/24 | CORE-SW2 / CORE-SW2-B |
+| 50 | ADMIN | 10.30.50.0/24 | 10.31.50.0/24 | CORE-SW1 / CORE-SW1-B |
+| 60 | LIBRARY | 10.30.60.0/24 | 10.31.60.0/24 | CORE-SW2 / CORE-SW2-B |
+| 70 | SERVER_FARM | 10.30.70.0/24 | 10.31.70.0/24 | CORE-SW1 / CORE-SW1-B |
+| 80 | GUEST | 10.30.80.0/24 | 10.31.80.0/23 | CORE-SW2 / CORE-SW2-B |
+| 90 | WLAN_CORP | 10.30.90.0/23 | 10.31.90.0/23 | CORE-SW1 / CORE-SW1-B |
+| 95 | AP_MGMT | 10.30.95.0/24 | 10.31.95.0/24 | CORE-SW1 / CORE-SW1-B |
+| 99 | MANAGEMENT | 10.30.99.0/24 | 10.31.99.0/24 | CORE-SW2 / CORE-SW2-B |
+| 11 | WIFI_MHS_F1 | 10.30.128.0/22 | 10.31.128.0/22 | CORE-SW1 / CORE-SW1-B |
+| 21 | WIFI_MHS_F2 | 10.30.132.0/22 | 10.31.132.0/22 | CORE-SW2 / CORE-SW2-B |
+| 31 | WIFI_MHS_F3 | 10.30.136.0/22 | 10.31.136.0/22 | CORE-SW1 / CORE-SW1-B |
+| 41 | WIFI_MHS_F4 | 10.30.140.0/22 | 10.31.140.0/22 | CORE-SW2 / CORE-SW2-B |
+| 61 | WIFI_PUSTAKA | 10.30.144.0/22 | 10.31.144.0/23 | CORE-SW2 / CORE-SW2-B |
+| 71 | DMZ | 10.30.71.0/24 | - | CORE-SW1 |
+| 110 | LAB_INDUSTRI | 10.30.110.0/24 | - | CORE-SW1 |
+| 120 | CYBER_LAB | 10.30.120.0/24 | - | CORE-SW2 |
+| 150 | ASRAMA_INTL / ASRAMA_PUTRA | 10.30.148.0/23 | 10.31.148.0/22 | CORE-SW2 / CORE-SW2-B |
+| 151 | ASRAMA_PUTRI | - | 10.31.152.0/22 | CORE-SW1-B |
+| 115 | STASIUN_LAUT | - | 10.31.115.0/24 | CORE-SW1-B |
+| 100 | CORE_TRANSIT | 10.30.100.8/30 | 10.31.100.8/30 | tanpa HSRP |
+| 998 | PARKING | port tidak dipakai | port tidak dipakai | - |
+| 999 | NATIVE | native VLAN trunk | native VLAN trunk | - |
+
+Wi-Fi client VLANs (11, 21, 31, 41, 61, 150, 151) tidak ditulis di switch access biasa. Port AP memakai access VLAN 95; VLAN klien hanya lewat trunk WLC ke core.
 
 ### Link routed dan alamat penting
 
@@ -94,34 +111,40 @@
 |---|---|---|
 | CORE-SW1 F0/24 ↔ EDGE-R1 G0/0 | 10.30.100.0/30 | CORE `.1`, EDGE `.2` |
 | CORE-SW2 F0/24 ↔ EDGE-R1 G0/1 | 10.30.100.4/30 | CORE `.5`, EDGE `.6` |
+| CORE-SW1-B F0/24 ↔ EDGE-R1-B G0/0 | 10.31.100.0/30 | CORE `.1`, EDGE `.2` |
+| CORE-SW2-B F0/24 ↔ EDGE-R1-B G0/1 | 10.31.100.4/30 | CORE `.5`, EDGE `.6` |
 | EDGE-R1 G0/2 ↔ ISP-R1 G0/0 | 203.0.113.0/30 | ISP `.1`, EDGE `.2` |
+| EDGE-R1-B G0/2 ↔ ISP-R1-B G0/0 | 203.0.113.4/30 | ISP-B `.5`, EDGE-B `.6` |
 | ISP-R1 G0/1 ↔ INET-SRV | 198.51.100.0/24 | ISP `.1`, INET-SRV `.10` |
-| ISP-R1 G0/2 ↔ ISP-R1-B G0/1 (Kampus B) | 203.0.113.8/30 | ISP-R1 `.9`, ISP-R1-B `.10` (bagian 17) |
+| ISP-R1 G0/2 ↔ ISP-R1-B G0/1 | 203.0.113.8/30 | ISP `.9`, ISP-B `.10` |
 
-| Device | IP management |
-|---|---|
-| ACC-F1 / F2 / F3 / F4 | 10.30.99.10 / .11 / .12 / .13 |
-| ACC-SHARED | 10.30.99.14 |
-| WLC | 10.30.99.20 |
-| PC-MGMT | 10.30.99.30 |
-| LAP (DHCP `MGMT_AP`) | 10.30.99.100 – .119 |
-| DHCP-DNS-SRV / WEB-SRV | 10.30.70.10 / 10.30.70.12 |
-| INET-SRV (juga melayani Kampus B) | 198.51.100.10 |
+| Device | IP management Kampus A | IP management Kampus B |
+|---|---|---|
+| ACC-F1 / F2 / F3 / F4 | 10.30.99.10 / .11 / .12 / .13 | 10.31.99.10 / .11 / .12 / .13 |
+| ACC-SHARED | 10.30.99.14 | 10.31.99.14 |
+| ACC-LIB / ACC-ASRAMA | 10.30.99.15 / .16 | - |
+| ACC-ASRAMA-B / ACC-LAUT-B | - | 10.31.99.15 / .16 |
+| WLC | 10.30.99.20 | 10.31.99.20 |
+| PC-MGMT | 10.30.99.30 | 10.31.99.30 |
+| AP (DHCP `AP_POOL`) | 10.30.95.10-.250 | 10.31.95.10-.250 |
+| DHCP-DNS-SRV / WEB-SRV | 10.30.70.10 / 10.30.70.12 | 10.31.70.10 / 10.31.70.12 |
+| DMZ-SRV | 10.30.71.10 | - |
+| INET-SRV | 198.51.100.10 | 198.51.100.10 |
 
 ### Prefix IPv6 (SLAAC)
 
-Campus prefix `2001:DB8:3000::/48`, setiap VLAN memakai `/64`. DHCPv6 tidak dipakai (limitasi V5). IPv6 tidak memakai HSRP, jadi pengirim RA adalah core yang HSRP-Active untuk VLAN tersebut.
+Campus A prefix `2001:DB8:3000::/48`, Campus B prefix `2001:DB8:3001::/48`. Setiap VLAN memakai `/64`. DHCPv6 tidak dipakai (limitasi V5). IPv6 tidak memakai HSRP; pengirim RA adalah core yang HSRP-Active untuk VLAN tersebut. Hanya VLAN 10-60 yang punya IPv6; VLAN tambahan IPv4 saja.
 
-| VLAN | Nama | Prefix IPv6 | CORE-SW1 | CORE-SW2 | Pengirim RA | Status |
-|---:|---|---|---|---|---|---|
-| 10 | FACULTY_A | `2001:DB8:3000:10::/64` | `::1` | `::2` | CORE-SW1 | Implemented (verifikasi klien tertunda) |
-| 20 | FACULTY_B | `2001:DB8:3000:20::/64` | `::1` | `::2` | CORE-SW2 | Implemented (verifikasi klien tertunda) |
-| 30 | FACULTY_C | `2001:DB8:3000:30::/64` | `::1` | `::2` | CORE-SW1 | **Planned** |
-| 40 | FACULTY_D | `2001:DB8:3000:40::/64` | `::1` | `::2` | CORE-SW2 | **Planned** |
-| 50 | ADMIN | `2001:DB8:3000:50::/64` | `::1` | `::2` | CORE-SW1 | **Planned** |
-| 60 | LIBRARY | `2001:DB8:3000:60::/64` | `::1` | `::2` | CORE-SW2 | **Planned** |
+| VLAN | Nama A / B | Prefix A | Prefix B | Pengirim RA | Status |
+|---:|---|---|---|---|---|
+| 10 | FTIM / FKP | `2001:DB8:3000:10::/64` | `2001:DB8:3001:10::/64` | CORE-SW1 / CORE-SW1-B | Implemented, verifikasi klien tertunda |
+| 20 | FTDS / FPP | `2001:DB8:3000:20::/64` | `2001:DB8:3001:20::/64` | CORE-SW2 / CORE-SW2-B | Implemented, verifikasi klien tertunda |
+| 30 | FMPL / FAPP | `2001:DB8:3000:30::/64` | `2001:DB8:3001:30::/64` | CORE-SW1 / CORE-SW1-B | Planned |
+| 40 | FBPI / FKBM | `2001:DB8:3000:40::/64` | `2001:DB8:3001:40::/64` | CORE-SW2 / CORE-SW2-B | Planned |
+| 50 | ADMIN | `2001:DB8:3000:50::/64` | `2001:DB8:3001:50::/64` | CORE-SW1 / CORE-SW1-B | Planned |
+| 60 | LIBRARY | `2001:DB8:3000:60::/64` | `2001:DB8:3001:60::/64` | CORE-SW2 / CORE-SW2-B | Planned |
 
-VLAN 70, 80, 90, 99 hanya prefix cadangan di `ipv6-plan.md` (belum ada konfigurasi). VLAN 100, 998, 999 tanpa IPv6. Status **Planned** diubah jadi **Implemented** hanya setelah konfigurasi diterima dan klien terbukti dapat alamat SLAAC.
+VLAN 70, 80, 90, 99 dan semua VLAN tambahan tidak punya IPv6. Status Planned diubah menjadi Implemented hanya setelah konfigurasi diterima dan klien terbukti dapat alamat SLAAC.
 
 ---
 
@@ -341,7 +364,7 @@ exit
 
 ### Blok P-6 — IPv6 ACL (validated, pasang di kedua core)
 
-**Status: berhasil** di CORE-SW1 dan CORE-SW2. `ipv6 access-list` dan `ipv6 traffic-filter` diterima setelah Blok S (SDM `dual-ipv4-and-ipv6`). Penolakan sebelumnya hanya karena template `desktop default`, bukan kurangnya dukungan ACL IPv6. Jalankan **hanya setelah** Blok S dan bagian 5.4 / 6.4 berhasil. Isi identik di kedua core. Blok ini dipaste di config mode, sesudah Blok P dan sebelum Blok V.
+**Status: validated** di CORE-SW1 dan CORE-SW2. `ipv6 access-list` dan `ipv6 traffic-filter` diterima setelah Blok S (SDM `dual-ipv4-and-ipv6`). Penolakan awal hanya karena template `desktop default`, bukan kurangnya dukungan ACL IPv6. Jalankan **hanya setelah** Blok S dan bagian 5.4 / 6.4 berhasil. Isi identik di kedua core. Blok ini dipaste di config mode, sesudah Blok P dan sebelum Blok V.
 
 ```text
 ipv6 access-list V6_CLIENT_IN
@@ -380,9 +403,13 @@ exit
 >
 > **Bukti V13 / FR-22:** simpan output ketiga perintah di atas dari CORE-SW1 dan CORE-SW2 sebagai lampiran. Jangan klaim filtering aktif tanpa bukti ini.
 >
-> **Versi delta VLAN 30–60:** blok paste terpisah (SVI + filter, per core) ada di **Blok G2** pada bagian 5.4 (CORE-SW1) dan 6.4 (CORE-SW2).
+> **Versi tambahan VLAN 30–60:** blok paste terpisah (SVI + filter, per core) ada di **Blok G2** pada bagian 5.4 (CORE-SW1) dan 6.4 (CORE-SW2).
 
 ---
+
+> **Konfigurasi final per device ada di CLI.** Bagian 5-10 di bawah menjelaskan urutan, prasyarat, dan verifikasi. Blok konfigurasi final ada di `campus-cli-per-device.md`; kalau ada perbedaan, CLI yang dipakai.
+
+> **Konfigurasi final per device ada di file CLI.** Bagian 5-10 menjelaskan urutan build dan verifikasi.
 
 ## 5. CORE-SW1
 
@@ -394,13 +421,13 @@ exit
 ip routing
 
 vlan 10
- name FACULTY_A
+ name FTIM
 vlan 20
- name FACULTY_B
+ name FTDS
 vlan 30
- name FACULTY_C
+ name FMPL
 vlan 40
- name FACULTY_D
+ name FBPI
 vlan 50
  name ADMIN
 vlan 60
@@ -482,7 +509,7 @@ interface FastEthernet0/5
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 50,60,70,80,90,99
+ switchport trunk allowed vlan 50,60,70,71,80,90,95,99,11,21,31,41,61,150
  switchport nonegotiate
  spanning-tree guard root
  no shutdown
@@ -505,7 +532,7 @@ spanning-tree vlan 20,40,60,80,99 root secondary
 ```text
 ! ---- Active: VLAN 10, 30, 50, 70, 90 (priority 110) ----
 interface Vlan10
- description FACULTY_A - HSRP active
+ description FTIM - HSRP active
  ip address 10.30.10.2 255.255.255.0
  standby 10 ip 10.30.10.1
  standby 10 priority 110
@@ -513,7 +540,7 @@ interface Vlan10
  ip helper-address 10.30.70.10
  no shutdown
 interface Vlan30
- description FACULTY_C - HSRP active
+ description FMPL - HSRP active
  ip address 10.30.30.2 255.255.255.0
  standby 30 ip 10.30.30.1
  standby 30 priority 110
@@ -546,7 +573,7 @@ interface Vlan90
 
 ! ---- Standby: VLAN 20, 40, 60, 80, 99 (priority 100) ----
 interface Vlan20
- description FACULTY_B - HSRP standby
+ description FTDS - HSRP standby
  ip address 10.30.20.2 255.255.255.0
  standby 20 ip 10.30.20.1
  standby 20 priority 100
@@ -554,7 +581,7 @@ interface Vlan20
  ip helper-address 10.30.70.10
  no shutdown
 interface Vlan40
- description FACULTY_D - HSRP standby
+ description FBPI - HSRP standby
  ip address 10.30.40.2 255.255.255.0
  standby 40 ip 10.30.40.1
  standby 40 priority 100
@@ -772,13 +799,13 @@ Isinya sama dengan CORE-SW1 bagian 5.1. Satu-satunya beda ada di STP root di bag
 ip routing
 
 vlan 10
- name FACULTY_A
+ name FTIM
 vlan 20
- name FACULTY_B
+ name FTDS
 vlan 30
- name FACULTY_C
+ name FMPL
 vlan 40
- name FACULTY_D
+ name FBPI
 vlan 50
  name ADMIN
 vlan 60
@@ -858,7 +885,7 @@ interface FastEthernet0/5
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 50,60,70,80,90,99
+ switchport trunk allowed vlan 50,60,70,71,80,90,95,99,11,21,31,41,61,150
  switchport nonegotiate
  spanning-tree guard root
  no shutdown
@@ -878,7 +905,7 @@ spanning-tree vlan 10,30,50,70,90 root secondary
 ```text
 ! ---- Active: VLAN 20, 40, 60, 80, 99 (priority 110) ----
 interface Vlan20
- description FACULTY_B - HSRP active
+ description FTDS - HSRP active
  ip address 10.30.20.3 255.255.255.0
  standby 20 ip 10.30.20.1
  standby 20 priority 110
@@ -886,7 +913,7 @@ interface Vlan20
  ip helper-address 10.30.70.10
  no shutdown
 interface Vlan40
- description FACULTY_D - HSRP active
+ description FBPI - HSRP active
  ip address 10.30.40.3 255.255.255.0
  standby 40 ip 10.30.40.1
  standby 40 priority 110
@@ -919,7 +946,7 @@ interface Vlan99
 
 ! ---- Standby: VLAN 10, 30, 50, 70, 90 (priority 100) ----
 interface Vlan10
- description FACULTY_A - HSRP standby
+ description FTIM - HSRP standby
  ip address 10.30.10.3 255.255.255.0
  standby 10 ip 10.30.10.1
  standby 10 priority 100
@@ -927,7 +954,7 @@ interface Vlan10
  ip helper-address 10.30.70.10
  no shutdown
 interface Vlan30
- description FACULTY_C - HSRP standby
+ description FMPL - HSRP standby
  ip address 10.30.30.3 255.255.255.0
  standby 30 ip 10.30.30.1
  standby 30 priority 100
@@ -973,9 +1000,9 @@ ip route 0.0.0.0 0.0.0.0 10.30.100.6
 ip route 0.0.0.0 0.0.0.0 10.30.100.9 10
 ```
 
-### 6.3 DHCP lokal untuk AP (Fase F)
+### 6.3 DHCP cadangan untuk AP (Fase F)
 
-Ini yang mendemonstrasikan `ip dhcp excluded-address` sungguhan, karena Server-PT tidak punya exclusion list. Hasilnya hanya `.100–.119` yang dibagikan.
+Pool utama AP adalah `AP_POOL` di VLAN 95 (lihat CLI). Blok `MGMT_AP` di bawah adalah cadangan di VLAN 99. Ini yang mendemonstrasikan `ip dhcp excluded-address` sungguhan, karena Server-PT tidak punya exclusion list.
 
 ```text
 ip dhcp excluded-address 10.30.99.1 10.30.99.99
@@ -988,7 +1015,7 @@ ip dhcp pool MGMT_AP
  lease 0 8
 ```
 
-> **Perubahan revisi 7:** `option 43` diganti **`option 150`**. AP Cisco 3702i di PT menemukan WLC 3504 lewat option 150, bukan option 43. Cek dengan `show running-config | section dhcp pool`.
+> **Catatan:** `option 43` diganti **`option 150`**. AP Cisco 3702i di PT menemukan WLC 3504 lewat option 150, bukan option 43. Cek dengan `show running-config | section dhcp pool`.
 
 ### 6.4 IPv6 (Fase G)
 
@@ -1145,7 +1172,7 @@ Status VLAN 30–60 tetap **Planned** sampai klien (PC-F3, PC-F4, PC-ADMIN, PC-L
 
 ---
 
-## 7. ACC-F1 + delta ACC-F2/F3/F4
+## 7. ACC-F1 + ACC-F2/F3/F4
 
 **Urutan paste:** Blok A (`hostname ACC-F1`) → 7.1 → Blok V → `write memory`
 
@@ -1153,7 +1180,7 @@ Status VLAN 30–60 tetap **Planned** sampai klien (PC-F3, PC-F4, PC-ADMIN, PC-L
 
 ```text
 vlan 10
- name FACULTY_A
+ name FTIM
 vlan 99
  name MANAGEMENT
 vlan 998
@@ -1218,7 +1245,7 @@ Pakai template 7.1, ubah hanya item berikut:
 | Item | ACC-F2 | ACC-F3 | ACC-F4 |
 |---|---|---|---|
 | `hostname` (Blok A) | `ACC-F2` | `ACC-F3` | `ACC-F4` |
-| Blok `vlan` pertama | `vlan 20` / `name FACULTY_B` | `vlan 30` / `name FACULTY_C` | `vlan 40` / `name FACULTY_D` |
+| Blok `vlan` pertama | `vlan 20` / `name FTDS` | `vlan 30` / `name FMPL` | `vlan 40` / `name FBPI` |
 | IP `interface Vlan99` | `10.30.99.11` | `10.30.99.12` | `10.30.99.13` |
 | `allowed vlan` uplink G0/1–2 | `20,99` | `30,99` | `40,99` |
 | `switchport access vlan` di F0/1–20 | `20` | `30` | `40` |
@@ -1271,7 +1298,7 @@ interface range GigabitEthernet0/1 - 2
  description Trunk to CORE-SW1 / CORE-SW2
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 50,60,70,80,90,99
+ switchport trunk allowed vlan 50,60,70,71,80,90,95,99,11,21,31,41,61,150
  switchport nonegotiate
  ip dhcp snooping trust
  no shutdown
@@ -1286,14 +1313,14 @@ interface FastEthernet0/1
  ip dhcp snooping trust
  no shutdown
 
-! ---- F0/2 WLC 3504 trunk (native 99, allowed 80,90,99) ----
+! ---- F0/2 WLC 3504 trunk (native 99, Wi-Fi VLANs) ----
 ! TANPA portfast dan TANPA bpduguard. Wajib snooping trust.
-! Revisi 7: WLC 3504 mengirim management UNTAGGED, jadi native VLAN = 99 (sebelumnya 999).
+! Catatan: WLC 3504 mengirim management UNTAGGED, jadi native VLAN = 99 (awalnya 999).
 interface FastEthernet0/2
- description WLC-3504 trunk - native 99, allowed 80,90,99
+ description WLC-3504 trunk - native 99, Wi-Fi VLANs
  switchport mode trunk
  switchport trunk native vlan 99
- switchport trunk allowed vlan 80,90,99
+ switchport trunk allowed vlan 11,21,31,41,61,80,90,99,150
  switchport nonegotiate
  ip dhcp snooping trust
  no shutdown
@@ -1328,11 +1355,11 @@ interface FastEthernet0/4
  ip dhcp snooping limit rate 15
  no shutdown
 
-! ---- F0/5 dan F0/6: AP-1 / AP-2 (AP 3702i, VLAN 99, tanpa port-security) ----
+! ---- F0/5, F0/6, F0/10, F0/11: AP (AP 3702i, VLAN 95, tanpa port-security) ----
 interface FastEthernet0/5
  description AP-1 AP3702i
  switchport mode access
- switchport access vlan 99
+ switchport access vlan 95
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -1340,7 +1367,7 @@ interface FastEthernet0/5
 interface FastEthernet0/6
  description AP-2 AP3702i
  switchport mode access
- switchport access vlan 99
+ switchport access vlan 95
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -1380,12 +1407,12 @@ interface FastEthernet0/9
 interface range FastEthernet0/10 - 12
  description AP-3 / PC-ADMIN2 / PC-LIB2 reserved
  switchport mode access
- switchport access vlan 998
+ switchport access vlan 958
  shutdown
 interface range FastEthernet0/13 - 24
  description Unused
  switchport mode access
- switchport access vlan 998
+ switchport access vlan 958
  shutdown
 
 errdisable recovery cause bpduguard
@@ -1529,10 +1556,10 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 
 | Pool Name | Default Gateway | DNS Server | Start IP | Subnet Mask | Max Users |
 |---|---|---|---|---|---:|
-| FACULTY_A | 10.30.10.1 | 10.30.70.10 | 10.30.10.21 | 255.255.255.0 | 234 |
-| FACULTY_B | 10.30.20.1 | 10.30.70.10 | 10.30.20.21 | 255.255.255.0 | 234 |
-| FACULTY_C | 10.30.30.1 | 10.30.70.10 | 10.30.30.21 | 255.255.255.0 | 234 |
-| FACULTY_D | 10.30.40.1 | 10.30.70.10 | 10.30.40.21 | 255.255.255.0 | 234 |
+| FTIM | 10.30.10.1 | 10.30.70.10 | 10.30.10.21 | 255.255.255.0 | 234 |
+| FTDS | 10.30.20.1 | 10.30.70.10 | 10.30.20.21 | 255.255.255.0 | 234 |
+| FMPL | 10.30.30.1 | 10.30.70.10 | 10.30.30.21 | 255.255.255.0 | 234 |
+| FBPI | 10.30.40.1 | 10.30.70.10 | 10.30.40.21 | 255.255.255.0 | 234 |
 | ADMIN | 10.30.50.1 | 10.30.70.10 | 10.30.50.21 | 255.255.255.0 | 234 |
 | LIBRARY | 10.30.60.1 | 10.30.70.10 | 10.30.60.21 | 255.255.255.0 | 234 |
 | GUEST | 10.30.80.1 | 10.30.70.10 | 10.30.80.21 | 255.255.255.0 | 234 |
@@ -1585,52 +1612,60 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 
 ## 12. WLC 3504 + AP 3702i (GUI)
 
-> **Revisi 7:** `WLC-PT` + `LAP-PT` diganti **Cisco WLC 3504** + **Cisco 3702i Aironet Lightweight AP**. WLC-PT tidak punya web GUI yang proper dan sulit menangani trunking VLAN (lihat bagian 15). Nama menu bisa sedikit berbeda antar versi PT. Prinsipnya sama.
+WLC-PT dan LAP-PT tidak dipakai. Wireless memakai Cisco WLC 3504 dan Cisco 3702i. Nama menu bisa sedikit berbeda antar versi PT; prinsipnya sama.
 
 ### 12.1 WLC 3504
 
-**Koneksi:** port WLC ke **ACC-SHARED F0/2** (trunk, native VLAN 99, allowed 80,90,99).
+**Koneksi:** port WLC ke **ACC-SHARED F0/2** (trunk, native VLAN 99). Trunk ini membawa VLAN 11, 21, 31, 41, 61, 80, 90, 99, dan 150.
 
 **Parameter management**
 
 | Field | Nilai |
 |---|---|
-| System Name | `WLC-3TIMA` |
+| System Name | `WLC-A` |
 | Management IP | `10.30.99.20` |
 | Subnet Mask | `255.255.255.0` |
 | Default Gateway | `10.30.99.1` (VIP HSRP VLAN 99) |
-| Management VLAN | **Untagged** (native VLAN 99 di F0/2) |
+| Management VLAN | Untagged (native VLAN 99 di F0/2) |
 | Admin Username | `admin` |
 | Admin Password | `3TimaWLC!` |
 
-> Password ini hanya untuk lab. Jangan dipakai di jaringan sungguhan.
+Password ini hanya untuk lab. Jangan dipakai di jaringan sungguhan.
 
-**Akses GUI:** dari **PC-MGMT** (`10.30.99.30`) buka **Desktop → Web Browser** → `https://10.30.99.20`, lalu login `admin` / `3TimaWLC!`. Akses dari **PC-ADMIN terblokir** oleh `ACL_ADMIN_IN`. Itu sesuai desain keamanan, bukan error.
+**Akses GUI:** dari **PC-MGMT** (`10.30.99.30`) buka Desktop → Web Browser → `https://10.30.99.20`, lalu login. Akses dari PC-ADMIN terblokir oleh `ACL_ADMIN_IN`. Itu sesuai desain, bukan error.
 
-**Controller → Interfaces → New** (dynamic interface untuk SSID)
+**Controller → Interfaces → New** (dynamic interface untuk setiap VLAN klien)
 
-| Interface | VLAN | IP | Gateway | DHCP Server |
-|---|---:|---|---|---|
-| `corp-int` | 90 | `10.30.90.20/24` | `10.30.90.1` | `10.30.70.10` |
-| `guest-int` | 80 | `10.30.80.20/24` | `10.30.80.1` | `10.30.70.10` |
+| Interface | VLAN | IP | Gateway | DHCP Server | SSID |
+|---|---:|---|---|---|---|
+| `mhs-f1` | 11 | `10.30.128.20/22` | `10.30.128.1` | `10.30.70.10` | Kampus-Mahasiswa |
+| `mhs-f2` | 21 | `10.30.132.20/22` | `10.30.132.1` | `10.30.70.10` | Kampus-Mahasiswa |
+| `mhs-f3` | 31 | `10.30.136.20/22` | `10.30.136.1` | `10.30.70.10` | Kampus-Mahasiswa |
+| `mhs-f4` | 41 | `10.30.140.20/22` | `10.30.140.1` | `10.30.70.10` | Kampus-Mahasiswa |
+| `pustaka` | 61 | `10.30.144.20/22` | `10.30.144.1` | `10.30.70.10` | Kampus-Mahasiswa |
+| `corp-int` | 90 | `10.30.90.20/23` | `10.30.90.1` | `10.30.70.10` | Kampus-Staf |
+| `guest-int` | 80 | `10.30.80.20/24` | `10.30.80.1` | `10.30.70.10` | Kampus-Tamu |
+| `asrama-int` | 150 | `10.30.148.20/23` | `10.30.148.1` | `10.30.70.10` | Kampus-Asrama |
 
 **WLANs → Create New**
 
 | WLAN | SSID | Interface | Keamanan | AP Group |
 |---|---|---|---|---|
-| WLAN 1 | `3TIMA-Corporate` | `corp-int` (VLAN 90) | WPA2-PSK (AES), passphrase `3timaCorp!` | `default` |
-| WLAN 2 | `3TIMA-Guest` | `guest-int` (VLAN 80) | WPA2-PSK (AES), passphrase `3timaGuest!` | `default` |
+| WLAN 1 | Kampus-Mahasiswa | `mhs-f1` sampai `mhs-f4`, `pustaka` | WPA2-PSK (AES) | `default` |
+| WLAN 2 | Kampus-Staf | `corp-int` (VLAN 90) | WPA2-PSK (AES) | `default` |
+| WLAN 3 | Kampus-Tamu | `guest-int` (VLAN 80) | WPA2-PSK (AES) | `default` |
+| WLAN 4 | Kampus-Asrama | `asrama-int` (VLAN 150) | WPA2-PSK (AES) | `default` |
 
-> Management (VLAN 99) masuk **untagged** lewat native VLAN, sedangkan interface SSID di VLAN 80/90 **tagged**. Karena itu F0/2 di ACC-SHARED harus **trunk** (native 99, allowed 80,90,99). Di perangkat fisik, management WLC bisa dibuat tagged. Ini dicatat di bagian 15.
+Kalau PT tidak mendukung AP group, buat SSID terpisah per gedung hanya untuk demo dan catat limitasi V23. Management WLC masuk untagged lewat native VLAN 99; interface SSID di VLAN 11/21/31/41/61/80/90/150 tagged.
 
-### 12.2 AP 3702i (AP-1 dan AP-2)
+### 12.2 AP 3702i
 
-1. Tambahkan dua **Cisco 3702i**. AP-1 ke **ACC-SHARED F0/5**, AP-2 ke **F0/6** (keduanya access VLAN 99).
-2. Kalau tidak ada link light, cek tab **Physical** karena AP mungkin butuh sumber daya (2960-24TT bukan PoE).
-3. Pastikan CORE-SW2 sudah punya pool `MGMT_AP` dengan **option 150** (bagian 6.3). AP seharusnya dapat IP `10.30.99.100–.119` dan menemukan WLC `10.30.99.20` lewat option 150. **Bukan option 43**: 3702i tidak join dengan option 43.
-4. Buka GUI WLC dari PC-MGMT, lalu cek menu **Wireless → Access Points**. AP-1 dan AP-2 harus muncul sebagai terdaftar (joined) di AP Group `default`.
-5. Kalau AP tidak otomatis join, isi controller address `10.30.99.20` secara manual di Config AP (fallback yang didokumentasikan).
-6. Kalau WLC 3504 tetap tidak bisa mengelola AP 3702i di versimu, pakai **AccessPoint-PT standalone** dengan WPA2-PSK dan catat limitasi V4/V7.
+1. Tambahkan AP contoh ke **ACC-SHARED F0/5, F0/6, F0/10, F0/11** (access VLAN 95). Di gedung lain, port AP sudah disiapkan di switch masing-masing (10 port per gedung fakultas, 6 di perpustakaan, 6 di asrama).
+2. Kalau tidak ada link light, cek tab Physical: 2960-24TT bukan PoE, jadi AP butuh sumber daya terpisah (limitasi V25).
+3. Pastikan CORE-SW2 punya pool `AP_POOL` di VLAN 95 dengan option 150 (bagian 6.3). AP harus dapat IP `10.30.95.10-.250` dan menemukan WLC `10.30.99.20`.
+4. Buka GUI WLC dari PC-MGMT, lalu cek **Wireless → Access Points**. AP harus joined di AP Group `default`.
+5. Kalau AP tidak join, cek trunk WLC, VLAN 95, option 150, dan ACL `ACL_AP_IN`. Kalau join lintas VLAN tetap gagal, pindahkan AP ke VLAN 99, perluas `MGMT_AP` ke `.100-.199`, dan catat limitasi V22.
+6. Kalau WLC 3504 tetap tidak bisa mengelola AP 3702i di versimu, pakai AccessPoint-PT standalone dengan WPA2-PSK dan catat limitasinya.
 
 ---
 
@@ -1687,8 +1722,8 @@ Kalau langkah 2 masih berhasil, filter belum terpasang di SVI sumber klien — u
 
 1. **Matikan** laptop (tombol power di tab Physical), cabut modul NIC kabel, lalu pasang modul wireless **WPC300N**, dan nyalakan lagi.
 2. **Config → Wireless0**
-   - LAP-CORP: SSID `3TIMA-Corporate`, WPA2-PSK, passphrase `3timaCorp!`
-   - LAP-GUEST: SSID `3TIMA-Guest`, WPA2-PSK, passphrase `3timaGuest!`
+   - LAP-CORP: SSID `Kampus-Staf`, WPA2-PSK, passphrase `3timaCorp!`
+   - LAP-GUEST: SSID `Kampus-Tamu`, WPA2-PSK, passphrase `3timaGuest!`
 3. **Desktop → IP Configuration → DHCP**.
 
 ---
@@ -1775,7 +1810,7 @@ nslookup www.internet.test
 | PC-ADMIN | Browser ke `https://10.30.99.20` | **Gagal** (`ACL_ADMIN_IN`, sesuai desain) |
 | GUI WLC | **Wireless → Access Points** | AP-1 dan AP-2 terdaftar (joined) |
 | CORE-SW2 | `show ip dhcp binding` | AP mendapat `10.30.99.100–.119` |
-| ACC-SHARED | `show interfaces trunk` | F0/2 trunk, native VLAN 99, allowed 80,90,99 |
+| ACC-SHARED | `show interfaces trunk` | F0/2 trunk, native VLAN 99, Wi-Fi client VLANs |
 | LAP-CORP / LAP-GUEST | `ipconfig /all` | VLAN 90 `10.30.90.21+` / VLAN 80 `10.30.80.21+` |
 
 ### Management plane
@@ -1789,54 +1824,65 @@ nslookup www.internet.test
 
 ## 15. Log Limitasi PT
 
-Catat setiap item ini sebagai *implemented*, *unsupported (+fallback)*, atau *limitation*.
+Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 
 | Item | Lokasi | Yang dicatat |
 |---|---|---|
-| SDM template `dual-ipv4-and-ipv6` | CORE-SW1/2 | Wajib untuk IPv6. `desktop default` menolak perintah IPv6. Berhasil di CORE-SW1 dan CORE-SW2 |
-| `ipv6 access-list`, `ipv6 traffic-filter` | CORE-SW1/2 VLAN 10/20 (30–60 Planned) | **Berhasil** di kedua core setelah SDM dual (Blok P-6). Filter terpasang inbound di SVI VLAN 10 dan 20. **V13 / FR-22 lulus**. Lampirkan output `show ipv6 access-list` dan `show ipv6 interface vlan 10` / `vlan 20` |
-| `ipv6 unicast-routing`, alamat SVI, RA suppress | CORE-SW1/2 | Diterima di CORE-SW2 setelah SDM dual. Di CORE-SW1 `ipv6 unicast-routing` diterima, alamat SVI belum diuji ulang |
-| `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, `ipv6 dhcp relay destination` | CORE-SW1/2 VLAN 10–60 | **Ditolak** walau SDM dual. Semua VLAN IPv6 (10 dan 20, serta 30–60 saat diterapkan) memakai SLAAC murni. Catat limitasi V5, jangan klaim DHCPv6 aktif |
+| SDM template `dual-ipv4-and-ipv6` | CORE-SW1/2 | Wajib untuk IPv6. `desktop default` menolak perintah IPv6 |
+| `ipv6 access-list`, `ipv6 traffic-filter` | CORE-SW1/2 VLAN 10/20 (30-60 Planned) | Diterima setelah SDM dual; bukti lama VLAN 10/20 dipertahankan. Untuk VLAN 30-60, uji ulang |
+| `ipv6 unicast-routing`, alamat SVI, RA suppress | CORE-SW1/2 | Diterima setelah SDM dual. Alamat SVI VLAN 10/20 punya bukti lama |
+| `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, `ipv6 dhcp relay destination` | CORE-SW1/2 VLAN 10-60 | Ditolak walau SDM dual. Semua VLAN IPv6 memakai SLAAC. Catat V5 |
 | `ip dhcp snooping`, `no ip dhcp snooping information option` | ACC-* | Jika tidak didukung, FR-11 jadi limitasi |
 | DAI / IP Source Guard | ACC-* | Bukan baseline; catat jika PT tidak punya |
 | LACP / HSRP / routed port di 3560 | CORE-SW1/2 | Catat hasil V1, V2 |
-| NAT overload | EDGE-R1 | Jika gagal, pakai route fallback di ISP-R1 dan catat (V12) |
+| NAT overload | EDGE-R1 / EDGE-R1-B | Jika gagal, pakai route fallback di ISP dan catat (V12) |
+| Static NAT DMZ | EDGE-R1 | PT bisa menolak port forward HTTPS; catat V21 |
 | HTTPS | WEB-SRV | Simulasi saja, jangan klaim TLS |
 | Exclusion list DHCP | DHCP-DNS-SRV | Pakai metode Start IP `.21`; terdokumentasi |
 | WLC 3504 / AP 3702i join / VLAN tagging | WLC | Catat hasil V4, V7, V8. WPA2-Enterprise hanya rekomendasi produksi |
-| `WLC-PT` vs `WLC 3504` | WLC | `WLC-PT` tidak mendukung web GUI yang proper dan sulit menangani trunking VLAN. Solusi: diganti **Cisco WLC 3504** (web GUI penuh, manajemen terpusat). AP `LAP-PT` diganti **Cisco 3702i** |
-| Native VLAN trunk WLC | ACC-SHARED F0/2 | WLC 3504 di PT mengirim management **untagged**, jadi native VLAN F0/2 diubah dari 999 ke **99**. Di perangkat fisik, WLC bisa memakai VLAN management tagged |
-| DHCP option untuk AP discovery | CORE-SW2 pool `MGMT_AP` | AP 3702i butuh **option 150** (bukan option 43) supaya join ke WLC 3504 |
-| Status V13 (IPv6 filtering) | CORE-SW1/2 | Awalnya ditolak karena template `desktop default`. Berhasil setelah SDM `dual-ipv4-and-ipv6`, jadi **V13 lulus untuk VLAN 10/20**. Untuk VLAN 30–60 (Planned), lampirkan bukti baru setelah diterapkan. Kalau ditolak, catat limitasi dan jangan klaim filtering aktif |
-| `standby` group number | CORE-SW1/2 | HSRP v1 (grup 0–255), VLAN ID dipakai sebagai nomor grup |
+| AP join VLAN 95 ke WLC VLAN 99 | WLC | Jika gagal, AP kembali ke VLAN 99, `MGMT_AP` diperluas ke `.100-.199`, catat V22 |
+| AP group | WLC | Jika tidak didukung, SSID per gedung hanya demo; catat V23 |
+| FlexConnect | WLC | Hanya desain; catat V24 |
+| PoE | ACC-* | 2960-24TT tidak PoE; AP diberi daya terpisah; catat V25 |
+| Kapasitas WLC A | WLC A | 2.850 dari 3.000 klien; WLC HA atau model lebih besar; catat V26 |
+| Uplink ACC-LAUT-B | ACC-LAUT-B | Hanya satu; catat V27 |
+| Satu switch per gedung | ACC-* | PT hanya satu switch; stack di produksi; catat V28 |
+| Rate limit guest/asrama | WLC | Hanya desain; catat V29 |
+| WLC HA | WLC | Tidak disimulasikan; catat V30 |
+| IPv6 VLAN tambahan | Semua | IPv4 only; catat V31 |
+| AP outdoor dan fiber | Dokumentasi | Tidak ada di PT; catat V32 |
+| Kapasitas 1.000+ pengguna | Dokumen | Dihitung, bukan ribuan klien PT; catat V33 |
+| `standby` group number | CORE-SW1/2 | HSRP v1 (grup 0-255), VLAN ID dipakai sebagai nomor grup |
 | `switchport trunk encapsulation` di 2960 | ACC-* | Tidak tersedia, hanya 802.1Q. Ini normal |
-| IPv6 antar-kampus | ISP-R1 dan ISP-R1-B | Tidak dirutekan: link `203.0.113.8/30` hanya IPv4. Uji IPv6 hanya di dalam tiap kampus |
-| Akses privat antar-kampus | EDGE dan ISP | Tidak ada, disengaja: alamat `10.x` kena PAT dan tidak dirutekan di ISP. Ping `10.30.x.x` ↔ `10.31.x.x` gagal. Catat |
+| IPv6 antar-kampus | ISP-R1 dan ISP-R1-B | Tidak dirutekan: link `203.0.113.8/30` hanya IPv4 |
+| Akses privat antar-kampus | EDGE dan ISP | Tidak ada, disengaja: alamat `10.x` kena PAT dan tidak dirutekan di ISP |
 
 ---
 
-## 16. Urutan Build (Fase A–J)
+## 16. Urutan Build (Fase A-L)
 
 | Fase | Isi | Backup file |
 |---|---|---|
-| **A. Physical** | Pasang semua kabel (lihat tabel port), pastikan tidak ada port err-disabled | `v1.2-A-physical.pkt` |
-| **B. Base** | Blok S (SDM + `reload`, hanya CORE-SW1/2), lalu Blok A / A-R di semua IOS device, IP management | `B-base.pkt` |
-| **C. Layer 2** | VLAN, trunk, LACP Po1, Rapid PVST+, STP root, PortFast/BPDU Guard, Root Guard, DHCP snooping, port-security | `C-l2.pkt` |
-| **D. Layer 3** | SVI, HSRP, `ip helper-address`, routed port F0/24, VLAN 100 | `D-l3.pkt` |
-| **E. External** | Default route core, EDGE return route, PAT, ISP-R1, INET-SRV | `E-external.pkt` |
-| **F. Services** | Pool DHCP dan DNS Server-PT, WEB-SRV, pool `MGMT_AP` (dengan **option 150**) | `F-services.pkt` |
-| **G. IPv6** | Pastikan SDM dual di kedua core, lalu bagian 5.4 dan 6.4 (VLAN 10/20 dulu, lalu VLAN 30–60 lewat Blok G2 — Planned) | `G-ipv6.pkt` |
-| **H. Wireless** | Prasyarat: ACC-SHARED F0/2 native 99 dan pool `MGMT_AP` option 150. Lalu **WLC 3504** (management `10.30.99.20` via GUI dari PC-MGMT, dynamic interface `corp-int` / `guest-int`, WLAN `3TIMA-Corporate` / `3TIMA-Guest`), **AP 3702i** (join via option 150, cek di **Wireless → Access Points**), laptop wireless | `H-wlan.pkt` |
-| **I. Policy** | Blok P dan Blok P-6 di kedua core (P-6 mencakup VLAN 10–60 bila parity dipakai), Blok V di semua device, lalu test matrix dan fault injection FLT-01…FLT-06 | `I-final.pkt` |
-| **J. Inter-Campus** | Prasyarat: Fase A–I Kampus A lulus. Kabel cross-over ISP-R1 `Gi0/2` ↔ ISP-R1-B `Gi0/1`, paste patch 17.2 di ISP-R1, lalu uji ping antar ujung link dan dari klien Kampus B ke `198.51.100.10` (17.3). EDGE-R1 tidak disentuh | `J-intercampus.pkt` |
+| A. Physical | Pasang semua kabel (lihat tabel port), pastikan tidak ada port err-disabled | `A-physical.pkt` |
+| B. Base | Blok S (SDM + reload, hanya core), lalu Blok A / A-R di semua IOS device, IP management | `B-base.pkt` |
+| C. Layer 2 | VLAN, trunk, LACP Po1, Rapid PVST+, STP root, PortFast/BPDU Guard, Root Guard, DHCP snooping, port-security | `C-l2.pkt` |
+| D. Layer 3 | SVI, HSRP, helper, routed port F0/24, VLAN 100 | `D-l3.pkt` |
+| E. External | Default route core, edge return route, PAT, ISP, INET-SRV | `E-external.pkt` |
+| F. Services | Pool DHCP dan DNS Server-PT, WEB-SRV, pool `AP_POOL` (option 150), DMZ-SRV | `F-services.pkt` |
+| G. IPv6 | SDM dual di kedua core, lalu VLAN 10/20; VLAN 30-60 planned | `G-ipv6.pkt` |
+| H. Wireless | WLC, dynamic interface, SSID, AP join VLAN 95, laptop wireless | `H-wlan.pkt` |
+| I. Policy | Blok P dan P-6 di kedua core, Blok V di semua device, test matrix dan fault injection | `I-final.pkt` |
+| J. Inter-Campus | Link ISP-R1 ↔ ISP-R1-B, verifikasi internet Kampus B | `J-intercampus.pkt` |
+| K. Perluasan A | ACC-LIB, ACC-ASRAMA, VLAN 71/110/120/150, DMZ, AP per gedung | `K-expansion-A.pkt` |
+| L. Perluasan B | ACC-ASRAMA-B, ACC-LAUT-B, VLAN 115/150/151, guest /23, AP per gedung | `L-expansion-B.pkt` |
 
-> **Jangan pasang ACL (Fase I) sebelum konektivitas dan layanan lulus.** Kalau tidak, kegagalan sulit dipisahkan antara masalah jaringan dan masalah policy.
+> Jangan pasang ACL (Fase I) sebelum konektivitas dan layanan lulus. Kalau tidak, kegagalan sulit dipisahkan antara masalah jaringan dan masalah policy.
 
 ---
 
 ## 17. Inter-Campus Link ke Kampus B (ISP-R1 ↔ ISP-R1-B)
 
-Kampus A dan Kampus B tersambung lewat **ISP-R1 ↔ ISP-R1-B** (`Gi0/2` di ISP-R1, `Gi0/1` di ISP-R1-B). Kampus B punya ISP dan PAT sendiri, jadi internetnya keluar lewat ISP-R1-B lalu ke INET-SRV Kampus A (`198.51.100.10`) melewati link ini. **EDGE-R1 Kampus A tidak berubah**: port `Gi0/0`–`Gi0/2`-nya tetap CORE-SW1, CORE-SW2, dan ISP-R1. Yang ditambah di sisi A hanya patch ISP-R1 di 17.2. Kerjakan Fase J (bagian 16).
+Kampus A dan Kampus B tersambung lewat **ISP-R1 ↔ ISP-R1-B** (`Gi0/2` di ISP-R1, `Gi0/1` di ISP-R1-B). Kampus B punya ISP dan PAT sendiri, jadi internetnya keluar lewat ISP-R1-B lalu ke INET-SRV Kampus A (`198.51.100.10`) melewati link ini. Konfigurasi final ISP-R1 dan ISP-R1-B sudah ada di CLI; tidak ada patch tambahan. Kerjakan Fase J (bagian 16).
 
 ### 17.1 Parameter link
 
@@ -1858,28 +1904,9 @@ Kampus A dan Kampus B tersambung lewat **ISP-R1 ↔ ISP-R1-B** (`Gi0/2` di ISP-R
 
 Jumlah port per router tetap muat: EDGE-R1 dan EDGE-R1-B masing-masing memakai `Gi0/0`–`Gi0/2`, ISP-R1 memakai `Gi0/0`–`Gi0/2` (EDGE-R1, INET-SRV, ISP-R1-B), dan ISP-R1-B memakai `Gi0/0`–`Gi0/1`. Tidak perlu modul tambahan.
 
-### 17.2 Patch di ISP-R1 Kampus A
+### 17.2 Konfigurasi final
 
-Paste di **ISP-R1 Kampus A**. Blok ISP-R1 yang sudah ada tidak diubah.
-
-```text
-enable
-configure terminal
-
-interface GigabitEthernet0/2
- description To ISP-R1-B G0/1
- ip address 203.0.113.9 255.255.255.252
- no shutdown
-exit
-
-! Balasan PAT Kampus B (203.0.113.6) harus dikirim lewat ISP-R1-B
-ip route 203.0.113.4 255.255.255.252 203.0.113.10
-
-end
-write memory
-```
-
-Tanpa route `203.0.113.4/30`, permintaan dari Kampus B sampai ke INET-SRV tetapi balasannya tidak kembali.
+Blok final ISP-R1 ada di `campus-cli-per-device.md` bagian 9. ISP-R1 memakai `Gi0/0` ke EDGE-R1, `Gi0/1` ke INET-SRV, dan `Gi0/2` ke ISP-R1-B. Route `203.0.113.4/30` via `203.0.113.10` sudah termasuk di blok itu. Di sisi B, ISP-R1-B memakai route `198.51.100.0/24` via `203.0.113.9`.
 
 ### 17.3 Verifikasi inter-campus dan internet
 
@@ -1924,8 +1951,41 @@ Yang diharapkan:
 4. **Jangan menyiasati dengan route privat di ISP.** Menambah `10.30.0.0/16` atau `10.31.0.0/16` di ISP membuat ISP merutekan alamat privat dan merusak model "ISP tidak tahu jaringan kampus". Kalau akses privat antar-kampus nanti dibutuhkan, itu desain terpisah (misalnya tunnel EDGE ke EDGE), bukan bagian dokumen ini.
 5. **Fallback NAT:** kalau PT menolak `ip nat inside source list 1 ... overload` di EDGE-R1-B, pakai route statis: di ISP-R1-B `ip route 10.31.0.0 255.255.0.0 203.0.113.6`, di ISP-R1 `ip route 10.31.0.0 255.255.0.0 203.0.113.10`. Catat sebagai limitasi V12.
 6. **Single point of failure:** internet Kampus B bergantung pada satu link ISP-R1-B ↔ ISP-R1, satu INET-SRV, dan ISP-R1 Kampus A. Catat di SPOF register.
-7. **Status uji:** catatan "berhasil", "validated", atau "lulus" di dokumen ini adalah hasil uji Kampus A. Hasil inter-campus **belum diuji** sampai kamu menyimpan bukti ping dan `show ip nat translations`.
 
 ---
 
-*Akhir dokumen — 3TIMA Campus Network Device Configuration Playbook, baseline v1.2, revisi 8 (sinkron dengan Kampus B).*
+## 18. Perluasan Kampus A: ACC-LIB dan ACC-ASRAMA
+
+**ACC-LIB** (management `10.30.99.15`):
+- Uplink Gi0/1 ke CORE-SW1 F0/6, Gi0/2 ke CORE-SW2 F0/6. Trunk native 999, allowed 60,95,99.
+- F0/1-F0/6 AP, access VLAN 95.
+- F0/7-F0/20 PC perpustakaan, access VLAN 60.
+- F0/21-F0/24 unused, VLAN 998, shutdown.
+
+**ACC-ASRAMA** (management `10.30.99.16`):
+- Uplink Gi0/1 ke CORE-SW1 F0/7, Gi0/2 ke CORE-SW2 F0/7. Trunk native 999, allowed 95,99.
+- F0/1-F0/6 AP, access VLAN 95.
+- F0/7-F0/24 unused, VLAN 998, shutdown.
+
+Blok final kedua switch ada di `campus-cli-per-device.md` bagian 7A dan 7B. Jangan menambahkan VLAN Wi-Fi klien ke trunk kedua switch ini; VLAN itu hanya lewat WLC ke core.
+
+## 19. Fase K dan L
+
+**Fase K - Perluasan Kampus A:**
+1. Tambah ACC-LIB dan ACC-ASRAMA, kabel uplink ke F0/6 dan F0/7 di kedua core.
+2. Tambah VLAN 71, 110, 120, 150 dan SVI/HSRP di kedua core.
+3. Tambah DMZ-SRV di ACC-SHARED F0/9, PLC di ACC-F1 F0/20, PC-Cyber di ACC-F2 F0/20.
+4. Tambah AP di setiap gedung (port AP sudah disiapkan), lalu dynamic interface dan SSID di WLC.
+5. Uji AP join VLAN 95 lebih awal. Kalau gagal, pakai fallback VLAN 99 dan catat V22.
+6. Uji static NAT DMZ. Kalau gagal, catat V21.
+
+**Fase L - Perluasan Kampus B:**
+1. Tambah ACC-ASRAMA-B (20 AP) dan ACC-LAUT-B (2 AP + sensor), kabel uplink ke F0/6 dan F0/7.
+2. Tambah VLAN 115, 150, 151 dan SVI/HSRP; ubah guest 80 menjadi /23.
+3. Tambah AP di setiap gedung dan AP outdoor (10 port di ACC-SHARED-B).
+4. Uji single uplink ACC-LAUT-B: link putus hanya mengisolasi stasiun.
+5. Uji guest /23 dan asrama putra/putri.
+
+---
+
+*Akhir dokumen - panduan build Kampus A.*

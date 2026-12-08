@@ -1,0 +1,7 @@
+enable
+configure terminal
+line con 0
+ exec-timeout 5 0
+exit
+end
+write memory

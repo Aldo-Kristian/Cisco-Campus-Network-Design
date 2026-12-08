@@ -1,0 +1,29 @@
+
+hostname ISP-R1-B
+no ip domain-lookup
+service password-encryption
+service timestamps debug datetime msec
+service timestamps log datetime msec
+enable secret class
+username admin privilege 15 secret class
+banner motd # Simulated ISP - Console Only #
+
+line con 0
+ exec-timeout 0 0
+ logging synchronous
+exit
+
+interface GigabitEthernet0/0
+ description To EDGE-R1-B G0/2
+ ip address 203.0.113.5 255.255.255.252
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ description To ISP-R1 G0/2
+ ip address 203.0.113.10 255.255.255.252
+ no shutdown
+exit
+
+ip route 198.51.100.0 255.255.255.0 203.0.113.9
+
+end

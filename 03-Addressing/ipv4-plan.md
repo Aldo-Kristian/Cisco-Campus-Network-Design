@@ -1,112 +1,122 @@
-# IPv4 Addressing Plan — 3TIMA Campus Network
+# IPv4 Addressing Plan - 3TIMA Campus Network
 
 | Document Information | Value |
 |---|---|
-| Project | SRWE Final Project — Class A |
+| Project | SRWE Final Project - Class A |
 | Document | IPv4 Addressing Plan |
-| Version | 1.4 |
-| Date | 24 November 2026 |
-| Status | Approved Addressing Baseline v1.4 — incorporates Design Improvement Pack v1.1; aligned with `ipv6-plan.md` v1.4 and device playbook/CLI revision 7 (WLC 3504 + AP 3702i); pending interface validation |
-| Supersedes | Version 1.3 (23 November 2026) |
-| Reference | `project-requirements.md` v1.3, `network-architecture.md` v1.4, `logical-topology.md` v1.4, `physical-topology.md` v1.4, `design-v1.1-improvements.md` |
-
----
-
-## Revision History
-
-| Version | Date | Summary |
-|---|---|---|
-| 1.0 | 18 November 2026 | Initial addressing plan. |
-| 1.2 | 19 November 2026 | Incorporates Design Improvement Pack v1.1 (CHG-01 to CHG-16 affecting IPv4 addressing). |
-| 1.3 | 23 November 2026 | Aligned with `network-architecture.md` v1.3 and `ipv6-plan.md` v1.3 (IPv6 on VLAN 10 and VLAN 20 uses SLAAC). No IPv4 address changes. |
-| 1.4 | 24 November 2026 | Aligned with `ipv6-plan.md` v1.4 (SLAAC expanded to VLAN 30–60, planned; IPv6 RA sender follows the HSRP Active core), `campus-network-device-playbook.md` revision 7 and `campus-cli-per-device.md` revision 7. WLC 3504 and AP 3702i replace WLC-PT and LAP-PT; pool `MGMT_AP` uses DHCP option 150 (was option 43) with `lease 0 8`; WLC dynamic-interface addresses `10.30.80.20` and `10.30.90.20` recorded. Aligned with `project-requirements.md` v1.3 (limitations V18–V20). No subnet changes. |
+| Version | 1.5 |
+| Date | 5 December 2026 |
+| Status | Approved addressing baseline for two campuses; pending interface validation |
+| Reference | `project-requirements.md` 1.4, `network-architecture.md`, `logical-topology.md`, `physical-topology.md`, `vlan-ip-plan.md`, `00-Foundation/02-kapasitas.md` |
 
 ---
 
 ## 1. Purpose
 
-This document defines the IPv4 addressing strategy for the 3TIMA Campus Network.
+This document defines the IPv4 addressing strategy for both 3TIMA campuses.
 
 It covers campus address space, VLAN subnet allocation, HSRP gateway addresses, Core SVI addresses, infrastructure addressing, DHCPv4 allocation, routed transit links, the external test network, and verification requirements.
 
-The complete per-device IP register is in `vlan-ip-plan.md` (v1.4). IPv6 addressing is in `ipv6-plan.md` (v1.4).
+The complete per-device IP register is in `vlan-ip-plan.md`. IPv6 addressing is in `ipv6-plan.md`.
 
 ## 2. Addressing Strategy
 
 ### 2.1 Campus Address Space
 
-| Parameter | Value |
-|---|---|
-| Campus Supernet | `10.30.0.0/16` |
-| Address Type | Private IPv4 |
-| VLAN Subnet Size | `/24` |
-| Subnet Mask | `255.255.255.0` |
-| Default Gateway Convention | `.1` |
-| CORE-SW1 SVI Convention | `.2` |
-| CORE-SW2 SVI Convention | `.3` |
-| Routed Transit Block | `10.30.100.0/24` (subdivided into `/30`) |
-| External Documentation Ranges | `203.0.113.0/24`, `198.51.100.0/24` (RFC 5737) |
+| Parameter | Campus A | Campus B |
+|---|---|---|
+| Campus Supernet | `10.30.0.0/16` | `10.31.0.0/16` |
+| Address Type | Private IPv4 | Private IPv4 |
+| Wired / service subnet | `/24` | `/24` |
+| Student Wi-Fi subnet | `/22` per building | `/22` per building |
+| Library Wi-Fi subnet | `/22` | `/23` |
+| Dormitory subnet | `/23` | `/22` per dormitory |
+| Guest subnet | `/24` | `/23` |
+| Staff Wi-Fi subnet | `/23` | `/23` |
+| Default Gateway Convention | `.1` | `.1` |
+| CORE-SW1 SVI Convention | `.2` | `.2` |
+| CORE-SW2 SVI Convention | `.3` | `.3` |
+| Routed Transit Block | `10.30.100.0/24` (subdivided into `/30`) | `10.31.100.0/24` (subdivided into `/30`) |
+| External Documentation Ranges | `203.0.113.0/24`, `198.51.100.0/24` (RFC 5737) | same |
 
-Each routed VLAN receives a unique `/24` subnet. Point-to-point routed links use `/30` subnets. The external (ISP-side) addressing uses the RFC 5737 documentation ranges and is outside the campus supernet.
+Each routed VLAN receives a unique subnet. Wi-Fi client VLANs use /22 or /23 to hold hundreds of devices; wired and service VLANs use /24. Point-to-point routed links use /30 subnets. The external (ISP-side) addressing uses the RFC 5737 documentation ranges and is outside the campus supernets.
 
 ### 2.2 Address Allocation Principles
 
-1. Each VLAN uses a unique, non-overlapping subnet.
+1. Each VLAN uses a unique, non-overlapping subnet on each campus.
 2. The first usable address `.1` is reserved for the HSRP virtual gateway where HSRP is configured.
 3. Core SVI addresses use `.2` and `.3`.
 4. Infrastructure devices and servers use static addresses or documented reservations.
 5. DHCP pools must exclude gateway and infrastructure addresses. Server-PT has no exclusion list, so the pool Start IP is set to `.21` (Start-IP method). IOS pools on CORE-SW2 use real `ip dhcp excluded-address`.
-6. Routed transit links use separate `/30` subnets. VLAN 100 (`10.30.100.8/30`) is carried only on Po1.
-7. PAT is configured on EDGE-R1 so the private supernet does not leak to the simulated ISP.
-8. All final assignments are recorded in `vlan-ip-plan.md` v1.4.
+6. Routed transit links use separate `/30` subnets. VLAN 100 (`10.30.100.8/30` and `10.31.100.8/30`) is carried only on Po1.
+7. PAT is configured on each edge router so the private supernet does not leak to the simulated ISP.
+8. All final assignments are recorded in `vlan-ip-plan.md`.
+9. Wi-Fi client VLANs are not configured on ordinary access switches; AP ports use access VLAN 95.
+10. VLAN 110 uses static addresses and has no DHCP pool.
 
 ## 3. VLAN IPv4 Subnet Allocation
 
-| VLAN ID | VLAN Name | Network | Mask | Usable Host Range | Broadcast |
-|---:|---|---|---|---|---|
-| 10 | FACULTY_A | 10.30.10.0/24 | 255.255.255.0 | 10.30.10.1–10.30.10.254 | 10.30.10.255 |
-| 20 | FACULTY_B | 10.30.20.0/24 | 255.255.255.0 | 10.30.20.1–10.30.20.254 | 10.30.20.255 |
-| 30 | FACULTY_C | 10.30.30.0/24 | 255.255.255.0 | 10.30.30.1–10.30.30.254 | 10.30.30.255 |
-| 40 | FACULTY_D | 10.30.40.0/24 | 255.255.255.0 | 10.30.40.1–10.30.40.254 | 10.30.40.255 |
-| 50 | ADMIN | 10.30.50.0/24 | 255.255.255.0 | 10.30.50.1–10.30.50.254 | 10.30.50.255 |
-| 60 | LIBRARY | 10.30.60.0/24 | 255.255.255.0 | 10.30.60.1–10.30.60.254 | 10.30.60.255 |
-| 70 | SERVER_FARM | 10.30.70.0/24 | 255.255.255.0 | 10.30.70.1–10.30.70.254 | 10.30.70.255 |
-| 80 | GUEST | 10.30.80.0/24 | 255.255.255.0 | 10.30.80.1–10.30.80.254 | 10.30.80.255 |
-| 90 | WLAN_CORP | 10.30.90.0/24 | 255.255.255.0 | 10.30.90.1–10.30.90.254 | 10.30.90.255 |
-| 99 | MANAGEMENT | 10.30.99.0/24 | 255.255.255.0 | 10.30.99.1–10.30.99.254 | 10.30.99.255 |
+| VLAN | Name | Campus A Network | Campus B Network |
+|---:|---|---|---|
+| 10 | FTIM / FKP | 10.30.10.0/24 | 10.31.10.0/24 |
+| 20 | FTDS / FPP | 10.30.20.0/24 | 10.31.20.0/24 |
+| 30 | FMPL / FAPP | 10.30.30.0/24 | 10.31.30.0/24 |
+| 40 | FBPI / FKBM | 10.30.40.0/24 | 10.31.40.0/24 |
+| 50 | ADMIN | 10.30.50.0/24 | 10.31.50.0/24 |
+| 60 | LIBRARY | 10.30.60.0/24 | 10.31.60.0/24 |
+| 70 | SERVER_FARM | 10.30.70.0/24 | 10.31.70.0/24 |
+| 80 | GUEST | 10.30.80.0/24 | 10.31.80.0/23 |
+| 90 | WLAN_CORP | 10.30.90.0/23 | 10.31.90.0/23 |
+| 95 | AP_MGMT | 10.30.95.0/24 | 10.31.95.0/24 |
+| 99 | MANAGEMENT | 10.30.99.0/24 | 10.31.99.0/24 |
+| 11 | WIFI_MHS_F1 | 10.30.128.0/22 | 10.31.128.0/22 |
+| 21 | WIFI_MHS_F2 | 10.30.132.0/22 | 10.31.132.0/22 |
+| 31 | WIFI_MHS_F3 | 10.30.136.0/22 | 10.31.136.0/22 |
+| 41 | WIFI_MHS_F4 | 10.30.140.0/22 | 10.31.140.0/22 |
+| 61 | WIFI_PUSTAKA | 10.30.144.0/22 | 10.31.144.0/23 |
+| 71 | DMZ | 10.30.71.0/24 | - |
+| 110 | LAB_INDUSTRI | 10.30.110.0/24 | - |
+| 120 | CYBER_LAB | 10.30.120.0/24 | - |
+| 150 | ASRAMA_INTL / ASRAMA_PUTRA | 10.30.148.0/23 | 10.31.148.0/22 |
+| 151 | ASRAMA_PUTRI | - | 10.31.152.0/22 |
+| 115 | STASIUN_LAUT | - | 10.31.115.0/24 |
 
-**VLAN 100 (CORE_TRANSIT) is not a `/24` user subnet.** It is a routed `/30` transit (`10.30.100.8/30`) carried only on Po1; see section 7.2. VLAN 998 (`PARKING`) and VLAN 999 (`NATIVE`) have no IPv4 subnet or SVI in the baseline.
+**VLAN 100 (CORE_TRANSIT) is not a `/24` user subnet.** It is a routed `/30` transit (`10.30.100.8/30` and `10.31.100.8/30`) carried only on Po1; see section 7.2. VLAN 998 (`PARKING`) and VLAN 999 (`NATIVE`) have no IPv4 subnet or SVI in the baseline.
 
 ## 4. Default Gateway and HSRP Addressing
 
 ### 4.1 Address Convention
 
-| Address | Assignment |
-|---|---|
-| `10.30.X.1` | HSRP Virtual IP |
-| `10.30.X.2` | CORE-SW1 SVI |
-| `10.30.X.3` | CORE-SW2 SVI |
+| Address | Campus A | Campus B |
+|---|---|---|
+| `.1` | HSRP Virtual IP | HSRP Virtual IP |
+| `.2` | CORE-SW1 SVI | CORE-SW1-B SVI |
+| `.3` | CORE-SW2 SVI | CORE-SW2-B SVI |
 
-Example — VLAN 10: HSRP `.1`; CORE-SW1 `.2`; CORE-SW2 `.3`.
-Example — VLAN 70: HSRP `.1`; CORE-SW1 `.2`; CORE-SW2 `.3`.
-
-The same convention applies to every routed VLAN using HSRP.
+Example - VLAN 10: HSRP `.1`; CORE-SW1 `.2`; CORE-SW2 `.3`. The same convention applies to every routed VLAN using HSRP on both campuses.
 
 ### 4.2 HSRP Roles
 
-| VLAN | HSRP Active (priority 110) | HSRP Standby (priority 100) | STP Root Primary | STP Root Secondary |
-|---|---|---|---|---|
-| 10, 30, 50, 70, 90 | CORE-SW1 | CORE-SW2 | CORE-SW1 | CORE-SW2 |
-| 20, 40, 60, 80, 99 | CORE-SW2 | CORE-SW1 | CORE-SW2 | CORE-SW1 |
-| 100 (CORE_TRANSIT) | None | None | None | None |
+| VLAN | Campus A Active | Campus B Active | STP Root |
+|---:|---|---|---|
+| 10, 30, 50, 70, 90, 95 | CORE-SW1 | CORE-SW1-B | Active core |
+| 20, 40, 60, 80, 99 | CORE-SW2 | CORE-SW2-B | Active core |
+| 11, 31 | CORE-SW1 | CORE-SW1-B | Active core |
+| 21, 41, 61 | CORE-SW2 | CORE-SW2-B | Active core |
+| 71, 110 | CORE-SW1 | - | Active core |
+| 120, 150 (A) | CORE-SW2 | - | Active core |
+| 115, 151 | - | CORE-SW1-B | Active core |
+| 150 (B) | - | CORE-SW2-B | Active core |
+| 100 (CORE_TRANSIT) | None | None | None |
 
 Rules:
 
-- HSRP group number equals the VLAN ID. Preemption is enabled on both Core switches.
+- HSRP group number equals the VLAN ID. Preemption is enabled on all core switches.
 - The STP root for each VLAN is the same switch as the HSRP Active router, so Layer 2 and Layer 3 forwarding paths coincide.
-- The virtual IP remains `.1` in every VLAN; `.2` is CORE-SW1 and `.3` is CORE-SW2 regardless of the Active role.
+- The virtual IP remains `.1` in every VLAN; `.2` is the first core and `.3` is the second core regardless of the Active role.
 - **VLAN 100 has no HSRP virtual IP.** The transit subnet is point-to-point only.
-- The designated IPv6 Router Advertisement sender for each VLAN is the HSRP Active core for that VLAN (CORE-SW1 for VLAN 10, 30, 50; CORE-SW2 for VLAN 20, 40, 60; see `ipv6-plan.md` v1.4 section 4.2). IPv6 does not use HSRP and does not change any IPv4 address.
+- The designated IPv6 Router Advertisement sender for each VLAN is the HSRP Active core for that VLAN (see `ipv6-plan.md`). IPv6 does not use HSRP and does not change any IPv4 address.
+- `ACC-LAUT-B` has HSRP on both cores but only one uplink; if the uplink fails, the sea station is isolated. This is a documented SPOF.
 
 HSRP must be verified using active/standby status and a gateway continuity test.
 
@@ -134,86 +144,124 @@ Network: `10.30.70.0/24`.
 - **Dedicated DNS `.11`** remains reserved; address stays allocated for future split.
 - `.14–.20` reserved infrastructure range ends at `.20` per convention.
 
+Campus B mirrors VLAN 70 with `10.31.70.0/24`: DHCP-DNS-SRV-B `.10`, WEB-SRV-B `.12`, and OPS-SRV-B `.13` reserved. Campus A also has a DMZ in VLAN 71: `10.30.71.10` for DMZ-SRV, with `.1` as the HSRP gateway. The DMZ server is reachable from outside through static NAT on EDGE-R1.
+
 ### 5.2 Management — VLAN 99
 
-Network: `10.30.99.0/24`.
+Campus A network: `10.30.99.0/24`. Campus B network: `10.31.99.0/24`.
 
-| Address | Device / Purpose | Type |
-|---|---|---|
-| 10.30.99.1 | HSRP Virtual Gateway | Virtual |
-| 10.30.99.2 | CORE-SW1 SVI | Static |
-| 10.30.99.3 | CORE-SW2 SVI | Static |
-| 10.30.99.10 | ACC-F1 | Static |
-| 10.30.99.11 | ACC-F2 | Static |
-| 10.30.99.12 | ACC-F3 | Static |
-| 10.30.99.13 | ACC-F4 | Static |
-| 10.30.99.14 | ACC-SHARED | Static |
-| 10.30.99.20 | WLC 3504 (`WLC-3TIMA`) management, untagged on ACC-SHARED F0/2 (native VLAN 99) | Static |
-| 10.30.99.21–29 | Additional infrastructure | Reserved |
-| 10.30.99.30 | **PC-MGMT** — authorized SSH source | Static |
-| 10.30.99.100–119 | **AP-1, AP-2** (Cisco 3702i) | DHCP `MGMT_AP` on CORE-SW2 (static `.21`/`.22` as fallback) |
-| 10.30.99.120–254 | Future management allocation | Available |
+| Address | Campus A Device | Campus B Device | Type |
+|---|---|---|---|
+| .1 | HSRP Virtual Gateway | HSRP Virtual Gateway | Virtual |
+| .2 | CORE-SW1 SVI | CORE-SW1-B SVI | Static |
+| .3 | CORE-SW2 SVI | CORE-SW2-B SVI | Static |
+| .10 | ACC-F1 | ACC-F1-B | Static |
+| .11 | ACC-F2 | ACC-F2-B | Static |
+| .12 | ACC-F3 | ACC-F3-B | Static |
+| .13 | ACC-F4 | ACC-F4-B | Static |
+| .14 | ACC-SHARED | ACC-SHARED-B | Static |
+| .15 | ACC-LIB | ACC-ASRAMA-B | Static |
+| .16 | ACC-ASRAMA | ACC-LAUT-B | Static |
+| .20 | WLC | WLC-B | Static |
+| .30 | PC-MGMT | PC-MGMT | Static |
+| .100–.119 | AP fallback `MGMT_AP` | AP fallback `MGMT_AP` | DHCP backup |
 
-- **PC-MGMT `.30`** is the authorized management source. The policy matrix denies VLAN 99 from all other VLANs; VTY `access-class` permits only `host 10.30.99.30`.
-- AP management addresses come from the IOS DHCP pool `MGMT_AP` on CORE-SW2 (section 6.3). Pool range `.100–.119`. The pool advertises the WLC (`10.30.99.20`) with DHCP **option 150**; the 3702i does not join with option 43 (limitation V20).
-- The WLC GUI (`https://10.30.99.20`) is reached from PC-MGMT. PC-ADMIN and other VLANs are denied by the policy matrix (by design, not an error).
-- EDGE-R1 is managed through its transit interfaces `10.30.100.2` / `10.30.100.6` from PC-MGMT (return path is the `10.30.99.0/24` route via `10.30.100.5` per section 7.3). ISP-R1 is console-only.
+- **PC-MGMT `.30`** is the authorized management source on each campus. The policy matrix denies VLAN 99 from all other VLANs; VTY `access-class` permits only the campus PC-MGMT.
+- AP management addresses come from `AP_POOL` in VLAN 95 (`.10–.250`), which advertises the WLC with DHCP **option 150**; the 3702i does not join with option 43 (limitation V20). The `MGMT_AP` pool on VLAN 99 (`.100–.119`) is retained as a fallback.
+- The WLC GUI is reached from PC-MGMT. PC-ADMIN and other VLANs are denied by the policy matrix (by design, not an error).
+- Edge routers are managed through their transit interfaces from PC-MGMT. ISP routers are console-only.
 
 ### 5.3 Other Client VLANs
 
-For VLANs 10, 20, 30, 40, 50, 60, 80, 90:
+For VLANs 10, 20, 30, 40, 50, 60, 80, 90, 11, 21, 31, 41, 61, 71, 120, 150 and 151:
 
 - `.1`: HSRP Virtual IP
-- `.2`: CORE-SW1 SVI
-- `.3`: CORE-SW2 SVI
-- `.4–.20`: reserved for infrastructure or static assignments (`.20` on VLAN 80 and VLAN 90 is used by the WLC dynamic interfaces, section 5.4)
-- `.21–.254`: DHCP client range
+- `.2`: first core SVI
+- `.3`: second core SVI
+- `.4–.20`: reserved for infrastructure or static assignments (`.20` on WLC client VLANs is used by the WLC dynamic interfaces, section 5.4)
+- `.21` sampai alamat terakhir subnet. Untuk /22, alamat terakhir adalah oktet ketiga +3 (misalnya `10.30.128.21–10.30.131.254`); untuk /23, oktet ketiga +1 (misalnya `10.31.144.21–10.31.145.254`).
 
-### 5.4 WLC Dynamic Interfaces — VLAN 80 and VLAN 90
+VLAN 95 uses `.10–.250` for APs and `.1–.9` / `.251–.254` for network and reserved addresses. VLAN 110 uses static `.10–.200` and no DHCP.
 
-The WLC 3504 carries the SSID traffic on tagged dynamic interfaces over the ACC-SHARED F0/2 trunk (allowed VLAN 80, 90, 99). Their addresses sit inside the reserved `.4–.20` range, below the DHCP Start IP `.21`, so they are never leased to clients.
+### 5.4 WLC Dynamic Interfaces
 
-| Interface | VLAN | Address | Gateway (HSRP VIP) | DHCP Server | SSID |
-|---|---:|---|---|---|---|
-| `corp-int` | 90 | 10.30.90.20/24 | 10.30.90.1 | 10.30.70.10 | `3TIMA-Corporate` |
-| `guest-int` | 80 | 10.30.80.20/24 | 10.30.80.1 | 10.30.70.10 | `3TIMA-Guest` |
+The WLC carries SSID traffic on tagged dynamic interfaces over the `ACC-SHARED` / `ACC-SHARED-B` F0/2 trunk. Their addresses sit inside the reserved `.4–.20` range, below the DHCP Start IP `.21`, so they are never leased to clients.
+
+| Interface | VLAN | Campus A Address | Campus B Address | SSID |
+|---|---:|---|---|---|
+| `mhs-f1` | 11 | 10.30.128.20/22 | 10.31.128.20/22 | Kampus-Mahasiswa |
+| `mhs-f2` | 21 | 10.30.132.20/22 | 10.31.132.20/22 | Kampus-Mahasiswa |
+| `mhs-f3` | 31 | 10.30.136.20/22 | 10.31.136.20/22 | Kampus-Mahasiswa |
+| `mhs-f4` | 41 | 10.30.140.20/22 | 10.31.140.20/22 | Kampus-Mahasiswa |
+| `pustaka` | 61 | 10.30.144.20/22 | 10.31.144.20/23 | Kampus-Mahasiswa |
+| `corp-int` | 90 | 10.30.90.20/23 | 10.31.90.20/23 | Kampus-Staf |
+| `guest-int` | 80 | 10.30.80.20/24 | 10.31.80.20/23 | Kampus-Tamu |
+| `asrama-int` | 150 | 10.30.148.20/23 | 10.31.148.20/22 | Kampus-Asrama |
+| `asrama-putri` | 151 | - | 10.31.152.20/22 | Kampus-Asrama |
 
 ## 6. DHCPv4 Design
 
 ### 6.1 DHCP Server
 
-| Parameter | Value |
-|---|---|
-| Server device | DHCP-DNS-SRV (`10.30.70.10`) |
-| Server VLAN | 70 — SERVER_FARM |
-| Subnet Mask | `255.255.255.0` |
-| Default Gateway | `10.30.70.1` |
-| Service | Centralized DHCPv4 + DNS |
-| Pool method | Server-PT: **Start IP `.21`** (no exclusion list) |
-| IOS pool | CORE-SW2 `MGMT_AP` (demonstrates `ip dhcp excluded-address`) |
+| Parameter | Campus A | Campus B |
+|---|---|---|
+| Server device | DHCP-DNS-SRV (`10.30.70.10`) | DHCP-DNS-SRV-B (`10.31.70.10`) |
+| Server VLAN | 70 - SERVER_FARM | 70 - SERVER_FARM |
+| Subnet Mask | `255.255.255.0` | `255.255.255.0` |
+| Default Gateway | `10.30.70.1` | `10.31.70.1` |
+| Service | DHCPv4 + DNS | DHCPv4 + DNS |
+| Pool method | Server-PT: Start IP `.21` | Server-PT: Start IP `.21` |
+| IOS AP pool | CORE-SW2 `AP_POOL` | CORE-SW2-B `AP_POOL` |
+| IOS backup pool | CORE-SW2 `MGMT_AP` | CORE-SW2-B `MGMT_AP` |
 
 ### 6.2 Server-PT DHCP Pool Plan (Start-IP method)
 
 Server-PT has no exclusion list. Set the pool Start IP to `.21` so gateway, SVI and infrastructure addresses are never handed out.
 
-| Pool Name | Network | Default Gateway | DNS | Start IP | Mask | Max Users |
-|---|---|---|---|---|---|---|
-| FACULTY_A | 10.30.10.0/24 | 10.30.10.1 | 10.30.70.10 | 10.30.10.21 | 255.255.255.0 | 234 |
-| FACULTY_B | 10.30.20.0/24 | 10.30.20.1 | 10.30.70.10 | 10.30.20.21 | 255.255.255.0 | 234 |
-| FACULTY_C | 10.30.30.0/24 | 10.30.30.1 | 10.30.70.10 | 10.30.30.21 | 255.255.255.0 | 234 |
-| FACULTY_D | 10.30.40.0/24 | 10.30.40.1 | 10.30.70.10 | 10.30.40.21 | 255.255.255.0 | 234 |
-| ADMIN | 10.30.50.0/24 | 10.30.50.1 | 10.30.70.10 | 10.30.50.21 | 255.255.255.0 | 234 |
-| LIBRARY | 10.30.60.0/24 | 10.30.60.1 | 10.30.70.10 | 10.30.60.21 | 255.255.255.0 | 234 |
-| GUEST | 10.30.80.0/24 | 10.30.80.1 | 10.30.70.10 | 10.30.80.21 | 255.255.255.0 | 234 |
-| WLAN_CORP | 10.30.90.0/24 | 10.30.90.1 | 10.30.70.10 | 10.30.90.21 | 255.255.255.0 | 234 |
+| VLAN | Network A | Network B | Start IP | Mask | Max users |
+|---:|---|---|---|---|---|
+| 10 | 10.30.10.0/24 | 10.31.10.0/24 | .21 | /24 | 234 |
+| 20 | 10.30.20.0/24 | 10.31.20.0/24 | .21 | /24 | 234 |
+| 30 | 10.30.30.0/24 | 10.31.30.0/24 | .21 | /24 | 234 |
+| 40 | 10.30.40.0/24 | 10.31.40.0/24 | .21 | /24 | 234 |
+| 50 | 10.30.50.0/24 | 10.31.50.0/24 | .21 | /24 | 234 |
+| 60 | 10.30.60.0/24 | 10.31.60.0/24 | .21 | /24 | 234 |
+| 80 | 10.30.80.0/24 | 10.31.80.0/23 | .21 | /24, /23 | 234, 490 |
+| 90 | 10.30.90.0/23 | 10.31.90.0/23 | .21 | /23 | 490 |
+| 11 | 10.30.128.0/22 | 10.31.128.0/22 | .21 | /22 | 1002 |
+| 21 | 10.30.132.0/22 | 10.31.132.0/22 | .21 | /22 | 1002 |
+| 31 | 10.30.136.0/22 | 10.31.136.0/22 | .21 | /22 | 1002 |
+| 41 | 10.30.140.0/22 | 10.31.140.0/22 | .21 | /22 | 1002 |
+| 61 | 10.30.144.0/22 | 10.31.144.0/23 | .21 | 255.255.252.0 (A), 255.255.254.0 (B) | 1002, 490 |
+| 71 | 10.30.71.0/24 | - | .21 | /24 | 234 |
+| 120 | 10.30.120.0/24 | - | .21 | /24 | 234 |
+| 150 | 10.30.148.0/23 | 10.31.148.0/22 | .21 | /23, /22 | 490, 1002 |
+| 151 | - | 10.31.152.0/22 | .21 | /22 | 1002 |
+| 115 | - | 10.31.115.0/24 | .21 | /24 | 234 |
+
+VLAN 61 Kampus B memakai pool `10.31.144.0` dengan mask `255.255.254.0`, gateway `10.31.144.1`, Start IP `.21`, maksimum 490 pengguna.
 
 Leave the default `serverPool` unused. If PT matches pools by relay address (`giaddr`), the pool whose network matches the SVI is chosen; confirm in validation item V10.
 
-VLAN 70 and VLAN 99 use static addressing for servers and infrastructure in the baseline.
+VLAN 70 and VLAN 99 use static addressing for servers and infrastructure in the baseline. VLAN 110 uses static addresses and has no pool.
 
-### 6.3 IOS DHCP Pool on CORE-SW2 — `MGMT_AP`
+### 6.3 IOS DHCP Pools on CORE-SW2 - `AP_POOL` and `MGMT_AP`
 
-Demonstrates real `ip dhcp excluded-address` and AP autodiscovery via DHCP option 150 (Cisco 3702i):
+`AP_POOL` serves APs in VLAN 95 and advertises the WLC with option 150 (Cisco 3702i):
+
+```text
+ip dhcp excluded-address 10.30.95.1 10.30.95.9
+ip dhcp excluded-address 10.30.95.251 10.30.95.254
+ip dhcp pool AP_POOL
+ network 10.30.95.0 255.255.255.0
+ default-router 10.30.95.1
+ option 150 ip 10.30.99.20
+ lease 0 8
+```
+
+On Campus B, replace `10.30.95` with `10.31.95` and the WLC address with `10.31.99.20`.
+
+`MGMT_AP` is retained as a backup pool in VLAN 99:
 
 ```text
 ip dhcp excluded-address 10.30.99.1 10.30.99.99
@@ -225,22 +273,26 @@ ip dhcp pool MGMT_AP
  lease 0 8
 ```
 
-The pool is local to VLAN 99 on CORE-SW2. **No `ip helper-address` on the VLAN 99 SVI.** Pool range `.100–.119` matches section 5.2.
+On Campus B, use `10.31.99.0`, `10.31.99.1`, and `10.31.99.20`.
+
+The AP pool is local to VLAN 95 on CORE-SW2. **No `ip helper-address` on the VLAN 95 SVI.** The backup pool is local to VLAN 99.
 
 Evidence: `show ip dhcp binding`, `show running-config | include excluded`, `show running-config | section dhcp pool`.
 
-Option 150 replaced option 43 in playbook/CLI revision 7 (limitation V20). If option 150 is not supported by the Packet Tracer image, use static AP addresses (`.21`/`.22`) and set the controller address `10.30.99.20` manually on each AP (documented fallback).
+If option 150 is not supported by the Packet Tracer image, use static AP addresses and set the controller address manually on each AP (documented fallback).
 
 ### 6.4 DHCP Relay
 
-Remote client VLANs relay to the centralized server via `ip helper-address 10.30.70.10` on the SVI (both cores):
+Remote client VLANs relay to the centralized server via `ip helper-address` on the SVI (both cores):
 
 ```text
 interface vlan 10
  ip helper-address 10.30.70.10
 ```
 
-Apply to VLAN 10, 20, 30, 40, 50, 60, 80, 90. **Do not** apply to VLAN 99 (local pool) or VLAN 70 (server subnet).
+On Campus B, use `ip helper-address 10.31.70.10`.
+
+Apply to VLAN 10, 20, 30, 40, 50, 60, 80, 90, 11, 21, 31, 41, 61, 71, 120, 150 and 151. **Do not** apply to VLAN 95 (local AP pool), VLAN 110 (static), VLAN 99 (backup pool), or VLAN 70 (server subnet).
 
 ### 6.5 DHCP Verification
 
@@ -259,13 +311,13 @@ ping <default-gateway>
 ping 10.30.70.10
 ```
 
-Acceptance: correct subnet, mask, gateway (HSRP VIP), DNS `10.30.70.10`; reserved addresses not leased; relay works from every client VLAN; `MGMT_AP` pool leases only `.100–.119`.
+Acceptance: correct subnet, mask, gateway (HSRP VIP), DNS; reserved addresses not leased; relay works from every client VLAN; `AP_POOL` leases only `.10–.250`; `MGMT_AP` leases only `.100–.119` when used as fallback.
 
 ## 7. Routed Links, External Network and Routing
 
 ### 7.1 Transit Block
 
-`10.30.100.0/24` is subdivided into `/30` point-to-point subnets.
+`10.30.100.0/24` and `10.31.100.0/24` are subdivided into `/30` point-to-point subnets.
 
 ### 7.2 Routed Links
 
@@ -276,23 +328,36 @@ Acceptance: correct subnet, mask, gateway (HSRP VIP), DNS `10.30.70.10`; reserve
 | CORE-SW1 SVI VLAN 100 ↔ CORE-SW2 SVI VLAN 100 (Po1) | 10.30.100.8/30 | CORE-SW1: 10.30.100.9 | CORE-SW2: 10.30.100.10 |
 | EDGE-R1 G0/2 ↔ ISP-R1 G0/0 | 203.0.113.0/30 | ISP-R1: 203.0.113.1 | EDGE-R1: 203.0.113.2 |
 | ISP-R1 G0/1 ↔ INET-SRV | 198.51.100.0/24 | ISP-R1: 198.51.100.1 | INET-SRV: 198.51.100.10 |
+| CORE-SW1-B F0/24 ↔ EDGE-R1-B G0/0 | 10.31.100.0/30 | CORE-SW1-B: 10.31.100.1 | EDGE-R1-B: 10.31.100.2 |
+| CORE-SW2-B F0/24 ↔ EDGE-R1-B G0/1 | 10.31.100.4/30 | CORE-SW2-B: 10.31.100.5 | EDGE-R1-B: 10.31.100.6 |
+| CORE-SW1-B SVI VLAN 100 ↔ CORE-SW2-B SVI VLAN 100 (Po1) | 10.31.100.8/30 | CORE-SW1-B: 10.31.100.9 | CORE-SW2-B: 10.31.100.10 |
+| EDGE-R1-B G0/2 ↔ ISP-R1-B G0/0 | 203.0.113.4/30 | ISP-R1-B: 203.0.113.5 | EDGE-R1-B: 203.0.113.6 |
+| ISP-R1 G0/2 ↔ ISP-R1-B G0/1 | 203.0.113.8/30 | ISP-R1: 203.0.113.9 | ISP-R1-B: 203.0.113.10 |
 
 - **VLAN 100** is carried only on Po1 and is not allowed on any access trunk. No hosts.
-- `203.0.113.0/24` and `198.51.100.0/24` are RFC 5737 documentation ranges outside the campus supernet.
+- `203.0.113.0/24` and `198.51.100.0/24` are RFC 5737 documentation ranges outside the campus supernets.
 - **INET-SRV** is the external test destination (HTTP + HTTPS on, `index.html` "Simulated Internet").
 
 ### 7.3 Routing Requirements
 
-- **Core default routes:**
+- **Core default routes, Campus A:**
   - CORE-SW1: primary via EDGE-R1 G0/0 (`10.30.100.2`, AD 1); floating via CORE-SW2 SVI VLAN 100 (`10.30.100.10`, AD 10).
   - CORE-SW2: primary via EDGE-R1 G0/1 (`10.30.100.6`, AD 1); floating via CORE-SW1 SVI VLAN 100 (`10.30.100.9`, AD 10).
+- **Core default routes, Campus B:**
+  - CORE-SW1-B: primary via EDGE-R1-B G0/0 (`10.31.100.2`, AD 1); floating via CORE-SW2-B SVI VLAN 100 (`10.31.100.10`, AD 10).
+  - CORE-SW2-B: primary via EDGE-R1-B G0/1 (`10.31.100.6`, AD 1); floating via CORE-SW1-B SVI VLAN 100 (`10.31.100.9`, AD 10).
 - **EDGE-R1 return routes per HSRP group** (primary AD 1, floating backup AD 5):
-  - VLAN 10, 30, 50, 70, 90 → primary via `10.30.100.1`; backup via `10.30.100.5`.
-  - VLAN 20, 40, 60, 80, 99 → primary via `10.30.100.5`; backup via `10.30.100.1`.
-  - Default route to ISP-R1 G0/0 (`203.0.113.1`).
-- **PAT** on EDGE-R1: inside G0/0, G0/1; outside G0/2; `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.30.0.0 0.0.255.255`. Evidence: `show ip nat translations` while pinging `198.51.100.10` from a campus client.
-- ISP-R1 needs no route to `10.30.0.0/16` because PAT replies go to `203.0.113.2`. Fallback if PT NAT unsupported: `ip route 10.30.0.0 255.255.0.0 203.0.113.2` on ISP-R1 and record the limitation.
-- **Known behaviour:** if both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry. Documented; not an EDGE failure recovery.
+  - CORE-SW1 group: VLAN 10/24, 11/22, 30/24, 31/22, 50/24, 70/24, 71/24, 90/23, 95/24, 110/24 via `10.30.100.1`; backup via `10.30.100.5`.
+  - CORE-SW2 group: VLAN 20/24, 21/22, 40/24, 41/22, 60/24, 61/22, 80/24, 99/24, 120/24, 150/23 via `10.30.100.5`; backup via `10.30.100.1`.
+- **EDGE-R1-B return routes per HSRP group** (primary AD 1, floating backup AD 5):
+  - CORE-SW1-B group: VLAN 10/24, 11/22, 30/24, 31/22, 50/24, 70/24, 90/23, 95/24, 115/24, 151/22 via `10.31.100.1`; backup via `10.31.100.5`.
+  - CORE-SW2-B group: VLAN 20/24, 21/22, 40/24, 41/22, 60/24, 61/23, 80/23, 99/24, 150/22 via `10.31.100.5`; backup via `10.31.100.1`.
+- **PAT on EDGE-R1:** inside G0/0 and G0/1; outside G0/2; `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.30.0.0 0.0.255.255`.
+- **PAT on EDGE-R1-B:** inside G0/0 and G0/1; outside G0/2; `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.31.0.0 0.0.255.255`.
+- **DMZ static NAT:** EDGE-R1 forwards HTTPS from its outside interface to `10.30.71.10`. The DMZ cannot initiate connections to client VLANs.
+- **Default route to ISP:** EDGE-R1 via `203.0.113.1`; EDGE-R1-B via `203.0.113.5`.
+- ISP routers need no route to the campus supernets because PAT replies go to the edge public addresses. Fallback if PT NAT is unsupported: a static return route on the ISP router, with the limitation recorded.
+- **Known behaviour:** if both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry. Documented; not an edge failure recovery.
 
 ## 8. Address Reservation Policy
 
@@ -301,33 +366,36 @@ Documented and protected from unintended DHCP allocation:
 - HSRP virtual addresses.
 - Core SVI addresses.
 - Router transit addresses (including VLAN 100).
-- Server static addresses (DHCP-DNS-SRV `.10`, WEB-SRV `.12`).
+- Server static addresses (DHCP-DNS-SRV `.10`, WEB-SRV `.12`, DMZ-SRV `10.30.71.10`).
 - Reserved server slots (DNS `.11`, OPS-SRV `.13`).
-- Management addresses (switches `.10–.14`, WLC `.20`, PC-MGMT `.30`, AP pool `.100–.119`).
-- WLC dynamic interfaces (`10.30.90.20` for `corp-int`, `10.30.80.20` for `guest-int`).
+- Management addresses (switches `.10–.16`, WLC `.20`, PC-MGMT `.30`, AP pool `.10–.250`, AP fallback `.100–.119`).
+- WLC dynamic interfaces for VLAN 11, 21, 31, 41, 61, 80, 90, 150 and 151.
 - External addresses (ISP LAN, INET-SRV).
 
-Every static assignment is recorded in `vlan-ip-plan.md` v1.4.
+Every static assignment is recorded in `vlan-ip-plan.md`.
 
 ## 9. IPv4 Verification Plan
 
 | Test ID | Verification | Expected Result |
 |---|---|---|
-| IP-001 | VLAN subnet allocation | Correct subnet per VLAN |
+| IP-001 | VLAN subnet allocation | Correct subnet per VLAN on both campuses |
 | IP-002 | HSRP gateway | Virtual IP uses `.1` |
-| IP-003 | Core SVI addresses | CORE-SW1 `.2`, CORE-SW2 `.3` |
-| IP-004 | DHCP allocation | Correct subnet and options (gateway, DNS `10.30.70.10`) |
-| IP-005 | DHCP exclusions | Infrastructure addresses not leased; `MGMT_AP` leases only `.100–.119` |
+| IP-003 | Core SVI addresses | First core `.2`, second core `.3` |
+| IP-004 | DHCP allocation | Correct subnet and options (gateway, DNS) |
+| IP-005 | DHCP exclusions | Infrastructure addresses not leased; AP pool leases only `.10–.250` |
 | IP-006 | DHCP relay | Remote VLAN client obtains an address |
 | IP-007 | Inter-VLAN connectivity | Authorized traffic succeeds; policy matrix enforced |
-| IP-008 | Static/default routing | Core defaults (AD 1 + AD 10) and EDGE per-group return routes present |
-| IP-009 | External reachability | **INET-SRV `198.51.100.10` reachable through PAT** (ping + browser) |
+| IP-008 | Static/default routing | Core defaults (AD 1 + AD 10) and edge per-group return routes present |
+| IP-009 | External reachability | INET-SRV `198.51.100.10` reachable through PAT (ping + browser) |
 | IP-010 | Gateway failover | Client retains gateway reachability |
-| **IP-011** | **PAT translations** | **`show ip nat translations` shows 10.30.x.x → 203.0.113.2 while pinging INET-SRV** |
-| **IP-012** | **DNS by name** | **`nslookup portal.3tima.test` returns 10.30.70.12; `www.internet.test` returns 198.51.100.10** |
-| **IP-013** | **VLAN 100 transit** | **Po1 carries VLAN 100; SVI `.9`/`.10` reachable; not on any access trunk** |
-| **IP-014** | **AP pool** | **AP 3702i receives address `.100–.119` via `MGMT_AP`; option 150 points to WLC `.20`; AP-1 and AP-2 show as joined in the WLC GUI** |
-| **IP-015** | **WLC dynamic interfaces** | **`corp-int` `10.30.90.20` and `guest-int` `10.30.80.20` reachable; wireless clients lease `.21+` in VLAN 90 / VLAN 80** |
+| IP-011 | PAT translations | `show ip nat translations` shows the campus private address translated to the edge public address |
+| IP-012 | DNS by name | Portal and external names resolve from both campuses |
+| IP-013 | VLAN 100 transit | Po1 carries VLAN 100; SVI `.9`/`.10` reachable; not on any access trunk |
+| IP-014 | AP pool | APs receive `.10–.250` from `AP_POOL` in VLAN 95; option 150 points to the WLC |
+| IP-015 | WLC dynamic interfaces | All WLC client interfaces reachable; wireless clients lease `.21+` in their VLAN |
+| IP-016 | New switches | `ACC-LIB`, `ACC-ASRAMA`, `ACC-ASRAMA-B`, `ACC-LAUT-B` have management addresses and correct trunks |
+| IP-017 | Special VLANs | VLAN 71, 110, 120, 115 work as specified |
+| IP-018 | Capacity | Student and dormitory Wi-Fi subnets at or below 70% utilization |
 
 Useful device commands:
 
@@ -343,34 +411,38 @@ show running-config | include excluded
 
 ## 10. Assumptions and Constraints
 
-1. Campus IPv4 supernet is `10.30.0.0/16`.
-2. Each user/service VLAN uses `/24`; routed transit links use `/30`.
+1. Campus A uses `10.30.0.0/16`; Campus B uses `10.31.0.0/16`.
+2. Wired and service VLANs use `/24`; student Wi-Fi uses `/22`; dormitory and staff Wi-Fi use `/22` or `/23`; routed transit links use `/30`.
 3. HSRP uses `.1` as the virtual gateway where implemented. VLAN 100 has no HSRP.
 4. Core SVI convention is `.2` and `.3`. VLAN 100 uses `.9` and `.10`.
-5. DHCPv4 + DNS server is `10.30.70.10`; WEB-SRV is `10.30.70.12`.
-6. Management devices use documented static addresses; PC-MGMT is `10.30.99.30`.
+5. DHCPv4 + DNS servers are `10.30.70.10` and `10.31.70.10`; web servers are `10.30.70.12` and `10.31.70.12`.
+6. Management devices use documented static addresses; PC-MGMT is `10.30.99.30` or `10.31.99.30`.
 7. Core-to-edge transit uses `/30` subnets; VLAN 100 is carried only on Po1.
-8. External ranges are RFC 5737 documentation ranges; PAT is configured on EDGE-R1.
+8. External ranges are RFC 5737 documentation ranges; PAT is configured on each edge router.
 9. VLAN 998 and VLAN 999 have no user SVI; VLAN 100 has no hosts.
 10. Final interface assignments depend on the selected Packet Tracer devices.
 11. All addresses must be checked against the final Packet Tracer topology before implementation.
-12. IPv6 SLAAC on VLAN 30–60 (planned, `ipv6-plan.md` v1.4) uses the same VLAN IDs and does not change any IPv4 subnet or gateway.
+12. IPv6 SLAAC on VLAN 10-60 uses the same VLAN IDs and does not change any IPv4 subnet or gateway. New VLANs are IPv4 only.
 13. Wireless uses Cisco WLC 3504 and AP 3702i (limitation V18); AP discovery uses DHCP option 150 (limitation V20); the WLC trunk uses native VLAN 99 (limitation V19).
+14. VLAN 110 uses static addresses and no DHCP pool.
+15. APs are in VLAN 95; Wi-Fi client VLANs are not on ordinary access trunks.
+16. The sea station has one uplink (limitation V27). Campus A is near the WLC client limit (limitation V26).
 
 ## 11. Related Documents
 
-- `project-requirements.md` v1.3
-- `design-v1.1-improvements.md`
-- `network-architecture.md` v1.4
-- `logical-topology.md` v1.4
-- `physical-topology.md` v1.4
-- `ipv6-plan.md` v1.4
-- `vlan-ip-plan.md` v1.4
-- `campus-network-device-playbook.md` revision 7
-- `campus-cli-per-device.md` revision 7
-- `traceability-matrix.xlsx` (v1.1 delivered)
-- `test-matrix.xlsx` (v1.1 delivered)
+- `project-requirements.md`
+- `network-architecture.md`
+- `logical-topology.md`
+- `physical-topology.md`
+- `ipv6-plan.md`
+- `vlan-ip-plan.md`
+- `00-Foundation/02-kapasitas.md`
+- `00-Foundation/04-wireless.md`
+- `campus-network-device-playbook.md`
+- `campus-cli-per-device.md`
+- `traceability-matrix.xlsx`
+- `test-matrix.xlsx`
 
 ---
 
-**Document Status:** Version 1.4 — Approved Addressing Baseline incorporating Design Improvement Pack v1.1, aligned with `ipv6-plan.md` v1.4 and playbook/CLI revision 7, pending implementation validation.
+**Document Status:** Version 1.5 - Approved addressing baseline for two campuses, pending implementation validation.

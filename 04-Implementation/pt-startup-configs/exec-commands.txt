@@ -1,0 +1,71 @@
+! Exec-only commands for the 22 3TIMA IOS devices.
+! Run in privileged EXEC mode after the startup configuration has been loaded and the device reloaded.
+! Each startup file already contains ip domain-name 3tima.test where the source had it.
+! ISP routers have no crypto-key command in the source.
+
+! CORE-SW1
+crypto key generate rsa general-keys modulus 1024
+
+! CORE-SW2
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-F1
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-F2
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-F3
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-F4
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-SHARED
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-LIB
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-ASRAMA
+crypto key generate rsa general-keys modulus 1024
+
+! EDGE-R1
+crypto key generate rsa general-keys modulus 1024
+
+! ISP-R1
+! (none)
+
+! CORE-SW1-B
+crypto key generate rsa general-keys modulus 1024
+
+! CORE-SW2-B
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-F1-B
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-F2-B
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-F3-B
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-F4-B
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-SHARED-B
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-ASRAMA-B
+crypto key generate rsa general-keys modulus 1024
+
+! ACC-LAUT-B
+crypto key generate rsa general-keys modulus 1024
+
+! EDGE-R1-B
+crypto key generate rsa general-keys modulus 1024
+
+! ISP-R1-B
+! (none)
+

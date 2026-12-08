@@ -1,169 +1,263 @@
-# Physical Topology — 3TIMA Campus Network
+# Physical Topology - 3TIMA Campus Network
 
 | Document Information | Value |
 |---|---|
-| Project | SRWE Final Project — Class A |
+| Project | SRWE Final Project - Class A |
 | Scenario | 3TIMA Campus Network |
 | Document | Physical Topology and Port Allocation Specification |
-| Version | 1.4 |
-| Date | 24 November 2026 |
-| Status | Approved Design Baseline v1.4 — WLC 3504 + AP 3702i, WLC trunk native VLAN 99; pending Packet Tracer validation |
-| Supersedes | Version 1.3 (23 November 2026) |
-| Reference | `project-requirements.md`, `network-architecture.md` v1.4, `logical-topology.md` v1.4, `campus-network-device-playbook.md` revision 7, `campus-cli-per-device.md` revision 7, `design-v1.1-improvements.md` |
+| Version | 1.5 |
+| Date | 5 December 2026 |
+| Status | Approved physical baseline for two campuses; pending Packet Tracer validation |
+| Reference | `project-requirements.md` 1.4, `network-architecture.md`, `logical-topology.md`, `vlan-ip-plan.md`, `00-Foundation/03-perbedaan-kampus.md`, `00-Foundation/04-wireless.md` |
 
 ---
 
 ## 1. Purpose
 
-This document defines the physical topology, building and rack layout, cabling requirements, and port allocation matrix for the 3TIMA Campus Network.
+This document defines the physical topology, building and rack layout, cabling requirements, AP placement, and port allocation matrix for both 3TIMA campuses.
 
-Use this document to build the Packet Tracer physical workspace and to draw the physical topology diagram.
+Use this document to build the Packet Tracer physical workspace and to draw the physical topology diagram. Fiber, floors, IDF rooms, and outdoor APs are documented only; they are not configured in Packet Tracer.
 
-## 2. Physical Layout Specification
+## 2. Land and Building Form
+
+The land figures are planning assumptions, not official data.
+
+| Aspect | Batam (A) | Tanjungpinang (B) |
+|---|---|---|
+| Land (assumption) | About 10 hectares, tight | About 25 hectares, open |
+| Building form | 5 floors, close together | 2-3 floors, spread out |
+| Distance between buildings | Up to about 300 m | About 300-900 m |
+| Inter-building cable | Multimode fiber | Single-mode fiber |
+| Core rooms | Two rooms on different floors in one building | Two rooms in two different buildings |
+| Wi-Fi | Dense APs per floor | APs plus outdoor APs for plaza and events |
+
+Copper UTP is limited to 100 m, so a tall building needs a switch on each floor in an IDF room. Inter-building links use fiber. The type of fiber follows the distance: multimode for Batam, single-mode for Tanjungpinang. These details are documented only; Packet Tracer uses one switch per building.
+
+## 3. Physical Layout Specification
 
 | Location | Devices | Cabling / Notes |
 |---|---|---|
-| **Main Building — MDF / Server Room** | CORE-SW1, CORE-SW2, EDGE-R1, ISP-R1, INET-SRV, network rack, UPS, patch panels | Core-to-Core LACP EtherChannel using two direct links. Core-to-Edge routed links. Router↔Server copper cross-over from ISP-R1 G0/1 to INET-SRV. Campus servers, WLC and PC-MGMT are not in the MDF; they are in IDF Shared. |
-| **Faculty A Building — IDF A** | ACC-F1, Faculty A endpoints | Fiber backbone from MDF to IDF A. Cat6 horizontal cabling from ACC-F1 to endpoints. |
-| **Faculty B Building — IDF B** | ACC-F2, Faculty B endpoints | Fiber backbone from MDF to IDF B. Cat6 horizontal to endpoints. |
-| **Faculty C Building — IDF C** | ACC-F3, Faculty C endpoints | Fiber backbone from MDF to IDF C. Cat6 horizontal. |
-| **Faculty D Building — IDF D** | ACC-F4, Faculty D endpoints | Fiber backbone from MDF to IDF D. Cat6 horizontal. |
-| **Shared Services Building — IDF Shared** | ACC-SHARED, DHCP-DNS-SRV, WEB-SRV, PC-MGMT, WLC 3504, AP-1 (Cisco 3702i), AP-2 (Cisco 3702i), Administration endpoints, Library endpoints | Fiber backbone from MDF to IDF Shared (switch uplinks only). Cat6 short drops within the IDF: DHCP-DNS-SRV F0/1, WLC 3504 F0/2 (trunk, native 99), AP-1 F0/5, AP-2 F0/6 (access VLAN 99), WEB-SRV F0/7, PC-MGMT F0/8. The 2960-24TT is not PoE: if an AP shows no link light, check its power source on the Physical tab. |
-| **Wireless coverage** | AP-1 and AP-2 (Cisco 3702i) in the Shared Services Building, connected to ACC-SHARED F0/5 and F0/6. Coverage of Faculty A/B buildings is a future expansion requiring additional AP uplinks on ACC-F1/ACC-F2 and an updated trunk/VLAN list. | AP management VLAN 99. Corporate SSID VLAN 90. Guest SSID VLAN 80. |
+| **Campus A - Main Building MDF / Server Room** | CORE-SW1, CORE-SW2, EDGE-R1, ISP-R1, INET-SRV, racks, UPS, patch panels | Core-to-core LACP EtherChannel, core-to-edge routed links, ISP link |
+| **Campus A - Faculty Buildings IDF** | ACC-F1 (FTIM), ACC-F2 (FTDS), ACC-F3 (FMPL), ACC-F4 (FBPI) | Fiber backbone from MDF; Cat6 to endpoints; 10 APs per building on VLAN 95 |
+| **Campus A - Shared Services IDF** | ACC-SHARED, DHCP-DNS-SRV, WEB-SRV, DMZ-SRV, PC-MGMT, WLC, APs | Fiber backbone; WLC trunk native 99; servers and APs on short drops |
+| **Campus A - Library IDF** | ACC-LIB, library PCs, 6 APs | Fiber backbone; VLAN 60, 95, 99 |
+| **Campus A - Dormitory IDF** | ACC-ASRAMA, 6 APs | Fiber backbone; VLAN 95, 99 |
+| **Campus B - Main Building MDF / Server Room** | CORE-SW1-B, CORE-SW2-B, EDGE-R1-B, ISP-R1-B, racks, UPS, patch panels | Core-to-core LACP EtherChannel, core-to-edge routed links, ISP link |
+| **Campus B - Faculty Buildings IDF** | ACC-F1-B (FKP), ACC-F2-B (FPP), ACC-F3-B (FAPP), ACC-F4-B (FKBM) | Single-mode fiber backbone; 10 APs per building on VLAN 95 |
+| **Campus B - Shared Services IDF** | ACC-SHARED-B, DHCP-DNS-SRV-B, WEB-SRV-B, PC-MGMT, WLC-B, APs | Single-mode fiber; WLC trunk native 99; 10 APs (6 building + 4 outdoor) |
+| **Campus B - Dormitory IDF** | ACC-ASRAMA-B, 20 APs | Single-mode fiber; VLAN 95, 99 |
+| **Campus B - Sea Station IDF** | ACC-LAUT-B, sensor, 2 APs | Single link to CORE-SW1-B; VLAN 115, 95, 99 |
+| **Wireless** | APs in every building | 2960-24TT is not PoE; AP power is a documented limitation |
 
-## 3. Physical Topology Diagram
+## 4. Physical Topology Diagram
 
 ```mermaid
 flowchart TB
-    subgraph CAMPUS["3TIMA Campus — Physical Layout"]
-        subgraph MDF["Main Building — MDF / Server Room"]
-            CORE1["CORE-SW1<br/>Rack U10"]
-            CORE2["CORE-SW2<br/>Rack U12"]
-            EDGE["EDGE-R1<br/>Rack U20"]
-            ISP["ISP-R1<br/>Rack U22"]
-            INET["INET-SRV<br/>Server Rack"]
-            PATCH["Patch Panel / UPS"]
+    subgraph CAMPUS_A["Campus A - Batam"]
+        subgraph MDF_A["Main Building - MDF"]
+            CORE1["CORE-SW1"]
+            CORE2["CORE-SW2"]
+            EDGE["EDGE-R1"]
+            ISP["ISP-R1"]
+            INET["INET-SRV"]
         end
-
-        subgraph F1["Faculty A Building — IDF A"]
-            A1["ACC-F1<br/>IDF Rack"]
-            E1["Faculty A Endpoints"]
+        subgraph F_A["Faculty Buildings"]
+            F1["ACC-F1 FTIM<br/>10 APs"]
+            F2["ACC-F2 FTDS<br/>10 APs"]
+            F3["ACC-F3 FMPL<br/>10 APs"]
+            F4["ACC-F4 FBPI<br/>10 APs"]
         end
-
-        subgraph F2["Faculty B Building — IDF B"]
-            A2["ACC-F2<br/>IDF Rack"]
-            E2["Faculty B Endpoints"]
-        end
-
-        subgraph F3["Faculty C Building — IDF C"]
-            A3["ACC-F3<br/>IDF Rack"]
-            E3["Faculty C Endpoints"]
-        end
-
-        subgraph F4["Faculty D Building — IDF D"]
-            A4["ACC-F4<br/>IDF Rack"]
-            E4["Faculty D Endpoints"]
-        end
-
-        subgraph SH["Shared Services Building — IDF Shared"]
-            AS["ACC-SHARED<br/>IDF Rack"]
-            ADMIN["Admin / Library Endpoints"]
-            SRV["DHCP-DNS-SRV<br/>F0/1"]
-            WLC["WLC 3504<br/>F0/2 trunk, native 99"]
-            WEB["WEB-SRV<br/>F0/7"]
-            MGMT["PC-MGMT<br/>F0/8"]
-            AP1["AP-1 (3702i) F0/5"]
-            AP2["AP-2 (3702i) F0/6"]
+        subgraph SH_A["Shared Services"]
+            AS["ACC-SHARED<br/>4 APs"]
+            AL["ACC-LIB<br/>6 APs"]
+            AA["ACC-ASRAMA<br/>6 APs"]
         end
     end
 
-    INET ---|"Cross-over 198.51.100.0/24"| ISP
-    EDGE --- ISP
-    CORE1 --- EDGE
-    CORE2 --- EDGE
-    CORE1 ---|"Po1"| CORE2
-    MDF ---|"Fiber backbone"| F1
-    MDF ---|"Fiber backbone"| F2
-    MDF ---|"Fiber backbone"| F3
-    MDF ---|"Fiber backbone"| F4
-    MDF ---|"Fiber backbone"| SH
+    subgraph CAMPUS_B["Campus B - Tanjungpinang"]
+        subgraph MDF_B["Main Building - MDF"]
+            CORE1B["CORE-SW1-B"]
+            CORE2B["CORE-SW2-B"]
+            EDGEB["EDGE-R1-B"]
+            ISPB["ISP-R1-B"]
+        end
+        subgraph F_B["Faculty Buildings"]
+            F1B["ACC-F1-B FKP<br/>10 APs"]
+            F2B["ACC-F2-B FPP<br/>10 APs"]
+            F3B["ACC-F3-B FAPP<br/>10 APs"]
+            F4B["ACC-F4-B FKBM<br/>10 APs"]
+        end
+        subgraph SH_B["Shared Services"]
+            ASB["ACC-SHARED-B<br/>10 APs"]
+            BAB["ACC-ASRAMA-B<br/>20 APs"]
+            BLB["ACC-LAUT-B<br/>2 APs"]
+        end
+    end
 
-    A1 --- E1
-    A2 --- E2
-    A3 --- E3
-    A4 --- E4
-    AS --- ADMIN
-    AS --- SRV
-    AS --- WLC
-    AS --- WEB
-    AS --- MGMT
-    AS --- AP1
-    AS --- AP2
+    INET --- ISP
+    ISP --- EDGE
+    EDGE --- CORE1
+    EDGE --- CORE2
+    CORE1 --- CORE2
+    CORE1 --- F1
+    CORE2 --- F1
+    CORE1 --- F2
+    CORE2 --- F2
+    CORE1 --- F3
+    CORE2 --- F3
+    CORE1 --- F4
+    CORE2 --- F4
+    CORE1 --- AS
+    CORE2 --- AS
+    CORE1 --- AL
+    CORE2 --- AL
+    CORE1 --- AA
+    CORE2 --- AA
+
+    ISP ---|"203.0.113.8/30"| ISPB
+    ISPB --- EDGEB
+    EDGEB --- CORE1B
+    EDGEB --- CORE2B
+    CORE1B --- CORE2B
+    CORE1B --- F1B
+    CORE2B --- F1B
+    CORE1B --- F2B
+    CORE2B --- F2B
+    CORE1B --- F3B
+    CORE2B --- F3B
+    CORE1B --- F4B
+    CORE2B --- F4B
+    CORE1B --- ASB
+    CORE2B --- ASB
+    CORE1B --- BAB
+    CORE2B --- BAB
+    CORE1B ---|"single uplink"| BLB
 ```
 
-## 4. Cable Table
+## 5. Cable Table
 
 | Local | Port | Remote | Port | Cable Type | Notes |
 |---|---|---|---|---|---|
-| CORE-SW1 | G0/1–G0/2 | CORE-SW2 | G0/1–G0/2 | Copper straight-through (EtherChannel) | LACP Po1, carries VLAN 100 |
+| CORE-SW1 | G0/1-G0/2 | CORE-SW2 | G0/1-G0/2 | Copper cross-over | LACP Po1, carries VLAN 100 |
+| CORE-SW1-B | G0/1-G0/2 | CORE-SW2-B | G0/1-G0/2 | Copper cross-over | LACP Po1, carries VLAN 100 |
 | CORE-SW1 | F0/24 | EDGE-R1 | G0/0 | Copper straight-through | Routed `10.30.100.0/30` |
 | CORE-SW2 | F0/24 | EDGE-R1 | G0/1 | Copper straight-through | Routed `10.30.100.4/30` |
-| EDGE-R1 | G0/2 | ISP-R1 | G0/0 | Copper straight-through | Routed `203.0.113.0/30` |
-| ISP-R1 | G0/1 | INET-SRV | NIC | **Copper cross-over** | `198.51.100.0/24` |
-| ACC-SHARED | F0/1 | DHCP-DNS-SRV | NIC | Copper straight-through | VLAN 70 (same IDF, short drop) |
-| ACC-SHARED | F0/2 | WLC 3504 | NIC | Copper straight-through | **Trunk native 99, allowed 80,90,99** (only trunk not on native 999) |
-| ACC-SHARED | F0/5 | AP-1 (3702i) | NIC | Copper straight-through | Access VLAN 99 |
-| ACC-SHARED | F0/6 | AP-2 (3702i) | NIC | Copper straight-through | Access VLAN 99 |
-| ACC-SHARED | F0/7 | WEB-SRV | NIC | Copper straight-through | VLAN 70 |
-| ACC-SHARED | F0/8 | PC-MGMT | NIC | Copper straight-through | VLAN 99 |
-| ACC-F1…F4 | G0/1 | CORE-SW1 | F0/1–F0/4 | Fiber (backbone) | Trunk, native 999 |
-| ACC-F1…F4 | G0/2 | CORE-SW2 | F0/1–F0/4 | Fiber (backbone) | Trunk, native 999 |
-| ACC-SHARED | G0/1 | CORE-SW1 | F0/5 | Fiber (backbone) | Trunk, native 999 |
-| ACC-SHARED | G0/2 | CORE-SW2 | F0/5 | Fiber (backbone) | Trunk, native 999 |
+| CORE-SW1-B | F0/24 | EDGE-R1-B | G0/0 | Copper straight-through | Routed `10.31.100.0/30` |
+| CORE-SW2-B | F0/24 | EDGE-R1-B | G0/1 | Copper straight-through | Routed `10.31.100.4/30` |
+| EDGE-R1 | G0/2 | ISP-R1 | G0/0 | Copper cross-over | Routed `203.0.113.0/30` |
+| EDGE-R1-B | G0/2 | ISP-R1-B | G0/0 | Copper cross-over | Routed `203.0.113.4/30` |
+| ISP-R1 | G0/2 | ISP-R1-B | G0/1 | Copper cross-over | Routed `203.0.113.8/30` |
+| ISP-R1 | G0/1 | INET-SRV | NIC | Copper cross-over | `198.51.100.0/24` |
+| ACC-F1-F4 | G0/1 | CORE-SW1 | F0/1-F0/4 | Fiber | Trunk native 999 |
+| ACC-F1-F4 | G0/2 | CORE-SW2 | F0/1-F0/4 | Fiber | Trunk native 999 |
+| ACC-SHARED | G0/1 | CORE-SW1 | F0/5 | Fiber | Trunk native 999 |
+| ACC-SHARED | G0/2 | CORE-SW2 | F0/5 | Fiber | Trunk native 999 |
+| ACC-LIB | G0/1 | CORE-SW1 | F0/6 | Fiber | Trunk native 999 |
+| ACC-LIB | G0/2 | CORE-SW2 | F0/6 | Fiber | Trunk native 999 |
+| ACC-ASRAMA | G0/1 | CORE-SW1 | F0/7 | Fiber | Trunk native 999 |
+| ACC-ASRAMA | G0/2 | CORE-SW2 | F0/7 | Fiber | Trunk native 999 |
+| ACC-F1-B-F4-B | G0/1 | CORE-SW1-B | F0/1-F0/4 | Single-mode fiber | Trunk native 999 |
+| ACC-F1-B-F4-B | G0/2 | CORE-SW2-B | F0/1-F0/4 | Single-mode fiber | Trunk native 999 |
+| ACC-SHARED-B | G0/1 | CORE-SW1-B | F0/5 | Single-mode fiber | Trunk native 999 |
+| ACC-SHARED-B | G0/2 | CORE-SW2-B | F0/5 | Single-mode fiber | Trunk native 999 |
+| ACC-ASRAMA-B | G0/1 | CORE-SW1-B | F0/6 | Single-mode fiber | Trunk native 999 |
+| ACC-ASRAMA-B | G0/2 | CORE-SW2-B | F0/6 | Single-mode fiber | Trunk native 999 |
+| ACC-LAUT-B | G0/1 | CORE-SW1-B | F0/7 | Single-mode fiber | Single uplink, trunk native 999 |
 
-## 5. ACC-SHARED Port Map
+## 6. Access Switch Port Maps
+
+### 6.1 ACC-SHARED (Campus A)
 
 | Port | Connect To | Mode | VLAN / Notes |
 |---|---|---|---|
-| G0/1, G0/2 | CORE-SW1 F0/5, CORE-SW2 F0/5 | Trunk | Native 999, allowed 50,60,70,80,90,99 |
-| F0/1 | DHCP-DNS-SRV | Access | VLAN 70, DHCP snooping trust, PortFast (no BPDU Guard) |
-| F0/2 | WLC 3504 | Trunk | **Native 99**, allowed 80,90,99; DHCP snooping trust; no PortFast / BPDU Guard |
+| G0/1, G0/2 | CORE-SW1 F0/5, CORE-SW2 F0/5 | Trunk | Native 999, allowed 50,60,70,71,80,90,95,99 + Wi-Fi VLANs |
+| F0/1 | DHCP-DNS-SRV | Access | VLAN 70, DHCP snooping trust |
+| F0/2 | WLC | Trunk | Native 99, allowed 11,21,31,41,61,80,90,99,150; DHCP snooping trust |
 | F0/3 | PC-ADMIN | Access | VLAN 50, port security |
 | F0/4 | PC-LIB | Access | VLAN 60, port security |
-| F0/5 | AP-1 (3702i) | Access | VLAN 99, PortFast + BPDU Guard |
-| F0/6 | AP-2 (3702i) | Access | VLAN 99, PortFast + BPDU Guard |
-| F0/7 | WEB-SRV | Access | VLAN 70, PortFast + BPDU Guard |
+| F0/5, F0/6, F0/10, F0/11 | APs (rektorat/IT) | Access | VLAN 95, PortFast + BPDU Guard |
+| F0/7 | WEB-SRV | Access | VLAN 70 |
 | F0/8 | PC-MGMT | Access | VLAN 99, port security |
-| F0/9 | OPS-SRV (reserved) | Access | VLAN 70, shutdown until used |
-| F0/10–F0/12 | AP-3, PC-ADMIN2, PC-LIB2 (reserved) | — | VLAN 998, shutdown until used |
-| F0/13–F0/24 | Unused | Access | VLAN 998, shutdown |
+| F0/9 | DMZ-SRV | Access | VLAN 71 |
+| F0/12 | OPS-SRV (reserved) | Access | VLAN 70, shutdown |
+| F0/13-F0/24 | Unused | Access | VLAN 998, shutdown |
 
-Port security is applied to end-user ports only (F0/3, F0/4, F0/8); F0/1 and F0/7 (servers), F0/2 (WLC trunk) and AP ports are excluded by design. PortFast and BPDU Guard are applied to F0/3–F0/8 (F0/1 PortFast only), never to F0/2 or the uplinks. The WLC 3504 sends management untagged, so F0/2 uses native VLAN 99 instead of 999; the SSID dynamic interfaces (VLAN 80, 90) are tagged.
+### 6.2 ACC-LIB (Campus A)
 
-## 6. Core and Edge Port Notes
+| Port | Connect To | Mode | VLAN |
+|---|---|---|---|
+| G0/1, G0/2 | CORE-SW1 F0/6, CORE-SW2 F0/6 | Trunk | Native 999, allowed 60,95,99 |
+| F0/1-F0/6 | Library APs | Access | VLAN 95 |
+| F0/7-F0/20 | Library PCs | Access | VLAN 60 |
+| F0/21-F0/24 | Unused | Access | VLAN 998, shutdown |
+
+### 6.3 ACC-ASRAMA (Campus A)
+
+| Port | Connect To | Mode | VLAN |
+|---|---|---|---|
+| G0/1, G0/2 | CORE-SW1 F0/7, CORE-SW2 F0/7 | Trunk | Native 999, allowed 95,99 |
+| F0/1-F0/6 | Dormitory APs | Access | VLAN 95 |
+| F0/7-F0/24 | Unused | Access | VLAN 998, shutdown |
+
+### 6.4 Faculty Switches (both campuses)
+
+| Port | Connect To | Mode | VLAN |
+|---|---|---|---|
+| G0/1 | First core | Trunk | Native 999, allowed local VLAN + 95,99; on Campus A, ACC-F1 adds 110 and ACC-F2 adds 120 |
+| G0/2 | Second core | Trunk | Native 999, allowed local VLAN + 95,99; on Campus A, ACC-F1 adds 110 and ACC-F2 adds 120 |
+| F0/1-F0/10 | Faculty APs | Access | VLAN 95 |
+| F0/11-F0/19 | Staff and lab PCs | Access | Local faculty VLAN (10, 20, 30, or 40) |
+| F0/20 | Special lab | Access | VLAN 110 (FTIM) or 120 (FTDS); otherwise local VLAN |
+| F0/21-F0/24 | Unused | Access | VLAN 998, shutdown |
+
+### 6.5 ACC-SHARED-B (Campus B)
+
+| Port | Connect To | Mode | VLAN |
+|---|---|---|---|
+| G0/1, G0/2 | CORE-SW1-B F0/5, CORE-SW2-B F0/5 | Trunk | Native 999, allowed 50,60,70,80,90,95,99 + Wi-Fi VLANs |
+| F0/1 | DHCP-DNS-SRV-B | Access | VLAN 70 |
+| F0/2 | WLC-B | Trunk | Native 99, allowed 11,21,31,41,61,80,90,99,150,151 |
+| F0/3 | PC-ADMIN | Access | VLAN 50 |
+| F0/4 | PC-LIB | Access | VLAN 60 |
+| F0/5, F0/6, F0/10-F0/17 | APs (building + outdoor) | Access | VLAN 95 |
+| F0/7 | WEB-SRV-B | Access | VLAN 70 |
+| F0/8 | PC-MGMT | Access | VLAN 99 |
+| F0/9 | OPS-SRV-B (reserved) | Access | VLAN 70, shutdown |
+| F0/18-F0/24 | Unused | Access | VLAN 998, shutdown |
+
+### 6.6 ACC-ASRAMA-B and ACC-LAUT-B (Campus B)
+
+| Switch | Port | Connect To | Mode | VLAN |
+|---|---|---|---|---|
+| ACC-ASRAMA-B | G0/1, G0/2 | CORE-SW1-B F0/6, CORE-SW2-B F0/6 | Trunk | Native 999, allowed 95,99 |
+| ACC-ASRAMA-B | F0/1-F0/20 | Dormitory APs | Access | VLAN 95 |
+| ACC-ASRAMA-B | F0/21-F0/24 | Unused | Access | VLAN 998, shutdown |
+| ACC-LAUT-B | G0/1 | CORE-SW1-B F0/7 | Trunk | Native 999, allowed 115,95,99 |
+| ACC-LAUT-B | F0/1 | Sea sensor | Access | VLAN 115 |
+| ACC-LAUT-B | F0/2, F0/3 | Sea station APs | Access | VLAN 95 |
+| ACC-LAUT-B | F0/4-F0/24 | Unused | Access | VLAN 998, shutdown |
+
+## 7. Core and Edge Port Notes
 
 | Local | Port | Remote | Port | Notes |
 |---|---|---|---|---|
-| CORE-SW1/SW2 | Po1 (G0/1–G0/2) | each other | Po1 | Allowed VLANs include **100** |
+| CORE-SW1/SW2 | Po1 (G0/1-G0/2) | each other | Po1 | Allowed VLANs include 100 |
+| CORE-SW1/SW2 | F0/1-F0/7 | Access switches | G0/1, G0/2 | Add `spanning-tree guard root` |
+| CORE-SW1-B/SW2-B | F0/1-F0/6 | Access switches | G0/1, G0/2 | Add `spanning-tree guard root` |
+| CORE-SW1-B | F0/7 | ACC-LAUT-B | G0/1 | Single uplink; still guarded |
+| CORE-SW1/SW2 | F0/8-F0/23 | Spare | - | VLAN 998, shutdown |
 | ISP-R1 | G0/1 | INET-SRV | NIC | `198.51.100.1/24`, copper cross-over |
-| CORE-SW1/SW2 | F0/1–F0/5 | Access | G0/1, G0/2 | Add `spanning-tree guard root` |
 
-## 7. Expansion Slots (Reserved)
+## 8. Expansion Slots (Reserved)
 
 | Slot | Reserved for | Where | Notes |
 |---|---|---|---|
-| OPS-SRV | AAA/RADIUS, Syslog, NTP | `10.30.70.13`, ACC-SHARED F0/9 | Future 4th Server-PT |
-| AP-3 | Third Cisco 3702i | ACC-SHARED F0/10, DHCP pool `MGMT_AP` | Faculty-building coverage needs uplinks on ACC-F1/F2 instead |
-| PC-ADMIN2, PC-LIB2 | More endpoints | ACC-SHARED F0/11, F0/12 | Port-security sticky max 1 |
-| Faculty endpoints | More PCs | ACC-F1…F4 F0/2–F0/20 | Already provisioned (VLAN + port security) |
-| DNS-SRV | Dedicated DNS | `10.30.70.11` | Address stays reserved |
-| ACC-SHARED2 | Second shared access switch | New trunks on CORE F0/6 | Removes the ACC-SHARED single point of failure |
-| Core spare ports | CORE-SW1/2 F0/6–F0/23 | Unused | Placed in VLAN 998, shutdown |
+| OPS-SRV | AAA/RADIUS, Syslog, NTP | `10.30.70.13` / `10.31.70.13`, shared switch F0/12 / F0/9 | Future server |
+| DNS-SRV | Dedicated DNS | `10.30.70.11` / `10.31.70.11` | Address stays reserved |
+| ACC-SHARED2 | Second shared access switch | CORE F0/8 | Removes the shared-switch SPOF. [VERIFY] the port move from F0/6 to F0/8 |
+| Additional APs | Capacity growth | Building stacks | Port count grows with the stack, not with a child switch |
+| Core spare ports | Future links | CORE F0/9-F0/23 | VLAN 998, shutdown |
 
 ---
 
-**Document Status:** Version 1.4 — Approved Design Baseline, pending implementation validation.
-
----
-
-**Canonical submission source:** `physical-topology.tex` (PDF: `physical-topology.pdf`).
+**Document Status:** Version 1.5 - Approved physical baseline for two campuses, pending implementation validation.

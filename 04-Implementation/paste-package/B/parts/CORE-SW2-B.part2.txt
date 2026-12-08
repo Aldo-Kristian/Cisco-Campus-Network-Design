@@ -1,0 +1,140 @@
+configure terminal
+ip access-list extended ACL_GUEST_IN
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.31.70.10 eq 53
+ permit tcp any host 10.31.70.12 eq 443
+ deny   ip any 10.31.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list extended ACL_CORP_IN
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.31.70.10 eq 53
+ permit tcp any 10.31.70.0 0.0.0.255 eq 443
+ deny   ip any 10.31.99.0 0.0.0.255
+ permit icmp any 10.31.0.0 0.0.255.255
+ deny   ip any 10.31.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list extended ACL_MGMT_IN
+ permit ip any any
+exit
+ip access-list extended ACL_WIFI_MHS_IN
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.31.70.10 eq 53
+ permit tcp any host 10.31.70.12 eq 443
+ deny   ip any 10.31.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list extended ACL_ASRAMA_IN
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.31.70.10 eq 53
+ permit tcp any host 10.31.70.12 eq 443
+ deny   ip any 10.31.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list extended ACL_AP_IN
+ permit udp any eq 68 any eq 67
+ permit udp any host 10.31.99.20 eq 5246
+ permit udp any host 10.31.99.20 eq 5247
+ permit icmp any any
+ deny ip any any
+exit
+ip access-list extended ACL_LAUT_IN
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.31.70.10 eq 53
+ permit tcp any host 10.31.70.12 eq 443
+ deny   ip any 10.31.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list standard ACL_VTY_MGMT
+ permit host 10.31.99.30
+exit
+
+! ================= LACP ETHERCHANNEL (Po1 dulu, lalu member) =================
+interface Port-channel1
+ description Core-to-Core EtherChannel (carries VLAN 100)
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100,115,150,151
+ switchport nonegotiate
+exit
+interface range GigabitEthernet0/1 - 2
+ description LACP member to CORE-SW1
+ shutdown
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100,115,150,151
+ switchport nonegotiate
+ channel-group 1 mode active
+ no shutdown
+exit
+
+! ================= UPLINK KE ACCESS (Root Guard) =================
+interface FastEthernet0/1
+ description Trunk to ACC-F1-B GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,95,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/2
+ description Trunk to ACC-F2-B GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 20,95,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/3
+ description Trunk to ACC-F3-B GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 30,95,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/4
+ description Trunk to ACC-F4-B GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 40,95,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/5
+ description Trunk to ACC-SHARED-B GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 50,60,70,80,90,95,99,11,21,31,41,61,150,151
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/6
+ description Trunk to ACC-ASRAMA-B GigabitEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 95,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+end

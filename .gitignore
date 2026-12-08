@@ -16,3 +16,23 @@
 __pycache__/
 *.pyc
 .venv/
+
+# Artefak kerja lokal (bukan deliverable)
+/_backup/
+/_opencode-build/
+/dev-test/
+/configs-test/
+/_opencode/
+/_backup-pra-v2/
+/_arsip/
+/08-Packet-Tracer/backups/
+/08-Packet-Tracer/builder-mcp-test/
+/08-Packet-Tracer/test.pkt
+/08-Packet-Tracer/3TIMA-REWORK.pkt
+
+# Backup konfigurasi lokal
+opencode.json.bak-*
+
+# Server MCP lokal dan virtualenv-nya
+/tools/packet-tracer-mcp/
+/tools/packet-tracer-mcp-enhanced/

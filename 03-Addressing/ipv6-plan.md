@@ -1,35 +1,23 @@
-# IPv6 Addressing Plan — 3TIMA Campus Network
+# IPv6 Addressing Plan - 3TIMA Campus Network
 
 | Document Information | Value |
 |---|---|
-| Project | SRWE Final Project — Class A |
+| Project | SRWE Final Project - Class A |
 | Document | IPv6 Addressing Plan |
-| Version | 1.4 |
-| Date | 24 November 2026 |
-| Status | Approved Addressing Baseline v1.4 — SLAAC on VLAN 10, 20, 30, 40, 50 and 60 (limitation V5, no DHCPv6); VLAN 10/20 pending client validation, VLAN 30–60 planned and not yet applied |
-| Supersedes | Version 1.3 (23 November 2026) |
-| Reference | `project-requirements.md` v1.1, `network-architecture.md` v1.3, `logical-topology.md` v1.2, `design-v1.1-improvements.md` |
-
----
-
-## Revision History
-
-| Version | Date | Summary |
-|---|---|---|
-| 1.0 | 18 November 2026 | Initial IPv6 plan. |
-| 1.2 | 19 November 2026 | VLAN 100 without IPv6; IPv6 ACL parity (FR-22); test V6-011. |
-| 1.3 | 23 November 2026 | VLAN 20 uses SLAAC (limitation V5); SDM template `dual-ipv4-and-ipv6` required on both cores; IPv6 first-hop dependency recorded; aligned with `network-architecture.md` v1.3. |
-| 1.4 | 24 November 2026 | SLAAC expanded to VLAN 30, 40, 50, 60 (planned, not yet applied); designated RA router per VLAN follows HSRP Active core; IPv6 ACL parity (FR-22) extended to VLAN 30–60 now that V13 is validated; SPOF note, verification matrix (V6-013 to V6-017) and completion criteria updated. |
+| Version | 1.5 |
+| Date | 5 December 2026 |
+| Status | Approved IPv6 baseline for VLAN 10-60 on both campuses; VLAN 10/20 pending client validation, VLAN 30-60 planned |
+| Reference | `project-requirements.md` 1.4, `network-architecture.md`, `logical-topology.md`, `vlan-ip-plan.md`, `00-Foundation/04-wireless.md` |
 
 ---
 
 ## 1. Purpose
 
-This document defines the IPv6 addressing plan and implementation requirements for the 3TIMA Campus Network.
+This document defines the IPv6 addressing plan and implementation requirements for both 3TIMA campuses.
 
 IPv6 is a mandatory project requirement. The implementation demonstrates:
 
-- IPv6 addressing.
+- IPv6 addressing on VLAN 10, 20, 30, 40, 50 and 60.
 - SLAAC on VLAN 10 and VLAN 20, expanded to VLAN 30, 40, 50 and 60 (planned).
 - Router Advertisement and IPv6 gateway behavior.
 - IPv6 client address verification.
@@ -38,47 +26,44 @@ IPv6 is a mandatory project requirement. The implementation demonstrates:
 
 DHCPv6 is not demonstrated; this is recorded as limitation V5 (section 11).
 
+New VLANs (11, 21, 31, 41, 61, 71, 80, 90, 95, 110, 115, 120, 150, 151) are IPv4 only. This is a scope boundary, not a defect.
+
 The implementation is verified on the selected Cisco Packet Tracer device models.
 
 ## 2. IPv6 Addressing Strategy
 
 ### 2.1 Campus Prefix
 
-`2001:db8:3000::/48` — IPv6 documentation prefix. Intended for examples, documentation, and simulation, not public Internet production deployment.
+Campus A uses `2001:db8:3000::/48`; Campus B uses `2001:db8:3001::/48`. Both are IPv6 documentation prefixes, intended for examples, documentation, and simulation, not public Internet production deployment.
 
 ### 2.2 Subnet Allocation
 
 Each routed IPv6 VLAN uses a `/64` subnet. The VLAN identifier is reflected in the subnet identifier.
 
-| Parameter | Value |
-|---|---|
-| Campus Prefix | `2001:db8:3000::/48` |
-| VLAN Prefix Length | `/64` |
-| Address Type | Documentation prefix |
-| SLAAC Segments | VLAN 10, 20, 30, 40, 50 and 60 (30–60 planned) |
-| DHCPv6 | Not used (limitation V5) |
-| SDM Template | `dual-ipv4-and-ipv6 default` on CORE-SW1 and CORE-SW2 (reload required) |
-| IPv6 Routing | Required for the implemented segments |
-| IPv6 ACL Parity | Required on VLAN 10, 20, 30, 40, 50 and 60 (FR-22) |
+| Parameter | Campus A | Campus B |
+|---|---|---|
+| Campus Prefix | `2001:db8:3000::/48` | `2001:db8:3001::/48` |
+| VLAN Prefix Length | `/64` | `/64` |
+| Address Type | Documentation prefix | Documentation prefix |
+| SLAAC Segments | VLAN 10, 20, 30, 40, 50, 60 | VLAN 10, 20, 30, 40, 50, 60 |
+| DHCPv6 | Not used (V5) | Not used (V5) |
+| SDM Template | `dual-ipv4-and-ipv6 default` on both cores | `dual-ipv4-and-ipv6 default` on both cores |
+| IPv6 ACL Parity | VLAN 10-60 (FR-22) | VLAN 10-60 (FR-22) |
 
 ## 3. IPv6 VLAN Prefix Allocation
 
-| VLAN ID | VLAN Name | IPv6 Prefix | Purpose |
-|---:|---|---|---|
-| 10 | FACULTY_A | `2001:db8:3000:10::/64` | SLAAC demonstration |
-| 20 | FACULTY_B | `2001:db8:3000:20::/64` | SLAAC demonstration (V5) |
-| 30 | FACULTY_C | `2001:db8:3000:30::/64` | SLAAC (planned, not yet applied) |
-| 40 | FACULTY_D | `2001:db8:3000:40::/64` | SLAAC (planned, not yet applied) |
-| 50 | ADMIN | `2001:db8:3000:50::/64` | SLAAC (planned, not yet applied) |
-| 60 | LIBRARY | `2001:db8:3000:60::/64` | SLAAC (planned, not yet applied) |
-| 70 | SERVER_FARM | `2001:db8:3000:70::/64` | Reserved for dual-stack |
-| 80 | GUEST | `2001:db8:3000:80::/64` | Reserved for dual-stack |
-| 90 | WLAN_CORP | `2001:db8:3000:90::/64` | Reserved for dual-stack |
-| 99 | MANAGEMENT | `2001:db8:3000:99::/64` | Reserved for dual-stack |
+| VLAN | Name A | Name B | Prefix A | Prefix B | Purpose |
+|---:|---|---|---|---|---|
+| 10 | FTIM | FKP | `2001:db8:3000:10::/64` | `2001:db8:3001:10::/64` | SLAAC demonstration |
+| 20 | FTDS | FPP | `2001:db8:3000:20::/64` | `2001:db8:3001:20::/64` | SLAAC demonstration (V5) |
+| 30 | FMPL | FAPP | `2001:db8:3000:30::/64` | `2001:db8:3001:30::/64` | SLAAC, planned |
+| 40 | FBPI | FKBM | `2001:db8:3000:40::/64` | `2001:db8:3001:40::/64` | SLAAC, planned |
+| 50 | ADMIN | ADMIN | `2001:db8:3000:50::/64` | `2001:db8:3001:50::/64` | SLAAC, planned |
+| 60 | LIBRARY | LIBRARY | `2001:db8:3000:60::/64` | `2001:db8:3001:60::/64` | SLAAC, planned |
 
-VLAN 10 and VLAN 20 are the implemented IPv6 segments. VLAN 30, 40, 50 and 60 are in the v1.4 baseline as SLAAC segments but remain **planned** and do not count as implemented IPv6 services until configured and verified; their status changes to implemented only after a client obtains a SLAAC address. Prefixes reserved for VLAN 70, 80, 90 and 99 likewise do not count until configured and verified.
+VLAN 10 and VLAN 20 are the implemented IPv6 segments on both campuses. VLAN 30, 40, 50 and 60 are in the baseline as SLAAC segments but remain **planned** and do not count as implemented IPv6 services until configured and verified. Their status changes to implemented only after a client obtains a SLAAC address.
 
-**VLAN 100 (CORE_TRANSIT), VLAN 998 (PARKING) and VLAN 999 (NATIVE) have no IPv6 configuration.** VLAN 100 is a routed transit with no hosts and no IPv6 SVI.
+**VLAN 100 (CORE_TRANSIT), VLAN 998 (PARKING) and VLAN 999 (NATIVE) have no IPv6 configuration.** VLAN 100 is a routed transit with no hosts and no IPv6 SVI. New VLANs 11, 21, 31, 41, 61, 71, 80, 90, 95, 110, 115, 120, 150 and 151 are IPv4 only.
 
 ## 4. IPv6 Interface Addressing
 
@@ -86,31 +71,32 @@ VLAN 10 and VLAN 20 are the implemented IPv6 segments. VLAN 30, 40, 50 and 60 ar
 
 For VLANs configured with IPv6 on both Core switches:
 
-| Device | Planned Address |
-|---|---|
-| CORE-SW1 | `2001:db8:3000:XX::1/64` |
-| CORE-SW2 | `2001:db8:3000:XX::2/64` |
+| Device | Campus A Address | Campus B Address |
+|---|---|---|
+| First core | `2001:db8:3000:XX::1/64` | `2001:db8:3001:XX::1/64` |
+| Second core | `2001:db8:3000:XX::2/64` | `2001:db8:3001:XX::2/64` |
 
-VLAN 10, 20, 30, 40, 50 and 60 all use `::1` (CORE-SW1) and `::2` (CORE-SW2). These offsets are independent of the IPv4 HSRP convention because there is no IPv6 virtual address.
+VLAN 10, 20, 30, 40, 50 and 60 all use `::1` (first core) and `::2` (second core). These offsets are independent of the IPv4 HSRP convention because there is no IPv6 virtual address.
 
 ### 4.2 IPv6 Default Gateway
 
-IPv6 clients learn their default router through Router Advertisement (RA). The designated IPv6 router for each VLAN is the HSRP Active core for that VLAN (see `logical-topology.tex` section 3), keeping IPv4 and IPv6 forwarding paths of a VLAN on the same core.
+IPv6 clients learn their default router through Router Advertisement (RA). The designated IPv6 router for each VLAN is the HSRP Active core for that VLAN (see `logical-topology.md` section 3), keeping IPv4 and IPv6 forwarding paths of a VLAN on the same core.
 
-| VLAN | Designated IPv6 Router (sends RA) | Other Core |
-|---:|---|---|
-| 10 | CORE-SW1 | CORE-SW2: addressed, RA suppressed |
-| 20 | CORE-SW2 | CORE-SW1: addressed, RA suppressed |
-| 30 | CORE-SW1 | CORE-SW2: addressed, RA suppressed |
-| 40 | CORE-SW2 | CORE-SW1: addressed, RA suppressed |
-| 50 | CORE-SW1 | CORE-SW2: addressed, RA suppressed |
-| 60 | CORE-SW2 | CORE-SW1: addressed, RA suppressed |
-| 100 | — | — (no IPv6) |
+| VLAN | Campus A RA Sender | Campus B RA Sender | Other Core |
+|---:|---|---|---|
+| 10 | CORE-SW1 | CORE-SW1-B | Addressed, RA suppressed |
+| 20 | CORE-SW2 | CORE-SW2-B | Addressed, RA suppressed |
+| 30 | CORE-SW1 | CORE-SW1-B | Addressed, RA suppressed |
+| 40 | CORE-SW2 | CORE-SW2-B | Addressed, RA suppressed |
+| 50 | CORE-SW1 | CORE-SW1-B | Addressed, RA suppressed |
+| 60 | CORE-SW2 | CORE-SW2-B | Addressed, RA suppressed |
+| 100 | - | - | No IPv6 |
 
 The non-designated core keeps its IPv6 address on the SVI for routing and reachability but suppresses RAs (`ipv6 nd ra suppress`, or `ipv6 nd suppress-ra` depending on IOS version), so clients see a single default router.
 
-- IPv6 does not use HSRP. VLAN 10, 30 and 50 depend on CORE-SW1; VLAN 20, 40 and 60 depend on CORE-SW2 for IPv6.
+- IPv6 does not use HSRP. VLAN 10, 30 and 50 depend on the first core; VLAN 20, 40 and 60 depend on the second core for IPv6.
 - If the designated core fails, IPv6 on that VLAN has no failover, while IPv4 stays available through HSRP. This is a documented limitation and a SPOF register item, not a tested failover.
+- Campus B mirrors the same pattern with `2001:db8:3001::/48` and `-B` device names.
 
 ### 4.3 Core Configuration Summary
 
@@ -158,11 +144,15 @@ interface vlan 60
 
 The SDM template is set to `dual-ipv4-and-ipv6 default` on both cores before IPv6 commands are entered (`show sdm prefer` after reload).
 
-## 5. SLAAC Implementation — VLAN 10
+Campus B uses the same pattern with `2001:DB8:3001:XX::1/64` on CORE-SW1-B, `2001:DB8:3001:XX::2/64` on CORE-SW2-B, and the same RA suppression. Device names end in `-B`.
+
+## 5. SLAAC Implementation - VLAN 10
+
+The procedure below is written for Campus A. Campus B uses the same steps with `2001:db8:3001:10::/64`, CORE-SW1-B, and CORE-SW2-B.
 
 ### 5.1 Target Prefix
 
-`2001:db8:3000:10::/64` — VLAN 10 (FACULTY_A).
+`2001:db8:3000:10::/64` - VLAN 10 (FTIM).
 
 ### 5.2 SLAAC Requirement
 
@@ -199,11 +189,11 @@ ping 2001:DB8:3000:10::1
 
 Acceptance: client address within `2001:db8:3000:10::/64`; valid default-router information; gateway reachable; no DAD conflict.
 
-## 6. SLAAC Implementation — VLAN 20
+## 6. SLAAC Implementation - VLAN 20
 
 ### 6.1 Target Prefix
 
-`2001:db8:3000:20::/64` — VLAN 20 (FACULTY_B).
+`2001:db8:3000:20::/64` - VLAN 20 (FTDS).
 
 ### 6.2 Method
 
@@ -242,7 +232,7 @@ ping 2001:DB8:3000:20::2
 
 Acceptance: client address within `2001:db8:3000:20::/64`; valid default-router information; CORE-SW2 reachable; no DAD conflict; `show running-config interface vlan 20` shows no `ipv6 dhcp server` or managed-config flag.
 
-## 6A. SLAAC Implementation — VLAN 30, 40, 50 and 60
+## 6A. SLAAC Implementation - VLAN 30, 40, 50 and 60
 
 **Status: planned, not yet applied.** This section is executed in the next phase, after VLAN 10 and VLAN 20 pass client validation. DHCPv6 is not used (limitation V5).
 
@@ -250,10 +240,12 @@ Acceptance: client address within `2001:db8:3000:20::/64`; valid default-router 
 
 | VLAN | Name | Prefix | Test Client | Designated RA Router | Other Core (RA suppressed) |
 |---:|---|---|---|---|---|
-| 30 | FACULTY_C | `2001:db8:3000:30::/64` | PC-F3 | CORE-SW1 | CORE-SW2 |
-| 40 | FACULTY_D | `2001:db8:3000:40::/64` | PC-F4 | CORE-SW2 | CORE-SW1 |
+| 30 | FMPL | `2001:db8:3000:30::/64` | PC-F3 | CORE-SW1 | CORE-SW2 |
+| 40 | FBPI | `2001:db8:3000:40::/64` | PC-F4 | CORE-SW2 | CORE-SW1 |
 | 50 | ADMIN | `2001:db8:3000:50::/64` | PC-ADMIN | CORE-SW1 | CORE-SW2 |
 | 60 | LIBRARY | `2001:db8:3000:60::/64` | PC-LIB | CORE-SW2 | CORE-SW1 |
+
+Campus B mirrors this table with `2001:db8:3001:X::/64` and the `-B` devices. New VLANs in either campus do not get IPv6.
 
 ### 6A.2 Method
 
@@ -316,7 +308,7 @@ IPv6 security is considered separately from IPv4. The design covers: IPv6 ACLs w
 
 VLAN 10, 20, 30, 40, 50 and 60 have IPv6. Policy: **ICMPv6 and DHCPv6 only; everything else denied.** Applied inbound on both cores with the same ACL name and content, mirroring the IPv4 policy intent (identical on both cores survives failover). The DHCPv6 permit is kept for parity although every IPv6 VLAN uses SLAAC.
 
-**Decision (v1.4):** `V6_CLIENT_IN` is applied to VLAN 30, 40, 50 and 60 as well (parity). Rationale: V13 is validated (`ipv6 access-list` and `ipv6 traffic-filter` are accepted on CORE-SW1 and CORE-SW2 once SDM `dual-ipv4-and-ipv6` is active; the earlier rejection was caused by the `desktop default` template), so FR-22 requires the new IPv6 SVIs to be filtered like VLAN 10 and 20. VLAN 30–60 filtering remains planned until applied and evidenced.
+**Decision:** `V6_CLIENT_IN` is applied to VLAN 30, 40, 50 and 60 as well (parity). Rationale: V13 is validated (`ipv6 access-list` and `ipv6 traffic-filter` are accepted on CORE-SW1 and CORE-SW2 once SDM `dual-ipv4-and-ipv6` is active; the earlier rejection was caused by the `desktop default` template), so FR-22 requires the new IPv6 SVIs to be filtered like VLAN 10 and 20. VLAN 30-60 filtering remains planned until applied and evidenced.
 
 ```text
 ipv6 access-list V6_CLIENT_IN
@@ -338,7 +330,7 @@ interface vlan 60
 ```
 
 - Apply on both CORE-SW1 and CORE-SW2 (same ACL, same direction).
-- Validation item V13: `ipv6 traffic-filter` is accepted on 3560-24PS (CORE-SW1 and CORE-SW2) after SDM `dual-ipv4-and-ipv6`; V13 passed for VLAN 10 and VLAN 20. For VLAN 30–60, collect new evidence after applying; if any SVI rejects it, record a limitation and do not claim IPv6 filtering as enforced on that VLAN.
+- Validation item V13: `ipv6 traffic-filter` is accepted on 3560-24PS (CORE-SW1 and CORE-SW2) after SDM `dual-ipv4-and-ipv6`; V13 passed for VLAN 10 and VLAN 20. For VLAN 30-60, collect new evidence after applying; if any SVI rejects it, record a limitation and do not claim IPv6 filtering as enforced on that VLAN.
 - Test: from VLAN 10, 20, 30, 40, 50 and 60 clients, IPv6 ping must work; IPv6 TCP/UDP to another VLAN must be denied (V6-011, V6-017).
 
 Unsupported IPv6 security features are recorded as simulator limitations.
@@ -354,7 +346,7 @@ Unsupported IPv6 security features are recorded as simulator limitations.
 | IPv6 Router (RA) | CORE-SW1 | CORE-SW2 |
 | IPv6 ACL | `V6_CLIENT_IN` on both cores | `V6_CLIENT_IN` on both cores |
 
-Planned expansion (v1.4):
+Planned expansion:
 
 | Feature | VLAN 30 | VLAN 40 | VLAN 50 | VLAN 60 |
 |---|---|---|---|---|
@@ -365,7 +357,7 @@ Planned expansion (v1.4):
 | IPv6 Router (RA) | CORE-SW1 | CORE-SW2 | CORE-SW1 | CORE-SW2 |
 | IPv6 ACL | `V6_CLIENT_IN` on both cores | `V6_CLIENT_IN` on both cores | `V6_CLIENT_IN` on both cores | `V6_CLIENT_IN` on both cores |
 
-IPv4 remains mandatory across the campus. IPv6 is mandatory for the SLAAC demonstrations and their verification.
+IPv4 remains mandatory across the campus. IPv6 is mandatory for the SLAAC demonstrations and their verification. Campus B uses the same dual-stack pattern with `10.31.x.x` and `2001:db8:3001::/48`. New VLANs are IPv4 only and have no dual-stack entry.
 
 ## 10. IPv6 Verification Matrix
 
@@ -387,32 +379,33 @@ IPv4 remains mandatory across the campus. IPv6 is mandatory for the SLAAC demons
 | V6-014 | SLAAC on VLAN 40 (planned) | PC-F4 receives address from VLAN 40 `/64`; learns CORE-SW2 as the only default router; reaches `2001:DB8:3000:40::2` |
 | V6-015 | SLAAC on VLAN 50 (planned) | PC-ADMIN receives address from VLAN 50 `/64`; learns CORE-SW1 as the only default router; reaches `2001:DB8:3000:50::1` |
 | V6-016 | SLAAC on VLAN 60 (planned) | PC-LIB receives address from VLAN 60 `/64`; learns CORE-SW2 as the only default router; reaches `2001:DB8:3000:60::2` |
-| V6-017 | IPv6 ACL parity (VLAN 30–60, planned) | `V6_CLIENT_IN` applied inbound on VLAN 30, 40, 50 and 60 on both cores; ICMPv6 passes, other IPv6 traffic denied (or limitation recorded if an SVI rejects it) |
+| V6-017 | IPv6 ACL parity (VLAN 30-60, planned) | `V6_CLIENT_IN` applied inbound on VLAN 30, 40, 50 and 60 on both cores; ICMPv6 passes, other IPv6 traffic denied (or limitation recorded if an SVI rejects it) |
 
 ## 11. Assumptions and Limitations
 
 1. IPv6 implementation is mandatory.
-2. `2001:db8:3000::/48` is the campus documentation prefix.
+2. Campus A uses `2001:db8:3000::/48`; Campus B uses `2001:db8:3001::/48`. Both are documentation prefixes.
 3. Every routed IPv6 VLAN uses `/64`.
-4. VLAN 10, 20, 30, 40, 50 and 60 use SLAAC (VLAN 30–60 planned until validated).
+4. VLAN 10, 20, 30, 40, 50 and 60 use SLAAC (VLAN 30-60 planned until validated).
 5. **Limitation V5:** a local DHCPv6 pool (`ipv6 dhcp pool`) and `ipv6 nd prefix ... no-autoconfig` are not accepted on CORE-SW2; DHCPv6 is therefore not demonstrated.
 6. IPv6 default-router behavior is verified through RA.
-7. IPv6 does not use HSRP; VLAN 10, 30 and 50 depend on CORE-SW1 and VLAN 20, 40 and 60 on CORE-SW2 for IPv6, with no failover (SPOF register item). If CORE-SW1 fails, IPv6 is lost on VLAN 10, 30 and 50; if CORE-SW2 fails, IPv6 is lost on VLAN 20, 40 and 60. IPv4 stays available through HSRP.
+7. IPv6 does not use HSRP; VLAN 10, 30 and 50 depend on the first core and VLAN 20, 40 and 60 on the second core for IPv6, with no failover (SPOF register item). IPv4 stays available through HSRP.
 8. IPv6 routing is enabled and tested separately from IPv4.
 9. IPv6 security controls are considered independently of IPv4; IPv6 ACL parity on VLAN 10, 20, 30, 40, 50 and 60 is required (FR-22).
 10. Unsupported features are documented as limitations, not claimed as implemented.
 11. The designated IPv6 router for each VLAN is the HSRP Active core for that VLAN.
 12. VLAN 100, VLAN 998 and VLAN 999 have no IPv6 configuration.
-13. IPv6 requires SDM template `dual-ipv4-and-ipv6` on both cores.
+13. New VLANs 11, 21, 31, 41, 61, 71, 80, 90, 95, 110, 115, 120, 150 and 151 are IPv4 only.
+14. IPv6 requires SDM template `dual-ipv4-and-ipv6` on both cores.
 
 ## 12. Completion Criteria
 
-- [ ] IPv6 prefix allocation is documented.
-- [ ] SDM template `dual-ipv4-and-ipv6` active on both cores.
-- [ ] VLAN 10 has a working SLAAC demonstration.
+- [ ] IPv6 prefix allocation is documented for both campuses.
+- [ ] SDM template `dual-ipv4-and-ipv6` active on both cores of each campus.
+- [ ] VLAN 10 has a working SLAAC demonstration on both campuses.
 - [ ] VLAN 10 client receives valid Router Advertisement information.
-- [ ] VLAN 20 has a working SLAAC demonstration.
-- [ ] VLAN 30, 40, 50 and 60 each have a working SLAAC demonstration (V6-013 to V6-016).
+- [ ] VLAN 20 has a working SLAAC demonstration on both campuses.
+- [ ] VLAN 30, 40, 50 and 60 each have a working SLAAC demonstration (V6-013 to V6-016), or are explicitly deferred.
 - [ ] Only the designated core sends RA on each IPv6 VLAN.
 - [ ] IPv6 gateway connectivity passes.
 - [ ] Required IPv6 routes are verified.
@@ -425,15 +418,15 @@ IPv4 remains mandatory across the campus. IPv6 is mandatory for the SLAAC demons
 
 ## 13. Related Documents
 
-- `project-requirements.md` v1.1
-- `design-v1.1-improvements.md`
-- `network-architecture.md` v1.3
-- `logical-topology.md` v1.2
-- `ipv4-plan.md` v1.3
-- `vlan-ip-plan.md` v1.3
-- `traceability-matrix.xlsx` (v1.1 delivered)
-- `test-matrix.xlsx` (v1.1 delivered)
+- `project-requirements.md`
+- `network-architecture.md`
+- `logical-topology.md`
+- `ipv4-plan.md`
+- `vlan-ip-plan.md`
+- `00-Foundation/02-kapasitas.md`
+- `traceability-matrix.xlsx`
+- `test-matrix.xlsx`
 
 ---
 
-**Document Status:** Version 1.4 — Approved Addressing Baseline; VLAN 10/20 pending client validation, VLAN 30–60 planned.
+**Document Status:** Version 1.5 - Approved IPv6 baseline for VLAN 10-60 on both campuses; VLAN 10/20 pending client validation, VLAN 30-60 planned.
