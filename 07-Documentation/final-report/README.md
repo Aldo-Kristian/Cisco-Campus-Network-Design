@@ -9,6 +9,7 @@ Sumber laporan ada di `report.qmd`, dengan bab-bab di `chapters/` dan aset di
 - Pandoc `3.14`
 - Vale `3.30.0` untuk lint prosa
 - LibreOffice `26.8.3.1` (Flatpak `org.libreoffice.LibreOffice`)
+- `python-docx` `1.2.0` untuk membangun dan memeriksa DOCX
 - GNU Make
 
 ## Build
@@ -25,3 +26,18 @@ make clean   # hapus report.docx, report.pdf, dan .quarto/
   `flatpak run org.libreoffice.LibreOffice`. Bila LibreOffice tersedia sebagai
   binary biasa, jalankan misalnya `make pdf SOFFICE=soffice`.
 - Hasil build (`report.docx`, `report.pdf`) dan cache `.quarto/` diabaikan Git.
+- `make docx` menjalankan `scripts/apply_table_text_size.py` setelah render agar
+  teks tabel 10 pt tanpa mengubah spasi daftar.
+
+## Front matter dan referensi gaya
+
+```bash
+uv run --with python-docx==1.2.0 python scripts/build_front_matter.py --out front-matter.docx
+uv run --with python-docx==1.2.0 python scripts/check_docx.py front-matter.docx
+uv run --with python-docx==1.2.0 python scripts/style_reference.py reference.docx
+```
+
+- Footer dimulai pada halaman Abstrak; halaman judul, Lembar Pengesahan, dan
+  Lembar Pernyataan tidak memakai footer.
+- Teks tabel memakai gaya `Table Text` 10 pt. Gaya `Compact` tetap 12 pt untuk
+  daftar rapat.

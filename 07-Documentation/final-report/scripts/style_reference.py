@@ -10,9 +10,8 @@ from pathlib import Path
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
-from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Cm, Pt
+from docx.shared import Cm, Pt, RGBColor
 
 TNR = "Times New Roman"
 FOOTER_TEXT = "Universitas Internasional Batam"
@@ -46,18 +45,14 @@ def _set_font(style, size: float, *, bold=None, italic=None, all_caps=None) -> N
         r_fonts.set(qn(attribute), TNR)
 
     sz_cs = r_pr.find(qn("w:szCs"))
-    if sz_cs is None:
-        sz_cs = OxmlElement("w:szCs")
-        r_pr.append(sz_cs)
-    sz_cs.set(qn("w:val"), str(int(size * 2)))
+    if sz_cs is not None:
+        r_pr.remove(sz_cs)
 
+    style.font.color.rgb = RGBColor(0, 0, 0)
     color = r_pr.find(qn("w:color"))
-    if color is None:
-        color = OxmlElement("w:color")
-        r_pr.append(color)
-    for attribute in ("w:themeColor", "w:themeTint", "w:themeShade"):
-        color.attrib.pop(qn(attribute), None)
-    color.set(qn("w:val"), "000000")
+    if color is not None:
+        for attribute in ("w:themeColor", "w:themeTint", "w:themeShade"):
+            color.attrib.pop(qn(attribute), None)
 
 
 def _paragraph_style(
@@ -111,6 +106,21 @@ def _apply_styles(document: Document) -> None:
 
     _paragraph_style(
         _style(document, "Compact"),
+        size=12,
+        alignment=WD_ALIGN_PARAGRAPH.LEFT,
+        line_spacing=1.0,
+        first_line=0.0,
+        space_before=0.0,
+        space_after=0.0,
+    )
+
+    try:
+        table_text = _style(document, "Table Text")
+    except KeyError:
+        table_text = document.styles.add_style("Table Text", WD_STYLE_TYPE.PARAGRAPH)
+        table_text.base_style = _style(document, "Normal")
+    _paragraph_style(
+        table_text,
         size=10,
         alignment=WD_ALIGN_PARAGRAPH.LEFT,
         line_spacing=1.0,

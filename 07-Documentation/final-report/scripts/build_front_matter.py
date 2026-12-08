@@ -39,7 +39,10 @@ UNIVERSITY = "UNIVERSITAS INTERNASIONAL BATAM"
 YEAR = "2026"
 FOOTER_TEXT = "Universitas Internasional Batam"
 DATE = "Batam, 12 Desember 2026"
+PEMBIMBING_I = "Jhonny, S.Kom., M.Sc."
+PEMBIMBING_II = "Haeruddin, S.Kom., M.MSI."
 TNR = "Times New Roman"
+BUILD_TIMESTAMP = datetime(2026, 12, 9, tzinfo=timezone.utc)
 
 
 def _set_run_font(run, size: float, bold: bool = False, italic: bool = False) -> None:
@@ -134,24 +137,31 @@ def _remove_table_borders(table) -> None:
 
 
 def _add_cell_text(
-    cell, text: str, style: str, alignment=WD_ALIGN_PARAGRAPH.CENTER
+    cell,
+    text: str,
+    style: str,
+    alignment=WD_ALIGN_PARAGRAPH.CENTER,
+    vertical=WD_CELL_VERTICAL_ALIGNMENT.CENTER,
 ) -> None:
-    cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+    cell.vertical_alignment = vertical
     paragraph = cell.paragraphs[0]
     paragraph.style = style
     paragraph.alignment = alignment
     paragraph.add_run(text)
 
 
-def _add_signature_table(document: Document, rows, style: str, widths=(6.5, 6.5)):
-    table = document.add_table(rows=len(rows), cols=2)
+def _add_signature_table(document: Document, rows, style: str, widths):
+    columns = len(widths)
+    table = document.add_table(rows=len(rows), cols=columns)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
     _remove_table_borders(table)
     for column, width in zip(table.columns, widths):
         column.width = Cm(width)
     for row, values in zip(table.rows, rows):
-        for index, (cell, value) in enumerate(zip(row.cells, values)):
+        for index in range(columns):
+            value = values[index] if index < len(values) else ""
+            cell = row.cells[index]
             cell.width = Cm(widths[index])
             _add_cell_text(cell, value, style)
     return table
@@ -171,7 +181,7 @@ def _configure_cover_section(section) -> None:
         paragraph.text = ""
 
 
-def _configure_body_section(section) -> None:
+def _configure_body_section(section, *, with_footer: bool) -> None:
     section.page_width = Cm(21)
     section.page_height = Cm(29.7)
     section.left_margin = Cm(4)
@@ -190,8 +200,9 @@ def _configure_body_section(section) -> None:
     paragraph.paragraph_format.line_spacing = 1.0
     paragraph.paragraph_format.space_before = Pt(0)
     paragraph.paragraph_format.space_after = Pt(0)
-    run = paragraph.add_run(FOOTER_TEXT)
-    _set_run_font(run, 10, bold=True)
+    if with_footer:
+        run = paragraph.add_run(FOOTER_TEXT)
+        _set_run_font(run, 10, bold=True)
 
 
 def _style_document(document: Document) -> None:
@@ -241,7 +252,7 @@ def _style_document(document: Document) -> None:
     _add_style(
         document,
         "Cover Member",
-        size=12,
+        size=14,
         alignment=WD_ALIGN_PARAGRAPH.CENTER,
         line_spacing=1.0,
     )
@@ -259,7 +270,7 @@ def _style_document(document: Document) -> None:
         bold=True,
         all_caps=True,
         alignment=WD_ALIGN_PARAGRAPH.CENTER,
-        line_spacing=1.5,
+        line_spacing=1.0,
         keep_with_next=True,
     )
     _add_style(
@@ -293,7 +304,7 @@ def _style_document(document: Document) -> None:
         "Statement Paragraph",
         size=12,
         alignment=WD_ALIGN_PARAGRAPH.JUSTIFY,
-        line_spacing=1.15,
+        line_spacing=1.0,
         first_line=0.0,
     )
     _add_style(
@@ -301,7 +312,7 @@ def _style_document(document: Document) -> None:
         "Statement Numbered",
         size=12,
         alignment=WD_ALIGN_PARAGRAPH.JUSTIFY,
-        line_spacing=1.15,
+        line_spacing=1.0,
         first_line=0.75,
         left_indent=0.75,
         hanging=True,
@@ -327,7 +338,7 @@ def _style_document(document: Document) -> None:
         "Field",
         size=12,
         alignment=WD_ALIGN_PARAGRAPH.LEFT,
-        line_spacing=1.5,
+        line_spacing=1.0,
     )
 
 
@@ -372,11 +383,12 @@ def _build_pengesahan(document: Document) -> None:
     _add_signature_table(
         document,
         [
-            ("(Nama Ketua Penguji)", "(Nama Pembimbing)"),
-            ("____________________", "____________________"),
-            ("Ketua Penguji", "Pembimbing"),
+            ("(Nama Ketua Penguji)", PEMBIMBING_I, PEMBIMBING_II),
+            ("____________________", "____________________", "____________________"),
+            ("Ketua Penguji", "Pembimbing I", "Pembimbing II"),
         ],
         "Signature",
+        widths=(4.4, 4.8, 4.8),
     )
     _add_spacer(document, 18)
     _add_paragraph(document, DATE, "Signature")
@@ -409,7 +421,13 @@ def _build_anti_plagiat(document: Document) -> None:
     _add_paragraph(document, "Yang bertandatangan di bawah ini:", "Statement Paragraph")
 
     fields = (
-        ("Nama/NPM", "Jonatan \u2014 NPM 2532035"),
+        (
+            "Nama/NPM",
+            "Jonatan \u2014 NPM 2532035 (Ketua)\n"
+            "Kevin Li \u2014 NPM 2532042\n"
+            "Vincent Yongky \u2014 NPM 2532039\n"
+            "Aldo Kristian \u2014 NPM 2532015",
+        ),
         ("Program Sarjana", "Teknologi Informasi"),
         ("Fakultas", "Ilmu Komputer"),
         ("Telp/Email", "(isi nomor telepon/email)"),
@@ -423,8 +441,20 @@ def _build_anti_plagiat(document: Document) -> None:
     for row, (label, value) in zip(table.rows, fields):
         row.cells[0].width = Cm(5.0)
         row.cells[1].width = Cm(9.0)
-        _add_cell_text(row.cells[0], label, "Field", WD_ALIGN_PARAGRAPH.LEFT)
-        _add_cell_text(row.cells[1], f": {value}", "Field", WD_ALIGN_PARAGRAPH.LEFT)
+        _add_cell_text(
+            row.cells[0],
+            label,
+            "Field",
+            WD_ALIGN_PARAGRAPH.LEFT,
+            WD_CELL_VERTICAL_ALIGNMENT.TOP,
+        )
+        _add_cell_text(
+            row.cells[1],
+            f": {value}",
+            "Field",
+            WD_ALIGN_PARAGRAPH.LEFT,
+            WD_CELL_VERTICAL_ALIGNMENT.TOP,
+        )
 
     _add_paragraph(document, "Menyatakan bahwa:", "Statement Paragraph")
     statements = (
@@ -461,10 +491,40 @@ def _build_anti_plagiat(document: Document) -> None:
     )
     _add_signature_table(
         document,
+        [(DATE, "Mengetahui,")],
+        "Signature",
+        widths=(7.0, 7.0),
+    )
+    _add_signature_table(
+        document,
         [
-            (DATE, "Mengetahui,"),
-            ("[Materi Rp 10.000 & tanda tangan]", ""),
-            ("(Jonatan)\nPenulis", "(Nama Dosen Pembimbing)\nDosen Pembimbing"),
+            (
+                "(Jonatan)\nKetua Kelompok",
+                "(Kevin Li)\nAnggota",
+                "(Vincent Yongky)\nAnggota",
+                "(Aldo Kristian)\nAnggota",
+            ),
+            (
+                "______________",
+                "______________",
+                "______________",
+                "______________",
+            ),
+        ],
+        "Signature",
+        widths=(3.5, 3.5, 3.5, 3.5),
+    )
+    _add_paragraph(
+        document,
+        "[Materi Rp 10.000 & tanda tangan]",
+        "Signature",
+    )
+    _add_signature_table(
+        document,
+        [
+            (PEMBIMBING_I, PEMBIMBING_II),
+            ("____________________", "____________________"),
+            ("Pembimbing I", "Pembimbing II"),
         ],
         "Signature",
         widths=(7.0, 7.0),
@@ -472,7 +532,6 @@ def _build_anti_plagiat(document: Document) -> None:
 
 
 def _build_placeholders(document: Document) -> None:
-    _add_page_break(document)
     _add_paragraph(document, "ABSTRAK", "Front Matter Heading")
     _add_paragraph(
         document,
@@ -524,20 +583,22 @@ def build(out: Path, logo: Path) -> Path:
     properties.keywords = "UIB; Jaringan Terapan; Kelompok 4"
     properties.category = "Laporan Tugas Akhir"
     properties.comments = ""
-    properties.created = datetime.now(timezone.utc)
-    properties.modified = datetime.now(timezone.utc)
+    properties.created = BUILD_TIMESTAMP
+    properties.modified = BUILD_TIMESTAMP
 
     cover = document.sections[0]
     _configure_cover_section(cover)
     _build_cover(document, logo)
 
-    body = document.add_section(WD_SECTION.NEW_PAGE)
-    _configure_body_section(body)
+    forms = document.add_section(WD_SECTION.NEW_PAGE)
+    _configure_body_section(forms, with_footer=False)
     _build_pengesahan(document)
 
     _add_page_break(document)
     _build_anti_plagiat(document)
 
+    body = document.add_section(WD_SECTION.NEW_PAGE)
+    _configure_body_section(body, with_footer=True)
     _build_placeholders(document)
 
     out.parent.mkdir(parents=True, exist_ok=True)
