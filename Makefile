@@ -18,7 +18,7 @@ docs: diagrams
 	$(MAKE) report
 
 report:
-	cd 07-Documentation && TEXINPUTS=".:../02-Architecture:" latexmk -lualatex -interaction=nonstopmode -halt-on-error final-report.tex
+	$(MAKE) -C 07-Documentation/final-report docx
 
 check:
 	bash 02-Architecture/diagrams/scripts/check.sh
@@ -28,4 +28,3 @@ clean:
 	latexmk -cd -c 02-Architecture/physical-topology.tex 2>/dev/null || true
 	latexmk -cd -c 02-Architecture/logical-topology-a3.tex 2>/dev/null || true
 	latexmk -cd -c 02-Architecture/physical-floor-a3.tex 2>/dev/null || true
-	cd 07-Documentation && latexmk -c final-report.tex 2>/dev/null || true

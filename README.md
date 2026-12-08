@@ -18,7 +18,7 @@ Routing, and Wireless Essentials (SRWE) v7.0.
 | `04-Implementation/` | Konfigurasi CLI per device, playbook, dan build map Packet Tracer |
 | `05-Verification/` | Test matrix |
 | `06-Troubleshooting/` | Laporan lima skenario gangguan |
-| `07-Documentation/` | Laporan akhir (`.tex` dan `.pdf`) |
+| `07-Documentation/` | Laporan akhir Quarto (`final-report/`, build DOCX/PDF) |
 | `08-Packet-Tracer/` | File simulasi Packet Tracer dan backup-nya |
 
 ## Dokumen acuan
@@ -36,6 +36,7 @@ Urutan prioritas isi konfigurasi ada di `OPENCODE-BUILD-PKT.md`. Folder
 ```bash
 make diagrams   # render diagram dan rack elevation
 make docs       # compile dokumen LaTeX dan master A3
+make report     # build laporan akhir DOCX (Quarto)
 make all        # diagrams + docs
 make check      # cek diagram, label, font, dan PDF
 make clean      # hapus file bantu LaTeX
