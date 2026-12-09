@@ -82,7 +82,7 @@ Alokasi VLAN mengikuti satu prinsip: satu VLAN untuk satu fungsi yang memiliki k
 
 Sumber: `03-Addressing/vlan-ip-plan.md` (bagian 2, 3, dan 7); `01-Requirements/project-requirements.md` (7.1); `07-Documentation/project-master-blueprint.md` (2.2).
 
-VLAN 11, 21, 31, 41, 61, 150, dan 151 tidak memiliki port akses dan tidak diizinkan pada trunk menuju access switch. Ketujuhnya hanya berada pada jalur WLC ke core. Alasannya adalah mode local: access point membungkus lalu lintas klien dalam terowongan CAPWAP menuju WLC, dan WLC yang melepasnya ke VLAN klien, sehingga VLAN klien baru terlihat setelah keluar dari WLC. Port access point cukup access VLAN 95. VLAN 95 dipisahkan dari VLAN 99 karena access point banyak dan tersebar di area publik, sedangkan VLAN 99 memuat switch, WLC, dan PC-MGMT. Pemisahan itu memungkinkan ACL VLAN 95 dibatasi pada DHCP, CAPWAP, dan ICMP diagnostik.
+VLAN 11, 21, 31, 41, 61, 150, dan 151 tidak memiliki port akses dan tidak diizinkan pada trunk access biasa; VLAN tersebut hanya muncul pada trunk WLC dan trunk ACC-SHARED/ACC-SHARED-B yang menjadi jalur WLC ke core. Alasannya adalah mode local: access point membungkus lalu lintas klien dalam terowongan CAPWAP menuju WLC, dan WLC yang melepasnya ke VLAN klien, sehingga VLAN klien baru terlihat setelah keluar dari WLC. Port access point cukup access VLAN 95. VLAN 95 dipisahkan dari VLAN 99 karena access point banyak dan tersebar di area publik, sedangkan VLAN 99 memuat switch, WLC, dan PC-MGMT. Pemisahan itu memungkinkan ACL VLAN 95 dibatasi pada DHCP, CAPWAP, dan ICMP diagnostik.
 
 Trunk pada rancangan ini bersifat statis. DTP dimatikan dengan `switchport nonegotiate`, mode ditetapkan sebagai trunk, dan setiap trunk access memakai daftar VLAN eksplisit yang hanya memuat VLAN aktif di ujungnya. Po1 menjadi pengecualian yang terdokumentasi: Po1 Kampus A memakai rentang 10-99, 100, 110, 120, 150, sedangkan Po1 Kampus B memakai rentang 10-99, 100, 115, 150, 151; keduanya membawa seluruh SVI core dan VLAN 100. Trunk access biasa membawa VLAN kabel lokal, VLAN 95, dan VLAN 99; ACC-F1 menambahkan VLAN 110 dan ACC-F2 menambahkan VLAN 120. Trunk ACC-SHARED dan ACC-SHARED-B membawa VLAN layanan bersama ditambah seluruh VLAN klien Wi-Fi kampus itu karena merupakan bagian dari jalur WLC ke core. Trunk WLC memakai native VLAN 99, sedangkan trunk lain memakai native VLAN 999. VLAN 100 hanya muncul pada Po1 dan tidak diizinkan pada trunk access. Aturan itu diringkas pada Tabel 2.2.
 
@@ -113,7 +113,7 @@ Aturan port melengkapi aturan trunk. Port access point selalu access VLAN 95 den
 
 Alokasi IPv4 memakai VLSM agar panjang prefiks mengikuti kebutuhan setiap segmen. Kampus A memakai blok `10.30.0.0/16` dan Kampus B memakai `10.31.0.0/16`. VLAN kabel dan layanan memakai `/24`, VLAN Wi-Fi mahasiswa per gedung memakai `/22`, VLAN Wi-Fi yang lebih kecil memakai `/23`, dan tautan routed titik ke titik memakai `/30`. Jumlah host yang dapat dipakai dihitung dengan rumus `2^(32-prefiks) - 2`: `/24` menghasilkan 254 alamat, `/23` menghasilkan 510, `/22` menghasilkan 1.022, dan `/30` menghasilkan 2. Jumlah perangkat Tahun 3 dihitung dari populasi Tahun 3, yaitu `ceil(populasi saat ini x 1,25)`, dikalikan jumlah perangkat per orang. Kolom perangkat pada VLAN kabel, laboratorium, dan stasiun laut adalah batas bawah fisik, yaitu jumlah port akses dikali satu perangkat per port, bukan jumlah pengguna sebenarnya. Baris infrastruktur ditandai **N/A** karena tidak melayani host pengguna.
 
-Rincian VLSM Kampus A ada pada Tabel 2.3. Setiap baris mencantumkan subnet, jumlah host yang dapat dipakai, pengguna terencana, perkiraan Tahun 3, sisa alamat, alamat gateway HSRP, rentang DHCP atau pengecualian statis, dan status kapasitas.
+Tabel 2.3 merinci VLSM Kampus A. Setiap baris mencantumkan subnet, jumlah host yang dapat dipakai, pengguna terencana, perkiraan Tahun 3, sisa alamat, alamat gateway HSRP, rentang DHCP atau pengecualian statis, dan status kapasitas.
 
 : Tabel 2.3 Tabel induk VLSM Kampus A {tbl-colwidths="[7.8,9.5,16,6.5,11.5,8.7,5.5,6,12.5,16]"}
 
@@ -145,7 +145,7 @@ Rincian VLSM Kampus A ada pada Tabel 2.3. Setiap baris mencantumkan subnet, juml
 
 Sumber: `07-Documentation/project-master-blueprint.md` (2.3, Campus A); `03-Addressing/vlan-ip-plan.md` (bagian 3, 5, dan 6); `00-Foundation/02-kapasitas.md`.
 
-VLSM Kampus B mengikuti pola yang sama dan rinciannya ada pada Tabel 2.4. Kampus B tidak memiliki VLAN 71, 110, dan 120, tetapi memiliki VLAN 115 dan 151. VLAN 61 dan VLAN 80 Kampus B memakai `/23`, sedangkan VLAN 150 dan VLAN 151 Kampus B memakai `/22`.
+Pada Tabel 2.4, VLSM Kampus B mengikuti pola yang sama. Kampus B tidak memiliki VLAN 71, 110, dan 120, tetapi memiliki VLAN 115 dan 151. VLAN 61 dan VLAN 80 Kampus B memakai `/23`, sedangkan VLAN 150 dan VLAN 151 Kampus B memakai `/22`.
 
 : Tabel 2.4 Tabel induk VLSM Kampus B {tbl-colwidths="[7.8,9.5,16,6.5,11.5,8.7,5.5,6,12.5,16]"}
 
@@ -244,7 +244,7 @@ Satu perilaku routing perlu dinyatakan terbuka. Jika kedua tautan core ke edge g
 
 Layanan DHCP dipusatkan pada DHCP-DNS-SRV di VLAN 70, yaitu `10.30.70.10` untuk Kampus A dan `10.31.70.10` untuk Kampus B. Server menyediakan satu pool untuk setiap VLAN klien dengan Start IP `.21`, sehingga alamat gateway, alamat core, dan alamat infrastruktur tidak pernah dibagikan. Server-PT tidak memiliki daftar pengecualian, karena itu awal pool ditetapkan pada `.21` dan bukan pada `.1`. Relay dipasang dengan `ip helper-address` pada SVI VLAN klien di kedua core. Relay tidak dipasang pada VLAN 70, VLAN 99, VLAN 110, dan VLAN 95 karena keempat VLAN itu memakai alamat statis atau pool lokal.
 
-Access point memakai pool `AP_POOL` pada CORE-SW2, bukan pool Server-PT. Pool itu melayani VLAN 95 dari `.10` sampai `.250`, mengecualikan `.1-.9` dan `.251-.254`, serta menyertakan option 150 yang menunjuk WLC pada `10.30.99.20` atau `10.31.99.20`. Pool lama `MGMT_AP` pada VLAN 99 dipertahankan sebagai cadangan dengan rentang `.100-.119`, tetapi jumlahnya tidak cukup untuk seluruh access point. Lease DHCP dibedakan menurut jenis klien: Wi-Fi mahasiswa dan asrama dua jam, Wi-Fi staf delapan jam, kabel satu hari, tamu Kampus B satu jam, dan pool access point delapan jam. Pembagian pool dan relay ada pada Tabel 2.8.
+Access point memakai pool `AP_POOL` pada CORE-SW2, bukan pool Server-PT. Pool itu melayani VLAN 95 dari `.10` sampai `.250`, mengecualikan `.1-.9` dan `.251-.254`, serta menyertakan option 150 yang menunjuk WLC pada `10.30.99.20` atau `10.31.99.20`. Pool lama `MGMT_AP` pada VLAN 99 dipertahankan sebagai cadangan dengan rentang `.100-.119`, tetapi jumlahnya tidak cukup untuk seluruh access point. Lease DHCP dibedakan menurut jenis klien: Wi-Fi mahasiswa dan asrama dua jam, Wi-Fi staf delapan jam, kabel satu hari, tamu Kampus B satu jam, dan pool access point delapan jam. Tabel 2.8 memecah pembagian pool dan relay.
 
 : Tabel 2.8 Pool DHCP, relay, dan pengecualian {tbl-colwidths="[14,16,12,16,20,22]"}
 
@@ -263,7 +263,7 @@ DMZ Kampus A memakai NAT statis pada EDGE-R1. Port HTTPS pada antarmuka luar dit
 
 ## 2.7 Desain Wireless
 
-Access point dipasang di setiap gedung dan dicolok langsung ke switch gedung, tanpa switch anak. Jumlah AP desain adalah 56 untuk Kampus A dan 72 untuk Kampus B, dihitung dengan patokan sekitar 50 perangkat per AP. Setiap gedung fakultas memperoleh 10 AP dan perpustakaan Kampus A 6 AP. Rektorat dan IT memperoleh 4 AP di Kampus A serta 6 AP di Kampus B. Asrama memperoleh 6 AP di Kampus A dan 20 AP di Kampus B, sedangkan stasiun laut 2 AP dan AP outdoor 4 AP khusus Kampus B. Build Packet Tracer tidak memuat seluruh AP; build memakai dua AP contoh per kampus, yaitu empat AP, untuk menunjukkan logika VLAN 95, join ke WLC, dan pemetaan SSID. Jumlah AP desain dirangkum pada Tabel 2.9.
+Access point dipasang di setiap gedung dan dicolok langsung ke switch gedung, tanpa switch anak. Jumlah AP desain adalah 56 untuk Kampus A dan 72 untuk Kampus B, dihitung dengan patokan sekitar 50 perangkat per AP. Setiap gedung fakultas memperoleh 10 AP dan perpustakaan Kampus A 6 AP. Rektorat dan IT memperoleh 4 AP di Kampus A serta 6 AP di Kampus B. Asrama memperoleh 6 AP di Kampus A dan 20 AP di Kampus B, sedangkan stasiun laut 2 AP dan AP outdoor 4 AP khusus Kampus B. Build Packet Tracer tidak memuat seluruh AP; build memakai dua AP contoh per kampus, yaitu empat AP, untuk menunjukkan logika VLAN 95, join ke WLC, dan pemetaan SSID. Tabel 2.9 memuat jumlah AP desain.
 
 : Tabel 2.9 Jumlah access point per gedung {tbl-colwidths="[28,12,12,48]"}
 
@@ -279,9 +279,9 @@ Access point dipasang di setiap gedung dan dicolok langsung ke switch gedung, ta
 
 Sumber: `00-Foundation/04-wireless.md` (jumlah AP per gedung); `DESIGN-BRIEF-v2.md` (5.6); `07-Documentation/project-master-blueprint.md` (1.3).
 
-Access point memperoleh alamat dari VLAN 95, bukan VLAN 99. Pemisahan itu diperlukan karena access point berjumlah banyak dan tersebar di area publik, sedangkan VLAN 99 memuat switch, WLC, dan PC-MGMT. Port access point selalu berupa access port VLAN 95 dengan PortFast dan BPDU Guard. VLAN klien Wi-Fi tidak dikonfigurasi pada switch access. Pada mode local, access point membungkus lalu lintas klien dalam terowongan CAPWAP menuju WLC, dan WLC yang melepasnya ke VLAN klien. VLAN klien karena itu hanya muncul pada trunk WLC, trunk ACC-SHARED atau ACC-SHARED-B, dan core.
+Access point memperoleh alamat dari VLAN 95, bukan VLAN 99. Pemisahan itu diperlukan karena access point berjumlah banyak dan tersebar di area publik, sedangkan VLAN 99 memuat switch, WLC, dan PC-MGMT. Port access point selalu berupa access port VLAN 95 dengan PortFast dan BPDU Guard. VLAN klien Wi-Fi tidak dikonfigurasi pada switch access. Pada mode local, access point membungkus lalu lintas klien dalam terowongan CAPWAP menuju WLC, dan WLC yang melepasnya ke VLAN klien. Akibatnya, VLAN klien hanya muncul pada trunk WLC, trunk ACC-SHARED atau ACC-SHARED-B, dan core.
 
-WLC 3504 berada di gedung IT dan terhubung ke ACC-SHARED atau ACC-SHARED-B melalui trunk dengan native VLAN 99. Trunk itu membawa VLAN 80, 90, 99, dan seluruh VLAN klien Wi-Fi kampus tersebut. WLC memiliki antarmuka dinamis pada `.20` untuk setiap VLAN klien, di bawah awal pool `.21`, sehingga alamat WLC tidak bertabrakan dengan klien. Empat SSID yang dipakai adalah `Kampus-Mahasiswa`, `Kampus-Staf`, `Kampus-Tamu`, dan `Kampus-Asrama`. Pemetaan SSID ke VLAN dan gedung ada pada Tabel 2.10.
+WLC 3504 berada di gedung IT dan terhubung ke ACC-SHARED atau ACC-SHARED-B melalui trunk dengan native VLAN 99. Trunk itu membawa VLAN 80, 90, 99, dan seluruh VLAN klien Wi-Fi kampus tersebut. WLC memiliki antarmuka dinamis pada `.20` untuk setiap VLAN klien, di bawah awal pool `.21`, sehingga alamat WLC tidak bertabrakan dengan klien. Empat SSID yang dipakai adalah `Kampus-Mahasiswa`, `Kampus-Staf`, `Kampus-Tamu`, dan `Kampus-Asrama`. Tabel 2.10 memetakan SSID ke VLAN dan gedung.
 
 : Tabel 2.10 Pemetaan SSID ke VLAN klien {tbl-colwidths="[20,15,17,17,31]"}
 
@@ -328,7 +328,7 @@ Root Guard dipasang pada port core yang menghadap access switch agar access swit
 
 ## 2.9 Ringkasan Keputusan Desain
 
-Keputusan pada BAB II saling bergantung. Collapsed core memungkinkan HSRP dan kebijakan antarvlan dipusatkan pada dua switch, VLSM menyediakan alamat yang cukup untuk Wi-Fi per gedung, dan VLAN 95 memisahkan access point dari perangkat manajemen. Wireless memakai mode local agar kebijakan terpusat, sedangkan routing statis dengan default mengambang menjaga jalur tetap sederhana dan dapat diperiksa. Keputusan utama beserta alasan dan risikonya ada pada Tabel 2.12.
+Keputusan pada BAB II saling bergantung. Collapsed core memungkinkan HSRP dan kebijakan antarvlan dipusatkan pada dua switch, VLSM menyediakan alamat yang cukup untuk Wi-Fi per gedung, dan VLAN 95 memisahkan access point dari perangkat manajemen. Wireless memakai mode local agar kebijakan terpusat, sedangkan routing statis dengan default mengambang menjaga jalur tetap sederhana dan dapat diperiksa. Tabel 2.12 menutup bab dengan keputusan utama beserta alasan dan risikonya.
 
 : Tabel 2.12 Ringkasan keputusan desain, alasan, dan risiko {tbl-colwidths="[22,39,39]"}
 

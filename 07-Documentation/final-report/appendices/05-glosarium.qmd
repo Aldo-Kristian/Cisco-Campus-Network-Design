@@ -1,6 +1,6 @@
 # Lampiran 5: Glosarium dan Daftar Singkatan
 
-Glosarium ini memuat istilah dan singkatan yang dipakai pada laporan. Singkatan yang hanya muncul sekali tetap dijelaskan pada teks pertama, sedangkan singkatan yang berulang diringkas di sini. Istilah dan singkatan tersebut ada pada Tabel L5.1.
+Glosarium ini memuat istilah dan singkatan yang dipakai pada laporan. Singkatan yang hanya muncul sekali tetap dijelaskan pada teks pertama, sedangkan singkatan yang berulang diringkas di sini. Tabel L5.1 mendaftar istilah dan singkatan tersebut.
 
 : Tabel L5.1 Glosarium istilah dan singkatan {tbl-colwidths="[12,29,59]"}
 

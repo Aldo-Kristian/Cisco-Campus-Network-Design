@@ -59,7 +59,7 @@ Sumber: `00-Foundation/01-latar-belakang.md` ("Siapa butuh apa"); `01-Requiremen
 
 ### 1.2.3 Zona Keamanan Z01 sampai Z15
 
-Zona menggabungkan fungsi bisnis, bukan VLAN. Satu zona dapat memuat beberapa VLAN pada satu atau kedua kampus. Dengan cara ini, kebijakan akses dapat dibahas pada tingkat layanan, sedangkan VLAN tetap menjadi detail implementasi di BAB II. Kolom Tabel 1.2 sama dengan matriks zona pada dokumen desain proyek: identitas zona, kelompok pengguna, lokasi, jumlah pengguna atau perangkat terkelola, sensitivitas, dan kontrol teknis yang diwajibkan.
+Zona menggabungkan fungsi bisnis, bukan VLAN. Satu zona dapat memuat beberapa VLAN pada satu atau kedua kampus. Dengan cara ini, kebijakan akses dapat dibahas pada tingkat layanan, sedangkan VLAN tetap menjadi detail implementasi di BAB II. Kolom Tabel 1.2 sama dengan kolom pada matriks zona dokumen desain proyek: identitas zona, kelompok pengguna, lokasi, jumlah pengguna atau perangkat terkelola, sensitivitas, dan kontrol teknis yang diwajibkan.
 
 : Tabel 1.2 Zona keamanan, sensitivitas, dan kontrol teknis wajib {tbl-colwidths="[8,19,16,16,14,27]"}
 
@@ -113,7 +113,7 @@ Peta zona ke VLAN menghubungkan bahasa bisnis pada Tabel 1.2 dengan konfigurasi 
 
 Sumber: `01-Requirements/project-requirements.md` (7.1); `07-Documentation/project-master-blueprint.md` (1.2B, peta zona ke VLAN).
 
-VLAN Wi-Fi klien, yaitu 11, 21, 31, 41, 61, 150, dan 151, hanya berada pada jalur WLC ke core. VLAN tersebut tidak dikonfigurasi sebagai VLAN akses pada switch biasa dan tidak diizinkan pada trunk menuju access switch. Pemisahan ini mencegah klien nirkabel muncul di trunk gedung dan menjaga agar kebijakan Wi-Fi tetap berada di WLC. VLAN 95 membawa manajemen access point, sedangkan VLAN 99 membawa manajemen perangkat dan hanya dapat dijangkau dari PC-MGMT.
+VLAN Wi-Fi klien, yaitu 11, 21, 31, 41, 61, 150, dan 151, hanya berada pada jalur WLC ke core. VLAN tersebut tidak dikonfigurasi sebagai VLAN akses pada switch biasa dan tidak diizinkan pada trunk access biasa; VLAN itu muncul pada trunk WLC dan trunk ACC-SHARED/ACC-SHARED-B. Pemisahan ini mencegah klien nirkabel muncul di trunk gedung dan menjaga agar kebijakan Wi-Fi tetap berada di WLC. VLAN 95 membawa manajemen access point, sedangkan VLAN 99 membawa manajemen perangkat dan hanya dapat dijangkau dari PC-MGMT.
 
 ### 1.2.5 Matriks Komunikasi Antarzona
 
@@ -149,7 +149,7 @@ Matriks pada Tabel 1.4 menjadi dasar untuk dua hal. Pertama, matriks menentukan 
 
 ## 1.3 Kapasitas dan Pertumbuhan Tiga Tahun
 
-Pertumbuhan tiga tahun diterapkan seragam sebesar 25%, dengan jumlah host Tahun 3 dibulatkan ke atas. Angka itu asumsi desain, bukan prakiraan institusi, dan tidak mengubah subnet yang ada. Populasi dan perangkat pada kedua kampus ada pada Tabel 1.5.
+Pertumbuhan tiga tahun diterapkan seragam sebesar 25%, dengan jumlah host Tahun 3 dibulatkan ke atas. Angka itu asumsi desain, bukan prakiraan institusi, dan tidak mengubah subnet yang ada. Tabel 1.5 merinci populasi dan perangkat pada kedua kampus.
 
 : Tabel 1.5 Populasi dan perangkat kedua kampus kini dan Tahun 3 {tbl-colwidths="[34,16,16,17,17]"}
 
@@ -211,7 +211,7 @@ Manfaat teoretisnya adalah contoh perancangan jaringan kampus yang menghubungkan
 
 Ruang lingkup laporan mencakup dua kampus mandiri: Kampus A di Batam dan Kampus B di Tanjungpinang, masing-masing dengan core, edge router, koneksi ISP, dan pengendali WLAN sendiri. Perancangan mencakup switching Layer 2, VLAN dan trunk, routing antarvlan, pengalamatan IPv4 dengan VLSM, DHCP, HSRP, WLAN dengan SSID terpisah, ACL antarzona, NAT/PAT, serta dokumentasi gedung, lahan, IDF, dan jenis kabel. Kampus B bukan cabang Kampus A; tidak ada rute privat di antara keduanya.
 
-Batasan pertama menyangkut pengalamatan. Seluruh tabel alamat pada bab-bab inti memakai IPv4. IPv6 dengan SLAAC hanya berlaku pada VLAN 10, 20, 30, 40, 50, dan 60; rincian konsep dan batasnya ada pada Lampiran 1: Kajian Teori dan Konsep (termasuk catatan IPv6), sedangkan kebijakannya ditetapkan pada BAB I dan BAB IV. VLAN baru pada baseline ini memakai IPv4 saja. Batas ini adalah keputusan ruang lingkup, bukan kekurangan perancangan.
+Batasan pertama menyangkut pengalamatan. Seluruh tabel alamat pada bab-bab inti memakai IPv4. IPv6 dengan SLAAC hanya berlaku pada VLAN 10, 20, 30, 40, 50, dan 60; rincian konsep dan batasnya ada pada Lampiran 1: Kajian Teori dan Konsep (termasuk catatan IPv6), sedangkan kebijakannya dibahas pada BAB IV. VLAN baru pada baseline ini memakai IPv4 saja. Batas ini adalah keputusan ruang lingkup, bukan kekurangan perancangan.
 
 Batasan kedua menyangkut bukti. Packet Tracer tidak dapat menjalankan ribuan klien, sehingga simulasi hanya menunjukkan logika VLAN, DHCP, routing, ACL, HSRP, dan perpindahan jalur pada beberapa klien contoh. Kapasitas ribuan pengguna dihitung, bukan diukur. Laporan ini tidak menyajikan bukti hasil pengujian Packet Tracer; Tabel 1.7 memisahkan hal yang dihitung dari hal yang disimulasikan.
 

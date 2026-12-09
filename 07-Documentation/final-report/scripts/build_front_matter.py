@@ -144,9 +144,8 @@ UCAPAN_TERIMA_KASIH = (
     "dan masukan selama proses perancangan. Penghargaan diberikan kepada seluruh "
     "dosen pengampu mata kuliah Jaringan Terapan, staf laboratorium komputer, "
     "dan staf administrasi program studi yang membantu kelancaran kegiatan.",
-    "Terima kasih juga disampaikan kepada rekan mahasiswa yang membantu "
-    "pemeriksaan dokumen dan penyiapan bukti, serta kepada keluarga dan pihak "
-    "lain yang memberikan dukungan moral maupun teknis.",
+    "Terima kasih juga disampaikan kepada keluarga dan pihak lain yang "
+    "memberikan dukungan moral maupun teknis.",
     "Semoga laporan ini bermanfaat bagi pengembangan jaringan kampus dan menjadi "
     "rujukan awal bagi tim implementasi dalam menjalankan verifikasi serta "
     "menutup keterbatasan yang tercatat.",

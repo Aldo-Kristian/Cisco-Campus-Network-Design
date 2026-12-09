@@ -2,7 +2,7 @@
 
 Lampiran ini merangkum peran, alamat/akses, dan protokol utama setiap perangkat. Tabel L2.1 memuat dua puluh dua perangkat IOS, yaitu sebelas perangkat di setiap kampus, ditambah server, WLC, access point, dan PC-MGMT. Ringkasan ini bukan salinan blok perintah. Konfigurasi lengkap berada pada `04-Implementation/campus-cli-per-device.md` dan `campus-cli-per-device-KampusB.md`, sedangkan paket paste berada pada `04-Implementation/paste-package/`.
 
-Alamat manajemen perangkat IOS berada pada VLAN 99, kecuali edge router yang dijangkau melalui alamat transit dan router ISP yang hanya memakai konsol. Core memakai `.2` dan `.3`, switch akses memakai `.10` sampai `.16`, WLC memakai `.20`, dan PC-MGMT memakai `.30`. Server memakai alamat statis pada VLAN 70 atau 71. Access point memperoleh alamat dari `AP_POOL` VLAN 95. Build Packet Tracer memakai empat access point contoh, dua per kampus, sedangkan jumlah desain adalah 56 di Kampus A dan 72 di Kampus B. Model 3702i telah retired; pemakaiannya dalam laporan mengikuti model yang tersedia pada Packet Tracer, bukan rekomendasi pengadaan.
+Alamat manajemen perangkat IOS berada pada VLAN 99, kecuali edge router yang dijangkau melalui alamat transit dan router ISP yang hanya memakai konsol. Core memakai `.2` dan `.3`, switch akses memakai `.10` sampai `.16`, WLC memakai `.20`, dan PC-MGMT memakai `.30`. Server memakai alamat statis pada VLAN 70 atau 71. Access point memperoleh alamat dari `AP_POOL` VLAN 95. Build Packet Tracer memakai empat access point contoh, dua per kampus, sedangkan jumlah desain adalah 56 di Kampus A dan 72 di Kampus B. Model 3702i telah retired; akhir penjualan ditetapkan 30 April 2019 dan akhir dukungan 30 April 2024.[^eol3702] Pemakaiannya dalam laporan mengikuti model yang tersedia pada Packet Tracer, bukan rekomendasi pengadaan.
 
 : Tabel L2.1 Ringkasan perangkat, peran, alamat/akses, dan protokol utama {tbl-colwidths="[16,23,11,15,35]"}
 
@@ -44,3 +44,5 @@ Alamat manajemen perangkat IOS berada pada VLAN 99, kecuali edge router yang dij
 | PC-MGMT-B | Klien manajemen | B | `10.31.99.30` | SSH versi 2 ke perangkat VLAN 99 |
 
 Sumber: `04-Implementation/campus-cli-per-device.md`; `04-Implementation/campus-cli-per-device-KampusB.md`; `03-Addressing/vlan-ip-plan.md`; `02-Architecture/network-architecture.md`.
+
+[^eol3702]: Cisco Systems, "End-of-Sale and End-of-Life Announcement for the Cisco Aironet 3700 Series Access Points", EOL12447, https://www.cisco.com/go/ap3700, diakses 9 Desember 2026.

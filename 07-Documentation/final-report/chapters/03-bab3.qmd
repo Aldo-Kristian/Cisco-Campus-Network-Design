@@ -90,7 +90,7 @@ Analisis gangguan direncanakan setelah baseline terverifikasi, pada salinan berk
 
 Metode mengikuti enam tahap: gejala, hipotesis, diagnosis, akar masalah, koreksi, dan pemulihan. Gejala dicatat apa adanya, hipotesis disusun sebagai dugaan yang dapat diuji, diagnosis mengumpulkan bukti dari perintah yang relevan, dan akar masalah ditetapkan hanya setelah bukti mendukungnya. Koreksi dilakukan pada satu variabel; pemulihan mengembalikan baseline lalu menjalankan ulang butir uji yang sama seperti sebelum gangguan. Laporan gangguan memakai delapan unsur: kondisi awal, gejala, bukti, prosedur diagnosis, hipotesis, akar masalah, tindakan koreksi beserta verifikasi, dan pelajaran.
 
-Lima skenario wajib dan satu skenario opsional beserta gejala dan bukti diagnosis ada pada Tabel 3.3. Pembagiannya mengikuti lapisan: Layer 2, routing IPv4, DHCP, IPv6 dan WLAN, serta redundansi dan keamanan.
+Tabel 3.3 merinci lima skenario wajib dan satu skenario opsional beserta gejala dan bukti diagnosis. Pembagiannya mengikuti lapisan: Layer 2, routing IPv4, DHCP, IPv6 dan WLAN, serta redundansi dan keamanan.
 
 : Tabel 3.3 Skenario gangguan, gejala, dan bukti diagnosis {tbl-colwidths="[15,16,27,21,21]"}
 

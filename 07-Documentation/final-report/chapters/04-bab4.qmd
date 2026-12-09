@@ -20,7 +20,7 @@ Pada tingkat dokumen, rancangan terdokumentasi lengkap. Status itu tidak berarti
 
 ## 4.2 Rencana Verifikasi
 
-Rencana verifikasi memakai matriks uji `05-Verification/test-matrix.xlsx` yang berisi 80 butir dalam 13 kategori. Setiap butir memuat identitas, kategori, dokumen sumber, kebutuhan terkait, tindakan, hasil yang diharapkan dan sebenarnya, bukti, status, penguji, tanggal, dan catatan. Sebaran butir per kategori ada pada Tabel 4.1.
+Rencana verifikasi memakai matriks uji `05-Verification/test-matrix.xlsx` yang berisi 80 butir dalam 13 kategori. Setiap butir memuat identitas, kategori, dokumen sumber, kebutuhan terkait, tindakan, hasil yang diharapkan dan sebenarnya, bukti, status, penguji, tanggal, dan catatan. Tabel 4.1 merinci sebaran butir per kategori.
 
 : Tabel 4.1 Ringkasan butir uji per kategori {tbl-colwidths="[18,10,72]"}
 
@@ -95,7 +95,7 @@ Dua kebutuhan perlu dibaca dengan hati-hati. FR-16 menuntut gangguan routing yan
 
 ## 4.4 Rencana Analisis Gangguan
 
-Analisis gangguan direncanakan melalui lima skenario wajib FLT-01 sampai FLT-05. Berkas `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md` belum memuat laporan, sehingga seluruh skenario berstatus rencana. Tidak ada gangguan yang telah disuntikkan, tidak ada gejala yang diamati, dan tidak ada pemulihan yang dapat diklaim. Rencana gejala, hipotesis, diagnosis, koreksi, dan pemulihan ada pada Tabel 4.3.
+Analisis gangguan direncanakan melalui lima skenario wajib FLT-01 sampai FLT-05. Berkas `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md` belum memuat laporan, sehingga seluruh skenario berstatus rencana. Tidak ada gangguan yang telah disuntikkan, tidak ada gejala yang diamati, dan tidak ada pemulihan yang dapat diklaim. Tabel 4.3 merinci rencana gejala, hipotesis, diagnosis, koreksi, dan pemulihan.
 
 : Tabel 4.3 Rencana analisis gangguan FLT-01 sampai FLT-05 {tbl-colwidths="[9,13,16,18,18,11,15]"}
 
@@ -119,7 +119,7 @@ Keterbatasan pertama adalah bukti. Seluruh 80 butir berstatus Belum diuji, dan t
 
 Keterbatasan kedua adalah model simulasi: 2960-24TT tanpa PoE sehingga AP diberi daya terpisah, ACL tidak stateful, HTTPS tanpa sertifikat, IPv6 memerlukan SDM dual, dan kapasitas ribuan klien tidak dapat dibuat. 
 
-Keterbatasan ketiga menyangkut penempatan IPv6. Tabel alamat pada bab inti memakai IPv4; rincian alamat IPv6 tidak dimuat pada tabel itu, cakupannya dibahas pada Lampiran 1, dan kebijakannya pada BAB I serta BAB IV. Baseline IPv6 mencakup VLAN 10, 20, 30, 40, 50, dan 60 dengan SLAAC; VLAN baru memakai IPv4 saja. DHCPv6 tidak dijalankan karena `ipv6 dhcp pool`, `ipv6 nd prefix no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak pada core (V5). Paritas IPv6 karena itu adalah desain yang menunggu bukti.
+Keterbatasan ketiga menyangkut penempatan IPv6. Tabel alamat pada bab inti memakai IPv4; rincian alamat IPv6 tidak dimuat pada tabel itu, cakupannya dibahas pada Lampiran 1, dan kebijakannya pada BAB I Subbab 1.8 serta BAB IV. Baseline IPv6 mencakup VLAN 10, 20, 30, 40, 50, dan 60 dengan SLAAC; VLAN baru memakai IPv4 saja. DHCPv6 tidak dijalankan karena `ipv6 dhcp pool`, `ipv6 nd prefix no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak pada core (V5). Paritas IPv6 karena itu adalah desain yang menunggu bukti.
 
 Keterbatasan keempat adalah celah ACL server farm. VLAN 70 tidak memiliki ACL masuk, sehingga server dapat memulai koneksi ke zona lain, termasuk VLAN 99. Keadaan itu bukan kebijakan yang disengaja. Kontrol yang ada hanya berasal dari ACL klien dan batas PAT di edge. Celah ini dicatat sebagai temuan pengerasan dan belum ditutup.
 
