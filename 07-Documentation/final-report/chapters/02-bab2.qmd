@@ -145,7 +145,7 @@ Tabel 2.3 memuat tabel induk VLSM Kampus A. Setiap baris mencantumkan subnet, ju
 
 Sumber: `07-Documentation/project-master-blueprint.md` (2.3, Campus A); `03-Addressing/vlan-ip-plan.md` (bagian 3, 5, dan 6); `00-Foundation/02-kapasitas.md`.
 
-Tabel 2.4 memuat tabel induk VLSM Kampus B dengan pola yang sama. Kampus B tidak memiliki VLAN 71, 110, dan 120, tetapi memiliki VLAN 115 dan 151. VLAN 61 Kampus B memakai `/23`, dan VLAN 80 serta VLAN 150 memakai `/23` atau `/22` sesuai jumlah penggunanya.
+Tabel 2.4 memuat tabel induk VLSM Kampus B dengan pola yang sama. Kampus B tidak memiliki VLAN 71, 110, dan 120, tetapi memiliki VLAN 115 dan 151. VLAN 61 dan VLAN 80 Kampus B memakai `/23`, sedangkan VLAN 150 Kampus B memakai `/22`.
 
 : Tabel 2.4 Tabel induk VLSM Kampus B
 
@@ -176,6 +176,8 @@ Tabel 2.4 memuat tabel induk VLSM Kampus B dengan pola yang sama. Kampus B tidak
 
 Sumber: `07-Documentation/project-master-blueprint.md` (2.3, Campus B); `03-Addressing/vlan-ip-plan.md` (bagian 3, 5, dan 6); `00-Foundation/02-kapasitas.md`.
 
+Kolom pengguna dan Tahun 3 pada Tabel 2.3 dan 2.4 menghitung orang untuk VLAN Wi-Fi, staf, dan asrama, sehingga kolom sisa dihitung terhadap jumlah orang; analisis pemakaian berikut mengalikannya dengan jumlah perangkat per orang.
+
 Baris **N/A** pada kedua tabel bukan kekurangan alokasi. VLAN 70 dan 99 memakai alamat statis untuk server dan infrastruktur, VLAN 71 hanya memuat satu server DMZ statis, VLAN 100 hanya membawa dua alamat transit, sedangkan VLAN 998 dan 999 tidak memiliki gateway karena tidak melayani host. VLAN 95 memakai pool terpisah `AP_POOL` pada CORE-SW2, bukan pool Server-PT, karena access point memerlukan option 150 yang menunjuk WLC. VLAN 110 memakai alamat statis `.10-.200` tanpa DHCP dan tanpa relay.
 
 Tautan routed dan tautan eksternal memakai blok transit `10.30.100.0/24`, `10.31.100.0/24`, dan dua blok dokumentasi RFC 5737. Tabel 2.5 merangkum seluruh tautan `/30` serta tautan ISP. Tidak ada HSRP pada tautan ini karena setiap tautan hanya menghubungkan dua perangkat.
@@ -197,9 +199,11 @@ Tautan routed dan tautan eksternal memakai blok transit `10.30.100.0/24`, `10.31
 
 Sumber: `03-Addressing/vlan-ip-plan.md` (bagian 5.1 dan 6.1); `03-Addressing/ipv4-plan.md` (bagian 7.2).
 
-Temuan headroom menunjukkan bahwa seluruh 36 segmen yang dinilai masih memuat beban Tahun 3 tanpa perubahan prefiks. Tidak ada segmen berstatus **INSUFFICIENT**. Sisa alamat terkecil berada pada VLAN 80 Kampus A, yaitu 66 alamat setelah beban Tahun 3. Sisa terbesar berada pada VLAN asrama Kampus B, yaitu 772 alamat per VLAN. Secara keseluruhan, 74,62 persen dari 18.872 alamat yang dapat dipakai masih kosong; Kampus A menyisakan 74,37 persen dan Kampus B 74,85 persen. Angka itu adalah akibat langsung dari pemakaian `/24` pada segmen kabel yang hanya memiliki belasan port, bukan tanda alokasi yang boros tanpa alasan.
+Temuan headroom menunjukkan bahwa seluruh 36 segmen yang dinilai masih memuat beban Tahun 3 tanpa perubahan prefiks. Tidak ada segmen berstatus **INSUFFICIENT**. Sisa alamat terkecil berada pada VLAN 80 Kampus A, yaitu 66 alamat setelah beban Tahun 3. Sisa terbesar berada pada VLAN asrama Kampus B, yaitu 772 alamat per VLAN. Secara keseluruhan, 74,62 persen dari 18.872 alamat yang dapat dipakai masih kosong; Kampus A menyisakan 74,37 persen dan Kampus B 74,85 persen. Angka itu adalah akibat langsung dari pemakaian `/24` pada segmen kabel yang hanya memiliki belasan port.
 
-Aturan 70 persen dipakai pada beban puncak: sebuah segmen dianggap layak jika pemakaian puncak tidak melampaui 70 persen kapasitas, sehingga sedikitnya 30 persen alamat tetap kosong. Pada beban puncak saat ini, seluruh segmen berada di bawah batas tersebut. VLAN 80 Kampus A memakai 150 dari 254 alamat, atau sekitar 59 persen. VLAN Wi-Fi mahasiswa memakai 250 dari 1.022 alamat, atau sekitar 24 persen. Beban Tahun 3 tetap muat, meskipun VLAN 80 Kampus A mendekati batas dengan 188 alamat. Karena itu, subnet tidak diperkecil, diperbesar, atau dinomori ulang; perubahan hanya boleh terjadi melalui penambahan segmen baru di luar tabel ini.
+Aturan 70 persen diterapkan pada beban puncak Tahun 3, yaitu horizon desain. Sebuah segmen dianggap berada dalam target jika pemakaian perangkat pada Tahun 3 tidak melampaui 70 persen kapasitas, sehingga sedikitnya 30 persen alamat tetap kosong. Perhitungan memakai jumlah perangkat, bukan jumlah pengguna: mahasiswa dan staf dihitung dua perangkat per orang, sedangkan penghuni asrama Kampus B dihitung 2,5 perangkat per orang. VLAN Wi-Fi mahasiswa per gedung memakai 250 mahasiswa x 2 perangkat = 500 perangkat dari 1.022 alamat, atau sekitar 49 persen pada beban puncak saat ini. Pada Tahun 3, 313 mahasiswa x 2 perangkat = 626 perangkat, atau sekitar 61 persen.
+
+VLAN 90 Kampus A dan VLAN 150 Kampus A masing-masing memakai 300 perangkat dari 510 alamat, atau sekitar 59 persen saat ini. Pada Tahun 3, keduanya memakai 376 perangkat, atau sekitar 74 persen. VLAN 80 Kampus A memakai 150 perangkat dari 254 alamat, atau sekitar 59 persen saat ini. Pada Tahun 3, VLAN itu memakai 188 perangkat, atau sekitar 74 persen. Ketiga segmen yang mencapai 74 persen masih muat di dalam kapasitas, tetapi melampaui target 70 persen pada Tahun 3 dan menjadi segmen paling ketat. Karena itu, subnet tidak diperkecil, diperbesar, atau dinomori ulang; perubahan hanya boleh terjadi melalui penambahan segmen baru di luar tabel ini.
 
 ## 2.5 Desain Gateway, Routing, dan Keandalan
 
@@ -255,7 +259,7 @@ Sumber: `03-Addressing/ipv4-plan.md` (bagian 6); `03-Addressing/vlan-ip-plan.md`
 
 DNS aktif pada alamat `.10` yang sama dengan server DHCP. Alamat `.11` disediakan untuk server DNS khusus pada masa perluasan, dan `.13` disediakan untuk OPS-SRV; keduanya belum dijalankan dan tidak boleh dianggap sebagai layanan yang tersedia. Portal kampus dan server ujian berada pada WEB-SRV `.12` dan hanya melayani HTTPS. ACL klien memberi izin eksplisit menuju alamat itu, sehingga jalur ujian berbasis komputer tidak bergantung pada izin umum antarvlan. Portal DMZ berada pada DMZ-SRV `10.30.71.10` di VLAN 71.
 
-DMZ Kampus A memakai NAT statis pada EDGE-R1. Port HTTPS pada antarmuka luar diteruskan ke `10.30.71.10`, sedangkan DMZ tidak boleh memulai koneksi ke VLAN klien. Kebijakan itu memisahkan server yang dapat dijangkau dari internet dari server farm dalam. Penerapan NAT statis bergantung pada dukungan Packet Tracer dan dicatat sebagai risiko implementasi; rancangan tetap menetapkan aturan tujuannya, yaitu hanya HTTPS yang dibuka dan hanya menuju satu alamat DMZ. Kampus B tidak memiliki DMZ karena tidak memiliki layanan portal eksternal yang setara.
+DMZ Kampus A memakai NAT statis pada EDGE-R1. Port HTTPS pada antarmuka luar diteruskan ke `10.30.71.10`, sedangkan DMZ tidak boleh memulai koneksi ke VLAN klien. Kebijakan itu memisahkan server yang dapat dijangkau dari internet dari server farm dalam. Penerapan NAT statis bergantung pada dukungan Packet Tracer dan dicatat sebagai risiko implementasi; rancangan tetap menetapkan aturan tujuannya, yaitu hanya HTTPS yang dibuka dan hanya menuju satu alamat DMZ. Kampus B tidak memiliki DMZ.
 
 ## 2.7 Desain Wireless
 
@@ -271,7 +275,7 @@ Access point dipasang di setiap gedung dan dicolok langsung ke switch gedung, ta
 | Asrama | 6 | 20 | B dua gedung, 10 per gedung |
 | Stasiun Laut | - | 2 | ACC-LAUT-B |
 | AP outdoor | - | 4 | Plaza dan area acara |
-| **Total** | **56** | **72** | Di bawah batas WLC 3504 |
+| **Total** | **56** | **72** | Di bawah batas sekitar 150 AP WLC 3504 |
 
 Sumber: `00-Foundation/04-wireless.md` (jumlah AP per gedung); `DESIGN-BRIEF-v2.md` (5.6); `07-Documentation/project-master-blueprint.md` (1.3).
 
@@ -294,7 +298,7 @@ Kapasitas WLC perlu dicatat sebagai risiko. Pada perhitungan beban puncak siang,
 
 ## 2.8 Desain Keamanan
 
-Kebijakan keamanan diterjemahkan menjadi ACL bernama yang dipasang masuk pada setiap SVI VLAN klien di kedua core. Pemasangan pada kedua core memastikan kebijakan yang sama berlaku setelah HSRP berpindah, tanpa bergantung pada core aktif. ACL mengizinkan DHCP, DNS ke `.70.10`, HTTPS ke WEB-SRV `.12`, dan ICMP diagnostik, lalu menolak akses ke VLAN 99 dan menolak lalu lintas antarvlan yang tidak diizinkan. Beberapa VLAN memiliki pengecualian. VLAN 110 hanya mengizinkan ICMP ke gateway, VLAN 120 mengizinkan internet tetapi menolak VLAN kampus, dan VLAN 80 hanya mengizinkan DNS serta HTTPS portal selain internet. VLAN 95 hanya mengizinkan DHCP, CAPWAP UDP 5246 dan 5247 ke WLC, serta ICMP. Tabel 2.11 merangkum ACL per kelompok VLAN.
+Kebijakan keamanan diterjemahkan menjadi ACL bernama yang dipasang masuk pada setiap SVI VLAN klien di kedua core. Pemasangan pada kedua core memastikan kebijakan yang sama berlaku setelah HSRP berpindah, tanpa bergantung pada core aktif. Semua ACL klien mengizinkan DHCP dan DNS ke `.70.10`. Untuk VLAN kabel fakultas, administrasi, perpustakaan, dan staf, ACL juga mengizinkan HTTPS ke seluruh subnet VLAN 70 dan ICMP ke seluruh `10.30.0.0/16` atau `10.31.0.0/16`. Untuk VLAN Wi-Fi mahasiswa, asrama, tamu, dan DMZ, HTTPS dibatasi pada WEB-SRV `.12`, sedangkan ICMP dan lalu lintas kampus lain ditolak. Semua ACL menolak akses ke VLAN 99. Beberapa VLAN memiliki pengecualian. VLAN 110 hanya mengizinkan ICMP ke gateway, VLAN 120 mengizinkan internet tetapi menolak VLAN kampus, dan VLAN 80 mengizinkan DHCP, DNS, HTTPS ke WEB-SRV `.12`, serta internet. VLAN 95 hanya mengizinkan DHCP, CAPWAP UDP 5246 dan 5247 ke WLC, serta ICMP. Tabel 2.11 merangkum ACL per kelompok VLAN.
 
 : Tabel 2.11 Kebijakan ACL masuk per kelompok VLAN
 
@@ -311,14 +315,14 @@ Kebijakan keamanan diterjemahkan menjadi ACL bernama yang dipasang masuk pada se
 | 71 | `ACL_DMZ_IN` | DHCP, DNS, HTTPS WEB-SRV, internet | VLAN klien lain; VLAN 99 |
 | 110 | `ACL_LAB_INDUSTRI_IN` | ICMP ke gateway | seluruh tujuan lain |
 | 120 | `ACL_CYBER_IN` | DHCP, DNS, internet | VLAN kampus; VLAN 99 |
-| 115 | `ACL_LAUT_IN` | DHCP, DNS, HTTPS VLAN 70, internet terbatas | VLAN kampus; VLAN 99 |
+| 115 | `ACL_LAUT_IN` | DHCP, DNS, HTTPS WEB-SRV `.12`, internet | VLAN kampus; VLAN 99 |
 | 99 | `ACL_MGMT_IN` | lalu lintas manajemen | dibatasi oleh ACL VTY |
 
 Sumber: `04-Implementation/campus-cli-per-device.md` dan `...-KampusB.md` (blok ACL); `07-Documentation/project-master-blueprint.md` (1.2C); `DESIGN-BRIEF-v2.md` (bagian 9).
 
 Akses manajemen dibatasi pada PC-MGMT `10.30.99.30` atau `10.31.99.30`. VTY memakai SSH versi 2, `transport input ssh`, dan ACL standar `ACL_VTY_MGMT` yang hanya mengizinkan host tersebut. WLC, switch, dan edge router dapat dijangkau dari PC-MGMT, tetapi tidak dari VLAN pengguna. Edge router dikelola melalui alamat transitnya, sedangkan router ISP hanya dikelola melalui konsol. Pembatasan ini penting karena VLAN 99 memuat perangkat yang dapat mengubah konfigurasi seluruh jaringan.
 
-Kontrol Layer 2 melengkapi ACL. Port endpoint PC memakai port security maksimum satu alamat MAC, alamat sticky, dan pelanggaran berupa shutdown. Port security tidak dipasang pada port server VLAN 70 karena server dapat memakai lebih dari satu alamat atau memerlukan pemeliharaan, dan tidak dipasang pada port access point karena AP dikelola melalui VLAN 95. DHCP snooping diaktifkan pada switch access untuk VLAN yang dilayani switch tersebut, termasuk VLAN klien dan VLAN 95, uplink ke core ditandai trust, dan port endpoint diberi batas rate 15 paket per detik. DTP dimatikan dengan `switchport nonegotiate`, native trunk adalah VLAN 999 kecuali trunk WLC yang memakai VLAN 99, dan port yang tidak terpakai dimasukkan ke VLAN 998 lalu dimatikan.
+Kontrol Layer 2 melengkapi ACL. Port endpoint PC memakai port security maksimum satu alamat MAC, alamat sticky, dan pelanggaran berupa shutdown. Port security hanya dipasang pada port endpoint PC; port server VLAN 70 dan port access point VLAN 95 dikecualikan. DHCP snooping diaktifkan pada switch access untuk VLAN yang dilayani switch tersebut, termasuk VLAN klien dan VLAN 95, uplink ke core ditandai trust, dan port endpoint diberi batas rate 15 paket per detik. DTP dimatikan dengan `switchport nonegotiate`, native trunk adalah VLAN 999 kecuali trunk WLC yang memakai VLAN 99, dan port yang tidak terpakai dimasukkan ke VLAN 998 lalu dimatikan.
 
 Root Guard dipasang pada port core yang menghadap access switch agar access switch tidak dapat menjadi root bridge. BPDU Guard dipasang pada port endpoint dan port access point agar bingkai BPDU dari perangkat pengguna menutup port tersebut. PortFast dipakai pada port endpoint dan access point karena kedua jenis port tidak menghubungkan switch lain. Server farm tetap menjadi catatan pengerasan: VLAN 70 tidak memiliki ACL masuk pada konfigurasi yang ada, sehingga server dapat memulai koneksi ke zona lain. Keadaan itu bukan kebijakan yang disengaja, melainkan celah yang dibawa ke analisis batasan dan rencana perbaikan.
 
