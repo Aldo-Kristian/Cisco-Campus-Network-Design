@@ -2,7 +2,7 @@
 
 Dokumen ini adalah indeks dan aturan main untuk lima skenario wajib (`FLT-01` sampai `FLT-05`) dan satu skenario opsional (`FLT-06`). Setiap worksheet adalah **tutorial langkah-demi-langkah**: device, command, expected output, command fix, dan kriteria verifikasi sudah ditulis. Setiap skenario dikerjakan pada **file Packet Tracer terpisah** yang diberikan oleh instruktur. Topologi sehat tidak disertakan di folder ini.
 
-> **Status di lab:** semua skenario berstatus **Planned** sampai ada bukti screenshot dan laporan yang diisi. Jangan mengubah status menjadi Validated sebelum evidence lengkap.
+> **Status di lab:** semua skenario berstatus **Planned**; worksheet berstatus **Tutorial available**. Ubah ke **Validated** hanya setelah screenshot/evidence lengkap. Jangan memakai istilah "Complete" tanpa bukti.
 
 ## 1. Prasyarat
 
@@ -33,7 +33,7 @@ Catatan cakupan:
 
 - **FLT-04** hanya menilai IPv6/SLAAC. WLAN **tidak di-scope: AP/WLC belum terbukti join** pada baseline; jangan menambah fault WLAN.
 - **FLT-05** memakai fault port-security pada ACC-F1 F0/11. FHRP VLAN 10 hanya observasi di Bagian B; tidak ada fault HSRP tambahan.
-- **FLT-06** pada paket ini adalah latihan layanan NAT. Sheet `Fault Scenarios` mendefinisikan FLT-06 sebagai Services/ACL (HTTPS/DNS/ACL); perbedaan ini dicatat untuk instruktur, bukan untuk diubah di worksheet.
+- **FLT-06** pada paket ini adalah latihan layanan NAT. Sheet `Fault Scenarios` sudah disamakan ke Services/NAT; requirement opsional menyebut services/ACL, dan divergensi ini dicatat di kolom Catatan workbook.
 
 ## 3. Cara mengerjakan tutorial
 

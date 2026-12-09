@@ -1,6 +1,6 @@
 # FLT-01 - Kehilangan Konektivitas VLAN Lokal (Layer 2)
 
-> **Status di lab:** Tutorial terdokumentasi. Ikuti langkah berurutan, ketik command persis seperti tertulis, dan ambil screenshot pada setiap langkah yang ditandai.
+> **Status di lab:** **Tutorial available.** Ikuti langkah berurutan, ketik command persis seperti tertulis, dan ambil screenshot pada setiap langkah yang ditandai.
 
 ## 1. Ringkasan skenario
 

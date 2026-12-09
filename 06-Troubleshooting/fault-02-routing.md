@@ -1,6 +1,6 @@
 # FLT-02 - Kegagalan Jalur Internet (Layer 3)
 
-> **Status di lab:** Tutorial terdokumentasi. Ikuti langkah berurutan, ketik command persis seperti tertulis, dan ambil screenshot pada setiap langkah yang ditandai.
+> **Status di lab:** **Tutorial available.** Ikuti langkah berurutan, ketik command persis seperti tertulis, dan ambil screenshot pada setiap langkah yang ditandai.
 
 ## 1. Ringkasan skenario
 

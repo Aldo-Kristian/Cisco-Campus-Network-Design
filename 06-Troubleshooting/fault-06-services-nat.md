@@ -1,6 +1,6 @@
 # FLT-06 - Klien Internal Tidak Dapat Mencapai Internet (Layanan/NAT)
 
-> **Status di lab:** Tutorial terdokumentasi. Ikuti langkah berurutan, ketik command persis seperti tertulis, dan ambil screenshot pada setiap langkah yang ditandai.
+> **Status di lab:** **Tutorial available.** Ikuti langkah berurutan, ketik command persis seperti tertulis, dan ambil screenshot pada setiap langkah yang ditandai.
 
 ## 1. Ringkasan skenario
 
@@ -15,7 +15,7 @@
 | Root cause yang disengaja | `ip nat inside source list 1 interface GigabitEthernet0/2 overload` dihapus dari EDGE-R1 |
 | Perbaikan | Kembalikan PAT overload pada EDGE-R1 |
 
-> **Status di lab:** FLT-06 adalah skenario opsional. Pada paket ini fokusnya adalah layanan NAT. Sheet `Fault Scenarios` memakai definisi Services/ACL; perbedaan ini dicatat untuk instruktur.
+> **Status di lab:** FLT-06 adalah skenario opsional. Pada paket ini fokusnya adalah layanan NAT. Sheet `Fault Scenarios` sudah disamakan ke Services/NAT; requirement opsional menyebut services/ACL, dan divergensi ini dicatat.
 
 ## 2. Kondisi awal (Initial Condition)
 

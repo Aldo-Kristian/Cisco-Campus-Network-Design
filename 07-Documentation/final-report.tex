@@ -2,7 +2,7 @@
 \usepackage{amssymb}
 \usepackage{topology-common}
 
-\graphicspath{{../02-Architecture/diagrams/rendered/}{../02-Architecture/generated/}{evidence/}}
+\graphicspath{{../02-Architecture/diagrams/rendered/}{../02-Architecture/generated/}{../06-Troubleshooting/evidence/}}
 
 \topologydoctitle{Final Report}
 \topologymetadata
@@ -30,8 +30,8 @@
 \maketopologytitlepage
   {Final Report}
   {Campus Network Design, Verification, and Troubleshooting}
-  {Design Baseline v1.4 · Document Edition 1.4}
-  {24 November 2026}
+  {Design Baseline v1.5 – Document Edition 1.5}
+  {9 December 2026}
 
 \section*{Document Control}
 \addcontentsline{toc}{section}{Document Control}
@@ -41,9 +41,9 @@
 Document & SRWE Final Project --- Class A Final Report \\
 Project & SRWE Final Project --- Class A \\
 Scenario & 3TIMA Campus Network \\
-Design baseline & v1.4 (24 November 2026) \\
-Document edition & 1.4 \\
-Status & Submission draft --- evidence insertions pending \\
+Design baseline & v1.5 (9 December 2026) \\
+Document edition & 1.5 \\
+Status & Submission draft --- configuration documented; verification evidence pending \\
 Owner & 3TIMA Network Team \\
 \bottomrule
 \end{tabularx}
@@ -54,6 +54,7 @@ Owner & 3TIMA Network Team \\
 \textbf{Version} & \textbf{Date} & \textbf{Change}\\
 \midrule
 1.0 & 24 Nov 2026 & Submission structure aligned with the SRWE Class A rubric. \\
+1.5 & 9 Dec 2026 & Documentation sync: addressing/WLAN/AP, HSRP, 80-test status, fault 8-element template. \\
 \bottomrule
 \end{tabularx}
 
@@ -68,13 +69,14 @@ verification evidence, five intentionally injected faults, known limitations, an
 production recommendations that follow from the Packet Tracer implementation.
 
 The design provides VLAN segmentation, 802.1Q trunks, LACP EtherChannel, Rapid PVST+,
-HSRP, DHCPv4 with relay, IPv6 SLAAC on VLAN~10 and VLAN~20 (expanded to VLAN~30--60 as a
-planned baseline), static/default/floating routing, PAT, and a WLC-based WLAN with corporate
-and guest SSIDs. The network is designed so a failure of one core or one Core-to-Edge link
+HSRP, DHCPv4 with relay, IPv6 SLAAC configured on VLAN~10--60, static/default/floating routing,
+PAT, and a WLC-based WLAN with the Kampus-Mahasiswa, Kampus-Staf, Kampus-Tamu, and
+Kampus-Asrama SSIDs. The network is designed so a failure of one core or one Core-to-Edge link
 does not remove IPv4 gateway service from the VLAN group owned by the surviving core.
 
-\pending{Add the final result statement after the Packet Tracer evidence pass:
-which rubric criteria are fully verified, which are limitations, and the final test count.}
+\pending{Verification status: no test is marked Verified until a real screenshot or command log
+exists. The authoritative test matrix has 80 rows and is still Pending/Not Started; the fault
+tutorials are documented, but fault evidence has not been collected.}
 
 \section{Business and Technical Requirements}
 
@@ -90,13 +92,15 @@ under fault conditions.
   \item Routed transit: VLAN~100 on Po1 only.
   \item Redundancy: LACP Po1 between cores; dual access uplinks; HSRP per VLAN group;
         floating static return paths on EDGE-R1.
-  \item IPv6: SLAAC on VLAN~10 and VLAN~20; VLAN~30--60 planned in the v1.4 baseline.
-        DHCPv6 is not demonstrated because of Packet Tracer limitation V5; the production
+  \item IPv6: SLAAC is configured on VLAN~10--60. Verification is pending evidence;
+        DHCPv6 is not demonstrated because of Packet Tracer limitation V5. The production
         design is documented in Section~\ref{sec:limitations}.
   \item Security: port security, unused-port shutdown, native VLAN~999, DHCP snooping,
         DTP off, Root Guard, BPDU Guard, and the inter-VLAN policy matrix.
-  \item WLAN: Cisco WLC 3504 and Cisco 3702i APs; SSIDs \texttt{3TIMA-Corporate}
-        (VLAN~90) and \texttt{3TIMA-Guest} (VLAN~80).
+  \item WLAN: Cisco WLC 3504 and Cisco 3702i APs; SSIDs \texttt{Kampus-Mahasiswa},
+        \texttt{Kampus-Staf} (VLAN~90), \texttt{Kampus-Tamu} (VLAN~80), and
+        \texttt{Kampus-Asrama} (VLAN~150; Campus~B also VLAN~151). AP management uses
+        VLAN~95.
 \end{itemize}
 
 \section{Solution Overview}
@@ -106,14 +110,14 @@ under fault conditions.
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{../02-Architecture/diagrams/rendered/logical-topology.pdf}
-  \caption{Logical topology: collapsed core, access switches, VLAN pipes, WLAN, and external path.}
+  \caption{Logical topology (rendered figure pending regeneration after text sync): collapsed core, access switches, VLAN pipes, WLAN, and external path.}
   \label{fig:logical}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth,height=0.48\textheight,keepaspectratio]{../02-Architecture/diagrams/rendered/physical-floor.pdf}
-  \caption{Physical floor plan: MDF, four faculty IDFs, shared-services IDF, and simulated ISP zone.}
+  \caption{Physical floor plan (rendered figure pending regeneration after text sync): MDF, four faculty IDFs, shared-services IDF, and simulated ISP zone.}
   \label{fig:physical}
 \end{figure}
 
@@ -122,23 +126,35 @@ under fault conditions.
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\linewidth}{@{}r l l X@{}}
+\begin{tabularx}{\linewidth}{@{}r l l l X@{}}
 \toprule
-\textbf{VLAN} & \textbf{Name} & \textbf{Subnet} & \textbf{Role / notes}\\
+\textbf{VLAN} & \textbf{Name (A / B)} & \textbf{Subnet A} & \textbf{Subnet B} & \textbf{Role / notes}\\
 \midrule
-10 & FACULTY\_A & 10.30.10.0/24 & Faculty A clients; SLAAC implemented \\
-20 & FACULTY\_B & 10.30.20.0/24 & Faculty B clients; SLAAC implemented (V5) \\
-30 & FACULTY\_C & 10.30.30.0/24 & Faculty C clients; SLAAC planned \\
-40 & FACULTY\_D & 10.30.40.0/24 & Faculty D clients; SLAAC planned \\
-50 & ADMIN & 10.30.50.0/24 & Administration clients \\
-60 & LIBRARY & 10.30.60.0/24 & Library clients \\
-70 & SERVER\_FARM & 10.30.70.0/24 & DHCP/DNS .10; WEB .12 \\
-80 & GUEST & 10.30.80.0/24 & Guest wireless; WLC \texttt{guest-int} \\
-90 & WLAN\_CORP & 10.30.90.0/24 & Corporate wireless; WLC \texttt{corp-int} \\
-99 & MANAGEMENT & 10.30.99.0/24 & WLC .20; PC-MGMT .30; APs .100--.119 \\
-100 & CORE\_TRANSIT & 10.30.100.8/30 & Routed transit on Po1 only \\
-998 & PARKING & --- & Unused ports \\
-999 & NATIVE & --- & Trunk native \\
+10 & FTIM / FKP & 10.30.10.0/24 & 10.31.10.0/24 & Wired faculty 1 \\
+20 & FTDS / FPP & 10.30.20.0/24 & 10.31.20.0/24 & Wired faculty 2 \\
+30 & FMPL / FAPP & 10.30.30.0/24 & 10.31.30.0/24 & Wired faculty 3 \\
+40 & FBPI / FKBM & 10.30.40.0/24 & 10.31.40.0/24 & Wired faculty 4 \\
+50 & ADMIN & 10.30.50.0/24 & 10.31.50.0/24 & Administration \\
+60 & LIBRARY & 10.30.60.0/24 & 10.31.60.0/24 & Library \\
+70 & SERVER\_FARM & 10.30.70.0/24 & 10.31.70.0/24 & DHCP/DNS .10; WEB .12 \\
+80 & GUEST & 10.30.80.0/24 & 10.31.80.0/23 & Guest wireless \\
+90 & WLAN\_CORP & 10.30.90.0/23 & 10.31.90.0/23 & Staff wireless \\
+95 & AP\_MGMT & 10.30.95.0/24 & 10.31.95.0/24 & AP management; DHCP \texttt{AP\_POOL} .10--.250 \\
+99 & MANAGEMENT & 10.30.99.0/24 & 10.31.99.0/24 & WLC .20; PC-MGMT .30; \texttt{MGMT\_AP} fallback \\
+11 & WIFI\_MHS\_F1 & 10.30.128.0/22 & 10.31.128.0/22 & Student Wi-Fi, faculty 1 \\
+21 & WIFI\_MHS\_F2 & 10.30.132.0/22 & 10.31.132.0/22 & Student Wi-Fi, faculty 2 \\
+31 & WIFI\_MHS\_F3 & 10.30.136.0/22 & 10.31.136.0/22 & Student Wi-Fi, faculty 3 \\
+41 & WIFI\_MHS\_F4 & 10.30.140.0/22 & 10.31.140.0/22 & Student Wi-Fi, faculty 4 \\
+61 & WIFI\_PUSTAKA & 10.30.144.0/22 & 10.31.144.0/23 & Library Wi-Fi \\
+71 & DMZ & 10.30.71.0/24 & --- & Research/partner portal \\
+110 & LAB\_INDUSTRI & 10.30.110.0/24 & --- & PLC/robotics, static .10--.200 \\
+115 & --- / STASIUN\_LAUT & --- & 10.31.115.0/24 & Sea station sensors/local lab \\
+120 & CYBER\_LAB & 10.30.120.0/24 & --- & Cyber range, DHCP \\
+150 & ASRAMA\_INTL / ASRAMA\_PUTRA & 10.30.148.0/23 & 10.31.148.0/22 & Dormitory Wi-Fi \\
+151 & --- / ASRAMA\_PUTRI & --- & 10.31.152.0/22 & Female dormitory Wi-Fi \\
+100 & CORE\_TRANSIT & 10.30.100.8/30 & 10.31.100.8/30 & Routed transit on Po1 only \\
+998 & PARKING & --- & --- & Unused ports \\
+999 & NATIVE & --- & --- & Trunk native \\
 \bottomrule
 \end{tabularx}
 \caption{VLAN and subnet summary. Full addresses are in the addressing plans.}
@@ -148,17 +164,32 @@ under fault conditions.
 
 \begin{itemize}
   \item Inter-VLAN routing is performed by the two Cisco 3560 cores using SVIs.
-  \item HSRP group number equals the VLAN ID; CORE-SW1 is Active for 10, 30, 50, 70, 90
-        and CORE-SW2 for 20, 40, 60, 80, 99.
+  \item HSRP group number equals the VLAN ID. The complete active sets are in
+        Table~\ref{tab:hsrp}.
   \item DHCPv4 and DNS are centralized on DHCP-DNS-SRV (10.30.70.10); client SVIs use
-        \texttt{ip helper-address 10.30.70.10}. The IOS pool \texttt{MGMT\_AP} on
-        CORE-SW2 serves AP management with option~150.
-  \item IPv6 uses SLAAC on VLAN~10 and VLAN~20. The designated RA sender follows the HSRP
+        \texttt{ip helper-address 10.30.70.10}. The IOS pool \texttt{AP\_POOL} on
+        CORE-SW2 is the primary AP pool in VLAN~95 (option~150); \texttt{MGMT\_AP}
+        in VLAN~99 is the fallback.
+  \item IPv6 uses SLAAC on VLAN~10--60. The designated RA sender follows the HSRP
         Active core: CORE-SW1 for 10/30/50, CORE-SW2 for 20/40/60. DHCPv6 is not used
-        because of limitation V5; the production alternative is recorded in
-        Section~\ref{sec:limitations}.
+        because of limitation V5; client verification is pending evidence.
   \item EDGE-R1 provides default and floating static return paths and PAT to ISP-R1.
 \end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}l X X@{}}
+\toprule
+\textbf{Campus} & \textbf{CORE-SW1 / CORE-SW1-B Active} & \textbf{CORE-SW2 / CORE-SW2-B Active}\\
+\midrule
+A & 10, 11, 30, 31, 50, 70, 71, 90, 95, 110 & 20, 21, 40, 41, 60, 61, 80, 99, 120, 150\\
+B & 10, 11, 30, 31, 50, 70, 90, 95, 115, 151 & 20, 21, 40, 41, 60, 61, 80, 99, 150\\
+\bottomrule
+\end{tabularx}
+\caption{Complete HSRP active sets. Group number equals VLAN ID; virtual IP is the first usable address.}
+\label{tab:hsrp}
+\end{table}
 
 \subsection{STP, EtherChannel, and Resilience}
 
@@ -175,14 +206,17 @@ under fault conditions.
 \subsection{Security and WLAN}
 
 \begin{itemize}
-  \item Access ports use port security; unused ports are shut down in VLAN~998.
+  \item Port security is applied to endpoint ports only; unused ports are shut down in
+        VLAN~998. AP ports, servers, and the WLC trunk are excluded.
   \item Native VLAN~999, DTP disabled, PortFast and BPDU Guard on endpoint ports,
         Root Guard on core-to-access links, and DHCP snooping with trusted uplinks.
   \item The inter-VLAN policy matrix is applied inbound on both cores; IPv6 ACL parity is
-        implemented for VLAN~10/20 and planned for VLAN~30--60.
-  \item WLAN: Cisco WLC 3504 at 10.30.99.20, AP-1/AP-2 Cisco 3702i on ACC-SHARED F0/5 and
-        F0/6. F0/2 is a trunk with native VLAN~99 (management untagged) and allowed
-        VLAN~80/90/99. AP discovery uses DHCP option~150.
+        configured for VLAN~10--60, with verification pending evidence.
+  \item WLAN: Cisco WLC 3504 at 10.30.99.20. APs are Cisco 3702i on access ports in
+        VLAN~95 across the campus switches (128 AP ports configured; 15 AP devices
+        installed in Packet Tracer [VERIFY live]). F0/2 is a trunk with native VLAN~99
+        (management untagged) carrying VLAN~11,21,31,41,61,80,90,99,150 (and 151 on
+        Campus~B). AP discovery uses DHCP option~150.
 \end{itemize}
 
 \section{Verification and Evidence}
@@ -204,22 +238,22 @@ only when the actual result matches the expected result and an evidence file exi
 \toprule
 \textbf{Module} & \textbf{Requirement} & \textbf{Design} & \textbf{Evidence}\\
 \midrule
-1 & Basic device configuration & Complete & \pending{screenshots}\\
-2 & Switching concepts / MAC learning & Complete & \pending{show mac}\\
-3 & VLANs, access/trunk/native & Complete & \pending{show vlan/trunk}\\
-4 & Inter-VLAN routing & Complete & \pending{ping/route}\\
-5 & STP / Rapid PVST+ & Complete & \pending{show spanning-tree}\\
-6 & EtherChannel / LACP & Complete & \pending{show etherchannel}\\
-7 & DHCPv4 and relay & Complete & \pending{ipconfig/binding}\\
-8 & SLAAC and DHCPv6 & Partial --- V5 limitation & \pending{V5 evidence}\\
-9 & FHRP / HSRP & Complete & \pending{show standby/failover}\\
-10 & LAN security concepts & Complete & \pending{design/evidence}\\
-11 & Switch security configuration & Complete & \pending{port-security/snooping}\\
-12 & WLAN concepts & Complete & \pending{design}\\
-13 & WLAN configuration & WLC 3504 / 3702i & \pending{association}\\
-14 & Routing concepts & Complete & \pending{show ip route}\\
-15 & Static/default/floating routing & Complete & \pending{route failover}\\
-16 & Troubleshoot static/default routes & Partial --- fault report pending & \pending{FLT-02}\\
+1 & Basic device configuration & Documented & \pending{screenshots}\\
+2 & Switching concepts / MAC learning & Documented & \pending{show mac}\\
+3 & VLANs, access/trunk/native & Documented & \pending{show vlan/trunk}\\
+4 & Inter-VLAN routing & Documented & \pending{ping/route}\\
+5 & STP / Rapid PVST+ & Documented & \pending{show spanning-tree}\\
+6 & EtherChannel / LACP & Documented & \pending{show etherchannel}\\
+7 & DHCPv4 and relay & Documented & \pending{ipconfig/binding}\\
+8 & SLAAC and DHCPv6 & Documented --- V5 limitation & \pending{V5 evidence}\\
+9 & FHRP / HSRP & Documented & \pending{show standby/failover}\\
+10 & LAN security concepts & Documented & \pending{design/evidence}\\
+11 & Switch security configuration & Documented & \pending{port-security/snooping}\\
+12 & WLAN concepts & Documented & \pending{design}\\
+13 & WLAN configuration & Documented (WLC 3504 / 3702i) & \pending{association}\\
+14 & Routing concepts & Documented & \pending{show ip route}\\
+15 & Static/default/floating routing & Documented & \pending{route failover}\\
+16 & Troubleshoot static/default routes & Documented (FLT-02 tutorial) & \pending{FLT-02 evidence}\\
 \bottomrule
 \end{tabularx}
 \caption{Rubric module coverage. Replace each pending marker with the evidence reference.}
@@ -234,20 +268,30 @@ only when the actual result matches the expected result and an evidence file exi
 \toprule
 \textbf{Category} & \textbf{Tests} & \textbf{Verified} & \textbf{Limitations} & \textbf{Evidence location}\\
 \midrule
-Layer~2 / VLAN / STP / EtherChannel & 5 & \pending{} & \pending{} & \texttt{evidence/}\\
-Layer~3 / routing & 4 & \pending{} & \pending{} & \texttt{evidence/}\\
-FHRP / resilience & 3 & \pending{} & \pending{} & \texttt{evidence/}\\
-DHCPv4 & 4 & \pending{} & \pending{} & \texttt{evidence/}\\
-IPv6 / SLAAC / DHCPv6 & 8 & \pending{} & V5 & \texttt{evidence/}\\
-Security & 4 & \pending{} & DAI/IPSG & \texttt{evidence/}\\
-WLAN & 6 & \pending{} & V18--V20 & \texttt{evidence/}\\
-End-to-end IPv4/IPv6 & 4 & \pending{} & --- & \texttt{evidence/}\\
+Layer~2 / VLAN / STP / EtherChannel & 7 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
+Layer~3 / routing & 5 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
+FHRP / resilience & 3 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
+DHCPv4 & 6 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
+IPv6 / SLAAC / DHCPv6 & 16 & 0 & V5 & \texttt{06-Troubleshooting/evidence/}\\
+Wireless & 11 & 0 & V18--V20 & \texttt{06-Troubleshooting/evidence/}\\
+Security & 8 & 0 & DAI/IPSG & \texttt{06-Troubleshooting/evidence/}\\
+Routing & 7 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
+Management & 3 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
+Redundancy & 8 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
+Services & 4 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
+Capacity & 1 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
+Design & 1 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
+\textbf{Total} & \textbf{80} & \textbf{0} & --- & \texttt{06-Troubleshooting/evidence/}\\
 \bottomrule
 \end{tabularx}
-\caption{Test summary. The authoritative full matrix remains \texttt{05-Verification/test-matrix.xlsx}.}
+\caption{Test summary. The authoritative full matrix has 80 rows and remains \texttt{05-Verification/test-matrix.xlsx}; the earlier Summary sheet totalled 78 because Capacity and Design were missing (corrected in the workbook). No test is Verified yet.}
 \end{table}
 
 \subsection{Evidence Register}
+
+Evidence IDs in this register remain test IDs; corresponding files live under
+\texttt{06-Troubleshooting/evidence/}. Fault evidence uses the \texttt{EV-FLT-*}
+naming scheme.
 
 \begin{longtable}{@{}l l p{0.36\linewidth} l@{}}
 \caption{Key evidence register. Add one row per verification figure or command log.}\\
@@ -261,80 +305,82 @@ End-to-end IPv4/IPv6 & 4 & \pending{} & --- & \texttt{evidence/}\\
 \endhead
 \bottomrule
 \endlastfoot
-ARC-01 & SRWE-03 & \texttt{show vlan brief} screenshot & \pending{}\\
-ARC-02 & SRWE-03 & \texttt{show interfaces trunk} screenshot & \pending{}\\
-ARC-03 & SRWE-02 & \texttt{show mac address-table} + same-VLAN ping & \pending{}\\
-ARC-04 & SRWE-05 & \texttt{show spanning-tree} + root/alternate roles & \pending{}\\
-ARC-05 & SRWE-06 & \texttt{show etherchannel summary} + member failure & \pending{}\\
-ARC-06 & SRWE-04 & permitted/denied inter-VLAN ping & \pending{}\\
-ARC-07 & SRWE-09 & \texttt{show standby brief} + failover & \pending{}\\
-ARC-08 & SRWE-07 & \texttt{ipconfig /all} + DHCP binding & \pending{}\\
-ARC-09 & SRWE-08 & SLAAC on VLAN~10 & \pending{}\\
-ARC-10 & SRWE-08 & SLAAC on VLAN~20 & \pending{}\\
-ARC-11 & SRWE-08 & \texttt{show ipv6 route} + ping & \pending{}\\
-ARC-12 & SRWE-13 & AP join, SSID association, client address & \pending{}\\
-ARC-13 & SRWE-10 & Guest isolation test & \pending{}\\
-ARC-14 & SRWE-11 & port security / DHCP snooping & \pending{}\\
+ARC-01 & SRWE-03 & \texttt{show vlan brief} screenshot & \pending{evidence}\\
+ARC-02 & SRWE-03 & \texttt{show interfaces trunk} screenshot & \pending{evidence}\\
+ARC-03 & SRWE-02 & \texttt{show mac address-table} + same-VLAN ping & \pending{evidence}\\
+ARC-04 & SRWE-05 & \texttt{show spanning-tree} + root/alternate roles & \pending{evidence}\\
+ARC-05 & SRWE-06 & \texttt{show etherchannel summary} + member failure & \pending{evidence}\\
+ARC-06 & SRWE-04 & permitted/denied inter-VLAN ping & \pending{evidence}\\
+ARC-07 & SRWE-09 & \texttt{show standby brief} + failover & \pending{evidence}\\
+ARC-08 & SRWE-07 & \texttt{ipconfig /all} + DHCP binding & \pending{evidence}\\
+ARC-09 & SRWE-08 & SLAAC on VLAN~10 & \pending{evidence}\\
+ARC-10 & SRWE-08 & SLAAC on VLAN~20 & \pending{evidence}\\
+ARC-11 & SRWE-08 & \texttt{show ipv6 route} + ping & \pending{evidence}\\
+ARC-12 & SRWE-13 & AP join, SSID association, client address & \pending{evidence}\\
+ARC-13 & SRWE-10 & Guest isolation test & \pending{evidence}\\
+ARC-14 & SRWE-11 & port security / DHCP snooping & \pending{evidence}\\
 \end{longtable}
 
-\evidencefig{evidence/EV-ARC-07-01.png}{HSRP active/standby roles before failover.}{fig:arc07}
+\evidencefig{FLT-05/04-after/EV-FLT-05-08-after-CORE-SW1-show-standby-brief.png}{HSRP active/standby roles before failover (evidence pending).}{fig:arc07}
 
 \section{Fault Reports}
 \label{sec:faults}
 
-Each fault follows the rubric template: symptom, evidence, hypothesis, root cause, corrective
-action, verification, and lesson learned. The author must preserve the before/after
-Packet Tracer backup and screenshot for each fault.
+Each fault follows the eight-element standard: Initial Condition, Symptom, Evidence Collected,
+Diagnostic Procedure, Diagnostic Hypothesis, Root Cause, Corrective Action and Verification,
+Lesson Learned. Evidence is pending for all five faults; the step-by-step tutorials are in
+\texttt{06-Troubleshooting/fault-01..05}. Command-support notes marked \texttt{[VERIFY-PT]}
+remain in those tutorials.
 
 \subsection{FLT-01 --- Layer~2 Fault}
-\pending{Replace with the injected fault, commands, screenshots, and resolution.}
-\faultfield{Symptom}{}
-\faultfield{Evidence collected}{}
-\faultfield{Hypothesis}{}
-\faultfield{Root cause}{}
-\faultfield{Corrective action}{}
-\faultfield{Verification}{}
-\faultfield{Lesson learned}{}
+\faultfield{Initial Condition}{PC-F1 is on ACC-F1 F0/11 (VLAN~10); AP-F1 is on VLAN~95. ACC-F1 Gi0/1--Gi0/2 are trunks with allowed VLAN 10,95,99,110. HSRP and STP are normal.}
+\faultfield{Symptom}{PC-F1 and AP-F1 lose VLAN~10/95/99/110 connectivity; pings to the gateway and WEB-SRV fail.}
+\faultfield{Evidence Collected}{\pending{EV-FLT-01-01..08 under \texttt{06-Troubleshooting/evidence/FLT-01/}.}}
+\faultfield{Diagnostic Procedure}{From PC-F1 run \texttt{ipconfig /all} and ping the gateway/WEB-SRV; on ACC-F1 run \texttt{show interfaces status} and \texttt{show interfaces trunk}; on CORE-SW1 check \texttt{show ip interface brief} and CDP neighbors. The trunk allowed list contains only VLAN~20.}
+\faultfield{Diagnostic Hypothesis}{The ACC-F1 trunk allowed list is too narrow, so VLAN~10 and the AP/management VLANs are not carried.}
+\faultfield{Root Cause}{\texttt{switchport trunk allowed vlan 20} on ACC-F1 Gi0/1 and Gi0/2.}
+\faultfield{Corrective Action and Verification}{Restore \texttt{switchport trunk allowed vlan 10,95,99,110} on both trunks; verify the allowed list on both ends and ping the gateway/WEB-SRV from PC-F1.}
+\faultfield{Lesson Learned}{A trunk allowed list must include the local client VLAN, AP management VLAN, management VLAN, and any campus-specific VLAN; a single missing VLAN looks like a gateway failure.}
 
 \subsection{FLT-02 --- IPv4 / Static Routing Fault}
-\pending{This must cover the Module~16 static/default routing fault.}
-\faultfield{Symptom}{}
-\faultfield{Evidence collected}{}
-\faultfield{Hypothesis}{}
-\faultfield{Root cause}{}
-\faultfield{Corrective action}{}
-\faultfield{Verification}{}
-\faultfield{Lesson learned}{}
+\faultfield{Initial Condition}{PC-F1 can reach internal services. CORE-SW1 has a primary default route via 10.30.100.2 and a floating default via 10.30.100.10 (AD~10).}
+\faultfield{Symptom}{PC-F1 can ping internal services but not \texttt{198.51.100.10}; \texttt{show ip route} on CORE-SW1 has no \texttt{S*} default.}
+\faultfield{Evidence Collected}{\pending{EV-FLT-02-01..09 under \texttt{06-Troubleshooting/evidence/FLT-02/}.}}
+\faultfield{Diagnostic Procedure}{From PC-F1 ping internal and external destinations; on CORE-SW1 run \texttt{show ip route}; on EDGE-R1 run \texttt{show ip route} and \texttt{show ip nat translations}. The missing default is isolated to CORE-SW1.}
+\faultfield{Diagnostic Hypothesis}{Both default routes on CORE-SW1 were removed, so the core has no path to EDGE-R1.}
+\faultfield{Root Cause}{The primary and floating default routes on CORE-SW1 were deleted.}
+\faultfield{Corrective Action and Verification}{Restore \texttt{ip route 0.0.0.0 0.0.0.0 10.30.100.2} and \texttt{ip route 0.0.0.0 0.0.0.0 10.30.100.10 10}; verify the default appears, Internet ping succeeds, and EDGE-R1 shows NAT translations.}
+\faultfield{Lesson Learned}{Check the default route before blaming NAT; a missing core default isolates the campus even when internal routing and NAT are healthy.}
 
 \subsection{FLT-03 --- DHCPv4 Fault}
-\pending{Replace with the injected DHCP pool/relay fault and resolution.}
-\faultfield{Symptom}{}
-\faultfield{Evidence collected}{}
-\faultfield{Hypothesis}{}
-\faultfield{Root cause}{}
-\faultfield{Corrective action}{}
-\faultfield{Verification}{}
-\faultfield{Lesson learned}{}
+\faultfield{Initial Condition}{PC-F1 is in VLAN~10 and obtains a lease from DHCP-DNS-SRV 10.30.70.10 through \texttt{ip helper-address 10.30.70.10} on both core SVIs.}
+\faultfield{Symptom}{PC-F1 receives \texttt{169.254.x.x}; no VLAN~10 lease; the DHCP scope itself is healthy.}
+\faultfield{Evidence Collected}{\pending{EV-FLT-03-01..09 under \texttt{06-Troubleshooting/evidence/FLT-03/}.}}
+\faultfield{Diagnostic Procedure}{Run \texttt{ipconfig /all} on PC-F1; inspect \texttt{show ip interface Vlan10} on CORE-SW1 and CORE-SW2; check the DHCP server scope and binding. The helper address is missing on both core SVIs.}
+\faultfield{Diagnostic Hypothesis}{The DHCP relay is missing, so VLAN~10 broadcasts never reach the centralized DHCP server.}
+\faultfield{Root Cause}{\texttt{ip helper-address 10.30.70.10} was removed from Vlan10 on CORE-SW1 and CORE-SW2.}
+\faultfield{Corrective Action and Verification}{Restore the helper on both core SVIs; renew the PC lease; verify a VLAN~10 address, gateway, DNS, and WEB-SRV ping.}
+\faultfield{Lesson Learned}{DHCP relay must exist on every client SVI; a missing helper is not a pool problem and produces link-local addresses.}
 
-\subsection{FLT-04 --- IPv6 / WLAN Fault}
-\pending{Replace with the injected RA/SLAAC or WLAN VLAN-mapping fault.}
-\faultfield{Symptom}{}
-\faultfield{Evidence collected}{}
-\faultfield{Hypothesis}{}
-\faultfield{Root cause}{}
-\faultfield{Corrective action}{}
-\faultfield{Verification}{}
-\faultfield{Lesson learned}{}
+\subsection{FLT-04 --- IPv6 / SLAAC Fault}
+\faultfield{Initial Condition}{IPv4 is healthy. CORE-SW1 Vlan10 has \texttt{2001:DB8:3000:10::1/64}; PC-F1 receives IPv6 by SLAAC. WLAN is out of scope for this fault.}
+\faultfield{Symptom}{PC-F1 keeps its IPv4 lease but has no global IPv6 address and no IPv6 default route.}
+\faultfield{Evidence Collected}{\pending{EV-FLT-04-01..08 under \texttt{06-Troubleshooting/evidence/FLT-04/}.}}
+\faultfield{Diagnostic Procedure}{Run \texttt{ipconfig /all} on PC-F1; run \texttt{show ipv6 interface Vlan10} and \texttt{show ipv6 interface brief} on CORE-SW1; compare with CORE-SW2. The Vlan10 IPv6 address is missing on CORE-SW1.}
+\faultfield{Diagnostic Hypothesis}{The IPv6 address/RA source was removed from the CORE-SW1 VLAN~10 SVI.}
+\faultfield{Root Cause}{\texttt{ipv6 address 2001:DB8:3000:10::1/64} was removed from CORE-SW1 Vlan10.}
+\faultfield{Corrective Action and Verification}{Restore the address; do not change \texttt{ipv6 nd ra suppress} on CORE-SW2; verify the global address and RA, then confirm PC-F1 SLAAC and IPv6 ping.}
+\faultfield{Lesson Learned}{IPv6 SLAAC depends on the SVI address and RA; WLAN is not part of FLT-04, so do not add a wireless fault to this scenario.}
 
-\subsection{FLT-05 --- Security / FHRP Fault}
-\pending{Replace with the injected port-security, DHCP-snooping, or HSRP fault.}
-\faultfield{Symptom}{}
-\faultfield{Evidence collected}{}
-\faultfield{Hypothesis}{}
-\faultfield{Root cause}{}
-\faultfield{Corrective action}{}
-\faultfield{Verification}{}
-\faultfield{Lesson learned}{}
+\subsection{FLT-05 --- Security / Port-Security Fault}
+\faultfield{Initial Condition}{PC-F1 is on ACC-F1 F0/11 (VLAN~10). F0/11 has port-security \texttt{maximum 1}, sticky MAC, and \texttt{violation shutdown}. AP ports F0/1--F0/10 are VLAN~95 without port-security; HSRP VLAN~10 is normal.}
+\faultfield{Symptom}{PC-F1 keeps its VLAN~10 lease but cannot ping the gateway/WEB-SRV. F0/11 is \texttt{err-disabled}; \texttt{show port-security interface} shows \texttt{Secure-shutdown} and a violation count; AP VLAN~95 remains normal.}
+\faultfield{Evidence Collected}{\pending{EV-FLT-05-01..08 under \texttt{06-Troubleshooting/evidence/FLT-05/}.}}
+\faultfield{Diagnostic Procedure}{Run \texttt{show interfaces status}, \texttt{show port-security interface FastEthernet0/11}, and \texttt{show port-security address} on ACC-F1. The secure table contains static MAC \texttt{dead.beef.0001}, not PC-F1's MAC.}
+\faultfield{Diagnostic Hypothesis}{A wrong static secure MAC is installed on F0/11, so the first packet from PC-F1 triggers a port-security violation.}
+\faultfield{Root Cause}{Static secure MAC \texttt{dead.beef.0001} on ACC-F1 F0/11 with \texttt{maximum 1} and \texttt{violation shutdown}.}
+\faultfield{Corrective Action and Verification}{Remove the static MAC, clear sticky/dynamic entries, then \texttt{shutdown} + \texttt{no shutdown} F0/11; verify \texttt{Secure-up}, PC-F1 ping gateway/WEB-SRV, and observe HSRP without changing it.}
+\faultfield{Lesson Learned}{Port-security can look like a gateway failure; check \texttt{err-disabled}, the secure MAC table, and the violation count before blaming HSRP. FHRP in FLT-05 is observation only.}
 
 \section{Limitations and Production Recommendations}
 \label{sec:limitations}
@@ -346,7 +392,7 @@ Packet Tracer backup and screenshot for each fault.
 \toprule
 \textbf{ID} & \textbf{Limitation in Packet Tracer} & \textbf{Production recommendation}\\
 \midrule
-V5 & DHCPv6 pools/relay are rejected on the 3560; VLAN~10/20 use SLAAC and VLAN~30--60 are planned. & Deploy stateful or stateless DHCPv6 (or DHCPv6 relay) on production hardware; keep SLAAC for the client VLANs; verify with \texttt{show ipv6 dhcp binding} and client addressing.\\
+V5 & DHCPv6 pools/relay are rejected on the 3560; VLAN~10--60 use SLAAC, with client verification pending. & Deploy stateful or stateless DHCPv6 (or DHCPv6 relay) on production hardware; keep SLAAC for the client VLANs; verify with \texttt{show ipv6 dhcp binding} and client addressing.\\
 V18 & WLC 3504 / AP 3702i behavior differs from real controllers. & Use a production WLC with CAPWAP, a management VLAN, and a trusted trunk; verify AP join and client VLAN mapping.\\
 V19 & The WLC 3504 sends management untagged, so the F0/2 trunk uses native VLAN~99. & On hardware that supports tagged management, use native VLAN~999 and tag VLAN~99; document the controller's management mode.\\
 V20 & The 3702i needs DHCP option~150, not option~43. & Configure option~150 in the AP management pool; provide a static controller address as fallback.\\
@@ -369,7 +415,7 @@ V20 & The 3702i needs DHCP option~150, not option~43. & Configure option~150 in 
 \pending{Name} & \pending{Switching, VLAN, STP/EtherChannel} & FLT-01 Layer~2 \\
 \pending{Name} & \pending{Routing, HSRP, edge/PAT} & FLT-02 Routing / FHRP \\
 \pending{Name} & \pending{DHCP, DNS, IPv6/SLAAC} & FLT-03 DHCP or FLT-04 IPv6 \\
-\pending{Name} & \pending{WLAN, security, documentation} & FLT-05 Security / WLAN \\
+\pending{Name} & \pending{WLAN, security, documentation} & FLT-05 Security / port-security \\
 \bottomrule
 \end{tabularx}
 \caption{Individual ownership and defense assignments.}
@@ -380,11 +426,12 @@ V20 & The 3702i needs DHCP option~150, not option~43. & Configure option~150 in 
 \begin{itemize}
   \item[$\square$] Final \texttt{.pkt} opens; all devices are configured.
   \item[$\square$] Topology and addressing documentation match the final configuration.
-  \item[$\square$] All 16 module requirements are addressed or documented as limitations.
-  \item[$\square$] Five fault reports are complete and repeatable.
-  \item[$\square$] IPv4 and IPv6 end-to-end tests pass.
-  \item[$\square$] Redundancy tests are demonstrated, not only described.
-  \item[$\square$] Security controls are verified.
+  \item[$\square$] 16 SRWE modules are documented; the 42-row traceability matrix remains the
+        authoritative requirement set.
+  \item[$\square$] \pending{Five fault reports: tutorials documented; evidence pending.}
+  \item[$\square$] \pending{IPv4 and IPv6 end-to-end test evidence.}
+  \item[$\square$] \pending{Redundancy test evidence.}
+  \item[$\square$] \pending{Security control test evidence.}
   \item[$\square$] Every member can explain the design and at least one fault.
 \end{itemize}
 
@@ -392,9 +439,14 @@ V20 & The 3702i needs DHCP option~150, not option~43. & Configure option~150 in 
 
 \section{Evidence Naming and Packet Tracer Command Log}
 
-Evidence files are stored in \texttt{07-Documentation/evidence/} and named by test ID, for
-example \texttt{EV-ARC-01-01.png}. Each entry in the evidence register must point to a real
-file. The author should capture the exact command and device prompt in the screenshot.
+Evidence files are stored under \texttt{06-Troubleshooting/evidence/FLT-0X/} and named
+\texttt{EV-FLT-<nn>-<urut>-<stage>-<DEVICE>-<command>.png}. Test-matrix evidence remains in
+the test IDs, but every screenshot/log file must exist under that path before a test is marked
+Verified. The author should capture the exact command and device prompt in the screenshot.
+
+\pending{Compilation note: the PDF dated 1 December 2026 predates this text sync. Rebuild
+\texttt{final-report.pdf} with \texttt{make docs} or \texttt{latexmk} after evidence is inserted;
+the checked-in PDF is not evidence of the current status.}
 
 \begin{lstlisting}[caption={Example command log format.}]
 CORE-SW1# show standby brief
@@ -406,6 +458,8 @@ CORE-SW1# show standby brief
 The full requirement traceability is maintained in
 \texttt{01-Requirements/traceability-matrix.xlsx}; the full test matrix is in
 \texttt{05-Verification/test-matrix.xlsx}. This appendix is the report-level summary:
-16 SRWE modules map to the design sections, test IDs, and evidence register above.
+the matrix contains 42 requirements and the test matrix contains 80 tests. Nine
+requirements are recorded as design-only with a reason (documentation/diagram/SPOF/expansion
+review); AR-20 is mapped to ARC-14. All tests remain Pending/Not Started until evidence exists.
 
 \end{document}

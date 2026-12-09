@@ -91,8 +91,8 @@ Faculty A — IDF A & ACC-F1, Faculty A endpoints & Backbone from MDF to IDF A. 
 Faculty B — IDF B & ACC-F2, Faculty B endpoints & Backbone from MDF to IDF B. Cat6 horizontal to endpoints.\\
 Faculty C — IDF C & ACC-F3, Faculty C endpoints & Backbone from MDF to IDF C. Cat6 horizontal.\\
 Faculty D — IDF D & ACC-F4, Faculty D endpoints & Backbone from MDF to IDF D. Cat6 horizontal.\\
-Shared Services — IDF Shared & ACC-SHARED, DHCP-DNS-SRV, WEB-SRV, PC-MGMT, WLC 3504, AP-1 (3702i), AP-2 (3702i), Administration endpoints, Library endpoints & Backbone from MDF to IDF Shared (switch uplinks only). Cat6 short drops within the IDF: DHCP-DNS-SRV F0/1, WLC 3504 F0/2 trunk (native 99), AP-1 F0/5, AP-2 F0/6 (access VLAN~99), WEB-SRV F0/7, PC-MGMT F0/8.\\
-Wireless coverage & AP-1 and AP-2 (3702i) in the Shared Services Building, connected to ACC-SHARED F0/5 and F0/6 & AP management VLAN~99. Corporate SSID VLAN~90. Guest SSID VLAN~80. Coverage of Faculty A/B buildings is a future expansion requiring additional AP uplinks on ACC-F1/ACC-F2 and an updated trunk/VLAN list.\\
+Shared Services - IDF Shared & ACC-SHARED, DHCP-DNS-SRV, WEB-SRV, DMZ-SRV, PC-MGMT, WLC 3504, APs (3702i), Administration endpoints, Library endpoints & Backbone from MDF to IDF Shared (switch uplinks only). Cat6 short drops within the IDF: DHCP-DNS-SRV F0/1, WLC 3504 F0/2 trunk (native 99), APs F0/5, F0/6, F0/10, F0/11 (access VLAN~95), DMZ-SRV F0/9, WEB-SRV F0/7, PC-MGMT F0/8.\\
+Wireless coverage & APs (3702i) in every building, connected to access ports in VLAN~95 (ACC-SHARED F0/5, F0/6, F0/10, F0/11; 10 AP ports per faculty switch; 6 in library/dormitory; 20 in ACC-ASRAMA-B; 2 in ACC-LAUT-B). The PT build installs 15 AP devices [VERIFY live] (one per building, two in the Campus B dormitory). SSIDs: Kampus-Mahasiswa, Kampus-Staf, Kampus-Tamu, Kampus-Asrama; WLC trunk native 99 carries all Wi-Fi client VLANs.\\
 \end{longtable}
 \endgroup
 
@@ -160,9 +160,9 @@ CORE-SW2 & F0/24 & EDGE-R1 & G0/1 & Cat6 UTP, RJ-45 & Routed \code{10.30.100.4/3
 EDGE-R1 & G0/2 & ISP-R1 & G0/0 & Cat6 UTP, RJ-45 & Routed \code{203.0.113.0/30}\\
 ISP-R1 & G0/1 & INET-SRV & NIC & Cat6 UTP cross-over & \code{198.51.100.0/24}\\
 ACC-SHARED & F0/1 & DHCP-DNS-SRV & NIC & Cat6 UTP, RJ-45 & VLAN~70; DHCP snooping trust\\
-ACC-SHARED & F0/2 & WLC 3504 & F0 & Cat6 UTP, RJ-45 & Trunk native 99, allowed 80,90,99; DHCP snooping trust\\
-ACC-SHARED & F0/5 & AP-1 (3702i) & F0 & Cat6 UTP, RJ-45 & Access VLAN~99\\
-ACC-SHARED & F0/6 & AP-2 (3702i) & F0 & Cat6 UTP, RJ-45 & Access VLAN~99\\
+ACC-SHARED & F0/2 & WLC 3504 & F0 & Cat6 UTP, RJ-45 & Trunk native 99, allowed 11,21,31,41,61,80,90,99,150; DHCP snooping trust\\
+ACC-SHARED & F0/5 & AP (3702i) & F0 & Cat6 UTP, RJ-45 & Access VLAN~95\\
+ACC-SHARED & F0/6 & AP (3702i) & F0 & Cat6 UTP, RJ-45 & Access VLAN~95\\
 ACC-SHARED & F0/7 & WEB-SRV & NIC & Cat6 UTP, RJ-45 & VLAN~70\\
 ACC-SHARED & F0/8 & PC-MGMT & NIC & Cat6 UTP, RJ-45 & VLAN~99; port security\\
 ACC-F1--F4 & G0/1 & CORE-SW1 & F0/1--F0/4 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
@@ -186,18 +186,18 @@ ACC-SHARED & G0/2 & CORE-SW2 & F0/5 & Cat6 UTP, RJ-45 & PT build; production rec
 \endhead
 \bottomrule
 \endlastfoot
-G0/1, G0/2 & \makecell[l]{CORE-SW1 F0/5,\\CORE-SW2 F0/5} & Trunk & Native 999; allowed 50,60,70,80,90,99\\
+G0/1, G0/2 & \makecell[l]{CORE-SW1 F0/5,\\CORE-SW2 F0/5} & Trunk & Native 999; allowed 50,60,70,71,80,90,95,99,11,21,31,41,61,150\\
 F0/1 & DHCP-DNS-SRV & Access & VLAN~70; DHCP snooping trust\\
-F0/2 & WLC 3504 & Trunk & Native 99; allowed 80,90,99; DHCP snooping trust\\
+F0/2 & WLC 3504 & Trunk & Native 99; allowed 11,21,31,41,61,80,90,99,150; DHCP snooping trust\\
 F0/3 & PC-ADMIN & Access & VLAN~50; port security\\
 F0/4 & PC-LIB & Access & VLAN~60; port security\\
-F0/5 & AP-1 (3702i) & Access & VLAN~99\\
-F0/6 & AP-2 (3702i) & Access & VLAN~99\\
+F0/5 & AP (3702i) & Access & VLAN~95\\
+F0/6 & AP (3702i) & Access & VLAN~95\\
 F0/7 & WEB-SRV & Access & VLAN~70\\
 F0/8 & PC-MGMT & Access & VLAN~99; port security\\
-F0/9 & OPS-SRV (reserved) & Access & VLAN~70; shutdown until used\\
-F0/10--F0/12 & AP-3, PC-ADMIN2, PC-LIB2 (reserved) & Access & VLAN~998; shutdown until used\\
-F0/13--F0/24 & Unused & Access & VLAN~998; shutdown\\
+F0/9 & DMZ-SRV & Access & VLAN~71\\
+F0/10--F0/11 & APs (3702i) & Access & VLAN~95\\
+F0/12--F0/24 & Unused & Access & VLAN~998; shutdown\\
 \end{longtable}
 
 Port security is applied to end-user ports only (F0/3, F0/4, F0/8). F0/1 and
@@ -228,10 +228,10 @@ CORE-SW1/SW2 & F0/1--F0/5 & Access & G0/1, G0/2 & Add \code{spanning-tree guard 
 \toprule
 \textbf{Slot} & \textbf{Reserved for} & \textbf{Where} & \textbf{Notes}\\
 \midrule
-OPS-SRV & AAA/RADIUS, syslog, NTP & \code{10.30.70.13}, ACC-SHARED F0/9 & Future fourth Server-PT\\
-AP-3 & Third 3702i & ACC-SHARED F0/10, DHCP pool \code{MGMT\_AP} & Faculty-building coverage needs uplinks on ACC-F1/F2 instead\\
-PC-ADMIN2, PC-LIB2 & More endpoints & ACC-SHARED F0/11, F0/12 & Port-security sticky max 1\\
-Faculty endpoints & More PCs & ACC-F1--F4 F0/2--F0/20 & VLAN + port security already provisioned\\
+OPS-SRV & AAA/RADIUS, syslog, NTP & \code{10.30.70.13}, reserved address & Future Server-PT; no dedicated port in this build\\
+APs & Additional 3702i & Spare AP ports on access switches & 128 AP ports configured; 15 installed in PT [VERIFY live]; AP VLAN~95\\
+PC-ADMIN2, PC-LIB2 & More endpoints & Spare endpoint ports on access switches & Port-security sticky max 1\\
+Faculty endpoints & More PCs & Spare endpoint ports on ACC-F1--F4 & VLAN + port security already provisioned\\
 DNS-SRV & Dedicated DNS & \code{10.30.70.11} & Address stays reserved\\
 ACC-SHARED2 & Second shared access switch & New trunks on CORE F0/6 & Removes the ACC-SHARED single point of failure\\
 Core spare ports & Future links & CORE-SW1/2 F0/6--F0/23 & Unused; VLAN~998; shutdown\\
@@ -327,8 +327,9 @@ Use the building, device, and port at both ends:
   \item ISP-R1 and INET-SRV are physically in the MDF rack but logically
         external. The campus figure uses an adjacent simulated-ISP zone to show
         that boundary.
-  \item AP-1 and AP-2 are 3702i on ACC-SHARED F0/5 and F0/6. Faculty-building
-        coverage is a future expansion and is not claimed by this baseline.
+  \item APs (3702i) connect to access ports in VLAN~95 across the access switches;
+        15 AP devices are installed in the PT build [VERIFY live] (one per building,
+        two in the Campus B dormitory). Coverage is configured; wireless evidence is pending.
   \item Packet Tracer media behavior can differ from production hardware; the
         cable table records both the PT build media and the production
         recommendation.

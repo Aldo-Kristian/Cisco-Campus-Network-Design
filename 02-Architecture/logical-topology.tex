@@ -111,21 +111,22 @@ The HSRP virtual IP is \code{10.30.X.1}; CORE-SW1 is \code{.2} and CORE-SW2 is
 The figure and the tables below carry the following design facts:
 
 \begin{itemize}
-  \item CORE-SW1 is HSRP Active and STP root primary for VLAN 10, 30, 50, 70, 90.
-  \item CORE-SW2 is HSRP Active and STP root primary for VLAN 20, 40, 60, 80, 99.
+  \item CORE-SW1 is HSRP Active and STP root primary for VLAN 10, 11, 30, 31, 50, 70, 71, 90, 95, 110.
+  \item CORE-SW2 is HSRP Active and STP root primary for VLAN 20, 21, 40, 41, 60, 61, 80, 99, 120, 150.
   \item Po1 is LACP, 2$\times$1~Gbit/s, a Layer~2 trunk with native VLAN 999 and
-        allowed VLANs 10--99 and 100.
+        allowed VLANs 10--99, 100, 110, 120, 150.
   \item VLAN~100 is \code{10.30.100.8/30}; CORE-SW1 is \code{.9}, CORE-SW2 is
         \code{.10}; it is carried only on Po1 and has no hosts, HSRP, or STP role.
   \item The Edge router performs PAT on G0/2 and uses per-HSRP-group return
         routes with a floating backup.
   \item DHCP relay is \code{ip helper-address 10.30.70.10} on client SVIs, not on
         VLAN~70 or VLAN~99.
-  \item The WLC 3504 F0/2 is a trunk (native 99, allowed 80, 90, 99) because
-        management is untagged; AP-1 and AP-2 are 3702i on ACC-SHARED F0/5 and
-        F0/6, access VLAN~99.
-  \item SSIDs are \texttt{3TIMA-Corporate} (VLAN~90) and \texttt{3TIMA-Guest}
-        (VLAN~80).
+  \item The WLC 3504 F0/2 is a trunk (native 99) carrying VLAN 11, 21, 31, 41, 61,
+        80, 90, 99, and 150 (151 on Campus~B) because management is untagged. APs are
+        3702i on access ports in VLAN~95 across the access switches, not in VLAN~99.
+  \item SSIDs are \texttt{Kampus-Mahasiswa} (VLAN 11/21/31/41/61 by building),
+        \texttt{Kampus-Staf} (VLAN~90), \texttt{Kampus-Tamu} (VLAN~80), and
+        \texttt{Kampus-Asrama} (VLAN~150; Campus~B also VLAN~151).
 \end{itemize}
 
 \subsection{Design Overview}
@@ -168,7 +169,7 @@ DHCP-DNS-SRV & Server (VLAN~70) & DHCPv4 and DNS at \code{10.30.70.10}\\
 WEB-SRV & Server (VLAN~70) & HTTPS portal at \code{10.30.70.12}\\
 PC-MGMT & Management (VLAN~99) & Authorized SSH source at \code{10.30.99.30}\\
 WLC 3504 & WLAN controller (VLAN~99) & CAPWAP control, SSID-to-VLAN mapping\\
-AP-1, AP-2 & 3702i (VLAN~99) & Wireless client access; ACC-SHARED F0/5/F0/6\\
+APs & 3702i (VLAN~95) & Wireless client access; AP ports on the access switches\\
 \end{longtable}
 
 \topologysidewaysfigure
@@ -291,8 +292,18 @@ Known behaviour & If both Core-to-Edge links fail, the two floating defaults poi
 60 & LIBRARY & \code{10.30.60.0/24} & .1 (HSRP) & Client\\
 70 & SERVER\_FARM & \code{10.30.70.0/24} & .1 (HSRP) & Servers: DHCP+DNS \code{.10}, WEB \code{.12}\\
 80 & GUEST & \code{10.30.80.0/24} & .1 (HSRP) & Guest wireless\\
-90 & WLAN\_CORP & \code{10.30.90.0/24} & .1 (HSRP) & Corporate wireless\\
-99 & MANAGEMENT & \code{10.30.99.0/24} & .1 (HSRP) & WLC .20, PC-MGMT .30, APs .100--.119\\
+90 & WLAN\_CORP & \code{10.30.90.0/23} & .1 (HSRP) & Staff wireless\\
+95 & AP\_MGMT & \code{10.30.95.0/24} & .1 (HSRP) & AP management, \code{AP\_POOL}\\
+99 & MANAGEMENT & \code{10.30.99.0/24} & .1 (HSRP) & WLC .20, PC-MGMT .30\\
+11 & WIFI\_MHS\_F1 & \code{10.30.128.0/22} & .1 (HSRP) & Student Wi-Fi, faculty 1\\
+21 & WIFI\_MHS\_F2 & \code{10.30.132.0/22} & .1 (HSRP) & Student Wi-Fi, faculty 2\\
+31 & WIFI\_MHS\_F3 & \code{10.30.136.0/22} & .1 (HSRP) & Student Wi-Fi, faculty 3\\
+41 & WIFI\_MHS\_F4 & \code{10.30.140.0/22} & .1 (HSRP) & Student Wi-Fi, faculty 4\\
+61 & WIFI\_PUSTAKA & \code{10.30.144.0/22} & .1 (HSRP) & Library Wi-Fi\\
+71 & DMZ & \code{10.30.71.0/24} & .1 (HSRP) & Research/partner portal\\
+110 & LAB\_INDUSTRI & \code{10.30.110.0/24} & .1 (HSRP) & PLC/robotics, static\\
+120 & CYBER\_LAB & \code{10.30.120.0/24} & .1 (HSRP) & Cyber range, DHCP\\
+150 & ASRAMA\_INTL & \code{10.30.148.0/23} & .1 (HSRP) & Dormitory Wi-Fi\\
 100 & CORE\_TRANSIT & \code{10.30.100.8/30} & None & Routed transit on Po1 only\\
 998 & PARKING & None & --- & Unused ports\\
 999 & NATIVE & None & --- & Trunk native\\
@@ -355,9 +366,9 @@ The following items are validated against this topology.
 \endhead
 \bottomrule
 \endlastfoot
-V5 & PC-F1 (VLAN~10) and PC-F2 (VLAN~20) obtain IPv6 addresses by SLAAC; PC-F2 pings \code{2001:DB8:3000:20::2}. Planned: PC-F3, PC-F4, PC-ADMIN, PC-LIB (VLAN~30--60). DHCPv6 is not demonstrated.\\
-V7 & AP 3702i joins the WLC 3504 via DHCP option 150 and obtains an address in VLAN~99.\\
-V8 & WLC 3504 sends management untagged on native VLAN~99 and tags VLAN~80/90 on trunk F0/2; F0/2 is DHCP-snooping trusted and DHCP Offers reach AP-1 / AP-2.\\
+V5 & Expected: PC-F1 (VLAN~10) and PC-F2 (VLAN~20) obtain IPv6 addresses by SLAAC; PC-F2 pings \code{2001:DB8:3000:20::2}. Planned: PC-F3, PC-F4, PC-ADMIN, PC-LIB (VLAN~30--60). DHCPv6 is not demonstrated. Evidence pending.\\
+V7 & Expected: AP 3702i joins the WLC 3504 via DHCP option 150 and obtains an address in VLAN~95; evidence pending.\\
+V8 & Expected: WLC 3504 sends management untagged on native VLAN~99 and tags the Wi-Fi client VLANs on trunk F0/2; F0/2 is DHCP-snooping trusted and DHCP Offers reach the APs; evidence pending.\\
 V9 & WEB-SRV HTTPS On, HTTP Off.\\
 V10 & Server-PT DHCP chooses the pool by relay address.\\
 V11 & Server-PT DNS answers A and CNAME records.\\
@@ -404,7 +415,7 @@ CORE--Access & Trunk & native 999; allowed lists per Access switch\\
 Access--endpoints & Access & VLAN 10/20/30/40; port security\\
 ACC-SHARED--servers & Access & VLAN 70; F0/1, F0/7\\
 ACC-SHARED--WLC & Trunk & F0/2; native 99; allowed 80, 90, 99\\
-ACC-SHARED--APs & Access & F0/5, F0/6; VLAN 99\\
+ACC-SHARED--APs & Access & F0/5, F0/6, F0/10, F0/11; VLAN 95\\
 \bottomrule
 \end{tabularx}
 

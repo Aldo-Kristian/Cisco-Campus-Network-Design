@@ -1,6 +1,6 @@
 # FLT-04 - Klien VLAN10 Tidak Mendapat Alamat IPv6 (IPv6/SLAAC)
 
-> **Status di lab:** Tutorial terdokumentasi. Ikuti langkah berurutan, ketik command persis seperti tertulis, dan ambil screenshot pada setiap langkah yang ditandai.
+> **Status di lab:** **Tutorial available.** Ikuti langkah berurutan, ketik command persis seperti tertulis, dan ambil screenshot pada setiap langkah yang ditandai.
 
 ## 1. Ringkasan skenario
 
