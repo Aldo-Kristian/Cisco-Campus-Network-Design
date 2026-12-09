@@ -2,32 +2,34 @@
 
 Lampiran ini memaparkan konsep yang menopang keputusan pada BAB II. Uraiannya tidak dimaksudkan sebagai pengganti buku teks, melainkan sebagai penjelas mengapa VLAN, VLSM, HSRP, ACL, dan mode local dipilih untuk jaringan dua kampus. Setiap konsep dihubungkan dengan batas penerapannya pada rancangan.
 
-## 1.1 Pembelajaran MAC dan Penerusan Bingkai
+## L1.1 Pembelajaran MAC dan Penerusan Bingkai
 
 Switch Layer 2 meneruskan bingkai berdasarkan tabel alamat MAC. Ketika bingkai masuk, switch mencatat alamat sumber, port asal, dan VLAN asal ke dalam tabel. Bingkai tujuan yang sudah dikenal diteruskan ke port yang sesuai, sedangkan bingkai tujuan yang belum dikenal, bingkai siaran, dan bingkai multicast disebarkan ke seluruh port dalam VLAN yang sama. Entri yang tidak diperbarui akan menua dan dihapus, sehingga tabel mengikuti perpindahan perangkat.
 
 Pembelajaran MAC bekerja di dalam satu domain siaran. VLAN memecah domain siaran fisik menjadi beberapa domain logis, sehingga siaran dari satu fakultas tidak mencapai fakultas lain. Access port membawa satu VLAN tanpa tag, sedangkan trunk membawa beberapa VLAN dengan penanda 802.1Q. VLAN native menentukan perlakuan bingkai tanpa tag pada trunk. Rancangan ini memakai VLAN 999 sebagai native trunk biasa dan VLAN 99 pada trunk WLC, sehingga bingkai tanpa tag tidak masuk ke VLAN pengguna. Spanning Tree Protocol, khususnya Rapid PVST+, mencegah loop Layer 2 ketika dua core dihubungkan oleh lebih dari satu jalur.
 
-## 1.2 Keamanan LAN
+## L1.2 Keamanan LAN
 
 Keamanan LAN bertumpu pada pembatasan siapa yang boleh masuk, apa yang boleh dikirim, dan dari mana perangkat boleh dikelola. Port security membatasi jumlah alamat MAC pada port endpoint, mengikat alamat yang dikenal, dan menutup port ketika terjadi pelanggaran. DHCP snooping membedakan port tepercaya pada uplink dari port tidak tepercaya pada endpoint, sehingga server DHCP palsu tidak dapat membagikan gateway atau DNS yang salah. Pembatasan rate mencegah satu klien membanjiri paket DHCP.
 
 Kontrol lain melengkapi pembatasan port. BPDU Guard menutup port endpoint yang menerima BPDU, sedangkan Root Guard mencegah switch akses menjadi jembatan akar. DTP dimatikan agar mode trunk tidak dinegosiasikan dengan perangkat asing. Port yang tidak dipakai dimasukkan ke VLAN parkir dan dimatikan. ACL bernama pada SVI klien menerapkan kebijakan paling sedikit izin: DHCP, DNS, dan HTTPS ke server tertentu dibuka, sedangkan akses ke VLAN manajemen ditolak. Bidang manajemen dipisahkan pada VLAN 99 dan hanya dapat dijangkau dari PC-MGMT melalui SSH.
 
-## 1.3 Routing dan Pemilihan Jalur
+## L1.3 Routing dan Pemilihan Jalur
 
 Router memilih jalur berdasarkan tabel routing. Jika beberapa rute cocok dengan alamat tujuan, router memakai longest prefix match, yaitu prefiks paling panjang. Jika panjang prefiks sama, administrative distance menentukan rute mana yang dipercaya; nilai lebih kecil lebih dipilih. Rute statis dipakai ketika jalur harus deterministik dan mudah diperiksa. Default route menjadi pilihan terakhir untuk tujuan yang tidak memiliki rute khusus, sedangkan default mengambang memakai administrative distance lebih besar sebagai cadangan.
 
 Pada rancangan ini, setiap core memiliki default utama menuju edge dengan administrative distance 1 dan default cadangan melalui VLAN 100 dengan administrative distance 10. Edge memiliki rute balik per kelompok HSRP dengan distance 1 dan cadangan 5. HSRP menyediakan gateway virtual yang tetap bagi klien ketika satu core gagal. Perpindahan gateway tidak mengubah alamat IP klien, tetapi tidak menghilangkan titik gagal pada edge, WLC, atau server. Routing dinamis tidak dipakai karena skala dua kampus masih dapat dikelola dengan rute statis yang lebih mudah diaudit.
 
-## 1.4 VLAN, VLSM, HSRP, dan WLAN
+## L1.4 VLAN, VLSM, HSRP, dan WLAN
 
 VLSM memberi panjang prefiks yang berbeda untuk setiap segmen sesuai jumlah host. Segmen besar memperoleh prefiks lebih pendek, sedangkan tautan titik ke titik memperoleh `/30`. HSRP memakai satu alamat IP virtual dan MAC virtual pada dua router, dengan prioritas dan preemption yang menentukan router aktif. Klien memakai alamat virtual sebagai gateway, sehingga kegagalan satu router tidak menuntut perubahan konfigurasi klien.
 
-WLAN memakai pengendali dan access point ringan. Access point membangun terowongan CAPWAP menuju WLC, dan pada mode local lalu lintas klien diteruskan ke WLC sebelum dilepas ke VLAN klien. Karena itu, VLAN klien Wi-Fi tidak perlu dikonfigurasi pada switch akses; VLAN tersebut hanya muncul pada trunk WLC menuju core. Access point sendiri berada pada VLAN manajemen 95 dan memperoleh alamat melalui DHCP dengan option 150 yang menunjuk WLC. SSID dipetakan ke antarmuka dinamis WLC, sehingga satu SSID dapat melayani VLAN yang berbeda menurut gedung.
+WLAN memakai pengendali dan access point ringan. Access point membangun terowongan CAPWAP menuju WLC, dan pada mode local lalu lintas klien diteruskan ke WLC sebelum dilepas ke VLAN klien. Karena itu, VLAN klien Wi-Fi tidak perlu dikonfigurasi pada switch akses; VLAN tersebut hanya muncul pada trunk WLC menuju core. Access point sendiri berada pada VLAN manajemen 95 dan memperoleh alamat melalui DHCP dengan option 150 yang menunjuk WLC. SSID dipetakan ke antarmuka dinamis WLC; pemetaan per gedung bergantung pada AP group, dan perilaku AP group berstatus desain serta belum diuji (V23).
 
-## 1.5 Catatan Lingkup IPv6
+## L1.5 Catatan Lingkup IPv6
 
-IPv6 memakai autokonfigurasi alamat tanpa server melalui SLAAC. Router mengirim Router Advertisement yang memuat prefiks dan panjang prefiks, lalu host membentuk alamatnya sendiri. DHCPv6 tidak dijalankan pada rancangan ini karena pool lokal ditolak pada core sebagai limitasi V5. Cakupan IPv6 dibatasi pada VLAN 10, 20, 30, 40, 50, dan 60 dengan SLAAC; VLAN 30 sampai 60 berstatus rencana. IPv6 berada di luar tabel alamat pada bab inti dan hanya dibahas pada lampiran ini serta matriks uji. Kebutuhan paritas kebijakan IPv6 tetap dicatat melalui `V6_CLIENT_IN`, tetapi bukti perilakunya belum tersedia.
+IPv6 memakai autokonfigurasi alamat tanpa server melalui SLAAC. Router mengirim Router Advertisement yang memuat prefiks dan panjang prefiks, lalu host membentuk alamatnya sendiri. DHCPv6 tidak dijalankan pada rancangan ini karena pool lokal ditolak pada core sebagai limitasi V5. Cakupan IPv6 dibatasi pada VLAN 10, 20, 30, 40, 50, dan 60 dengan SLAAC; VLAN 30 sampai 60 berstatus rencana. Tabel alamat pada bab inti hanya memuat IPv4; cakupan dan batas IPv6 dijelaskan pada lampiran ini serta matriks uji. Kebutuhan paritas kebijakan IPv6 tetap dicatat melalui `V6_CLIENT_IN`, tetapi bukti perilakunya belum tersedia.
 
-Sumber: `00-Foundation/04-wireless.md`; `02-Architecture/network-architecture.md`; `03-Addressing/ipv6-plan.md`; dokumentasi Cisco untuk 2911, Catalyst 3560, Catalyst 2960, 3702i, dan 3504.
+Sumber: `00-Foundation/04-wireless.md`; `02-Architecture/network-architecture.md`; `03-Addressing/ipv6-plan.md`; dokumentasi Cisco untuk 2911, Catalyst 3560, Catalyst 2960, 3702i, dan 3504.[^perangkat]
+
+[^perangkat]: Cisco Systems, "Cisco 2900 Series Integrated Services Routers Data Sheet", https://www.cisco.com/c/en/us/products/collateral/routers/2900-series-integrated-services-routers-isr/data_sheet_c78_553896.html; "Catalyst 3560 Switch Hardware Installation Guide", https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst3560/hardware/installation/guide/3560hig.pdf; "Cisco Catalyst 2960 Series Switches with LAN Base Software Data Sheet", https://www.cisco.com/c/dam/en_us/solutions/small-business/products/routers-switches/catalyst-2960-series-switches/2960LAN_DS.pdf; "Cisco Aironet 3700 Series Access Points Data Sheet", https://www.cisco.com/c/dam/global/en_ph/solutions/smb/velocity/Downloads/ap3700_datasheet.pdf (produk 3702i telah retired; akhir penjualan 30 April 2019 dan akhir dukungan 30 April 2024); "Cisco 3504 Wireless Controller Data Sheet", https://www.cisco.com/c/en/us/products/collateral/wireless/3504-wireless-controller/datasheet-c78-738484.html, diakses 9 Desember 2026.

@@ -1,33 +1,39 @@
 # BAB V KESIMPULAN
 
-Bab ini menjawab rumusan masalah pada tingkat desain, mencatat keterbatasan, dan merumuskan rekomendasi. Bab ini tidak menambahkan hasil pengujian. Seluruh 80 butir uji berstatus Belum diuji, sehingga kesimpulan berlaku pada tingkat rancangan.
+Bab ini menjawab rumusan masalah pada tingkat desain, mencatat keterbatasan, dan merumuskan rekomendasi. Bab ini tidak menambahkan hasil pengujian; seluruh 80 butir uji berstatus Belum diuji.
 
 ## 5.1 Kesimpulan
 
-Kebutuhan pemisahan dijawab melalui 15 zona keamanan, peta zona ke VLAN, dan matriks **P**, **L**, **D**, serta **D\***. Data nilai, keuangan, dan manajemen tidak berada pada VLAN Wi-Fi umum. ACL bernama dipasang masuk pada SVI klien di kedua core; akses manajemen dibatasi pada PC-MGMT melalui VLAN 99, SSH versi 2, dan `ACL_VTY_MGMT`. Kontrol Layer 2 menambahkan port security, DHCP snooping, PortFast, BPDU Guard, dan Root Guard.
+Kebutuhan pemisahan dijawab melalui 15 zona keamanan, peta zona ke VLAN, dan matriks **P**, **L**, **D**, serta **D\***. Data sensitif tidak berada pada VLAN Wi-Fi umum. ACL bernama dipasang masuk pada SVI klien di kedua core; akses manajemen dibatasi pada PC-MGMT melalui VLAN 99, SSH versi 2, dan `ACL_VTY_MGMT`. Kontrol Layer 2 menambahkan port security, DHCP snooping, PortFast, BPDU Guard, dan Root Guard.
 
-Kebutuhan kapasitas dijawab melalui VLSM di dalam blok `10.30.0.0/16` dan `10.31.0.0/16`. Wi-Fi mahasiswa memakai `/22` dengan 1.022 alamat, Wi-Fi kecil memakai `/23`, VLAN kabel dan layanan memakai `/24`, dan tautan routed memakai `/30`. Puncak menuntut sekitar 3,0 Gbps di Kampus A dan 2,5 Gbps di Kampus B, dengan pertumbuhan 25 persen. Rancangan menyediakan 56 access point di Kampus A dan 72 di Kampus B. Batas WLC 3504 sebesar 3.000 klien tetap menjadi kendala karena beban Kampus A mendekati batas dan Kampus B di atas delapan puluh persen.
+Kebutuhan kapasitas LAN dan pengalamatan dijawab melalui VLSM di dalam blok `10.30.0.0/16` dan `10.31.0.0/16`. Wi-Fi mahasiswa memakai `/22` dengan 1.022 alamat, Wi-Fi kecil memakai `/23`, VLAN kabel dan layanan memakai `/24`, dan tautan routed memakai `/30`. Rancangan menyediakan 56 AP di Kampus A dan 72 di Kampus B; WLC 3504 dibatasi 3.000 klien. Kapasitas LAN memadai, tetapi kapasitas WAN belum terpenuhi dan dibahas pada Subbab 5.2.
 
-Redundansi dijawab melalui HSRP pada VLAN pengguna dan layanan, EtherChannel LACP pada Po1, default utama ke edge, default mengambang melalui VLAN 100, dan rute balik edge per kelompok HSRP. Pola itu menjaga gateway dan jalur keluar saat core gagal. Redundansi tidak berlaku pada edge, WLC, server DHCP-DNS, dan uplink ACC-LAUT-B; titik lemah itu masuk register SPOF. Wireless memakai WLC 3504 per kampus, access point 3702i, VLAN 95, empat SSID, mode local, dan option 150. Pengelolaan memakai pola nama tetap, VLAN 99, SSH dari PC-MGMT, dokumentasi, dan 80 butir uji.
+Redundansi dijawab melalui HSRP pada VLAN pengguna dan layanan, EtherChannel LACP pada Po1, default utama ke edge, default mengambang melalui VLAN 100, dan rute balik edge per kelompok HSRP. Pola itu menjaga gateway saat core gagal, tetapi tidak berlaku pada edge, WLC, server DHCP-DNS, dan uplink ACC-LAUT-B; titik lemah itu masuk register SPOF. Wireless memakai WLC 3504, AP 3702i, VLAN 95, empat SSID, mode local, dan option 150. Pengelolaan memakai pola nama tetap, VLAN 99, SSH dari PC-MGMT, dan dokumentasi.
 
-Dengan demikian, rancangan menjawab kebutuhan segmentasi, kapasitas, redundansi, keamanan, wireless, dan pengelolaan pada tingkat desain. Pernyataan bahwa jaringan bekerja pada Packet Tracer tidak termasuk bukti laporan ini. Tidak ada keluaran perintah, tangkapan layar, atau fitur yang dinyatakan terpasang. Verifikasi Packet Tracer berada di luar bukti laporan dan menjadi tanggung jawab tim implementasi.
+Dengan demikian, rancangan menjawab kebutuhan segmentasi, kapasitas LAN, redundansi, keamanan, wireless, dan pengelolaan pada tingkat desain. Pernyataan bahwa jaringan bekerja pada Packet Tracer tidak termasuk bukti laporan ini. Tidak ada keluaran perintah, tangkapan layar, atau fitur yang dinyatakan terpasang; verifikasi PT menjadi tanggung jawab tim implementasi.
 
 ## 5.2 Keterbatasan
 
-Keterbatasan pertama adalah bukti. Laporan tidak memuat hasil pengujian Packet Tracer, sehingga hubungan antara konfigurasi dan perilaku perangkat belum dapat diperiksa. Kesimpulan Subbab 5.1 hanya berlaku pada tingkat rancangan dan rencana verifikasi.
+Keterbatasan pertama adalah bukti. Laporan tidak memuat hasil pengujian Packet Tracer, sehingga hubungan konfigurasi dan perilaku perangkat belum dapat diperiksa.
 
-Keterbatasan kedua adalah model simulasi. Packet Tracer tidak dapat menjalankan ribuan klien, tidak menyediakan PoE pada 2960-24TT, tidak memodelkan lantai, IDF, atau fiber, dan tidak menunjukkan high availability WLC maupun rate limiting produksi. Simulasi hanya memperlihatkan logika VLAN, DHCP, routing, ACL, HSRP, dan perpindahan jalur pada beberapa klien.
+Keterbatasan kedua adalah model simulasi. Packet Tracer tidak dapat menjalankan ribuan klien, tidak menyediakan PoE pada 2960-24TT, tidak memodelkan lantai, IDF, atau fiber, dan tidak menunjukkan HA WLC atau rate limiting produksi. ACL Packet Tracer tidak stateful dan HTTPS tidak memakai sertifikat; produksi memerlukan firewall stateful dan TLS. Simulasi dirancang untuk menunjukkan logika VLAN, DHCP, routing, ACL, HSRP, dan perpindahan jalur pada klien contoh.
 
-Keterbatasan ketiga menyangkut IPv6. Tabel alamat bab inti memakai IPv4, sedangkan IPv6 dengan SLAAC hanya dibahas pada Lampiran 1 dan matriks. Cakupannya VLAN 10 sampai 60; VLAN 30 sampai 60 berstatus rencana, dan DHCPv6 tidak dijalankan karena pool lokal ditolak pada core (limitasi V5).
+Keterbatasan ketiga menyangkut IPv6. Tabel alamat pada bab inti hanya memuat IPv4; cakupan dan batas IPv6 dijelaskan pada Lampiran 1 dan matriks. SLAAC ditetapkan untuk VLAN 10–60, tetapi VLAN 30–60 berstatus rencana dan DHCPv6 tidak dijalankan karena limitasi V5.
 
-Keterbatasan keempat adalah celah ACL server farm. VLAN 70 tidak memiliki ACL masuk, sehingga server dapat memulai koneksi ke zona lain, termasuk VLAN 99; kontrolnya hanya berasal dari ACL klien dan batas PAT di edge. Keterbatasan kelima menyangkut WLC 3504: kapasitas 3.000 klien hampir terpakai di Kampus A, di atas delapan puluh persen di Kampus B, dan akhir dukungan 31 Januari 2027. WLC tunggal juga menjadi titik gagal.
+Keterbatasan keempat adalah celah ACL server farm. VLAN 70 tidak memiliki ACL masuk, sehingga server dapat memulai koneksi ke zona lain, termasuk VLAN 99; kontrolnya hanya ACL klien dan batas PAT di edge.
 
-Dua risiko implementasi lain perlu dicatat. Access point di VLAN 95 harus bergabung ke WLC di VLAN 99 melalui option 150, dan join lintas VLAN itu belum tentu berjalan pada Packet Tracer. Portal DMZ memakai NAT statis pada EDGE-R1, dan bentuk NAT itu dapat ditolak model simulasi. Bila salah satu gagal, fitur itu dicatat sebagai limitasi.
+Keterbatasan kelima menyangkut WLC 3504. Kapasitas 3.000 klien hampir terpakai di Kampus A dan terpakai di atas delapan puluh persen di Kampus B, sedangkan akhir dukungan model ditetapkan pada 31 Januari 2027. WLC tunggal menjadi titik gagal.
+
+Keterbatasan keenam adalah kapasitas WAN. Pasokan A 2 Gbps ditambah 1 Gbps cadangan, B 1 Gbps ditambah cadangan kecil; beban B 2,5 Gbps, Tahun 3 A 3,75 Gbps dan B 3,13 Gbps melampaui pasokan. Pembatasan tamu/asrama di WLC adalah kebijakan, bukan kapasitas.
+
+Keterbatasan ketujuh adalah edge. Jika kedua tautan core ke edge gagal, dua default mengambang saling menunjuk melalui VLAN 100 dan paket berputar sampai TTL habis. Path tracking dan edge redundan tidak dimodelkan; keadaan itu belum menjadi pemulihan yang tersedia.
+
+Keterbatasan kedelapan adalah dua risiko. AP di VLAN 95 harus bergabung ke WLC di VLAN 99 melalui option 150; join lintas VLAN itu belum tentu berjalan pada Packet Tracer. Portal DMZ memakai NAT statis pada EDGE-R1; bentuk NAT itu dapat ditolak model simulasi.
 
 ## 5.3 Rekomendasi
 
-Rekomendasi pertama adalah serah terima implementasi dan bukti. Tim implementasi perlu menjalankan 80 butir uji sesuai urutan, menyimpan cadangan `.pkt` per fase, dan menyerahkan bukti dengan nama berkas menurut identitas uji. Hasil yang tidak sesuai dicatat sebagai kegagalan, bukan disesuaikan dengan hasil yang diharapkan. Lima skenario FLT-01 sampai FLT-05 dijalankan setelah baseline stabil.
+Rekomendasi pertama adalah serah terima implementasi dan bukti. Tim implementasi perlu menjalankan 80 butir uji sesuai urutan, menyimpan cadangan `.pkt` per fase, dan menyerahkan bukti menurut identitas uji. Hasil yang tidak sesuai dicatat sebagai kegagalan, bukan disesuaikan dengan hasil yang diharapkan.
 
-Rekomendasi kedua adalah penguatan produksi. WLC 3504 perlu diganti atau dilengkapi pengendali aktif sebelum akhir dukungan, dan kapasitas klien dihitung ulang untuk beban puncak. VLAN 70 perlu memperoleh ACL masuk yang membatasi koneksi keluar, terutama menuju VLAN 99 dan VLAN klien. Edge router, WLC, server DHCP-DNS, dan uplink ACC-LAUT-B perlu ditinjau sebagai titik gagal tunggal.
+Rekomendasi kedua adalah penguatan produksi. WLC 3504 perlu diganti atau dilengkapi pengendali aktif; VLAN 70 perlu ACL masuk; kapasitas WAN dan uplink perlu ditingkatkan; edge perlu redundansi atau path tracking; dan ACL produksi perlu firewall stateful serta TLS. Edge, WLC, server DHCP-DNS, dan uplink ACC-LAUT-B perlu ditinjau sebagai titik gagal tunggal.
 
-Rekomendasi ketiga adalah pemantauan dan pengembangan. Pemantauan sebaiknya mencakup status HSRP, utilisasi uplink, jumlah klien WLC, dan log perubahan konfigurasi. Pengembangan berikutnya dapat menambahkan pengendali WLAN redundan, edge redundan, rate limiting produksi, PoE, IPv6 lengkap, serta kampus ketiga dengan blok alamat baru. Seluruh pengembangan mengikuti urutan kebutuhan, desain, konfigurasi, verifikasi, dan bukti.
+Rekomendasi ketiga adalah pemantauan dan pengembangan. Pemantauan sebaiknya mencakup status HSRP, utilisasi uplink, jumlah klien WLC, dan log perubahan konfigurasi. Pengembangan berikutnya dapat menambahkan pengendali WLAN redundan, edge redundan, rate limiting produksi, PoE, IPv6 lengkap, serta kampus ketiga dengan blok alamat baru.

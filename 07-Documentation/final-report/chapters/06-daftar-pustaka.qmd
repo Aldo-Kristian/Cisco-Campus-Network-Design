@@ -1,17 +1,19 @@
 # DAFTAR PUSTAKA
 
+Dokumen internal proyek dirujuk pada baris Sumber di setiap bab dan bagian lampiran. Daftar berikut memuat sumber acuan untuk sitasi eksternal dan dokumen internal tersebut.
+
 ::: {custom-style="Bibliography"}
 Badan Pengusahaan Batam. (n.d.). *Profil BP Batam*. Diakses 9 Desember 2026, dari https://bpbatam.go.id/
+
+Cisco Systems. (n.d.). *Catalyst 3560 Switch hardware installation guide*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst3560/hardware/installation/guide/3560hig.pdf
 
 Cisco Systems. (n.d.). *Cisco 2900 Series Integrated Services Routers data sheet*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/en/us/products/collateral/routers/2900-series-integrated-services-routers-isr/data_sheet_c78_553896.html
 
 Cisco Systems. (n.d.). *Cisco 3504 Wireless Controller data sheet*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/en/us/products/collateral/wireless/3504-wireless-controller/datasheet-c78-738484.html
 
-Cisco Systems. (n.d.). *Cisco Aironet 3700 Series Access Points data sheet*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/en/us/products/collateral/wireless/3700-series-access-point/data_sheet_c78-729421.html
+Cisco Systems. (n.d.). *Cisco Aironet 3700 Series Access Points data sheet* [Produk 3702i telah retired; akhir dukungan 30 April 2024]. Diakses 9 Desember 2026, dari https://www.cisco.com/c/dam/global/en_ph/solutions/smb/velocity/Downloads/ap3700_datasheet.pdf
 
 Cisco Systems. (n.d.). *Cisco Catalyst 2960 Series Switches with LAN Base software data sheet*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/dam/en_us/solutions/small-business/products/routers-switches/catalyst-2960-series-switches/2960LAN_DS.pdf
-
-Cisco Systems. (n.d.). *Catalyst 3560 Switch hardware installation guide*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst3560/hardware/installation/guide/3560hig.pdf
 
 Cisco Systems. (n.d.). *End-of-sale and end-of-life announcement for the Cisco 3504 Wireless Controller* (EOL13656). Diakses 9 Desember 2026, dari https://www.cisco.com/c/en/us/products/collateral/wireless/3504-wireless-controller/eos-eol-notice-c51-744737.html
 

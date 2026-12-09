@@ -2,7 +2,7 @@
 
 Lampiran ini menetapkan rencana dan format bukti untuk lima skenario gangguan wajib. Seluruh skenario berstatus rencana. Tidak ada gangguan yang telah disuntikkan, tidak ada gejala yang diamati, dan tidak ada pemulihan yang dapat diklaim. Bukti gangguan diserahkan bersama bukti verifikasi, tetapi disimpan pada subdirektori tersendiri agar tidak tercampur dengan bukti baseline.
 
-## 4.1 Rencana FLT-01 sampai FLT-05
+## L4.1 Rencana FLT-01 sampai FLT-05
 
 Injeksi dilakukan satu gangguan pada satu waktu, pada salinan berkas, setelah baseline stabil dan cadangan `.pkt` tersedia. Perubahan dicatat sebelum dan sesudah injeksi. Hipotesis disusun sebagai dugaan yang dapat diuji, bukan kesimpulan. Akar masalah ditetapkan hanya setelah bukti diagnosis mendukungnya.
 
@@ -18,7 +18,7 @@ Injeksi dilakukan satu gangguan pada satu waktu, pada salinan berkas, setelah ba
 
 Sumber: `01-Requirements/traceability-matrix.xlsx` (lembar Fault Scenarios); `02-Architecture/network-architecture.md` (bagian 14).
 
-## 4.2 Format Bukti Gangguan
+## L4.2 Format Bukti Gangguan
 
 Setiap laporan gangguan memakai urutan yang sama agar gejala tidak tertukar dengan diagnosis. Berkas bukti memakai awalan `FLT-`, misalnya `FLT-01-symptom-01.png` dan `FLT-01-diagnosis-01.txt`. Laporan disimpan sebagai `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md` setelah diisi oleh tim implementasi. Berkas rencana yang ada sekarang belum memuat hasil.
 
@@ -38,7 +38,7 @@ Setiap laporan gangguan memakai urutan yang sama agar gejala tidak tertukar deng
 
 Sumber: `01-Requirements/traceability-matrix.xlsx`; `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md`.
 
-## 4.3 Aturan Penyerahan
+## L4.3 Aturan Penyerahan
 
 Berkas gangguan tidak boleh memakai nama butir uji yang berbeda dari matriks. Pemulihan harus mengulang butir yang sama seperti sebelum gangguan, dan hasil pengulangan dicatat pada matriks verifikasi. Gangguan yang tidak dapat dikembalikan ke baseline dicatat sebagai kegagalan, bukan sebagai pemulihan sebagian. Laporan ini tidak mengisi satu pun kolom gejala, diagnosis, koreksi, atau pemulihan.
 

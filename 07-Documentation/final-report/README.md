@@ -27,7 +27,8 @@ make clean   # hapus report.docx, report.pdf, dan .quarto/
   binary biasa, jalankan misalnya `make pdf SOFFICE=soffice`.
 - Hasil build (`report.docx`, `report.pdf`) dan cache `.quarto/` diabaikan Git.
 - `make docx` menjalankan `scripts/apply_table_text_size.py` setelah render agar
-  teks tabel 10 pt tanpa mengubah spasi daftar.
+  teks tabel 10 pt tanpa mengubah spasi daftar. Ukuran 10 pt berada dalam
+  rentang 8–10 pt yang diizinkan pedoman UIB untuk tabel lebar.
 
 ## Front matter dan referensi gaya
 
@@ -39,5 +40,7 @@ uv run --with python-docx==1.2.0 python scripts/style_reference.py reference.doc
 
 - Footer dimulai pada halaman Abstrak; halaman judul, Lembar Pengesahan, dan
   Lembar Pernyataan tidak memakai footer.
+- Daftar Pustaka dikelola manual di `chapters/06-daftar-pustaka.qmd`; tidak ada
+  `references.bib`, sehingga daftar manual menjadi sumber acuan.
 - Teks tabel memakai gaya `Table Text` 10 pt. Gaya `Compact` tetap 12 pt untuk
   daftar rapat.

@@ -30,6 +30,9 @@ __pycache__/
 /08-Packet-Tracer/test.pkt
 /08-Packet-Tracer/3TIMA-REWORK.pkt
 
+# Bukti verifikasi disimpan di luar Git
+/evidence/
+
 # Backup konfigurasi lokal
 opencode.json.bak-*
 

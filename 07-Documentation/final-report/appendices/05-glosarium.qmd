@@ -8,12 +8,14 @@ Glosarium ini memuat istilah dan singkatan yang dipakai pada laporan. Singkatan 
 |---|---|---|
 | ACL | Access Control List | Daftar aturan izin dan tolak pada antarmuka atau VTY |
 | AP | Access Point | Perangkat nirkabel yang melayani klien Wi-Fi |
+| BPDU | Bridge Protocol Data Unit | Pesan kontrol Spanning Tree antar-switch |
 | ARC | Architecture | Kelompok butir uji arsitektur pada matriks |
 | CAPWAP | Control and Provisioning of Wireless Access Points | Protokol kendali antara access point dan WLC |
 | CBT | Computer Based Test | Ujian berbasis komputer |
 | DHCP | Dynamic Host Configuration Protocol | Layanan pemberian alamat IP secara otomatis |
 | DMZ | Demilitarized Zone | Segmen untuk layanan yang dijangkau dari luar |
 | DNS | Domain Name System | Layanan penerjemah nama menjadi alamat IP |
+| DTP | Dynamic Trunking Protocol | Protokol negosiasi mode trunk Cisco |
 | EV | Evidence | Awalan nama berkas bukti verifikasi |
 | EXP | Expansion | Kelompok butir uji kapasitas dan perluasan |
 | FHRP | First Hop Redundancy Protocol | Keluarga protokol gateway redundan |
@@ -38,6 +40,7 @@ Glosarium ini memuat istilah dan singkatan yang dipakai pada laporan. Singkatan 
 | SLAAC | Stateless Address Autoconfiguration | Autokonfigurasi alamat IPv6 tanpa server |
 | SPOF | Single Point of Failure | Titik tunggal yang kegagalannya menghentikan layanan |
 | SSID | Service Set Identifier | Nama jaringan Wi-Fi |
+| SSH | Secure Shell | Protokol akses manajemen terenkripsi |
 | STP | Spanning Tree Protocol | Protokol pencegahan loop Layer 2 |
 | SVI | Switched Virtual Interface | Antarmuka virtual Layer 3 untuk VLAN |
 | UIB | Universitas Internasional Batam | Institusi tempat laporan disusun |

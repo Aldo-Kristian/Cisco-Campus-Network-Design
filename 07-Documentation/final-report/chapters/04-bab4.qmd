@@ -78,7 +78,7 @@ Keterlacakan disusun pada tingkat desain. Setiap kebutuhan FR-01 sampai FR-27 di
 | FR-19 | NAT dan PAT | PAT di edge, ISP-R1, INET-SRV `198.51.100.10` | Terpenuhi | Belum diuji |
 | FR-20 | Matriks kebijakan | ACL masuk pada SVI klien di kedua core, akses CBT | Terpenuhi | Belum diuji |
 | FR-21 | Kendali bidang manajemen | PC-MGMT, `ACL_VTY_MGMT`, SSH saja, VLAN 99 | Terpenuhi | Belum diuji |
-| FR-22 | Paritas keamanan IPv6 | `V6_CLIENT_IN` pada VLAN 10-60 | Terpenuhi | Belum diuji |
+| FR-22 | Paritas keamanan IPv6 | `V6_CLIENT_IN` pada VLAN 10-60 | Terpenuhi sebagian | Belum diuji |
 | FR-23 | Register SPOF | Register titik lemah dan slot ekspansi | Terpenuhi | Belum diuji |
 | FR-24 | Kapasitas | Perhitungan pengguna, subnet, AP, bandwidth, uplink | Terpenuhi | Belum diuji |
 | FR-25 | Satu fakultas satu gedung | Gedung, switch, VLAN, lahan, jenis kabel | Terpenuhi | Belum diuji |
@@ -89,7 +89,7 @@ Sumber: `01-Requirements/project-requirements.md` (bagian 6); `07-Documentation/
 
 Pola pemetaan mengikuti kelompok kebutuhan. FR-01 sampai FR-23 terhubung ke butir bertanda ARC, IP, V6, WL, MGT, dan RED, sedangkan FR-24 sampai FR-27 terhubung ke butir EXP-01 sampai EXP-12. Beberapa kebutuhan memiliki lebih dari satu butir karena satu memeriksa konfigurasi dan lainnya perilaku; misalnya FR-07 tercakup pada ARC-08, IP-004 sampai IP-006, ARC-21, dan IP-014. Tumpang tindih itu disengaja agar bukti konfigurasi tidak menggantikan bukti konektivitas.
 
-FR-08 dan FR-22 berada di luar tabel IPv4 pada BAB II, tetapi tetap masuk matriks. IPv6 hanya berlaku pada VLAN 10, 20, 30, 40, 50, dan 60; IPv6 pada VLAN 30 sampai 60 berstatus rencana, dan DHCPv6 tidak dijalankan karena pool lokal ditolak pada core (limitasi V5). Semua VLAN IPv6 memakai SLAAC, dan `V6_CLIENT_IN` dirancang setara dengan kebijakan IPv4. FR-08 karena itu terpenuhi sebagian. Keduanya tetap tertelusur meskipun tabel alamat bab inti tidak memuat IPv6.
+FR-08 dan FR-22 berada di luar tabel IPv4 pada BAB II, tetapi tetap masuk matriks. IPv6 hanya berlaku pada VLAN 10, 20, 30, 40, 50, dan 60; IPv6 pada VLAN 30 sampai 60 berstatus rencana, dan DHCPv6 tidak dijalankan karena pool lokal ditolak pada core (limitasi V5). Semua VLAN IPv6 memakai SLAAC, dan `V6_CLIENT_IN` dirancang setara dengan kebijakan IPv4. FR-08 dan FR-22 karena itu terpenuhi sebagian. Keduanya tetap tertelusur meskipun tabel alamat bab inti tidak memuat IPv6.
 
 Dua kebutuhan perlu dibaca dengan hati-hati. FR-16 menuntut gangguan routing yang disuntikkan, diisolasi, dikoreksi, dan diverifikasi; yang tersedia baru rencana FLT-02, bukan demonstrasi. FR-23 menuntut register SPOF dan slot ekspansi; register sudah ada, tetapi perilaku failover yang membuktikannya baru diuji melalui RED-03 sampai RED-06. FR-16 dan FR-23 berstatus Terpenuhi secara desain dan Belum diuji pada kolom pembuktian. Tidak ada baris pada Tabel 4.2 yang menyatakan kebutuhan sudah terverifikasi.
 

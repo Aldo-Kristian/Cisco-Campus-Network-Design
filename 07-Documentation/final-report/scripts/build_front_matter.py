@@ -64,7 +64,9 @@ ABSTRAK = (
     "siang dan pertumbuhan tiga tahun, termasuk 56 AP di Kampus A dan 72 AP di "
     "Kampus B.",
     "Hasil perancangan menjawab kebutuhan segmentasi, kapasitas, redundansi, "
-    "keamanan, wireless, dan pengelolaan pada tingkat desain. Laporan tidak "
+    "keamanan, wireless, dan pengelolaan pada tingkat desain. Kapasitas LAN dan "
+    "pengalamatan memadai, tetapi kapasitas WAN, terutama uplink Kampus B, "
+    "masih di bawah beban puncak. Laporan tidak "
     "menyajikan bukti Packet Tracer; seluruh 80 butir uji pada 13 kategori "
     "berstatus Belum diuji. Keterbatasan utama meliputi kapasitas WLC 3504 yang "
     "mendekati batas, celah ACL server farm, IPv6 di luar tabel bab inti, risiko "
@@ -93,7 +95,9 @@ ABSTRACT = (
     "local mode. Capacity is calculated for the daytime peak and three-year "
     "growth, including 56 APs at Campus A and 72 APs at Campus B.",
     "The design answers the requirements for segmentation, capacity, redundancy, "
-    "security, wireless, and manageability at the design level. The report "
+    "security, wireless, and manageability at the design level. LAN and addressing "
+    "capacity are adequate, but WAN capacity, especially Campus B's uplink, "
+    "remains below peak demand. The report "
     "presents no Packet Tracer evidence; all 80 tests in 13 categories remain "
     "untested. Main limitations include the near-limit capacity of the 3504 WLC, "
     "the server-farm ACL gap, IPv6 outside the chapter tables, the cross-VLAN AP "
@@ -111,7 +115,9 @@ KATA_PENGANTAR = (
     "syarat mata kuliah Jaringan Terapan pada Program Studi Teknologi "
     "Informasi, Fakultas Ilmu Komputer, Universitas Internasional Batam.",
     "Laporan ini membahas perancangan jaringan dua kampus, yaitu Kampus A di "
-    "Batam dan Kampus B di Tanjungpinang. Pembahasan mencakup kebutuhan bisnis "
+    "Batam dan Kampus B di Tanjungpinang. Penyusunan laporan mengikuti Pedoman "
+    "Pelaksanaan, Penulisan, dan Publikasi Tugas Akhir Universitas Internasional "
+    "Batam (PED.05-01, 2021). Pembahasan mencakup kebutuhan bisnis "
     "dan pengguna, topologi, VLAN, VLSM, routing, layanan, wireless, keamanan, "
     "metodologi implementasi, analisis desain, dan rencana verifikasi. Penulis "
     "berupaya menjaga agar setiap angka yang dipakai berasal dari asumsi "
@@ -138,9 +144,9 @@ UCAPAN_TERIMA_KASIH = (
     "dan masukan selama proses perancangan. Penghargaan diberikan kepada seluruh "
     "dosen pengampu mata kuliah Jaringan Terapan, staf laboratorium komputer, "
     "dan staf administrasi program studi yang membantu kelancaran kegiatan.",
-    "Ucapan terima kasih ditujukan kepada Kelompok 4 \u2014 AI (Aldo "
-    "Intelligence) atas kerja sama dalam menyusun rancangan, memeriksa dokumen, "
-    "dan menyiapkan bukti. Terima kasih juga disampaikan kepada rekan mahasiswa, "
+    "Ucapan terima kasih ditujukan kepada seluruh anggota kelompok atas kerja sama "
+    "dalam menyusun rancangan, memeriksa dokumen, dan menyiapkan bukti. Terima "
+    "kasih juga disampaikan kepada rekan mahasiswa, "
     "keluarga, dan pihak lain yang memberikan dukungan moral maupun teknis.",
     "Semoga laporan ini bermanfaat bagi pengembangan jaringan kampus dan menjadi "
     "rujukan awal bagi tim implementasi dalam menjalankan verifikasi serta "
