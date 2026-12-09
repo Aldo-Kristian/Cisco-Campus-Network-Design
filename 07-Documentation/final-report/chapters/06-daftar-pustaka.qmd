@@ -13,7 +13,7 @@ Cisco Systems. (n.d.). *Cisco 3504 Wireless Controller data sheet*. Diakses 9 De
 
 Cisco Systems. (n.d.). *Cisco Aironet 3700 Series Access Points data sheet* [Produk 3702i telah retired]. Diakses 9 Desember 2026, dari https://www.cisco.com/c/dam/global/en_ph/solutions/smb/velocity/Downloads/ap3700_datasheet.pdf
 
-Cisco Systems. (n.d.). *End-of-sale and end-of-life announcement for the Cisco Aironet 3700 Series Access Points* (EOL12447). Diakses 9 Desember 2026, dari https://www.cisco.com/go/ap3700
+Cisco Systems. (n.d.). *End-of-sale and end-of-life announcement for the Cisco Aironet 3700 Series Access Points* (EOL12447; lihat EOL12447 pada Cisco End-of-Life listing). Diakses 9 Desember 2026, dari https://www.cisco.com/go/ap3700
 
 Cisco Systems. (n.d.). *Cisco Catalyst 2960 Series Switches with LAN Base software data sheet*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/dam/en_us/solutions/small-business/products/routers-switches/catalyst-2960-series-switches/2960LAN_DS.pdf
 

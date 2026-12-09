@@ -113,7 +113,7 @@ Peta zona ke VLAN menghubungkan bahasa bisnis pada Tabel 1.2 dengan konfigurasi 
 
 Sumber: `01-Requirements/project-requirements.md` (7.1); `07-Documentation/project-master-blueprint.md` (1.2B, peta zona ke VLAN).
 
-VLAN Wi-Fi klien, yaitu 11, 21, 31, 41, 61, 150, dan 151, hanya berada pada jalur WLC ke core. VLAN tersebut tidak dikonfigurasi sebagai VLAN akses pada switch biasa dan tidak diizinkan pada trunk access biasa; VLAN itu muncul pada trunk WLC dan trunk ACC-SHARED/ACC-SHARED-B. Pemisahan ini mencegah klien nirkabel muncul di trunk gedung dan menjaga agar kebijakan Wi-Fi tetap berada di WLC. VLAN 95 membawa manajemen access point, sedangkan VLAN 99 membawa manajemen perangkat dan hanya dapat dijangkau dari PC-MGMT.
+VLAN Wi-Fi klien, yaitu 11, 21, 31, 41, 61, 150, dan 151, hanya berada pada jalur WLC ke core dan Po1 core. VLAN tersebut tidak dikonfigurasi sebagai VLAN akses pada switch biasa dan tidak diizinkan pada trunk access biasa; VLAN itu muncul pada trunk WLC, trunk ACC-SHARED/ACC-SHARED-B, dan Po1 core. Pemisahan ini mencegah klien nirkabel muncul di trunk gedung dan menjaga agar kebijakan Wi-Fi tetap berada di WLC. VLAN 95 membawa manajemen access point, sedangkan VLAN 99 membawa manajemen perangkat dan hanya dapat dijangkau dari PC-MGMT.
 
 ### 1.2.5 Matriks Komunikasi Antarzona
 

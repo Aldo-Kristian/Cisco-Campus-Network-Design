@@ -125,9 +125,8 @@ KATA_PENGANTAR = (
     "perangkat tetap berada dalam batas bukti yang tersedia.",
     "Penulis menyampaikan terima kasih kepada Bapak Jhonny, S.Kom., M.Sc. dan "
     "Bapak Haeruddin, S.Kom., M.MSI. selaku dosen pembimbing, seluruh dosen "
-    "Program Studi Teknologi Informasi, staf laboratorium, rekan mahasiswa, dan "
-    "keluarga yang memberikan dukungan. Penulis juga menghargai masukan dari "
-    "pihak yang membantu penyediaan data dan pemeriksaan dokumen proyek.",
+    "Program Studi Teknologi Informasi, staf laboratorium, dan "
+    "keluarga yang memberikan dukungan.",
     "Penulis menyadari bahwa laporan ini memiliki keterbatasan, terutama karena "
     "tidak menyajikan bukti pengujian Packet Tracer. Kritik dan saran yang "
     "membangun akan diterima untuk perbaikan rancangan dan penyusunan laporan "
