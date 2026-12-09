@@ -111,13 +111,13 @@ Aturan port melengkapi aturan trunk. Port access point selalu access VLAN 95 den
 
 ## 2.4 Tabel Alamat IPv4 VLSM
 
-Alokasi IPv4 memakai VLSM agar panjang prefiks mengikuti kebutuhan setiap segmen. Kampus A memakai blok `10.30.0.0/16` dan Kampus B memakai `10.31.0.0/16`. VLAN kabel dan layanan memakai `/24`, VLAN Wi-Fi mahasiswa per gedung memakai `/22`, VLAN Wi-Fi yang lebih kecil memakai `/23`, dan tautan routed titik ke titik memakai `/30`. Jumlah host yang dapat dipakai dihitung dengan rumus `2^(32-prefiks) - 2`: `/24` menghasilkan 254 alamat, `/23` menghasilkan 510, `/22` menghasilkan 1.022, dan `/30` menghasilkan 2. Jumlah host Tahun 3 dihitung dengan `ceil(populasi saat ini x 1,25)`, mengikuti asumsi pertumbuhan seragam 25 persen. Kolom pengguna terencana pada VLAN kabel, laboratorium, dan stasiun laut adalah batas bawah fisik, yaitu jumlah port akses dikali satu perangkat per port, bukan jumlah pengguna sebenarnya. Baris infrastruktur ditandai **N/A** karena tidak melayani host pengguna.
+Alokasi IPv4 memakai VLSM agar panjang prefiks mengikuti kebutuhan setiap segmen. Kampus A memakai blok `10.30.0.0/16` dan Kampus B memakai `10.31.0.0/16`. VLAN kabel dan layanan memakai `/24`, VLAN Wi-Fi mahasiswa per gedung memakai `/22`, VLAN Wi-Fi yang lebih kecil memakai `/23`, dan tautan routed titik ke titik memakai `/30`. Jumlah host yang dapat dipakai dihitung dengan rumus `2^(32-prefiks) - 2`: `/24` menghasilkan 254 alamat, `/23` menghasilkan 510, `/22` menghasilkan 1.022, dan `/30` menghasilkan 2. Jumlah perangkat Tahun 3 dihitung dari populasi Tahun 3, yaitu `ceil(populasi saat ini x 1,25)`, dikalikan jumlah perangkat per orang. Kolom perangkat pada VLAN kabel, laboratorium, dan stasiun laut adalah batas bawah fisik, yaitu jumlah port akses dikali satu perangkat per port, bukan jumlah pengguna sebenarnya. Baris infrastruktur ditandai **N/A** karena tidak melayani host pengguna.
 
 Tabel 2.3 memuat tabel induk VLSM Kampus A. Setiap baris mencantumkan subnet, jumlah host yang dapat dipakai, pengguna terencana, perkiraan Tahun 3, sisa alamat, alamat gateway HSRP, rentang DHCP atau pengecualian statis, dan status kapasitas.
 
 : Tabel 2.3 Tabel induk VLSM Kampus A
 
-| VLAN | Nama | Subnet | Host | Pengguna | Tahun 3 | Sisa | VIP | DHCP / pengecualian | Status |
+| VLAN | Nama | Subnet | Host | Perangkat | Tahun 3 | Sisa | VIP | DHCP / pengecualian | Status |
 |----:|---|---|---:|---:|---:|---:|---:|---|---|
 | 10 | FTIM | `10.30.10.0/24` | 254 | 9 | 12 | 242 | `.1` | `.21-.254`; sisa `.1-.20` | SUFFICIENT |
 | 20 | FTDS | `10.30.20.0/24` | 254 | 9 | 12 | 242 | `.1` | `.21-.254`; sisa `.1-.20` | SUFFICIENT |
@@ -127,29 +127,29 @@ Tabel 2.3 memuat tabel induk VLSM Kampus A. Setiap baris mencantumkan subnet, ju
 | 60 | LIBRARY | `10.30.60.0/24` | 254 | 14 | 18 | 236 | `.1` | `.21-.254`; sisa `.1-.20` | SUFFICIENT |
 | 70 | SERVER_FARM | `10.30.70.0/24` | 254 | n/a | n/a | n/a | `.1` | statis `.10`, `.12`; tanpa DHCP | N/A |
 | 80 | GUEST | `10.30.80.0/24` | 254 | 150 | 188 | 66 | `.1` | `.21-.254`; sisa `.1-.20` | SUFFICIENT |
-| 90 | WLAN_CORP | `10.30.90.0/23` | 510 | 150 | 188 | 322 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 90 | WLAN_CORP | `10.30.90.0/23` | 510 | 300 | 376 | 134 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
 | 95 | AP_MGMT | `10.30.95.0/24` | 254 | 56 | 70 | 184 | `.1` | `.10-.250`; kecuali `.1-.9`, `.251-.254` | SUFFICIENT |
 | 99 | MANAGEMENT | `10.30.99.0/24` | 254 | 11 | 14 | 240 | `.1` | statis `.2-.30`; `MGMT_AP` `.100-.119` | SUFFICIENT |
-| 11 | WIFI_MHS_F1 | `10.30.128.0/22` | 1.022 | 250 | 313 | 709 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
-| 21 | WIFI_MHS_F2 | `10.30.132.0/22` | 1.022 | 250 | 313 | 709 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
-| 31 | WIFI_MHS_F3 | `10.30.136.0/22` | 1.022 | 250 | 313 | 709 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
-| 41 | WIFI_MHS_F4 | `10.30.140.0/22` | 1.022 | 250 | 313 | 709 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
-| 61 | WIFI_PUSTAKA | `10.30.144.0/22` | 1.022 | 250 | 313 | 709 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 11 | WIFI_MHS_F1 | `10.30.128.0/22` | 1.022 | 500 | 626 | 396 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 21 | WIFI_MHS_F2 | `10.30.132.0/22` | 1.022 | 500 | 626 | 396 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 31 | WIFI_MHS_F3 | `10.30.136.0/22` | 1.022 | 500 | 626 | 396 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 41 | WIFI_MHS_F4 | `10.30.140.0/22` | 1.022 | 500 | 626 | 396 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 61 | WIFI_PUSTAKA | `10.30.144.0/22` | 1.022 | 500 | 626 | 396 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
 | 71 | DMZ | `10.30.71.0/24` | 254 | n/a | n/a | n/a | `.1` | `.21-.254`; DMZ-SRV `.10` statis | N/A |
 | 110 | LAB_INDUSTRI | `10.30.110.0/24` | 254 | 1 | 2 | 252 | `.1` | statis `.10-.200`; tanpa DHCP | SUFFICIENT |
 | 120 | CYBER_LAB | `10.30.120.0/24` | 254 | 1 | 2 | 252 | `.1` | `.21-.254`; sisa `.1-.20` | SUFFICIENT |
-| 150 | ASRAMA_INTL | `10.30.148.0/23` | 510 | 150 | 188 | 322 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 150 | ASRAMA_INTL | `10.30.148.0/23` | 510 | 300 | 376 | 134 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
 | 100 | CORE_TRANSIT | `10.30.100.8/30` | 2 | n/a | n/a | n/a | none | tanpa DHCP; `.9` dan `.10` | N/A |
 | 998 | PARKING | tanpa subnet | 0 | n/a | n/a | n/a | none | tanpa DHCP | N/A |
 | 999 | NATIVE | tanpa subnet | 0 | n/a | n/a | n/a | none | tanpa DHCP | N/A |
 
 Sumber: `07-Documentation/project-master-blueprint.md` (2.3, Campus A); `03-Addressing/vlan-ip-plan.md` (bagian 3, 5, dan 6); `00-Foundation/02-kapasitas.md`.
 
-Tabel 2.4 memuat tabel induk VLSM Kampus B dengan pola yang sama. Kampus B tidak memiliki VLAN 71, 110, dan 120, tetapi memiliki VLAN 115 dan 151. VLAN 61 dan VLAN 80 Kampus B memakai `/23`, sedangkan VLAN 150 Kampus B memakai `/22`.
+Tabel 2.4 memuat tabel induk VLSM Kampus B dengan pola yang sama. Kampus B tidak memiliki VLAN 71, 110, dan 120, tetapi memiliki VLAN 115 dan 151. VLAN 61 dan VLAN 80 Kampus B memakai `/23`, sedangkan VLAN 150 dan VLAN 151 Kampus B memakai `/22`.
 
 : Tabel 2.4 Tabel induk VLSM Kampus B
 
-| VLAN | Nama | Subnet | Host | Pengguna | Tahun 3 | Sisa | VIP | DHCP / pengecualian | Status |
+| VLAN | Nama | Subnet | Host | Perangkat | Tahun 3 | Sisa | VIP | DHCP / pengecualian | Status |
 |----:|---|---|---:|---:|---:|---:|---:|---|---|
 | 10 | FKP | `10.31.10.0/24` | 254 | 10 | 13 | 241 | `.1` | `.21-.254`; sisa `.1-.20` | SUFFICIENT |
 | 20 | FPP | `10.31.20.0/24` | 254 | 10 | 13 | 241 | `.1` | `.21-.254`; sisa `.1-.20` | SUFFICIENT |
@@ -159,24 +159,24 @@ Tabel 2.4 memuat tabel induk VLSM Kampus B dengan pola yang sama. Kampus B tidak
 | 60 | LIBRARY | `10.31.60.0/24` | 254 | 1 | 2 | 252 | `.1` | `.21-.254`; sisa `.1-.20` | SUFFICIENT |
 | 70 | SERVER_FARM | `10.31.70.0/24` | 254 | n/a | n/a | n/a | `.1` | statis `.10`, `.12`; tanpa DHCP | N/A |
 | 80 | GUEST | `10.31.80.0/23` | 510 | 250 | 313 | 197 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
-| 90 | WLAN_CORP | `10.31.90.0/23` | 510 | 120 | 150 | 360 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 90 | WLAN_CORP | `10.31.90.0/23` | 510 | 240 | 300 | 210 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
 | 95 | AP_MGMT | `10.31.95.0/24` | 254 | 72 | 90 | 164 | `.1` | `.10-.250`; kecuali `.1-.9`, `.251-.254` | SUFFICIENT |
 | 99 | MANAGEMENT | `10.31.99.0/24` | 254 | 11 | 14 | 240 | `.1` | statis `.2-.30`; `MGMT_AP` `.100-.119` | SUFFICIENT |
-| 11 | WIFI_MHS_F1 | `10.31.128.0/22` | 1.022 | 250 | 313 | 709 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
-| 21 | WIFI_MHS_F2 | `10.31.132.0/22` | 1.022 | 250 | 313 | 709 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
-| 31 | WIFI_MHS_F3 | `10.31.136.0/22` | 1.022 | 250 | 313 | 709 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
-| 41 | WIFI_MHS_F4 | `10.31.140.0/22` | 1.022 | 250 | 313 | 709 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
-| 61 | WIFI_PUSTAKA | `10.31.144.0/23` | 510 | 100 | 125 | 385 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 11 | WIFI_MHS_F1 | `10.31.128.0/22` | 1.022 | 500 | 626 | 396 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 21 | WIFI_MHS_F2 | `10.31.132.0/22` | 1.022 | 500 | 626 | 396 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 31 | WIFI_MHS_F3 | `10.31.136.0/22` | 1.022 | 500 | 626 | 396 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 41 | WIFI_MHS_F4 | `10.31.140.0/22` | 1.022 | 500 | 626 | 396 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 61 | WIFI_PUSTAKA | `10.31.144.0/23` | 510 | 200 | 250 | 260 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
 | 115 | STASIUN_LAUT | `10.31.115.0/24` | 254 | 1 | 2 | 252 | `.1` | `.21-.254`; sisa `.1-.20` | SUFFICIENT |
-| 150 | ASRAMA_PUTRA | `10.31.148.0/22` | 1.022 | 200 | 250 | 772 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
-| 151 | ASRAMA_PUTRI | `10.31.152.0/22` | 1.022 | 200 | 250 | 772 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 150 | ASRAMA_PUTRA | `10.31.148.0/22` | 1.022 | 500 | 625 | 397 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
+| 151 | ASRAMA_PUTRI | `10.31.152.0/22` | 1.022 | 500 | 625 | 397 | `.1` | `.21-akhir`; sisa `.1-.20` | SUFFICIENT |
 | 100 | CORE_TRANSIT | `10.31.100.8/30` | 2 | n/a | n/a | n/a | none | tanpa DHCP; `.9` dan `.10` | N/A |
 | 998 | PARKING | tanpa subnet | 0 | n/a | n/a | n/a | none | tanpa DHCP | N/A |
 | 999 | NATIVE | tanpa subnet | 0 | n/a | n/a | n/a | none | tanpa DHCP | N/A |
 
 Sumber: `07-Documentation/project-master-blueprint.md` (2.3, Campus B); `03-Addressing/vlan-ip-plan.md` (bagian 3, 5, dan 6); `00-Foundation/02-kapasitas.md`.
 
-Kolom pengguna dan Tahun 3 pada Tabel 2.3 dan 2.4 menghitung orang untuk VLAN Wi-Fi, staf, dan asrama, sehingga kolom sisa dihitung terhadap jumlah orang; analisis pemakaian berikut mengalikannya dengan jumlah perangkat per orang.
+Kolom perangkat dan Tahun 3 pada Tabel 2.3 dan 2.4 menghitung perangkat, bukan orang. VLAN kabel memakai satu perangkat per port; VLAN tamu memakai satu perangkat per orang; VLAN Wi-Fi, staf, dan asrama Kampus A memakai dua perangkat per orang; asrama Kampus B memakai 2,5 perangkat per orang. Kolom sisa dihitung terhadap jumlah perangkat Tahun 3.
 
 Baris **N/A** pada kedua tabel bukan kekurangan alokasi. VLAN 70 dan 99 memakai alamat statis untuk server dan infrastruktur, VLAN 71 hanya memuat satu server DMZ statis, VLAN 100 hanya membawa dua alamat transit, sedangkan VLAN 998 dan 999 tidak memiliki gateway karena tidak melayani host. VLAN 95 memakai pool terpisah `AP_POOL` pada CORE-SW2, bukan pool Server-PT, karena access point memerlukan option 150 yang menunjuk WLC. VLAN 110 memakai alamat statis `.10-.200` tanpa DHCP dan tanpa relay.
 
@@ -199,7 +199,7 @@ Tautan routed dan tautan eksternal memakai blok transit `10.30.100.0/24`, `10.31
 
 Sumber: `03-Addressing/vlan-ip-plan.md` (bagian 5.1 dan 6.1); `03-Addressing/ipv4-plan.md` (bagian 7.2).
 
-Temuan headroom menunjukkan bahwa seluruh 36 segmen yang dinilai masih memuat beban Tahun 3 tanpa perubahan prefiks. Tidak ada segmen berstatus **INSUFFICIENT**. Sisa alamat terkecil berada pada VLAN 80 Kampus A, yaitu 66 alamat setelah beban Tahun 3. Sisa terbesar berada pada VLAN asrama Kampus B, yaitu 772 alamat per VLAN. Secara keseluruhan, 74,62 persen dari 18.872 alamat yang dapat dipakai masih kosong; Kampus A menyisakan 74,37 persen dan Kampus B 74,85 persen. Angka itu adalah akibat langsung dari pemakaian `/24` pada segmen kabel yang hanya memiliki belasan port.
+Temuan headroom menunjukkan bahwa seluruh 36 segmen yang dinilai masih memuat beban Tahun 3 tanpa perubahan prefiks. Tidak ada segmen berstatus **INSUFFICIENT**. Sisa alamat terkecil berada pada VLAN 80 Kampus A, yaitu 66 alamat setelah beban Tahun 3. Sisa terbesar berada pada VLAN asrama Kampus B, yaitu 397 alamat per VLAN setelah beban 625 perangkat. Secara keseluruhan, 52,27 persen dari 18.872 alamat yang dapat dipakai masih kosong; Kampus A menyisakan 52,62 persen dan Kampus B 51,96 persen. Angka itu muncul karena segmen kabel memakai `/24` dengan belasan port, sedangkan segmen Wi-Fi `/22` memuat sekitar 626 perangkat dari 1.022 alamat.
 
 Aturan 70 persen diterapkan pada beban puncak Tahun 3, yaitu horizon desain. Sebuah segmen dianggap berada dalam target jika pemakaian perangkat pada Tahun 3 tidak melampaui 70 persen kapasitas, sehingga sedikitnya 30 persen alamat tetap kosong. Perhitungan memakai jumlah perangkat, bukan jumlah pengguna: mahasiswa dan staf dihitung dua perangkat per orang, sedangkan penghuni asrama Kampus B dihitung 2,5 perangkat per orang. VLAN Wi-Fi mahasiswa per gedung memakai 250 mahasiswa x 2 perangkat = 500 perangkat dari 1.022 alamat, atau sekitar 49 persen pada beban puncak saat ini. Pada Tahun 3, 313 mahasiswa x 2 perangkat = 626 perangkat, atau sekitar 61 persen.
 
@@ -298,7 +298,7 @@ Kapasitas WLC perlu dicatat sebagai risiko. Pada perhitungan beban puncak siang,
 
 ## 2.8 Desain Keamanan
 
-Kebijakan keamanan diterjemahkan menjadi ACL bernama yang dipasang masuk pada setiap SVI VLAN klien di kedua core. Pemasangan pada kedua core memastikan kebijakan yang sama berlaku setelah HSRP berpindah, tanpa bergantung pada core aktif. Semua ACL klien mengizinkan DHCP dan DNS ke `.70.10`. Untuk VLAN kabel fakultas, administrasi, perpustakaan, dan staf, ACL juga mengizinkan HTTPS ke seluruh subnet VLAN 70 dan ICMP ke seluruh `10.30.0.0/16` atau `10.31.0.0/16`. Untuk VLAN Wi-Fi mahasiswa, asrama, tamu, dan DMZ, HTTPS dibatasi pada WEB-SRV `.12`, sedangkan ICMP dan lalu lintas kampus lain ditolak. Semua ACL menolak akses ke VLAN 99. Beberapa VLAN memiliki pengecualian. VLAN 110 hanya mengizinkan ICMP ke gateway, VLAN 120 mengizinkan internet tetapi menolak VLAN kampus, dan VLAN 80 mengizinkan DHCP, DNS, HTTPS ke WEB-SRV `.12`, serta internet. VLAN 95 hanya mengizinkan DHCP, CAPWAP UDP 5246 dan 5247 ke WLC, serta ICMP. Tabel 2.11 merangkum ACL per kelompok VLAN.
+Kebijakan keamanan diterjemahkan menjadi ACL bernama yang dipasang masuk pada setiap SVI VLAN klien di kedua core. Pemasangan pada kedua core memastikan kebijakan yang sama berlaku setelah HSRP berpindah, tanpa bergantung pada core aktif. Semua ACL klien mengizinkan DHCP dan DNS ke `.70.10`. Untuk VLAN kabel fakultas, administrasi, perpustakaan, dan staf, ACL juga mengizinkan HTTPS ke seluruh subnet VLAN 70 dan ICMP ke seluruh `10.30.0.0/16` atau `10.31.0.0/16`. Untuk VLAN Wi-Fi mahasiswa, asrama, tamu, DMZ, dan stasiun laut (VLAN 115 dengan `ACL_LAUT_IN`), HTTPS dibatasi pada WEB-SRV `.12`, sedangkan ICMP diagnostik dan lalu lintas kampus lain ditolak, kecuali ICMP echo-reply. ACL klien menolak akses umum ke VLAN 99; `ACL_AP_IN` adalah pengecualian diagnostik. Beberapa VLAN memiliki pengecualian. VLAN 110 hanya mengizinkan ICMP ke gateway, VLAN 120 mengizinkan internet tetapi menolak VLAN kampus, dan VLAN 80 mengizinkan DHCP, DNS, HTTPS ke WEB-SRV `.12`, serta internet. VLAN 95 hanya mengizinkan DHCP, CAPWAP UDP 5246 dan 5247 ke WLC, serta ICMP. Tabel 2.11 merangkum ACL per kelompok VLAN.
 
 : Tabel 2.11 Kebijakan ACL masuk per kelompok VLAN
 
