@@ -17,7 +17,7 @@ Routing, and Wireless Essentials (SRWE) v7.0.
 | `03-Addressing/` | Rencana IPv4, IPv6, dan VLAN/IP |
 | `04-Implementation/` | Konfigurasi CLI per device, playbook, dan build map Packet Tracer |
 | `05-Verification/` | Test matrix |
-| `06-Troubleshooting/` | Laporan lima skenario gangguan |
+| [`06-Troubleshooting/`](06-Troubleshooting/README.md) | Laporan lima skenario wajib, satu skenario opsional, dan tutorial troubleshooting |
 | `07-Documentation/` | Laporan akhir (`.tex` dan `.pdf`) |
 | `08-Packet-Tracer/` | File simulasi Packet Tracer dan backup-nya |
 
@@ -55,6 +55,4 @@ Folder berikut dipakai untuk kerja lokal dan sudah diabaikan Git:
 
 ## Status Packet Tracer
 
-File utama ada di `08-Packet-Tracer/`. Saat ini
-`3TIMA-Campus-Network-Complete.pkt` dan `3TIMA-Campus-Network-Ongoing.pkt`
-berukuran sama dan isinya identik. `backups/` menyimpan snapshot lama.
+File utama ada di `08-Packet-Tracer/`: `3TIMA-REWORK.pkt` (di-gitignore; distribusi terpisah) dan checkpoint `checkpoints/A-physical.pkt`. `backups/` menyimpan snapshot lama.
