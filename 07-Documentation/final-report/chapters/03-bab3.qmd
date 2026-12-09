@@ -1,0 +1,114 @@
+# BAB III METODOLOGI IMPLEMENTASI
+
+Bab ini menjelaskan cara rancangan pada BAB II diubah menjadi konfigurasi, urutan pekerjaan, dan bukti yang dapat diperiksa. Penekanan bab ini adalah metode, bukan hasil. Seluruh tahap build, pengujian, dan analisis gangguan masih berupa rencana kerja yang diserahkan kepada tim implementasi, sehingga tidak ada satu pun fase atau butir uji yang dinyatakan selesai di sini.
+
+Metodologi disusun agar setiap keputusan desain tertelusuri sampai perintah konfigurasi dan butir uji, sehingga hasilnya tidak bergantung pada ingatan pelaksana.
+
+## 3.1 Pendekatan Implementasi
+
+Implementasi berangkat dari kebutuhan, bukan daftar perintah. Setiap zona, VLAN, subnet, pasangan HSRP, aturan ACL, dan kontrol keamanan pada BAB I dan BAB II dipetakan ke blok konfigurasi perangkat serta butir uji pada matriks. Pemetaan itu membuat perubahan kebutuhan tertelusur ke konfigurasi dan pengujian yang harus diulang.
+
+Alur kerja mengikuti arah atas ke bawah: kebutuhan dan zona, topologi dan pengalamatan, konfigurasi perangkat, verifikasi, lalu dokumentasi. Arah ini mencegah konfigurasi perangkat mendahului keputusan alamat atau kebijakan yang belum tertulis.
+
+Pada tingkat fase, pekerjaan berulang melalui empat langkah: rancang potongan yang akan dibangun, bangun pada salinan berkas, verifikasi dengan perintah atau tindakan yang disepakati, lalu dokumentasikan hasil beserta batasannya. Prinsip yang dipakai adalah satu fitur dianggap terpasang hanya setelah dikonfigurasi dan diverifikasi dengan bukti; sebelum itu statusnya tetap Belum diuji.
+
+BAB ini tidak mengklaim bahwa build Packet Tracer telah dijalankan. Perintah, urutan paste, dan kriteria uji berasal dari dokumen implementasi yang sudah ada, sedangkan pelaksanaan dan pengumpulan bukti menjadi tanggung jawab tim implementasi. Bab ini juga tidak menyalin hasil apa pun dari matriks uji.
+
+## 3.2 Urutan Build Packet Tracer
+
+Urutan build mengikuti ketergantungan, bukan urutan nomor perangkat. Lapisan fisik diselesaikan sebelum konfigurasi logis karena tautan yang tidak aktif membuat kesalahan VLAN dan routing sulit dipisahkan. Layer 2 mendahului Layer 3, jaringan internal mendahului jalur eksternal, layanan mendahului kebijakan, dan IPv4 mendahului IPv6 karena template SDM harus diganti lebih dahulu. Wireless ditempatkan setelah DHCP karena join access point bergantung pada option 150. Pekerjaan ekspansi kampus dikerjakan terakhir agar baseline kedua kampus stabil lebih dahulu.
+
+Tabel 3.1 merangkum dua belas fase build beserta isi utama, checkpoint, dan berkas cadangan. Berkas cadangan menjadi titik kembali jika fase berikutnya gagal, sehingga kesalahan tidak menumpuk.
+
+: Tabel 3.1 Fase build Packet Tracer, checkpoint, dan berkas cadangan {tbl-colwidths="[20,35,23,22]"}
+
+| Fase | Isi utama | Checkpoint | Cadangan |
+|---|---|---|---|
+| A. Fisik | Po1 core, tautan routed core ke edge, edge ke ISP, ISP ke INET-SRV, uplink akses, trunk WLC, port AP | Lampu tautan aktif; tidak ada port err-disabled | `A-physical.pkt` |
+| B. Dasar | SDM dual dan reload, hostname, SSH, VTY, IP manajemen, SVI VLAN 99 | `show sdm prefer`; SSH dari PC-MGMT | `B-base.pkt` |
+| C. Layer 2 | VLAN, trunk, Po1, Rapid PVST+, root, pengerasan, DHCP snooping, port security, port AP VLAN 95 | `show vlan brief`, `show interfaces trunk`, `show etherchannel summary`, `show spanning-tree` | `C-l2.pkt` |
+| D. Layer 3 | SVI, HSRP, helper DHCP, F0/24 routed, VLAN 100 | `show standby brief`, `show ip route` | `D-l3.pkt` |
+| E. Eksternal | Default core, return route edge, PAT, static NAT DMZ, tautan ISP, INET-SRV | Ping INET-SRV; `show ip nat translations` | `E-external.pkt` |
+| F. Layanan | DHCP semua VLAN klien, DNS, WEB-SRV, DMZ-SRV, AP_POOL, MGMT_AP | `ipconfig` klien; `show ip dhcp binding` | `F-services.pkt` |
+| G. IPv6 | SVI VLAN 10-60, `V6_CLIENT_IN`, SLAAC | `show ipv6 interface brief`; alamat klien | `G-ipv6.pkt` |
+| H. Wireless | Antarmuka dinamis WLC, SSID, join AP VLAN 95, option 150, klien Wi-Fi | AP joined; `ipconfig` klien Wi-Fi | `H-wlan.pkt` |
+| I. Kebijakan | ACL VLAN klien, ACL VTY, matriks uji, injeksi gangguan | `show access-lists`; uji izin dan tolak | `I-final.pkt` |
+| J. Antarkampus | Tautan ISP-R1 ke ISP-R1-B, NAT, uji internet dari Kampus B | Ping lintas kampus; NAT tampak | `J-intercampus.pkt` |
+| K. Ekspansi A | ACC-LIB, ACC-ASRAMA, VLAN 71/110/120/150, DMZ, AP per gedung | Trunk dan SVI baru aktif | `K-expansion-A.pkt` |
+| L. Ekspansi B | ACC-ASRAMA-B, ACC-LAUT-B, VLAN 115/150/151, guest /23, AP per gedung | Trunk dan SVI baru aktif | `L-expansion-B.pkt` |
+
+Sumber: `04-Implementation/packet-tracer-build-map.md` (bagian 8 dan 9).
+
+Tiga keadaan berhenti perlu ditegaskan. Pertama, ACL pada fase I tidak boleh dipasang sebelum konektivitas dan layanan pada fase D sampai H lolos, karena ACL yang aktif lebih awal menutupi penyebab kegagalan. Kedua, join access point pada fase H harus diuji paling awal di antara fitur wireless; AP 3702i di VLAN 95 harus bergabung ke WLC di VLAN 99 melalui option 150, dan kegagalan langkah ini memaksa fallback AP mandiri. Ketiga, static NAT DMZ pada fase E dicoba lebih awal; bila Packet Tracer menolak, keadaan dicatat sebagai limitasi dan portal DMZ tidak diklaim terbuka dari luar.
+
+Sebelum topologi penuh dibangun, kemampuan model divalidasi melalui tujuh belas butir V1 sampai V17. Setiap butir dicatat sebagai didukung, tidak didukung dengan fallback, atau limitasi. Fitur yang tidak didukung tidak dihapus dari desain produksi, tetapi tidak boleh diklaim sebagai terpasang pada simulasi. Tidak ada fase pada Tabel 3.1 yang dinyatakan selesai di sini.
+
+## 3.3 Konfigurasi Perangkat
+
+Konfigurasi perangkat bersumber dari dua dokumen CLI per perangkat pada direktori `04-Implementation/`: `campus-cli-per-device.md` untuk Kampus A dan `...-KampusB.md` untuk Kampus B. Keduanya memuat dua puluh dua perangkat IOS, sebelas per kampus: dua core, tujuh switch akses, satu edge router, dan satu router ISP. Server, WLC, access point, PC, dan laptop tidak termasuk karena dikonfigurasi melalui GUI.
+
+Paket paste pada `04-Implementation/paste-package/` menyalin blok setiap perangkat secara persis dari `enable` sampai `write memory`, dengan nomor urut 01 sampai 22. Berkas lebih dari 150 baris tersedia dalam potongan `parts/`, dan berkas `FINAL-console-timeout.txt` dipakai paling akhir untuk mengembalikan batas idle konsol menjadi lima menit. Perangkat dibersihkan lebih dahulu dengan menghapus `vlan.dat`, menghapus startup-config, dan memuat ulang, agar konfigurasi baru tidak ditumpuk pada konfigurasi lama.
+
+Kedua core memakai template SDM `dual-ipv4-and-ipv6 default`. Berkas SDM ditempelkan lebih dahulu, perangkat dimuat ulang, lalu `show sdm prefer` diperiksa sebelum blok utama dan konfigurasi IPv6 dipasang. Urutan paste adalah seluruh Kampus A lebih dahulu, lalu Kampus B; di dalam setiap kampus urutannya core, switch akses, edge router, dan router ISP.
+
+Identitas perangkat mengikuti pola tetap: `CORE-SW1`, `CORE-SW2`, `ACC-F1` sampai `ACC-F4`, `ACC-SHARED`, `ACC-LIB`, `ACC-ASRAMA`, `EDGE-R1`, dan `ISP-R1`, dengan akhiran `-B` untuk Kampus B serta `ACC-LAUT-B` sebagai switch tambahan. Manajemen berada di VLAN 99: core memakai `.2` dan `.3` dengan alamat virtual HSRP `.1`, switch akses memakai `.10` sampai `.16`, WLC memakai `.20`, dan PC-MGMT memakai `.30`. Trunk WLC pada `F0/2` memakai native VLAN 99 karena pengendali mengirim manajemen tanpa tag.
+
+Repositori memuat seluruh baris konfigurasi, sehingga laporan tidak mengulang ribuan baris tersebut. Beberapa pesan perlu dikenali sebagai keadaan normal: 2960 menolak tiga baris `errdisable recovery`, `sdm prefer` baru tampak setelah reload, dan password lab `class` hanya untuk latihan. RSA 1024 bit dipakai di Packet Tracer, sedangkan produksi memerlukan 2048 bit atau ECDSA. Kesalahan selain yang terdaftar menjadi alasan berhenti, bukan alasan mengubah konfigurasi secara mendadak.
+
+## 3.4 Metode Verifikasi
+
+Verifikasi memakai matriks uji pada `05-Verification/test-matrix.xlsx` yang berisi delapan puluh butir uji. Setiap baris memuat identitas uji, kategori, dokumen sumber, kebutuhan terkait, uraian dan perintah uji, hasil yang diharapkan, hasil sebenarnya, berkas bukti, status, penguji, tanggal, dan catatan. Identitas uji dipakai ulang pada laporan gangguan dan analisis, sehingga satu bukti tidak dirujuk dengan dua nama berbeda.
+
+: Tabel 3.2 Kelompok butir uji pada matriks verifikasi {tbl-colwidths="[16,10,74]"}
+
+| Kelompok ID | Jumlah | Cakupan |
+|---|---:|---|
+| ARC | 24 | VLAN, trunk, STP, EtherChannel, HSRP, DHCP, WLAN, ACL, NAT, DNS dan HTTPS, SSH, AP |
+| IP | 14 | Subnet, SVI, gateway, DHCP dan relay, rute statis, PAT, VLAN 100, AP pool |
+| V6 | 16 | SVI IPv6, SLAAC, RA, routing, ACL IPv6, VLAN 30-60 |
+| EXP | 12 | Kapasitas, satu fakultas satu gedung, AP, VLAN 95, switch baru, VLAN khusus kampus, DMZ, stasiun laut, guest Kampus B |
+| WL | 6 | Penempatan AP, join 3702i, trunk WLC, akses WLC, DHCP klien, antarmuka dinamis |
+| RED | 6 | Anggota Po1, uplink akses, kegagalan core, floating static, jalur kembali edge |
+| MGT | 2 | Konektivitas VLAN 99, pembatasan sumber SSH |
+| **Total** | **80** | Seluruh butir berstatus Belum diuji |
+
+Sumber: `05-Verification/test-matrix.xlsx` (lembar Test Matrix dan Summary).
+
+Butir dijalankan dengan urutan tetap. Penguji menyiapkan cadangan berkas, menjalankan perintah atau tindakan yang tertulis, mengambil bukti, lalu membandingkan hasil sebenarnya dengan hasil yang diharapkan. Berkas bukti diberi nama menurut identitas uji, misalnya `EV-ARC-07-01.png` untuk tangkapan layar pertama ARC-07. Hasil yang tidak sesuai dicatat sebagai kegagalan, bukan diubah dengan menyesuaikan hasil yang diharapkan.
+
+Kosakata status dibatasi agar tidak menimbulkan kesan berlebihan. Status awal seluruh butir adalah Belum diuji. Status Sedang diuji dipakai ketika pekerjaan berjalan, Terhambat ketika ada ketergantungan yang belum selesai, Gagal ketika hasil tidak sesuai, dan Hanya desain untuk fitur yang tidak dapat dijalankan di Packet Tracer. Status Terverifikasi hanya diberikan bila hasil sebenarnya sesuai dan bukti tersedia. Status itu tidak boleh diberikan atas dasar konfigurasi yang terbaca, tanpa bukti perilaku.
+
+Matriks adalah dokumen serah terima. Tim implementasi mengisi kolom hasil, bukti, penguji, dan tanggal; laporan hanya menjelaskan metode dan menganalisis pola, bukan memindahkan hasil ke dalam prosa. Butir yang gagal atau terhambat tetap terlihat di matriks dan dibahas pada BAB IV.
+
+Sebagian butir saling melengkapi, misalnya ARC-06 dengan IP-007 atau ARC-15 dengan IP-009. Tumpang tindih itu disengaja: satu butir memeriksa konfigurasi, butir lain memeriksa perilaku klien. Keduanya tetap dijalankan karena bukti konfigurasi tidak menggantikan bukti konektivitas.
+
+## 3.5 Metode Analisis Gangguan
+
+Analisis gangguan direncanakan setelah baseline terverifikasi, pada salinan berkas, dengan menyuntikkan satu gangguan pada satu waktu. Gangguan ganda membuat penyebab tidak dapat dipisahkan, sehingga urutan dan waktu injeksi dicatat sebelum perubahan dilakukan. Setiap injeksi memerlukan cadangan `.pkt` dan langkah pemulihan yang sama dengan langkah koreksi.
+
+Metode mengikuti enam tahap: gejala, hipotesis, diagnosis, akar masalah, koreksi, dan pemulihan. Gejala dicatat apa adanya, hipotesis disusun sebagai dugaan yang dapat diuji, diagnosis mengumpulkan bukti dari perintah yang relevan, dan akar masalah ditetapkan hanya setelah bukti mendukungnya. Koreksi dilakukan pada satu variabel, lalu pemulihan diperiksa dengan butir uji yang sama seperti sebelum gangguan. Laporan gangguan memakai delapan unsur: kondisi awal, gejala, bukti, prosedur diagnosis, hipotesis, akar masalah, tindakan koreksi beserta verifikasi, dan pelajaran.
+
+Tabel 3.3 memuat lima skenario wajib dan satu skenario opsional beserta gejala yang diharapkan dan bukti diagnosis. Pembagiannya mengikuti lapisan: Layer 2, routing IPv4, DHCP, IPv6 dan WLAN, serta redundansi dan keamanan.
+
+: Tabel 3.3 Skenario gangguan, gejala, dan bukti diagnosis {tbl-colwidths="[15,16,27,21,21]"}
+
+| ID | Kategori | Gangguan yang disuntikkan | Gejala yang diharapkan | Bukti diagnosis |
+|---|---|---|---|---|
+| FLT-01 | Layer 2 | Native VLAN salah atau daftar VLAN diizinkan tidak cocok | Komunikasi VLAN gagal | `show interfaces trunk`, `show spanning-tree` |
+| FLT-02 | Routing | Next hop salah atau rute statis hilang | Tujuan tidak tercapai | `show ip route`, `traceroute` |
+| FLT-03 | DHCPv4 | Pool salah atau relay DHCP hilang | Klien tidak memperoleh alamat IPv4 | `show ip dhcp binding`, `show ip interface` |
+| FLT-04 | IPv6 dan WLAN | Prefiks RA atau SLAAC salah, atau pemetaan VLAN SSID salah | Klien IPv6 atau Wi-Fi gagal terhubung | `show ipv6 interface`, konfigurasi WLAN |
+| FLT-05 | Redundansi dan keamanan | HSRP salah atau kebijakan port security salah | Failover gateway atau perilaku akses gagal | `show standby brief`, `show port-security` |
+| FLT-06 (opsional) | Layanan dan ACL | HTTPS mati, DNS salah, atau ACL memblokir portal | Portal tidak terbuka menurut nama atau alamat | `nslookup`, `show access-lists` |
+
+Sumber: `01-Requirements/traceability-matrix.xlsx` (lembar Fault Scenarios); `02-Architecture/network-architecture.md` (bagian 14).
+
+Seluruh skenario berstatus rencana. Berkas `06-Troubleshooting/fault-*.md` belum memuat laporan, sehingga tidak ada gangguan yang telah disuntikkan dan tidak ada pemulihan yang dapat diklaim. Pemulihan HSRP direncanakan diperiksa melalui RED-03 dan RED-04, sedangkan pemulihan jalur kembali edge melalui RED-05 dan RED-06. Pelajaran dari setiap gangguan dicatat untuk memperbaiki urutan build atau kriteria uji, bukan untuk menambah klaim.
+
+## 3.6 Alat dan Lingkungan
+
+Simulasi memakai Cisco Packet Tracer 9.0.1.0858. Model yang dipakai adalah Cisco 3560-24PS untuk core, 2960-24TT untuk switch akses, 2911 untuk edge dan ISP, WLC 3504 untuk pengendali nirkabel, dan 3702i untuk access point. Server, PC, dan laptop diwakili Server-PT, PC-PT, dan Laptop-PT. Model tersebut membatasi kemampuan yang dapat diuji: 2960-24TT tidak menyediakan PoE, lantai dan ruang IDF tidak dimodelkan, dan jumlah klien simulasi jauh di bawah populasi sebenarnya.
+
+Diagram logis dan fisik dibuat dengan Mermaid, sedangkan gambar rak memakai D2 versi 0.9.0. Matriks uji dan matriks keterlacakan berupa lembar kerja yang dapat diperiksa per baris. Seluruh sumber teks, paket paste, dan cadangan fase disimpan dalam repositori Git agar perubahan konfigurasi dan bukti dapat ditelusuri. Validasi akhir memerlukan Packet Tracer versi yang sama dengan versi pencatatan.
+
+BAB IV memakai metode ini untuk menganalisis keputusan teknis dan rencana verifikasi, tanpa mengubah status bukti.
