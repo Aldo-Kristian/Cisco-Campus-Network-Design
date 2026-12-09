@@ -9,3 +9,19 @@ lang: id
 {{< include chapters/03-bab3.qmd >}}
 
 {{< include chapters/04-bab4.qmd >}}
+
+{{< include chapters/05-bab5.qmd >}}
+
+{{< include chapters/06-daftar-pustaka.qmd >}}
+
+{{< include appendices/01-teori.qmd >}}
+
+{{< include appendices/02-konfigurasi.qmd >}}
+
+{{< include appendices/03-verifikasi.qmd >}}
+
+{{< include appendices/04-gangguan.qmd >}}
+
+{{< include appendices/05-glosarium.qmd >}}
+
+{{< include appendices/06-peta-kebutuhan.qmd >}}

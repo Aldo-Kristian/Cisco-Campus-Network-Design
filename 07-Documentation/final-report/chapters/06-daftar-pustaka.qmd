@@ -1,0 +1,35 @@
+# DAFTAR PUSTAKA
+
+::: {custom-style="Bibliography"}
+Badan Pengusahaan Batam. (n.d.). *Profil BP Batam*. Diakses 9 Desember 2026, dari https://bpbatam.go.id/
+
+Cisco Systems. (n.d.). *Cisco 2900 Series Integrated Services Routers data sheet*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/en/us/products/collateral/routers/2900-series-integrated-services-routers-isr/data_sheet_c78_553896.html
+
+Cisco Systems. (n.d.). *Cisco 3504 Wireless Controller data sheet*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/en/us/products/collateral/wireless/3504-wireless-controller/datasheet-c78-738484.html
+
+Cisco Systems. (n.d.). *Cisco Aironet 3700 Series Access Points data sheet*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/en/us/products/collateral/wireless/3700-series-access-point/data_sheet_c78-729421.html
+
+Cisco Systems. (n.d.). *Cisco Catalyst 2960 Series Switches with LAN Base software data sheet*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/dam/en_us/solutions/small-business/products/routers-switches/catalyst-2960-series-switches/2960LAN_DS.pdf
+
+Cisco Systems. (n.d.). *Catalyst 3560 Switch hardware installation guide*. Diakses 9 Desember 2026, dari https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst3560/hardware/installation/guide/3560hig.pdf
+
+Cisco Systems. (n.d.). *End-of-sale and end-of-life announcement for the Cisco 3504 Wireless Controller* (EOL13656). Diakses 9 Desember 2026, dari https://www.cisco.com/c/en/us/products/collateral/wireless/3504-wireless-controller/eos-eol-notice-c51-744737.html
+
+Pemerintah Provinsi Kepulauan Riau. (n.d.). *Portal resmi Pemerintah Provinsi Kepulauan Riau*. Diakses 9 Desember 2026, dari https://kepriprov.go.id/
+
+Republik Indonesia. (2022). *Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi*. https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022
+
+Tim Proyek 3TIMA. (2026). *Dokumen dasar proyek 3TIMA: Kapasitas dan ukuran jaringan* [Dokumen internal]. Universitas Internasional Batam.
+
+Tim Proyek 3TIMA. (2026). *Dokumen dasar proyek 3TIMA: Latar belakang dan konteks kampus* [Dokumen internal]. Universitas Internasional Batam.
+
+Tim Proyek 3TIMA. (2026). *Dokumen dasar proyek 3TIMA: Wireless dan jumlah AP* [Dokumen internal]. Universitas Internasional Batam.
+
+Tim Proyek 3TIMA. (2026). *Dokumen kebutuhan proyek 3TIMA versi 1.4* [Dokumen internal]. Universitas Internasional Batam.
+
+Tim Proyek 3TIMA. (2026). *Packet Tracer build map 3TIMA* [Dokumen internal]. Universitas Internasional Batam.
+
+Tim Proyek 3TIMA. (2026). *Project master blueprint 3TIMA* [Dokumen internal]. Universitas Internasional Batam.
+
+Universitas Internasional Batam. (2021). *Pedoman pelaksanaan, penulisan, dan publikasi tugas akhir* (PED.05-01). https://library.uib.ac.id/wp-content/uploads/2025/02/2021.09_Pedoman-Pelaksanaan_-Penulisan-dan-Publikasi-Tugas-Akhir-FINAL1-compressed.pdf
+:::

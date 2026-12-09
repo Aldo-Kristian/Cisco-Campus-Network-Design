@@ -44,6 +44,109 @@ PEMBIMBING_II = "Haeruddin, S.Kom., M.MSI."
 TNR = "Times New Roman"
 BUILD_TIMESTAMP = datetime(2026, 12, 9, tzinfo=timezone.utc)
 
+ABSTRAK = (
+    "Penyelenggaraan pembelajaran dan ujian berbasis komputer di Universitas "
+    "Internasional Batam menuntut jaringan yang tetap tersedia pada jam puncak, "
+    "memisahkan data sensitif, dan melayani dua kampus dengan karakter berbeda. "
+    "Kampus A di Batam dan Kampus B di Tanjungpinang memiliki populasi, bentuk "
+    "lahan, dan pola pemakaian yang tidak sama. Laporan ini merancang jaringan "
+    "dua kampus untuk memenuhi kebutuhan tersebut tanpa mengklaim hasil "
+    "pengujian yang belum dijalankan.",
+    "Perancangan berangkat dari kebutuhan bisnis dan pengguna, lalu "
+    "diterjemahkan menjadi zona keamanan Z01\u2013Z15, peta VLAN, pengalamatan "
+    "IPv4 VLSM, dan topologi collapsed core. Setiap kampus memperoleh dua core "
+    "3560-24PS, tujuh switch akses 2960-24TT, satu edge 2911, satu WLC 3504, dan "
+    "access point 3702i. Gateway memakai HSRP, tautan core memakai EtherChannel "
+    "LACP, dan rute statis dilengkapi default mengambang. Layanan DHCP, DNS, dan "
+    "portal HTTPS ditempatkan pada VLAN server; kebijakan akses diterjemahkan "
+    "menjadi ACL bernama pada SVI klien. Wireless memakai VLAN 95 untuk "
+    "manajemen AP, empat SSID, dan mode local. Kapasitas dihitung untuk puncak "
+    "siang dan pertumbuhan tiga tahun, termasuk 56 AP di Kampus A dan 72 AP di "
+    "Kampus B.",
+    "Hasil perancangan menjawab kebutuhan segmentasi, kapasitas, redundansi, "
+    "keamanan, wireless, dan pengelolaan pada tingkat desain. Laporan tidak "
+    "menyajikan bukti Packet Tracer; seluruh 80 butir uji pada 13 kategori "
+    "berstatus Belum diuji. Keterbatasan utama meliputi kapasitas WLC 3504 yang "
+    "mendekati batas, celah ACL server farm, IPv6 di luar tabel bab inti, risiko "
+    "join AP lintas VLAN, dan ketergantungan pada NAT statis DMZ. Rekomendasi "
+    "diarahkan pada serah terima bukti, pengendali produksi, penutupan celah "
+    "ACL, pemantauan, dan perluasan bertahap.",
+)
+ABSTRAK_KEYWORDS = "jaringan kampus; VLAN; VLSM; HSRP; keamanan jaringan"
+
+ABSTRACT = (
+    "Learning and computer-based examinations at Universitas Internasional "
+    "Batam require a network that remains available at peak hours, separates "
+    "sensitive data, and serves two campuses with different characteristics. "
+    "Campus A in Batam and Campus B in Tanjungpinang differ in population, land "
+    "shape, and usage patterns. This report designs a two-campus network to meet "
+    "those requirements without claiming test results that have not been "
+    "produced.",
+    "The design starts from business and user requirements and translates them "
+    "into security zones Z01\u2013Z15, a VLAN map, IPv4 VLSM addressing, and a "
+    "collapsed-core topology. Each campus receives two 3560-24PS core switches, "
+    "seven 2960-24TT access switches, one 2911 edge router, one 3504 WLC, and "
+    "3702i access points. Gateways use HSRP, core links use LACP EtherChannel, "
+    "and static routes are backed by floating defaults. DHCP, DNS, and the HTTPS "
+    "portal reside in the server VLAN; access policy is expressed as named ACLs "
+    "on client SVIs. Wireless uses VLAN 95 for AP management, four SSIDs, and "
+    "local mode. Capacity is calculated for the daytime peak and three-year "
+    "growth, including 56 APs at Campus A and 72 APs at Campus B.",
+    "The design answers the requirements for segmentation, capacity, redundancy, "
+    "security, wireless, and manageability at the design level. The report "
+    "presents no Packet Tracer evidence; all 80 tests in 13 categories remain "
+    "untested. Main limitations include the near-limit capacity of the 3504 WLC, "
+    "the server-farm ACL gap, IPv6 outside the chapter tables, the cross-VLAN AP "
+    "join risk, and dependence on static NAT for the DMZ. Recommendations cover "
+    "evidence handoff, a production controller, closing the ACL gap, monitoring, "
+    "and staged expansion.",
+)
+ABSTRACT_KEYWORDS = "campus network; VLAN; VLSM; HSRP; network security"
+
+KATA_PENGANTAR = (
+    "Puji syukur dipanjatkan kepada Tuhan Yang Maha Esa karena laporan Tugas "
+    "Akhir berjudul \u201cPerancangan Jaringan Dua Kampus untuk Mendukung "
+    "Pembelajaran dan Ujian Berbasis Komputer di Universitas Internasional "
+    "Batam\u201d dapat disusun. Laporan ini disusun untuk memenuhi salah satu "
+    "syarat mata kuliah Jaringan Terapan pada Program Studi Teknologi "
+    "Informasi, Fakultas Ilmu Komputer, Universitas Internasional Batam.",
+    "Laporan ini membahas perancangan jaringan dua kampus, yaitu Kampus A di "
+    "Batam dan Kampus B di Tanjungpinang. Pembahasan mencakup kebutuhan bisnis "
+    "dan pengguna, topologi, VLAN, VLSM, routing, layanan, wireless, keamanan, "
+    "metodologi implementasi, analisis desain, dan rencana verifikasi. Penulis "
+    "berupaya menjaga agar setiap angka yang dipakai berasal dari asumsi "
+    "perencanaan yang dinyatakan, dan setiap pernyataan tentang perilaku "
+    "perangkat tetap berada dalam batas bukti yang tersedia.",
+    "Penulis menyampaikan terima kasih kepada Bapak Jhonny, S.Kom., M.Sc. dan "
+    "Bapak Haeruddin, S.Kom., M.MSI. selaku dosen pembimbing, seluruh dosen "
+    "Program Studi Teknologi Informasi, staf laboratorium, rekan mahasiswa, dan "
+    "keluarga yang memberikan dukungan. Penulis juga menghargai masukan dari "
+    "pihak yang membantu penyediaan data dan pemeriksaan dokumen proyek.",
+    "Penulis menyadari bahwa laporan ini memiliki keterbatasan, terutama karena "
+    "tidak menyajikan bukti pengujian Packet Tracer. Kritik dan saran yang "
+    "membangun akan diterima untuk perbaikan rancangan dan penyusunan laporan "
+    "berikutnya.",
+)
+
+UCAPAN_TERIMA_KASIH = (
+    "Ucapan terima kasih disampaikan kepada Rektor Universitas Internasional "
+    "Batam, Dekan Fakultas Ilmu Komputer, dan Ketua Program Studi Teknologi "
+    "Informasi atas arahan dan fasilitas yang diberikan selama penyusunan "
+    "laporan.",
+    "Terima kasih juga disampaikan kepada Bapak Jhonny, S.Kom., M.Sc. dan Bapak "
+    "Haeruddin, S.Kom., M.MSI. selaku dosen pembimbing atas bimbingan, koreksi, "
+    "dan masukan selama proses perancangan. Penghargaan diberikan kepada seluruh "
+    "dosen pengampu mata kuliah Jaringan Terapan, staf laboratorium komputer, "
+    "dan staf administrasi program studi yang membantu kelancaran kegiatan.",
+    "Ucapan terima kasih ditujukan kepada Kelompok 4 \u2014 AI (Aldo "
+    "Intelligence) atas kerja sama dalam menyusun rancangan, memeriksa dokumen, "
+    "dan menyiapkan bukti. Terima kasih juga disampaikan kepada rekan mahasiswa, "
+    "keluarga, dan pihak lain yang memberikan dukungan moral maupun teknis.",
+    "Semoga laporan ini bermanfaat bagi pengembangan jaringan kampus dan menjadi "
+    "rujukan awal bagi tim implementasi dalam menjalankan verifikasi serta "
+    "menutup keterbatasan yang tercatat.",
+)
+
 
 def _set_run_font(run, size: float, bold: bool = False, italic: bool = False) -> None:
     run.font.name = TNR
@@ -531,41 +634,38 @@ def _build_anti_plagiat(document: Document) -> None:
     )
 
 
-def _build_placeholders(document: Document) -> None:
+def _add_keywords(document: Document, label: str, keywords: str) -> None:
+    paragraph = document.add_paragraph(style="Abstract Paragraph")
+    run = paragraph.add_run(label)
+    run.bold = True
+    paragraph.add_run(keywords)
+
+
+def _build_front_matter_content(document: Document) -> None:
     _add_paragraph(document, "ABSTRAK", "Front Matter Heading")
-    _add_paragraph(
-        document,
-        "[Abstrak belum diisi. Bagian ini akan memuat ringkasan rumusan masalah, "
-        "ruang lingkup, metode, proses perancangan, dan hasil penelitian.]",
-        "Abstract Paragraph",
-    )
+    for paragraph in ABSTRAK:
+        _add_paragraph(document, paragraph, "Abstract Paragraph")
+    _add_keywords(document, "Kata kunci: ", ABSTRAK_KEYWORDS)
 
     _add_page_break(document)
     _add_paragraph(document, "ABSTRACT", "Front Matter Heading")
-    _add_paragraph(
-        document,
-        "[The abstract has not been written yet. This section will summarise the "
-        "problem, scope, method, design process, and results.]",
-        "Abstract Paragraph",
-    )
+    for paragraph in ABSTRACT:
+        _add_paragraph(document, paragraph, "Abstract Paragraph")
+    _add_keywords(document, "Keywords: ", ABSTRACT_KEYWORDS)
 
     _add_page_break(document)
     _add_paragraph(document, "KATA PENGANTAR", "Front Matter Heading")
-    _add_paragraph(
-        document,
-        "[Kata pengantar belum diisi. Bagian ini akan memuat maksud dan tujuan "
-        "penyusunan laporan.]",
-        "Body Paragraph",
-    )
+    for paragraph in KATA_PENGANTAR:
+        _add_paragraph(document, paragraph, "Body Paragraph")
+    _add_spacer(document, 12)
+    _add_paragraph(document, DATE, "Signature")
+    _add_paragraph(document, "Tim Penyusun", "Signature")
+    _add_paragraph(document, GROUP, "Signature")
 
     _add_page_break(document)
     _add_paragraph(document, "UCAPAN TERIMA KASIH", "Front Matter Heading")
-    _add_paragraph(
-        document,
-        "[Ucapan terima kasih belum diisi. Bagian ini akan memuat penghargaan "
-        "kepada pihak yang membantu penyusunan laporan.]",
-        "Body Paragraph",
-    )
+    for paragraph in UCAPAN_TERIMA_KASIH:
+        _add_paragraph(document, paragraph, "Body Paragraph")
 
 
 def build(out: Path, logo: Path) -> Path:
@@ -599,7 +699,7 @@ def build(out: Path, logo: Path) -> Path:
 
     body = document.add_section(WD_SECTION.NEW_PAGE)
     _configure_body_section(body, with_footer=True)
-    _build_placeholders(document)
+    _build_front_matter_content(document)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     document.save(out)

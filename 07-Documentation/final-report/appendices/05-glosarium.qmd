@@ -1,0 +1,52 @@
+# Lampiran 5: Glosarium dan Daftar Singkatan
+
+Glosarium ini memuat istilah dan singkatan yang dipakai pada laporan. Singkatan yang hanya muncul sekali tetap dijelaskan pada teks pertama, sedangkan singkatan yang berulang diringkas di sini.
+
+: Tabel L5.1 Glosarium istilah dan singkatan
+
+| Istilah atau singkatan | Kepanjangan | Arti dalam laporan |
+|---|---|---|
+| ACL | Access Control List | Daftar aturan izin dan tolak pada antarmuka atau VTY |
+| AP | Access Point | Perangkat nirkabel yang melayani klien Wi-Fi |
+| ARC | Architecture | Kelompok butir uji arsitektur pada matriks |
+| CAPWAP | Control and Provisioning of Wireless Access Points | Protokol kendali antara access point dan WLC |
+| CBT | Computer Based Test | Ujian berbasis komputer |
+| DHCP | Dynamic Host Configuration Protocol | Layanan pemberian alamat IP secara otomatis |
+| DMZ | Demilitarized Zone | Segmen untuk layanan yang dijangkau dari luar |
+| DNS | Domain Name System | Layanan penerjemah nama menjadi alamat IP |
+| EV | Evidence | Awalan nama berkas bukti verifikasi |
+| EXP | Expansion | Kelompok butir uji kapasitas dan perluasan |
+| FHRP | First Hop Redundancy Protocol | Keluarga protokol gateway redundan |
+| FLT | Fault | Identitas skenario gangguan |
+| FR | Functional Requirement | Kebutuhan fungsional proyek |
+| HSRP | Hot Standby Router Protocol | Protokol gateway redundan Cisco |
+| IDF | Intermediate Distribution Frame | Ruang distribusi kabel di dalam gedung |
+| IP | Internet Protocol | Protokol pengalamatan jaringan |
+| ISP | Internet Service Provider | Penyedia layanan internet |
+| LACP | Link Aggregation Control Protocol | Protokol negosiasi EtherChannel |
+| LAN | Local Area Network | Jaringan area lokal |
+| MAC | Media Access Control | Alamat fisik antarmuka jaringan |
+| MDF | Main Distribution Frame | Ruang distribusi kabel utama |
+| MGT | Management | Kelompok butir uji manajemen |
+| NAT | Network Address Translation | Penerjemahan alamat jaringan |
+| PAT | Port Address Translation | NAT dengan pembedaan port sumber |
+| PDP | Pelindungan Data Pribadi | Kerangka hukum pelindungan data pribadi |
+| PoE | Power over Ethernet | Daya listrik melalui kabel Ethernet |
+| RA | Router Advertisement | Pesan router untuk autokonfigurasi IPv6 |
+| RED | Redundancy | Kelompok butir uji redundansi |
+| SDM | Switch Database Management | Templat alokasi memori fitur switch |
+| SLAAC | Stateless Address Autoconfiguration | Autokonfigurasi alamat IPv6 tanpa server |
+| SPOF | Single Point of Failure | Titik tunggal yang kegagalannya menghentikan layanan |
+| SSID | Service Set Identifier | Nama jaringan Wi-Fi |
+| STP | Spanning Tree Protocol | Protokol pencegahan loop Layer 2 |
+| SVI | Switched Virtual Interface | Antarmuka virtual Layer 3 untuk VLAN |
+| UIB | Universitas Internasional Batam | Institusi tempat laporan disusun |
+| V6 | IPv6 | Kelompok butir uji IPv6 |
+| VLAN | Virtual Local Area Network | Jaringan lokal logis di atas infrastruktur fisik |
+| VLSM | Variable Length Subnet Mask | Penentuan panjang prefiks per segmen |
+| VTY | Virtual Teletype | Jalur akses manajemen jarak jauh |
+| WAN | Wide Area Network | Jaringan area luas |
+| WL | Wireless LAN | Kelompok butir uji nirkabel |
+| WLC | Wireless LAN Controller | Pengendali access point dan klien Wi-Fi |
+
+Sumber: `01-Requirements/project-requirements.md`; `02-Architecture/network-architecture.md`; `05-Verification/test-matrix.xlsx`.

@@ -1,0 +1,45 @@
+# Lampiran 4: Rencana dan Format Bukti Gangguan
+
+Lampiran ini menetapkan rencana dan format bukti untuk lima skenario gangguan wajib. Seluruh skenario berstatus rencana. Tidak ada gangguan yang telah disuntikkan, tidak ada gejala yang diamati, dan tidak ada pemulihan yang dapat diklaim. Bukti gangguan diserahkan bersama bukti verifikasi, tetapi disimpan pada subdirektori tersendiri agar tidak tercampur dengan bukti baseline.
+
+## 4.1 Rencana FLT-01 sampai FLT-05
+
+Injeksi dilakukan satu gangguan pada satu waktu, pada salinan berkas, setelah baseline stabil dan cadangan `.pkt` tersedia. Perubahan dicatat sebelum dan sesudah injeksi. Hipotesis disusun sebagai dugaan yang dapat diuji, bukan kesimpulan. Akar masalah ditetapkan hanya setelah bukti diagnosis mendukungnya.
+
+: Tabel L4.1 Rencana gangguan, gejala, diagnosis, dan pemulihan
+
+| ID | Kategori | Gangguan yang disuntikkan | Gejala yang diharapkan | Bukti diagnosis | Pemulihan |
+|---|---|---|---|---|---|
+| FLT-01 | Layer 2 | Native VLAN salah atau daftar VLAN tidak cocok | Komunikasi VLAN gagal | `show interfaces trunk`, `show spanning-tree` | Kembalikan native dan allowed list; ulangi ARC-01, ARC-02, ARC-04 |
+| FLT-02 | Routing | Next hop salah atau rute statis hilang | Tujuan tidak tercapai | `show ip route`, `traceroute` | Perbaiki next hop atau rute; ulangi IP-008, IP-009, ARC-15 |
+| FLT-03 | DHCPv4 | Pool salah atau relay DHCP hilang | Klien tidak memperoleh alamat | `show ip dhcp binding`, `show ip interface` | Perbaiki pool atau helper; ulangi ARC-08, IP-004, IP-006 |
+| FLT-04 | IPv6 dan WLAN | Prefiks RA atau pemetaan SSID salah | Klien IPv6 atau Wi-Fi gagal | `show ipv6 interface`, konfigurasi WLAN | Perbaiki RA atau pemetaan VLAN; ulangi ARC-09, ARC-12, V6-002, WL-02 |
+| FLT-05 | Redundansi dan keamanan | HSRP atau port security salah | Failover gateway atau akses gagal | `show standby brief`, `show port-security` | Perbaiki HSRP atau kebijakan port; ulangi ARC-07, ARC-14, IP-010, RED-03, RED-04 |
+
+Sumber: `01-Requirements/traceability-matrix.xlsx` (lembar Fault Scenarios); `02-Architecture/network-architecture.md` (bagian 14).
+
+## 4.2 Format Bukti Gangguan
+
+Setiap laporan gangguan memakai urutan yang sama agar gejala tidak tertukar dengan diagnosis. Berkas bukti memakai awalan `FLT-`, misalnya `FLT-01-symptom-01.png` dan `FLT-01-diagnosis-01.txt`. Laporan disimpan sebagai `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md` setelah diisi oleh tim implementasi. Berkas rencana yang ada sekarang belum memuat hasil.
+
+| Unsur | Isi wajib |
+|---|---|
+| Identitas gangguan | FLT-01 sampai FLT-05 |
+| Kondisi awal | Ringkasan baseline dan nama cadangan `.pkt` |
+| Waktu dan penguji | Tanggal, waktu, dan nama penguji |
+| Gangguan | Satu perubahan yang disuntikkan |
+| Gejala | Keadaan yang terlihat, tanpa tafsir penyebab |
+| Bukti | Nama berkas dan perintah yang dipakai |
+| Hipotesis | Dugaan yang dapat diuji |
+| Diagnosis | Temuan dari bukti dan akar masalah |
+| Koreksi | Satu perubahan perbaikan |
+| Pemulihan | Pengembalian baseline dan butir uji yang diulang |
+| Pelajaran | Perbaikan urutan build atau kriteria uji |
+
+Sumber: `01-Requirements/traceability-matrix.xlsx`; `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md`.
+
+## 4.3 Aturan Penyerahan
+
+Berkas gangguan tidak boleh memakai nama butir uji yang berbeda dari matriks. Pemulihan harus mengulang butir yang sama seperti sebelum gangguan, dan hasil pengulangan dicatat pada matriks verifikasi. Gangguan yang tidak dapat dikembalikan ke baseline dicatat sebagai kegagalan, bukan sebagai pemulihan sebagian. Laporan ini tidak mengisi satu pun kolom gejala, diagnosis, koreksi, atau pemulihan.
+
+Sumber: `03-Verification` pada `02-Architecture/network-architecture.md`; `05-Verification/test-matrix.xlsx`.
