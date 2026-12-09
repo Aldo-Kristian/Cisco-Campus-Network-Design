@@ -1,0 +1,153 @@
+# BAB IV ANALISIS PERANCANGAN DAN RENCANA VERIFIKASI
+
+Bab ini menganalisis hasil perancangan pada BAB II dan menghubungkannya dengan rencana pembuktian pada BAB III. Analisis dibatasi pada keputusan desain, keterlacakan kebutuhan, rencana verifikasi, dan rencana analisis gangguan. Bab ini tidak menyajikan hasil pengujian Packet Tracer. Seluruh butir uji pada matriks berstatus Belum diuji, sehingga tidak ada fitur yang dinyatakan terpasang atau terverifikasi di sini; pelaksanaan dan buktinya menjadi tanggung jawab tim implementasi.
+
+## 4.1 Hasil Perancangan
+
+Perancangan menghasilkan dua jaringan kampus mandiri, Kampus A di Batam dan Kampus B di Tanjungpinang, yang masing-masing memakai collapsed core: dua core 3560-24PS, tujuh switch akses 2960-24TT, satu edge router 2911, dan satu WLC 3504. Jumlah AP desain 56 di Kampus A dan 72 di Kampus B. Kedua kampus hanya bertemu pada tautan ISP menuju INET-SRV bersama.
+
+Peta VLAN memisahkan pengguna, layanan, manajemen, dan transit. VLAN kabel fakultas memakai 10, 20, 30, dan 40; layanan bersama memakai 50, 60, 70, dan 71; Wi-Fi memakai 11, 21, 31, 41, 61, 80, dan 90; manajemen memakai 95 dan 99. VLAN 100 menjadi transit core, 998 memarkir port mati, dan 999 menjadi native trunk. Kampus A menambahkan 110, 120, dan 150, sedangkan Kampus B menambahkan 115, 150, dan 151. VLAN klien Wi-Fi hanya muncul pada jalur WLC ke core. Rincian ada pada Tabel 2.1 dan 2.2.
+
+Pengalamatan IPv4 memakai VLSM di dalam blok `10.30.0.0/16` dan `10.31.0.0/16`. VLAN kabel dan layanan memakai `/24`, Wi-Fi mahasiswa per gedung `/22`, Wi-Fi kecil `/23`, dan tautan routed `/30`. Gateway disisakan pada `.1`, core pada `.2` dan `.3`, WLC pada `.20`, dan pool klien dimulai pada `.21`, sehingga alamat infrastruktur tidak masuk rentang DHCP. Rincian ada pada Tabel 2.3 dan 2.4.
+
+Gateway memakai HSRP dengan alamat virtual `.1` pada setiap VLAN yang melayani host. Nomor grup disamakan dengan nomor VLAN, CORE-SW1 dan CORE-SW2 aktif pada kelompok VLAN yang berbeda, dengan prioritas 110/100 dan preemption aktif. Setiap core memiliki default utama menuju edge dengan AD 1, default mengambang melalui VLAN 100 dengan AD 10, dan edge memiliki rute balik per kelompok HSRP dengan AD 1 serta cadangan AD 5. Pola itu menjaga gateway saat satu core gagal.
+
+Wireless dirancang dengan satu WLC per kampus dan AP di setiap gedung. AP memakai access port VLAN 95 dan memperoleh alamat dari `AP_POOL` `.10` sampai `.250` dengan option 150 menuju WLC pada `.20`. WLC berada di VLAN 99 dan terhubung melalui trunk native 99 yang membawa VLAN klien Wi-Fi. Empat SSID, yaitu `Kampus-Mahasiswa`, `Kampus-Staf`, `Kampus-Tamu`, dan `Kampus-Asrama`, dipetakan ke VLAN melalui antarmuka dinamis. Mode local menjadi baseline; FlexConnect hanya rekomendasi.
+
+Keamanan diterjemahkan menjadi ACL bernama yang dipasang masuk pada setiap SVI klien di kedua core, sehingga kebijakan tetap berlaku setelah HSRP berpindah. ACL mengizinkan DHCP, DNS, portal, dan ICMP diagnostik sesuai kelompok VLAN, lalu menolak lalu lintas klien lain dan VLAN 99. PC-MGMT menjadi satu-satunya sumber manajemen dengan SSH versi 2 dan `ACL_VTY_MGMT`. Kontrol Layer 2 menambahkan port security, DHCP snooping, PortFast, BPDU Guard, Root Guard, dan DTP mati, dengan port tidak terpakai di VLAN 998.
+
+Pada tingkat dokumen, rancangan dinyatakan lengkap dan konsisten. Status itu tidak berarti fitur sudah terpasang; konfigurasi dan bukti perilaku menjadi pekerjaan tim implementasi.
+
+## 4.2 Rencana Verifikasi
+
+Rencana verifikasi memakai matriks uji `05-Verification/test-matrix.xlsx` yang berisi 80 butir dalam 13 kategori. Setiap butir memuat identitas, kategori, kebutuhan, tindakan, hasil yang diharapkan dan sebenarnya, bukti, status, penguji, dan tanggal. Tabel 4.1 merangkum sebaran butir per kategori.
+
+: Tabel 4.1 Ringkasan butir uji per kategori {tbl-colwidths="[18,8,74]"}
+
+| Kategori | Jumlah | Butir uji |
+|---|---:|---|
+| Layer 2 | 7 | ARC-01 sampai ARC-05, EXP-06, EXP-12 |
+| Layer 3 | 5 | ARC-06, IP-001, IP-003, IP-007, EXP-10 |
+| FHRP | 3 | ARC-07, IP-002, IP-010 |
+| DHCPv4 | 6 | ARC-08, IP-004 sampai IP-006, ARC-21, IP-014 |
+| IPv6 | 16 | ARC-09 sampai ARC-11, V6-001 sampai V6-008, V6-010, V6-013 sampai V6-016 |
+| Wireless | 11 | ARC-12, WL-01 sampai WL-06, EXP-03 sampai EXP-05, EXP-11 |
+| Security | 8 | ARC-13, ARC-14, ARC-22, V6-009, V6-011, V6-017, EXP-07, EXP-08 |
+| Routing | 7 | ARC-15, IP-008, IP-009, ARC-18, ARC-19, IP-011, IP-013 |
+| Management | 3 | MGT-01, MGT-02, ARC-20 |
+| Redundancy | 8 | RED-01 sampai RED-06, ARC-23, EXP-09 |
+| Services | 4 | ARC-16, ARC-17, ARC-24, IP-012 |
+| Capacity | 1 | EXP-01 |
+| Design | 1 | EXP-02 |
+| **Total** | **80** | Seluruh butir berstatus Belum diuji |
+
+Sumber: `05-Verification/test-matrix.xlsx` (lembar Test Matrix dan Summary).
+
+IPv6 memuat 16 butir, Wireless 11 butir, serta Security dan Redundancy masing-masing 8 butir. Sisanya Layer 2 dan Routing 7 butir, DHCPv4 6 butir, Layer 3 5 butir, Services 4 butir, FHRP dan Management 3 butir, serta Capacity dan Design 1 butir. Jumlah seluruhnya 80 butir, bukan 81, dan angka itu dipakai konsisten pada bab ini dan pada matriks.
+
+Status awal seluruh butir adalah Belum diuji. Nilai `Not Started` dan `Pending` pada lembar kerja dipetakan ke istilah yang sama, karena keduanya berarti belum ada hasil yang dapat diperiksa. Istilah Sedang diuji, Terhambat, Gagal, dan Hanya desain dipakai selama pelaksanaan; Terverifikasi hanya diberikan bila hasil sebenarnya sesuai dan bukti tersedia. Tidak ada status itu yang diberikan pada bab ini.
+
+Serah terima bukti memakai format tetap: identitas uji, perangkat, perintah atau tindakan, nama berkas, tanggal, hasil yang diamati, dan status. Berkas diberi nama menurut identitas uji, misalnya `EV-ARC-07-01.png` untuk tangkapan layar pertama ARC-07. Penguji menyiapkan cadangan `.pkt`, menjalankan butir sesuai urutan, mengambil bukti, lalu membandingkan hasil yang diamati dengan hasil yang diharapkan. Hasil yang tidak sesuai dicatat sebagai kegagalan; hasil yang diharapkan tidak diubah agar sesuai dengan kenyataan. Tidak ada hasil yang dapat dinyatakan pada subbab ini karena seluruh butir masih Belum diuji.
+
+## 4.3 Pembahasan Keterlacakan Kebutuhan
+
+Keterlacakan disusun pada tingkat desain. Setiap kebutuhan FR-01 sampai FR-27 dipetakan ke unsur rancangan dan butir uji yang akan membuktikannya. Tabel 4.2 memakai dua kolom status: Terpenuhi pada kolom desain berarti unsur rancangan sudah ditetapkan dan dapat ditunjuk pada dokumen; Belum diuji pada kolom uji berarti belum ada hasil perilaku yang dapat diperiksa. Kedua status itu tidak setara.
+
+: Tabel 4.2 Keterlacakan kebutuhan FR-01 sampai FR-27 pada tingkat desain {tbl-colwidths="[7,24,31,14,24]"}
+
+| FR | Kebutuhan | Unsur rancangan | Desain | Uji |
+|---|---|---|---|---|
+| FR-01 | Konfigurasi dasar perangkat | Hostname, login lokal, SSH v2, ACL VTY, VLAN 99 | Terpenuhi | Belum diuji |
+| FR-02 | Konsep switching | Access port, trunk 802.1Q, pembelajaran MAC | Terpenuhi | Belum diuji |
+| FR-03 | VLAN | VLAN pengguna, layanan, native 999, VLAN 100 di Po1 | Terpenuhi | Belum diuji |
+| FR-04 | Routing antarvlan | SVI Layer 3 pada kedua core | Terpenuhi | Belum diuji |
+| FR-05 | STP | Rapid PVST+, root per VLAN pada core aktif | Terpenuhi | Belum diuji |
+| FR-06 | EtherChannel | LACP Po1, VLAN 100, uji anggota tautan | Terpenuhi | Belum diuji |
+| FR-07 | DHCPv4 | Pool per VLAN, relay, `AP_POOL`, `MGMT_AP`, pengecualian | Terpenuhi | Belum diuji |
+| FR-08 | SLAAC dan DHCPv6 | SLAAC VLAN 10-60, SDM dual, DHCPv6 tidak dijalankan | Terpenuhi sebagian | Belum diuji |
+| FR-09 | FHRP | HSRP grup per VLAN, VIP `.1`, preemption, rute balik | Terpenuhi | Belum diuji |
+| FR-10 | Konsep keamanan LAN | Matriks kebijakan, ACL antarvlan, kontrol Layer 2 | Terpenuhi | Belum diuji |
+| FR-11 | Keamanan switch | Port security, DHCP snooping, PortFast, BPDU Guard | Terpenuhi | Belum diuji |
+| FR-12 | Konsep WLAN | WLC 3504, AP 3702i, SSID, mode local | Terpenuhi | Belum diuji |
+| FR-13 | Konfigurasi WLAN | Trunk WLC, `AP_POOL`, option 150, join AP, GUI WLC | Terpenuhi | Belum diuji |
+| FR-14 | Konsep routing | Longest prefix match, rute statis, administrative distance | Terpenuhi | Belum diuji |
+| FR-15 | Routing statis | Default, default mengambang AD 10, VLAN 100 | Terpenuhi | Belum diuji |
+| FR-16 | Troubleshooting rute | Rencana FLT-02 dan butir rute terkait | Terpenuhi | Belum diuji |
+| FR-17 | Layanan DNS | DNS pada `.70.10`, record A dan CNAME | Terpenuhi | Belum diuji |
+| FR-18 | Portal HTTPS | WEB-SRV `.70.12`, HTTP mati, HTTPS aktif | Terpenuhi | Belum diuji |
+| FR-19 | NAT dan PAT | PAT di edge, ISP-R1, INET-SRV `198.51.100.10` | Terpenuhi | Belum diuji |
+| FR-20 | Matriks kebijakan | ACL masuk pada SVI klien di kedua core, akses CBT | Terpenuhi | Belum diuji |
+| FR-21 | Kendali bidang manajemen | PC-MGMT, `ACL_VTY_MGMT`, SSH saja, VLAN 99 | Terpenuhi | Belum diuji |
+| FR-22 | Paritas keamanan IPv6 | `V6_CLIENT_IN` pada VLAN 10-60 | Terpenuhi | Belum diuji |
+| FR-23 | Register SPOF | Register titik lemah dan slot ekspansi | Terpenuhi | Belum diuji |
+| FR-24 | Kapasitas | Perhitungan pengguna, subnet, AP, bandwidth, uplink | Terpenuhi | Belum diuji |
+| FR-25 | Satu fakultas satu gedung | Gedung, switch, VLAN, lahan, jenis kabel | Terpenuhi | Belum diuji |
+| FR-26 | Kebutuhan khusus kampus | Lab, DMZ, asrama, guest B, stasiun laut | Terpenuhi | Belum diuji |
+| FR-27 | Wireless realistis | AP per gedung, VLAN 95, antarmuka dinamis, SSID | Terpenuhi | Belum diuji |
+
+Sumber: `01-Requirements/project-requirements.md` (bagian 6); `07-Documentation/project-master-blueprint.md` (1.4); `05-Verification/test-matrix.xlsx`.
+
+Pola pemetaan mengikuti kelompok kebutuhan. FR-01 sampai FR-23 terhubung ke butir bertanda ARC, IP, V6, WL, MGT, dan RED, sedangkan FR-24 sampai FR-27 terhubung ke butir EXP-01 sampai EXP-12. Beberapa kebutuhan memiliki lebih dari satu butir karena satu memeriksa konfigurasi dan lainnya perilaku; misalnya FR-07 tercakup pada ARC-08, IP-004 sampai IP-006, ARC-21, dan IP-014. Tumpang tindih itu disengaja agar bukti konfigurasi tidak menggantikan bukti konektivitas.
+
+FR-08 dan FR-22 berada di luar tabel IPv4 pada BAB II, tetapi tetap masuk matriks. IPv6 hanya berlaku pada VLAN 10, 20, 30, 40, 50, dan 60; VLAN 30 sampai 60 berstatus rencana, dan DHCPv6 tidak dijalankan karena pool lokal ditolak pada core (limitasi V5). Semua VLAN IPv6 memakai SLAAC, dan `V6_CLIENT_IN` dirancang setara dengan kebijakan IPv4. FR-08 karena itu terpenuhi sebagian. Keduanya tetap tertelusur meskipun tabel alamat bab inti tidak memuat IPv6.
+
+Dua kebutuhan perlu dibaca dengan hati-hati. FR-16 menuntut gangguan routing yang disuntikkan, diisolasi, dikoreksi, dan diverifikasi; yang tersedia baru rencana FLT-02, bukan demonstrasi. FR-23 menuntut register SPOF dan slot ekspansi; register sudah ada, tetapi perilaku failover yang membuktikannya baru diuji melalui RED-03 sampai RED-06. FR-16 dan FR-23 berstatus Terpenuhi secara desain dan Belum diuji pada kolom pembuktian. Tidak ada baris pada Tabel 4.2 yang menyatakan kebutuhan sudah terverifikasi.
+
+## 4.4 Rencana Analisis Gangguan
+
+Analisis gangguan direncanakan melalui lima skenario wajib FLT-01 sampai FLT-05. Berkas `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md` belum memuat laporan, sehingga seluruh skenario berstatus rencana. Tidak ada gangguan yang telah disuntikkan, tidak ada gejala yang diamati, dan tidak ada pemulihan yang dapat diklaim. Tabel 4.3 memuat rencana gejala, hipotesis, diagnosis, koreksi, dan pemulihan.
+
+: Tabel 4.3 Rencana analisis gangguan FLT-01 sampai FLT-05 {tbl-colwidths="[8,12,18,20,22,10,10]"}
+
+| ID | Kategori | Gejala rencana | Hipotesis | Diagnosis | Koreksi | Pemulihan |
+|---|---|---|---|---|---|---|
+| FLT-01 | Layer 2 | Komunikasi VLAN gagal | Native VLAN salah atau daftar VLAN tidak cocok | `show interfaces trunk`, `show spanning-tree` | Perbaiki native dan allowed list | Kembalikan baseline; ulangi ARC-01, ARC-02, ARC-04 |
+| FLT-02 | Routing | Tujuan tidak tercapai | Next hop salah atau rute statis hilang | `show ip route`, `traceroute` | Perbaiki next hop atau rute | Kembalikan baseline; ulangi IP-008, IP-009, ARC-15 |
+| FLT-03 | DHCPv4 | Klien tidak memperoleh alamat | Pool salah atau relay hilang | `show ip dhcp binding`, `show ip interface` | Perbaiki pool atau helper | Kembalikan baseline; ulangi ARC-08, IP-004, IP-006 |
+| FLT-04 | IPv6 dan WLAN | Klien IPv6 atau Wi-Fi gagal | Prefiks RA salah atau pemetaan SSID salah | `show ipv6 interface`, konfigurasi WLAN | Perbaiki RA atau pemetaan VLAN | Kembalikan baseline; ulangi ARC-09, ARC-12, V6-002 |
+| FLT-05 | Redundansi dan keamanan | Failover gateway atau akses gagal | HSRP atau port security salah | `show standby brief`, `show port-security` | Perbaiki HSRP atau kebijakan port | Kembalikan baseline; ulangi ARC-07, ARC-14, RED-03 |
+
+Sumber: `01-Requirements/traceability-matrix.xlsx` (lembar Fault Scenarios); `02-Architecture/network-architecture.md` (bagian 14).
+
+Injeksi dilakukan satu gangguan pada satu waktu. Penguji menyiapkan cadangan `.pkt`, mencatat kondisi awal, menyuntikkan perubahan pada satu variabel, lalu mencatat gejala apa adanya. Hipotesis disusun sebagai dugaan yang dapat diuji, bukan kesimpulan. Diagnosis mengumpulkan bukti dari perintah yang relevan, dan akar masalah ditetapkan hanya setelah bukti mendukungnya. Koreksi dilakukan pada satu variabel, kemudian pemulihan mengembalikan baseline dan mengulang butir uji yang sama seperti sebelum gangguan.
+
+Pemetaan pemulihan mencegah laporan gangguan memakai nama butir yang berbeda dari matriks. FLT-01 dikaitkan dengan ARC-01, ARC-02, dan ARC-04; FLT-02 dengan IP-008, IP-009, dan ARC-15; FLT-03 dengan ARC-08, IP-004, dan IP-006; FLT-04 dengan ARC-09, ARC-12, V6-002, dan WL-02; FLT-05 dengan ARC-07, ARC-14, IP-010, dan RED-03 sampai RED-04.
+
+## 4.5 Keterbatasan
+
+Keterbatasan pertama adalah bukti. Seluruh 80 butir berstatus Belum diuji, dan tidak ada keluaran perintah, tangkapan layar, atau berkas `.pkt` pada bab ini. Pernyataan pada BAB IV karena itu hanya berlaku pada tingkat desain dan rencana. Sampai bukti diserahkan tim implementasi, tidak ada fitur yang boleh disebut terpasang.
+
+Keterbatasan kedua berasal dari model simulasi: 2960-24TT tanpa PoE sehingga AP diberi daya terpisah, ACL tidak stateful, HTTPS tanpa sertifikat, IPv6 memerlukan SDM dual, dan kapasitas ribuan klien tidak dapat dibuat. Fitur yang tidak didukung dicatat sebagai limitasi, bukan dihapus dari desain produksi.
+
+Keterbatasan ketiga menyangkut penempatan IPv6. Tabel alamat pada bab inti memakai IPv4; IPv6 hanya muncul pada Lampiran 1 dan matriks. Baseline IPv6 mencakup VLAN 10, 20, 30, 40, 50, dan 60 dengan SLAAC; VLAN baru memakai IPv4 saja. DHCPv6 tidak dijalankan karena `ipv6 dhcp pool`, `ipv6 nd prefix no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak pada core (V5). Paritas IPv6 karena itu adalah desain yang menunggu bukti.
+
+Keterbatasan keempat adalah celah ACL server farm. VLAN 70 tidak memiliki ACL masuk, sehingga server dapat memulai koneksi ke zona lain, termasuk VLAN 99. Keadaan itu bukan kebijakan yang disengaja. Kontrol yang ada hanya berasal dari ACL klien dan batas PAT di edge. Celah ini dicatat sebagai temuan pengerasan dan belum ditutup.
+
+Keterbatasan kelima menyangkut WLC 3504. Kapasitas 3.000 klien hampir terpakai di Kampus A (2.850 klien, 95 persen), sedangkan Kampus B berada pada 2.490 klien (83 persen). Cisco menetapkan akhir penjualan model itu pada 31 Januari 2021 dan akhir dukungan pada 31 Januari 2027[^eol3504]. Satu WLC per kampus menjadi SPOF, dan penggantian model atau penambahan pengendali aktif adalah rekomendasi produksi.
+
+Dua risiko implementasi lain perlu dicatat. AP di VLAN 95 harus bergabung ke WLC di VLAN 99 melalui option 150; join lintas VLAN itu belum tentu berjalan di Packet Tracer (V22), dan bila gagal, AP dikembalikan ke VLAN 99 serta pool diperluas. Portal DMZ memakai NAT statis pada EDGE-R1; Packet Tracer dapat menolak bentuk NAT itu (V21). Bila ditolak, portal DMZ tidak diklaim terbuka. AP group dan FlexConnect juga hanya berlaku sebagai desain (V23 dan V24).
+
+## 4.6 Perbandingan Nyata dan Simulasi
+
+Tabel 4.4 membandingkan dunia nyata dengan simulasi untuk menetapkan batas klaim.
+
+: Tabel 4.4 Perbandingan dunia nyata dan simulasi Packet Tracer {tbl-colwidths="[22,39,39]"}
+
+| Hal | Dunia nyata | Packet Tracer |
+|---|---|---|
+| Jumlah klien | Ribuan per kampus | Satu sampai dua klien contoh per VLAN |
+| Jumlah AP | 56 di Kampus A, 72 di Kampus B | 4 AP contoh, 2 per kampus |
+| Switch per gedung | Beberapa switch bertumpuk | Satu switch mewakili satu gedung |
+| PoE | Switch PoE memberi daya AP | 2960-24TT tanpa PoE; AP diberi daya terpisah |
+| WLC HA | Dua WLC atau model lebih besar | Satu WLC; HA tidak disimulasikan |
+| Rate limit | Diterapkan di WLC | Tidak disimulasikan |
+| Fiber, lantai, IDF | Ada | Tidak ada |
+| Kapasitas | Diukur dari trafik nyata | Dihitung dengan tabel dan rumus |
+
+Sumber: `00-Foundation/02-kapasitas.md` ("Nyata vs Packet Tracer").
+
+Simulasi dapat menunjukkan logika VLAN, DHCP, routing, ACL, HSRP, dan perpindahan jalur pada beberapa klien contoh. Simulasi tidak dapat menunjukkan perilaku ribuan klien, PoE, WLC HA, rate limiting, fiber, lantai, IDF, atau kapasitas trafik sebenarnya. Build memakai empat AP contoh, bukan 56 dan 72 AP desain, sehingga join AP dan pemetaan SSID hanya menunjukkan alur logika. Kapasitas 1.000 pengguna per kampus dibuktikan lewat perhitungan subnet, AP, bandwidth, dan rasio uplink, bukan lewat jumlah klien pada Packet Tracer.
+
+Batas itu juga berlaku pada kesimpulan. Pernyataan yang sah dari bab ini adalah bahwa rancangan menjawab kebutuhan pada tingkat desain dan bahwa rencana pembuktiannya tersedia. Pernyataan bahwa jaringan bekerja pada Packet Tracer menunggu 80 butir uji dijalankan dan buktinya diserahkan. Perbedaan antara dua tingkat klaim itu menjadi dasar penilaian pada BAB V.
+
+[^eol3504]: Cisco Systems, "End-of-Sale and End-of-Life Announcement for the Cisco 3504 Wireless Controller", EOL13656, https://www.cisco.com/c/en/us/products/collateral/wireless/3504-wireless-controller/eos-eol-notice-c51-744737.html, diakses 9 Desember 2026.

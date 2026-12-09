@@ -7,3 +7,5 @@ lang: id
 {{< include chapters/02-bab2.qmd >}}
 
 {{< include chapters/03-bab3.qmd >}}
+
+{{< include chapters/04-bab4.qmd >}}
