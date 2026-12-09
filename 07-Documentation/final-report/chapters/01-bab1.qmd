@@ -36,7 +36,7 @@ Layanan akademik diasumsikan beroperasi pada pukul 07.00 sampai 22.00, Senin sam
 
 ### 1.2.2 Kelompok Pengguna
 
-Pengguna jaringan tidak hanya manusia. Access point, pengendali WLAN, switch, dan server juga merupakan konsumen jaringan yang memerlukan alamat, VLAN, dan kebijakan tersendiri. Tabel 1.1 merangkum dua belas kelompok pengguna yang menjadi dasar pemisahan zona. Kolom alasan pemisahan menunjukkan mengapa kelompok tersebut tidak cukup dilayani oleh satu VLAN umum.
+Pengguna jaringan tidak hanya manusia. Access point, pengendali WLAN, switch, dan server juga merupakan konsumen jaringan yang memerlukan alamat, VLAN, dan kebijakan tersendiri. Dua belas kelompok pengguna yang menjadi dasar pemisahan zona dirangkum pada Tabel 1.1. Kolom alasan pemisahan menunjukkan mengapa kelompok tersebut tidak cukup dilayani oleh satu VLAN umum.
 
 : Tabel 1.1 Kelompok pengguna dan alasan pemisahannya {tbl-colwidths="[18,18,32,32]"}
 
@@ -59,7 +59,7 @@ Sumber: `00-Foundation/01-latar-belakang.md` ("Siapa butuh apa"); `01-Requiremen
 
 ### 1.2.3 Zona Keamanan Z01 sampai Z15
 
-Zona menggabungkan fungsi bisnis, bukan VLAN. Satu zona dapat memuat beberapa VLAN pada satu atau kedua kampus. Dengan cara ini, kebijakan akses dapat dibahas pada tingkat layanan, sedangkan VLAN tetap menjadi detail implementasi di BAB II. Tabel 1.2 memakai kolom yang sama dengan matriks zona pada dokumen desain proyek, yaitu identitas zona, kelompok pengguna, lokasi, jumlah pengguna atau perangkat terkelola, sensitivitas, dan kontrol teknis yang diwajibkan.
+Zona menggabungkan fungsi bisnis, bukan VLAN. Satu zona dapat memuat beberapa VLAN pada satu atau kedua kampus. Dengan cara ini, kebijakan akses dapat dibahas pada tingkat layanan, sedangkan VLAN tetap menjadi detail implementasi di BAB II. Kolom Tabel 1.2 sama dengan matriks zona pada dokumen desain proyek: identitas zona, kelompok pengguna, lokasi, jumlah pengguna atau perangkat terkelola, sensitivitas, dan kontrol teknis yang diwajibkan.
 
 : Tabel 1.2 Zona keamanan, sensitivitas, dan kontrol teknis wajib {tbl-colwidths="[8,19,16,16,14,27]"}
 
@@ -89,7 +89,7 @@ Sensitivitas zona ditentukan oleh jenis data dan tingkat keterbukaan layanan. Zo
 
 ### 1.2.4 Peta Zona ke VLAN
 
-Peta zona ke VLAN menghubungkan bahasa bisnis pada Tabel 1.2 dengan konfigurasi VLAN di BAB II. Satu zona dapat memiliki VLAN yang berbeda di setiap kampus karena kampus memiliki blok alamat sendiri. Tabel 1.3 merangkum pemetaan tersebut. VLAN 71, 110, dan 120 hanya ada di Kampus A; VLAN 115 dan 151 hanya ada di Kampus B. VLAN 150 muncul di kedua kampus dengan nama yang berbeda.
+Peta zona ke VLAN menghubungkan bahasa bisnis pada Tabel 1.2 dengan konfigurasi VLAN di BAB II. Satu zona dapat memiliki VLAN yang berbeda di setiap kampus karena kampus memiliki blok alamat sendiri. Pemetaan tersebut diringkas pada Tabel 1.3. VLAN 71, 110, dan 120 hanya ada di Kampus A; VLAN 115 dan 151 hanya ada di Kampus B. VLAN 150 muncul di kedua kampus dengan nama yang berbeda.
 
 : Tabel 1.3 Peta zona keamanan ke VLAN dan subnet {tbl-colwidths="[7,20,73]"}
 
@@ -149,7 +149,7 @@ Matriks pada Tabel 1.4 menjadi dasar untuk dua hal. Pertama, matriks menentukan 
 
 ## 1.3 Kapasitas dan Pertumbuhan Tiga Tahun
 
-Pertumbuhan tiga tahun diterapkan seragam sebesar 25%, dengan jumlah host Tahun 3 dibulatkan ke atas. Angka itu asumsi desain, bukan prakiraan institusi, dan tidak mengubah subnet yang ada. Tabel 1.5 merangkum populasi dan perangkat pada kedua kampus.
+Pertumbuhan tiga tahun diterapkan seragam sebesar 25%, dengan jumlah host Tahun 3 dibulatkan ke atas. Angka itu asumsi desain, bukan prakiraan institusi, dan tidak mengubah subnet yang ada. Populasi dan perangkat pada kedua kampus ada pada Tabel 1.5.
 
 : Tabel 1.5 Populasi dan perangkat kedua kampus kini dan Tahun 3 {tbl-colwidths="[34,16,16,17,17]"}
 
@@ -170,7 +170,7 @@ Total puncak siang menjumlahkan perangkat Wi-Fi mahasiswa, perangkat dosen dan s
 
 ## 1.4 Pemilihan Perangkat dan Rasional Arsitektur
 
-Perangkat dipilih menurut peran arsitektur. Arsitektur yang dipakai adalah collapsed core: dua switch Layer 3 per kampus memikul SVI, HSRP, dan kebijakan antarvlan, sehingga tidak ada chassis distribusi terpisah. Tabel 1.6 merangkum peran, model, jumlah desain dan build, serta alasan pemilihan. Jumlah build lebih kecil karena build hanya menunjukkan logika dengan dua AP contoh per kampus.
+Perangkat dipilih menurut peran arsitektur. Arsitektur yang dipakai adalah collapsed core: dua switch Layer 3 per kampus memikul SVI, HSRP, dan kebijakan antarvlan, sehingga tidak ada chassis distribusi terpisah. Peran, model, jumlah desain dan build, serta alasan pemilihan disajikan pada Tabel 1.6. Jumlah build lebih kecil karena build hanya menunjukkan logika dengan dua AP contoh per kampus.
 
 : Tabel 1.6 Peran perangkat, jumlah desain dan build, serta alasan pemilihan {tbl-colwidths="[17,13,10,11,49]"}
 
@@ -211,7 +211,7 @@ Manfaat teoretisnya adalah contoh perancangan jaringan kampus yang menghubungkan
 
 Ruang lingkup laporan mencakup dua kampus mandiri: Kampus A di Batam dan Kampus B di Tanjungpinang, masing-masing dengan core, edge router, koneksi ISP, dan pengendali WLAN sendiri. Perancangan mencakup switching Layer 2, VLAN dan trunk, routing antarvlan, pengalamatan IPv4 dengan VLSM, DHCP, HSRP, WLAN dengan SSID terpisah, ACL antarzona, NAT/PAT, serta dokumentasi gedung, lahan, IDF, dan jenis kabel. Kampus B bukan cabang Kampus A; tidak ada rute privat di antara keduanya.
 
-Batasan pertama menyangkut pengalamatan. Seluruh tabel alamat pada bab-bab inti memakai IPv4. IPv6 dengan SLAAC hanya berlaku pada VLAN 10, 20, 30, 40, 50, dan 60 dan dibahas pada Lampiran 1: Kajian Teori dan Konsep (termasuk catatan IPv6); VLAN baru pada baseline ini memakai IPv4 saja. Batas ini adalah keputusan ruang lingkup, bukan kekurangan perancangan.
+Batasan pertama menyangkut pengalamatan. Seluruh tabel alamat pada bab-bab inti memakai IPv4. IPv6 dengan SLAAC hanya berlaku pada VLAN 10, 20, 30, 40, 50, dan 60; rincian konsep dan batasnya ada pada Lampiran 1: Kajian Teori dan Konsep (termasuk catatan IPv6), sedangkan kebijakannya ditetapkan pada BAB I dan BAB IV. VLAN baru pada baseline ini memakai IPv4 saja. Batas ini adalah keputusan ruang lingkup, bukan kekurangan perancangan.
 
 Batasan kedua menyangkut bukti. Packet Tracer tidak dapat menjalankan ribuan klien, sehingga simulasi hanya menunjukkan logika VLAN, DHCP, routing, ACL, HSRP, dan perpindahan jalur pada beberapa klien contoh. Kapasitas ribuan pengguna dihitung, bukan diukur. Laporan ini tidak menyajikan bukti hasil pengujian Packet Tracer; Tabel 1.7 memisahkan hal yang dihitung dari hal yang disimulasikan.
 

@@ -1,6 +1,6 @@
 # BAB V KESIMPULAN DAN REKOMENDASI
 
-Bab ini menjawab rumusan masalah pada tingkat desain, mencatat keterbatasan, dan merumuskan rekomendasi. Bab ini tidak menambahkan hasil pengujian; seluruh 80 butir uji berstatus Belum diuji.
+Bab ini menjawab rumusan masalah pada tingkat desain, mencatat keterbatasan, dan merumuskan rekomendasi. Tidak ada hasil pengujian yang ditambahkan; seluruh 80 butir uji berstatus Belum diuji.
 
 ## 5.1 Kesimpulan
 
@@ -18,11 +18,11 @@ Keterbatasan pertama adalah bukti. Laporan tidak memuat hasil pengujian Packet T
 
 Keterbatasan kedua adalah model simulasi. Packet Tracer tidak dapat menjalankan ribuan klien, tidak menyediakan PoE pada 2960-24TT, tidak memodelkan lantai, IDF, atau fiber, dan tidak menunjukkan HA WLC atau rate limiting produksi. ACL Packet Tracer tidak stateful dan HTTPS tidak memakai sertifikat; produksi memerlukan firewall stateful dan TLS. Simulasi dirancang untuk menunjukkan logika VLAN, DHCP, routing, ACL, HSRP, dan perpindahan jalur pada klien contoh.
 
-Keterbatasan ketiga menyangkut IPv6. Tabel alamat pada bab inti hanya memuat IPv4; cakupan dan batas IPv6 dijelaskan pada Lampiran 1 dan matriks. SLAAC ditetapkan untuk VLAN 10–60, tetapi VLAN 30–60 berstatus rencana dan DHCPv6 tidak dijalankan karena limitasi V5.
+Keterbatasan ketiga menyangkut IPv6. Tabel alamat pada bab inti hanya memuat IPv4; cakupan dan batas IPv6 dijelaskan pada Lampiran 1 dan matriks, sedangkan kebijakannya dibahas pada BAB I dan BAB IV. SLAAC ditetapkan untuk VLAN 10–60, tetapi VLAN 30–60 berstatus rencana dan DHCPv6 tidak dijalankan karena limitasi V5.
 
 Keterbatasan keempat adalah celah ACL server farm. VLAN 70 tidak memiliki ACL masuk, sehingga server dapat memulai koneksi ke zona lain, termasuk VLAN 99; kontrolnya hanya ACL klien dan batas PAT di edge.
 
-Keterbatasan kelima menyangkut WLC 3504. Kapasitas 3.000 klien hampir terpakai di Kampus A dan terpakai di atas delapan puluh persen di Kampus B, sedangkan akhir dukungan model ditetapkan pada 31 Januari 2027. WLC tunggal menjadi titik gagal.
+Keterbatasan kelima menyangkut WLC 3504. Kapasitas 3.000 klien hampir terpakai di Kampus A dan pemakaian di Kampus B di atas 80 persen, sedangkan akhir dukungan model ditetapkan pada 31 Januari 2027. WLC tunggal menjadi titik gagal.
 
 Keterbatasan keenam adalah kapasitas WAN. Pasokan A 2 Gbps ditambah 1 Gbps cadangan, B 1 Gbps ditambah cadangan kecil; beban B 2,5 Gbps, Tahun 3 A 3,75 Gbps dan B 3,13 Gbps melampaui pasokan. Pembatasan tamu/asrama di WLC adalah kebijakan, bukan kapasitas.
 

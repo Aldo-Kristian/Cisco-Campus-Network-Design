@@ -4,7 +4,7 @@ Lampiran ini menetapkan rencana dan format bukti untuk lima skenario gangguan wa
 
 ## L4.1 Rencana FLT-01 sampai FLT-05
 
-Injeksi dilakukan satu gangguan pada satu waktu, pada salinan berkas, setelah baseline stabil dan cadangan `.pkt` tersedia. Perubahan dicatat sebelum dan sesudah injeksi. Hipotesis disusun sebagai dugaan yang dapat diuji, bukan kesimpulan. Akar masalah ditetapkan hanya setelah bukti diagnosis mendukungnya. Tabel L4.1 merangkum rencana gejala, diagnosis, dan pemulihan kelima skenario.
+Injeksi dilakukan satu gangguan pada satu waktu, pada salinan berkas, setelah baseline stabil dan cadangan `.pkt` tersedia. Perubahan dicatat sebelum dan sesudah injeksi. Hipotesis disusun sebagai dugaan yang dapat diuji, bukan kesimpulan. Akar masalah ditetapkan hanya setelah bukti diagnosis mendukungnya. Rencana gejala, diagnosis, dan pemulihan kelima skenario diringkas pada Tabel L4.1.
 
 : Tabel L4.1 Rencana gangguan, gejala, diagnosis, dan pemulihan {tbl-colwidths="[10,13,19,16,21,21]"}
 

@@ -1,6 +1,6 @@
 # BAB III METODOLOGI IMPLEMENTASI
 
-Bab ini menjelaskan cara rancangan pada BAB II diubah menjadi konfigurasi, urutan pekerjaan, dan bukti yang dapat diperiksa. Penekanan bab ini adalah metode, bukan hasil. Tidak ada fase build atau butir uji yang dinyatakan selesai di sini; pelaksanaan dan buktinya menjadi tanggung jawab tim implementasi.
+Bab ini menjelaskan cara rancangan pada BAB II diubah menjadi konfigurasi, urutan pekerjaan, dan bukti yang dapat diperiksa. Penekanannya adalah metode, bukan hasil. Fase build dan butir uji tidak dinyatakan selesai di sini; pelaksanaan dan buktinya menjadi tanggung jawab tim implementasi.
 
 Metodologi disusun agar setiap keputusan desain tertelusuri sampai perintah konfigurasi dan butir uji, sehingga hasilnya tidak bergantung pada ingatan pelaksana.
 
@@ -18,7 +18,7 @@ BAB ini tidak mengklaim bahwa build Packet Tracer telah dijalankan. Perintah, ur
 
 Urutan build mengikuti ketergantungan, bukan urutan nomor perangkat. Lapisan fisik diselesaikan sebelum konfigurasi logis karena tautan yang tidak aktif membuat kesalahan VLAN dan routing sulit dipisahkan. Layer 2 mendahului Layer 3, jaringan internal mendahului jalur eksternal, layanan mendahului kebijakan, dan IPv4 mendahului IPv6 karena penggantian template SDM dan reload harus selesai lebih dahulu. Wireless ditempatkan setelah DHCP karena join access point bergantung pada option 150. Pekerjaan ekspansi kampus dikerjakan terakhir agar baseline kedua kampus stabil lebih dahulu.
 
-Tabel 3.1 merangkum dua belas fase build, checkpoint, dan berkas cadangan. Berkas cadangan menjadi titik kembali jika fase berikutnya gagal, sehingga kesalahan tidak menumpuk.
+Dua belas fase build, checkpoint, dan berkas cadangan dirangkum pada Tabel 3.1. Berkas cadangan menjadi titik kembali jika fase berikutnya gagal, sehingga kesalahan tidak menumpuk.
 
 : Tabel 3.1 Fase build Packet Tracer, checkpoint, dan berkas cadangan {tbl-colwidths="[20,35,23,22]"}
 
@@ -59,7 +59,7 @@ Repositori memuat seluruh baris konfigurasi, sehingga laporan tidak mengulangnya
 
 ## 3.4 Metode Verifikasi
 
-Verifikasi memakai matriks uji pada `05-Verification/test-matrix.xlsx` yang berisi delapan puluh butir uji. Setiap baris memuat identitas uji, kategori, dokumen sumber, kebutuhan terkait, uraian dan perintah uji, hasil yang diharapkan, hasil sebenarnya, berkas bukti, status, penguji, tanggal, dan catatan. Identitas uji dipakai ulang pada laporan gangguan, sehingga satu bukti tidak dirujuk dengan dua nama. Tabel 3.2 merangkum kelompok butir uji tersebut.
+Verifikasi memakai matriks uji pada `05-Verification/test-matrix.xlsx` yang berisi delapan puluh butir uji. Setiap baris memuat identitas uji, kategori, dokumen sumber, kebutuhan terkait, uraian dan perintah uji, hasil yang diharapkan, hasil sebenarnya, berkas bukti, status, penguji, tanggal, dan catatan. Identitas uji dipakai ulang pada laporan gangguan, sehingga satu bukti tidak dirujuk dengan dua nama. Kelompok butir uji tersebut diringkas pada Tabel 3.2.
 
 : Tabel 3.2 Kelompok butir uji pada matriks verifikasi {tbl-colwidths="[16,10,74]"}
 
@@ -90,7 +90,7 @@ Analisis gangguan direncanakan setelah baseline terverifikasi, pada salinan berk
 
 Metode mengikuti enam tahap: gejala, hipotesis, diagnosis, akar masalah, koreksi, dan pemulihan. Gejala dicatat apa adanya, hipotesis disusun sebagai dugaan yang dapat diuji, diagnosis mengumpulkan bukti dari perintah yang relevan, dan akar masalah ditetapkan hanya setelah bukti mendukungnya. Koreksi dilakukan pada satu variabel; pemulihan mengembalikan baseline lalu menjalankan ulang butir uji yang sama seperti sebelum gangguan. Laporan gangguan memakai delapan unsur: kondisi awal, gejala, bukti, prosedur diagnosis, hipotesis, akar masalah, tindakan koreksi beserta verifikasi, dan pelajaran.
 
-Tabel 3.3 memuat lima skenario wajib dan satu skenario opsional beserta gejala dan bukti diagnosis. Pembagiannya mengikuti lapisan: Layer 2, routing IPv4, DHCP, IPv6 dan WLAN, serta redundansi dan keamanan.
+Lima skenario wajib dan satu skenario opsional beserta gejala dan bukti diagnosis ada pada Tabel 3.3. Pembagiannya mengikuti lapisan: Layer 2, routing IPv4, DHCP, IPv6 dan WLAN, serta redundansi dan keamanan.
 
 : Tabel 3.3 Skenario gangguan, gejala, dan bukti diagnosis {tbl-colwidths="[15,16,27,21,21]"}
 

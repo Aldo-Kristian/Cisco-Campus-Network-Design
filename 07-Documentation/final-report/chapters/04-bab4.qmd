@@ -1,6 +1,6 @@
 # BAB IV ANALISIS PERANCANGAN DAN RENCANA VERIFIKASI
 
-Bab ini menganalisis hasil perancangan pada BAB II dan menghubungkannya dengan rencana pembuktian pada BAB III. Analisis dibatasi pada keputusan desain, keterlacakan kebutuhan, rencana verifikasi, dan rencana analisis gangguan. Bab ini tidak menyajikan hasil pengujian Packet Tracer. Seluruh butir uji pada matriks berstatus Belum diuji, sehingga tidak ada fitur yang dinyatakan terpasang atau terverifikasi di sini; pelaksanaan dan buktinya menjadi tanggung jawab tim implementasi.
+Bab ini menganalisis hasil perancangan pada BAB II dan menghubungkannya dengan rencana pembuktian pada BAB III. Analisis dibatasi pada keputusan desain, keterlacakan kebutuhan, rencana verifikasi, dan rencana analisis gangguan. Tidak ada hasil pengujian Packet Tracer yang disajikan di sini. Seluruh butir uji pada matriks berstatus Belum diuji, sehingga tidak ada fitur yang dinyatakan terpasang atau terverifikasi di sini; pelaksanaan dan buktinya menjadi tanggung jawab tim implementasi.
 
 ## 4.1 Hasil Perancangan
 
@@ -20,7 +20,7 @@ Pada tingkat dokumen, rancangan terdokumentasi lengkap. Status itu tidak berarti
 
 ## 4.2 Rencana Verifikasi
 
-Rencana verifikasi memakai matriks uji `05-Verification/test-matrix.xlsx` yang berisi 80 butir dalam 13 kategori. Setiap butir memuat identitas, kategori, dokumen sumber, kebutuhan terkait, tindakan, hasil yang diharapkan dan sebenarnya, bukti, status, penguji, tanggal, dan catatan. Tabel 4.1 merangkum sebaran butir per kategori.
+Rencana verifikasi memakai matriks uji `05-Verification/test-matrix.xlsx` yang berisi 80 butir dalam 13 kategori. Setiap butir memuat identitas, kategori, dokumen sumber, kebutuhan terkait, tindakan, hasil yang diharapkan dan sebenarnya, bukti, status, penguji, tanggal, dan catatan. Sebaran butir per kategori ada pada Tabel 4.1.
 
 : Tabel 4.1 Ringkasan butir uji per kategori {tbl-colwidths="[18,10,72]"}
 
@@ -47,7 +47,7 @@ IPv6 memuat 16 butir, Wireless 11 butir, serta Security dan Redundancy masing-ma
 
 Status awal seluruh butir adalah Belum diuji; nilai `Not Started` dan `Pending` dipetakan ke istilah yang sama, karena keduanya berarti belum ada hasil yang dapat diperiksa. Istilah Sedang diuji, Terhambat, Gagal, dan Hanya desain dipakai selama pelaksanaan; Terverifikasi hanya diberikan bila hasil sebenarnya sesuai dan bukti tersedia. Tidak ada status itu yang diberikan pada bab ini.
 
-Serah terima bukti memakai format tetap: identitas uji, perangkat, perintah atau tindakan, nama berkas, tanggal, hasil yang diamati, dan status. Berkas diberi nama menurut identitas uji, misalnya `EV-ARC-07-01.png` untuk tangkapan layar pertama ARC-07. Penguji menyiapkan cadangan `.pkt`, menjalankan butir sesuai urutan, mengambil bukti, lalu membandingkan hasil yang diamati dengan hasil yang diharapkan. Hasil yang tidak sesuai dicatat sebagai kegagalan; hasil yang diharapkan tidak diubah agar sesuai dengan kenyataan. Tidak ada hasil yang dinyatakan pada subbab ini.
+Serah terima bukti memakai format tetap: identitas uji, perangkat, perintah atau tindakan, nama berkas, tanggal, hasil yang diamati, dan status. Berkas diberi nama menurut identitas uji, misalnya `EV-ARC-07-01.png` untuk tangkapan layar pertama ARC-07. Penguji menyiapkan cadangan `.pkt`, menjalankan butir sesuai urutan, mengambil bukti, lalu membandingkan hasil yang diamati dengan hasil yang diharapkan. Hasil yang tidak sesuai dicatat sebagai kegagalan; hasil yang diharapkan tidak diubah agar sesuai dengan kenyataan. Subbab ini tidak menyatakan satu pun hasil.
 
 ## 4.3 Pembahasan Keterlacakan Kebutuhan
 
@@ -95,7 +95,7 @@ Dua kebutuhan perlu dibaca dengan hati-hati. FR-16 menuntut gangguan routing yan
 
 ## 4.4 Rencana Analisis Gangguan
 
-Analisis gangguan direncanakan melalui lima skenario wajib FLT-01 sampai FLT-05. Berkas `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md` belum memuat laporan, sehingga seluruh skenario berstatus rencana. Tidak ada gangguan yang telah disuntikkan, tidak ada gejala yang diamati, dan tidak ada pemulihan yang dapat diklaim. Tabel 4.3 memuat rencana gejala, hipotesis, diagnosis, koreksi, dan pemulihan.
+Analisis gangguan direncanakan melalui lima skenario wajib FLT-01 sampai FLT-05. Berkas `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md` belum memuat laporan, sehingga seluruh skenario berstatus rencana. Tidak ada gangguan yang telah disuntikkan, tidak ada gejala yang diamati, dan tidak ada pemulihan yang dapat diklaim. Rencana gejala, hipotesis, diagnosis, koreksi, dan pemulihan ada pada Tabel 4.3.
 
 : Tabel 4.3 Rencana analisis gangguan FLT-01 sampai FLT-05 {tbl-colwidths="[9,13,16,18,18,11,15]"}
 
@@ -119,7 +119,7 @@ Keterbatasan pertama adalah bukti. Seluruh 80 butir berstatus Belum diuji, dan t
 
 Keterbatasan kedua adalah model simulasi: 2960-24TT tanpa PoE sehingga AP diberi daya terpisah, ACL tidak stateful, HTTPS tanpa sertifikat, IPv6 memerlukan SDM dual, dan kapasitas ribuan klien tidak dapat dibuat. 
 
-Keterbatasan ketiga menyangkut penempatan IPv6. Tabel alamat pada bab inti memakai IPv4; IPv6 hanya muncul pada Lampiran 1 dan matriks. Baseline IPv6 mencakup VLAN 10, 20, 30, 40, 50, dan 60 dengan SLAAC; VLAN baru memakai IPv4 saja. DHCPv6 tidak dijalankan karena `ipv6 dhcp pool`, `ipv6 nd prefix no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak pada core (V5). Paritas IPv6 karena itu adalah desain yang menunggu bukti.
+Keterbatasan ketiga menyangkut penempatan IPv6. Tabel alamat pada bab inti memakai IPv4; rincian alamat IPv6 tidak dimuat pada tabel itu, cakupannya dibahas pada Lampiran 1, dan kebijakannya pada BAB I serta BAB IV. Baseline IPv6 mencakup VLAN 10, 20, 30, 40, 50, dan 60 dengan SLAAC; VLAN baru memakai IPv4 saja. DHCPv6 tidak dijalankan karena `ipv6 dhcp pool`, `ipv6 nd prefix no-autoconfig`, dan `ipv6 dhcp relay destination` ditolak pada core (V5). Paritas IPv6 karena itu adalah desain yang menunggu bukti.
 
 Keterbatasan keempat adalah celah ACL server farm. VLAN 70 tidak memiliki ACL masuk, sehingga server dapat memulai koneksi ke zona lain, termasuk VLAN 99. Keadaan itu bukan kebijakan yang disengaja. Kontrol yang ada hanya berasal dari ACL klien dan batas PAT di edge. Celah ini dicatat sebagai temuan pengerasan dan belum ditutup.
 

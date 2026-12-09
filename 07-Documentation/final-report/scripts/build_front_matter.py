@@ -116,8 +116,8 @@ KATA_PENGANTAR = (
     "Informasi, Fakultas Ilmu Komputer, Universitas Internasional Batam.",
     "Laporan ini membahas perancangan jaringan dua kampus, yaitu Kampus A di "
     "Batam dan Kampus B di Tanjungpinang. Penyusunan laporan mengikuti Pedoman "
-    "Pelaksanaan, Penulisan, dan Publikasi Tugas Akhir Universitas Internasional "
-    "Batam (PED.05-01, 2021). Pembahasan mencakup kebutuhan bisnis "
+    "Pelaksanaan, Penulisan, dan Publikasi Tugas Akhir (Universitas Internasional "
+    "Batam, 2021). Pembahasan mencakup kebutuhan bisnis "
     "dan pengguna, topologi, VLAN, VLSM, routing, layanan, wireless, keamanan, "
     "metodologi implementasi, analisis desain, dan rencana verifikasi. Penulis "
     "berupaya menjaga agar setiap angka yang dipakai berasal dari asumsi "
@@ -144,10 +144,9 @@ UCAPAN_TERIMA_KASIH = (
     "dan masukan selama proses perancangan. Penghargaan diberikan kepada seluruh "
     "dosen pengampu mata kuliah Jaringan Terapan, staf laboratorium komputer, "
     "dan staf administrasi program studi yang membantu kelancaran kegiatan.",
-    "Ucapan terima kasih ditujukan kepada seluruh anggota kelompok atas kerja sama "
-    "dalam menyusun rancangan, memeriksa dokumen, dan menyiapkan bukti. Terima "
-    "kasih juga disampaikan kepada rekan mahasiswa, "
-    "keluarga, dan pihak lain yang memberikan dukungan moral maupun teknis.",
+    "Terima kasih juga disampaikan kepada rekan mahasiswa yang membantu "
+    "pemeriksaan dokumen dan penyiapan bukti, serta kepada keluarga dan pihak "
+    "lain yang memberikan dukungan moral maupun teknis.",
     "Semoga laporan ini bermanfaat bagi pengembangan jaringan kampus dan menjadi "
     "rujukan awal bagi tim implementasi dalam menjalankan verifikasi serta "
     "menutup keterbatasan yang tercatat.",
