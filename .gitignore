@@ -33,6 +33,9 @@ __pycache__/
 # Backup konfigurasi lokal
 opencode.json.bak-*
 
+# Materi instruktur troubleshooting (jangan dibagikan)
+/06-Troubleshooting/_instructor/
+
 # Server MCP lokal dan virtualenv-nya
 /tools/packet-tracer-mcp/
 /tools/packet-tracer-mcp-enhanced/
