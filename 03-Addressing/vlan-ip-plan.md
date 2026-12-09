@@ -502,6 +502,8 @@ All Campus A IPv4 addresses follow `10.30.<VLAN>.x`; all Campus B addresses foll
 | WLC | 10.30.99.20 | 10.31.99.20 | 99 | Static |
 | APs | 10.30.95.10–250 | 10.31.95.10–250 | 95 | DHCP `AP_POOL`, option 150 |
 | PC-MGMT | 10.30.99.30 | 10.31.99.30 | 99 | Static |
+| PC-PLC | 10.30.110.10 | - | 110 | Static |
+| PC-CYBER | DHCP from 10.30.120.21 | - | 120 | DHCP |
 | DHCP-DNS-SRV | 10.30.70.10 | 10.31.70.10 | 70 | Static |
 | DNS (dedicated) | 10.30.70.11 | 10.31.70.11 | 70 | Reserved |
 | WEB-SRV | 10.30.70.12 | 10.31.70.12 | 70 | Static |
@@ -510,7 +512,7 @@ All Campus A IPv4 addresses follow `10.30.<VLAN>.x`; all Campus B addresses foll
 | Sea station sensor | - | 10.31.115.10 | 115 | DHCP or static |
 | INET-SRV | 198.51.100.10 | - | - | Static (external) |
 | EDGE routers | 10.30.100.2 / .6 | 10.31.100.2 / .6 | - | Transit addresses |
-| Clients | `.21–end` of the VLAN | `.21–end` of the VLAN | per VLAN | DHCP |
+| Clients | `.21–end` of the VLAN | `.21–end` of the VLAN | per VLAN | DHCP (VLAN 110 static, `.10–.200`) |
 
 ## 7. VLAN Deployment Mapping
 
