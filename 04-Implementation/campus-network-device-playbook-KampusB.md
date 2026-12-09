@@ -264,7 +264,7 @@ ip access-list extended ACL_FACULTY_IN
  deny   ip any 10.31.50.0 0.0.0.255
  deny   ip any 10.31.60.0 0.0.0.255
  deny   ip any 10.31.70.0 0.0.0.255
- deny   ip any 10.31.80.0 0.0.0.255
+ deny   ip any 10.31.80.0 0.0.1.255
  deny   ip any 10.31.90.0 0.0.0.255
  deny   ip any 10.31.99.0 0.0.0.255
  permit ip any any
@@ -287,7 +287,7 @@ ip access-list extended ACL_ADMIN_IN
  deny   ip any 10.31.40.0 0.0.0.255
  deny   ip any 10.31.60.0 0.0.0.255
  deny   ip any 10.31.70.0 0.0.0.255
- deny   ip any 10.31.80.0 0.0.0.255
+ deny   ip any 10.31.80.0 0.0.1.255
  deny   ip any 10.31.90.0 0.0.0.255
  deny   ip any 10.31.99.0 0.0.0.255
  permit ip any any
@@ -305,7 +305,6 @@ ip access-list extended ACL_LIBRARY_IN
 ip access-list extended ACL_GUEST_IN
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
- permit icmp any 10.31.80.0 0.0.0.255
  permit udp any host 10.31.70.10 eq 53
  permit tcp any host 10.31.70.12 eq 443
  deny   ip any 10.31.0.0 0.0.255.255
@@ -329,7 +328,7 @@ ip access-list extended ACL_CORP_IN
  deny   ip any 10.31.50.0 0.0.0.255
  deny   ip any 10.31.60.0 0.0.0.255
  deny   ip any 10.31.70.0 0.0.0.255
- deny   ip any 10.31.80.0 0.0.0.255
+ deny   ip any 10.31.80.0 0.0.1.255
  deny   ip any 10.31.99.0 0.0.0.255
  permit ip any any
 
@@ -453,7 +452,7 @@ interface range GigabitEthernet0/1 - 2
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
+ switchport trunk allowed vlan 10-99,100,115,150,151
  switchport nonegotiate
  channel-group 1 mode active
  no shutdown
@@ -463,7 +462,7 @@ interface Port-channel1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
+ switchport trunk allowed vlan 10-99,100,115,150,151
  switchport nonegotiate
 
 ! ---- Trunk ke access switch (VLAN 100 TIDAK diizinkan) + Root Guard ----
@@ -472,7 +471,7 @@ interface FastEthernet0/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 10,99
+ switchport trunk allowed vlan 10,95,99
  switchport nonegotiate
  spanning-tree guard root
  no shutdown
@@ -481,7 +480,7 @@ interface FastEthernet0/2
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 20,99
+ switchport trunk allowed vlan 20,95,99
  switchport nonegotiate
  spanning-tree guard root
  no shutdown
@@ -490,7 +489,7 @@ interface FastEthernet0/3
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 30,99
+ switchport trunk allowed vlan 30,95,99
  switchport nonegotiate
  spanning-tree guard root
  no shutdown
@@ -499,7 +498,7 @@ interface FastEthernet0/4
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 40,99
+ switchport trunk allowed vlan 40,95,99
  switchport nonegotiate
  spanning-tree guard root
  no shutdown
@@ -514,7 +513,7 @@ interface FastEthernet0/5
  no shutdown
 
 ! ---- Port tidak dipakai ----
-interface range FastEthernet0/6 - 23
+interface range FastEthernet0/8 - 23
  switchport mode access
  switchport access vlan 998
  shutdown
@@ -597,7 +596,7 @@ interface Vlan60
  no shutdown
 interface Vlan80
  description GUEST - HSRP standby
- ip address 10.31.80.2 255.255.255.0
+ ip address 10.31.80.2 255.255.254.0
  standby 80 ip 10.31.80.1
  standby 80 priority 100
  standby 80 preempt
@@ -830,7 +829,7 @@ interface range GigabitEthernet0/1 - 2
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
+ switchport trunk allowed vlan 10-99,100,115,150,151
  switchport nonegotiate
  channel-group 1 mode active
  no shutdown
@@ -840,7 +839,7 @@ interface Port-channel1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 10-99,100
+ switchport trunk allowed vlan 10-99,100,115,150,151
  switchport nonegotiate
 
 interface FastEthernet0/1
@@ -848,7 +847,7 @@ interface FastEthernet0/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 10,99
+ switchport trunk allowed vlan 10,95,99
  switchport nonegotiate
  spanning-tree guard root
  no shutdown
@@ -857,7 +856,7 @@ interface FastEthernet0/2
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 20,99
+ switchport trunk allowed vlan 20,95,99
  switchport nonegotiate
  spanning-tree guard root
  no shutdown
@@ -866,7 +865,7 @@ interface FastEthernet0/3
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 30,99
+ switchport trunk allowed vlan 30,95,99
  switchport nonegotiate
  spanning-tree guard root
  no shutdown
@@ -875,7 +874,7 @@ interface FastEthernet0/4
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 40,99
+ switchport trunk allowed vlan 40,95,99
  switchport nonegotiate
  spanning-tree guard root
  no shutdown
@@ -889,7 +888,7 @@ interface FastEthernet0/5
  spanning-tree guard root
  no shutdown
 
-interface range FastEthernet0/6 - 23
+interface range FastEthernet0/7 - 23
  switchport mode access
  switchport access vlan 998
  shutdown
@@ -929,7 +928,7 @@ interface Vlan60
  no shutdown
 interface Vlan80
  description GUEST - HSRP active
- ip address 10.31.80.3 255.255.255.0
+ ip address 10.31.80.3 255.255.254.0
  standby 80 ip 10.31.80.1
  standby 80 priority 110
  standby 80 preempt
@@ -1196,7 +1195,7 @@ ip default-gateway 10.31.99.1
 
 ! ---- DHCP snooping: aktifkan global DULU, baru atur port ----
 ip dhcp snooping
-ip dhcp snooping vlan 10,20,30,40,50,60,70,80,90,99
+ip dhcp snooping vlan 10,95
 no ip dhcp snooping information option
 
 ! ---- Uplink ke kedua core ----
@@ -1204,13 +1203,23 @@ interface range GigabitEthernet0/1 - 2
  description Trunk to CORE-SW1-B / CORE-SW2-B
  switchport mode trunk
  switchport trunk native vlan 999
- switchport trunk allowed vlan 10,99
+ switchport trunk allowed vlan 10,95,99
  switchport nonegotiate
  ip dhcp snooping trust
  no shutdown
 
-! ---- Port endpoint ----
-interface range FastEthernet0/1 - 20
+! ---- Port AP (F0/1-10, VLAN 95, tanpa port-security) ----
+interface range FastEthernet0/1 - 10
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+
+! ---- Port endpoint (F0/11-20, VLAN lokal + port-security) ----
+interface range FastEthernet0/11 - 20
  description Faculty A endpoints
  switchport mode access
  switchport access vlan 10
@@ -1222,6 +1231,7 @@ interface range FastEthernet0/1 - 20
  spanning-tree portfast
  spanning-tree bpduguard enable
  ip dhcp snooping limit rate 15
+ no shutdown
 
 ! ---- Port tidak dipakai ----
 interface range FastEthernet0/21 - 24
@@ -1246,11 +1256,12 @@ Pakai template 7.1, ubah hanya item berikut:
 | `hostname` (Blok A) | `ACC-F2-B` | `ACC-F3-B` | `ACC-F4-B` |
 | Blok `vlan` pertama | `vlan 20` / `name FPP` | `vlan 30` / `name FAPP` | `vlan 40` / `name FKBM` |
 | IP `interface Vlan99` | `10.31.99.11` | `10.31.99.12` | `10.31.99.13` |
-| `allowed vlan` uplink G0/1–2 | `20,99` | `30,99` | `40,99` |
-| `switchport access vlan` di F0/1–20 | `20` | `30` | `40` |
-| `description` range F0/1–20 | `Faculty B endpoints` | `Faculty C endpoints` | `Faculty D endpoints` |
+| `allowed vlan` uplink G0/1?2 | `20,95,99` | `30,95,99` | `40,95,99` |
+| `ip dhcp snooping vlan` | `20,95` | `30,95` | `40,95` |
+| `switchport access vlan` di F0/11?20 | `20` | `30` | `40` |
+| `description` range F0/11?20 | `Faculty B endpoints` | `Faculty C endpoints` | `Faculty D endpoints` |
 
-Sisanya identik: port-security, PortFast + BPDU Guard, DTP off, DHCP snooping, errdisable recovery, dan VTY.
+F0/1-10 tetap port AP VLAN 95 tanpa port-security untuk semua switch. Sisanya identik: port-security endpoint, PortFast + BPDU Guard, DTP off, DHCP snooping, errdisable recovery, dan VTY.
 
 ---
 
@@ -1289,7 +1300,7 @@ ip default-gateway 10.31.99.1
 
 ! ---- DHCP snooping: global dulu ----
 ip dhcp snooping
-ip dhcp snooping vlan 10,20,30,40,50,60,70,80,90,99
+ip dhcp snooping vlan 50,60,70,80,90,95,99,11,21,31,41,61,150,151
 no ip dhcp snooping information option
 
 ! ---- Uplink ke kedua core ----
@@ -1406,12 +1417,12 @@ interface FastEthernet0/9
 interface range FastEthernet0/10 - 12
  description AP-3 / PC-ADMIN2 / PC-LIB2 reserved
  switchport mode access
- switchport access vlan 958
+ switchport access vlan 998
  shutdown
 interface range FastEthernet0/13 - 24
  description Unused
  switchport mode access
- switchport access vlan 958
+ switchport access vlan 998
  shutdown
 
 errdisable recovery cause bpduguard
@@ -1459,32 +1470,47 @@ ip nat inside source list 1 interface GigabitEthernet0/2 overload
 ! ---- Default route ke ISP-R1-B ----
 ip route 0.0.0.0 0.0.0.0 203.0.113.5
 
-! ---- Return route utama: grup HSRP 10,30,50,70,90 lewat CORE-SW1-B ----
+! ---- Return route utama (AD 1) ----
 ip route 10.31.10.0 255.255.255.0 10.31.100.1
+ip route 10.31.128.0 255.255.252.0 10.31.100.1
 ip route 10.31.30.0 255.255.255.0 10.31.100.1
+ip route 10.31.136.0 255.255.252.0 10.31.100.1
 ip route 10.31.50.0 255.255.255.0 10.31.100.1
 ip route 10.31.70.0 255.255.255.0 10.31.100.1
-ip route 10.31.90.0 255.255.255.0 10.31.100.1
-
-! ---- Return route utama: grup HSRP 20,40,60,80,99 lewat CORE-SW2-B ----
+ip route 10.31.90.0 255.255.254.0 10.31.100.1
+ip route 10.31.95.0 255.255.255.0 10.31.100.1
+ip route 10.31.115.0 255.255.255.0 10.31.100.1
+ip route 10.31.152.0 255.255.252.0 10.31.100.1
 ip route 10.31.20.0 255.255.255.0 10.31.100.5
+ip route 10.31.132.0 255.255.252.0 10.31.100.5
 ip route 10.31.40.0 255.255.255.0 10.31.100.5
+ip route 10.31.140.0 255.255.252.0 10.31.100.5
 ip route 10.31.60.0 255.255.255.0 10.31.100.5
-ip route 10.31.80.0 255.255.255.0 10.31.100.5
+ip route 10.31.144.0 255.255.254.0 10.31.100.5
+ip route 10.31.80.0 255.255.254.0 10.31.100.5
 ip route 10.31.99.0 255.255.255.0 10.31.100.5
+ip route 10.31.148.0 255.255.252.0 10.31.100.5
 
-! ---- Floating backup (AD 5): lewat core yang lain ----
+! ---- Return route floating (AD 5) ----
 ip route 10.31.10.0 255.255.255.0 10.31.100.5 5
+ip route 10.31.128.0 255.255.252.0 10.31.100.5 5
 ip route 10.31.30.0 255.255.255.0 10.31.100.5 5
+ip route 10.31.136.0 255.255.252.0 10.31.100.5 5
 ip route 10.31.50.0 255.255.255.0 10.31.100.5 5
 ip route 10.31.70.0 255.255.255.0 10.31.100.5 5
-ip route 10.31.90.0 255.255.255.0 10.31.100.5 5
-
+ip route 10.31.90.0 255.255.254.0 10.31.100.5 5
+ip route 10.31.95.0 255.255.255.0 10.31.100.5 5
+ip route 10.31.115.0 255.255.255.0 10.31.100.5 5
+ip route 10.31.152.0 255.255.252.0 10.31.100.5 5
 ip route 10.31.20.0 255.255.255.0 10.31.100.1 5
+ip route 10.31.132.0 255.255.252.0 10.31.100.1 5
 ip route 10.31.40.0 255.255.255.0 10.31.100.1 5
+ip route 10.31.140.0 255.255.252.0 10.31.100.1 5
 ip route 10.31.60.0 255.255.255.0 10.31.100.1 5
-ip route 10.31.80.0 255.255.255.0 10.31.100.1 5
+ip route 10.31.144.0 255.255.254.0 10.31.100.1 5
+ip route 10.31.80.0 255.255.254.0 10.31.100.1 5
 ip route 10.31.99.0 255.255.255.0 10.31.100.1 5
+ip route 10.31.148.0 255.255.252.0 10.31.100.1 5
 ```
 
 > **Cakupan floating static (jangan di-overclaim).** Dengan satu EDGE-R1-B dan satu ISP-R1-B, route cadangan hanya membuktikan pemulihan saat **satu link Core-ke-Edge putus atau satu core mati**. Itu **tidak** membuktikan EDGE-R1-B atau ISP-R1-B mati bisa dipulihkan.
@@ -1563,10 +1589,12 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 | FKBM | 10.31.40.1 | 10.31.70.10 | 10.31.40.21 | 255.255.255.0 | 234 |
 | ADMIN | 10.31.50.1 | 10.31.70.10 | 10.31.50.21 | 255.255.255.0 | 234 |
 | LIBRARY | 10.31.60.1 | 10.31.70.10 | 10.31.60.21 | 255.255.255.0 | 234 |
-| GUEST | 10.31.80.1 | 10.31.70.10 | 10.31.80.21 | 255.255.255.0 | 234 |
+| GUEST | 10.31.80.1 | 10.31.70.10 | 10.31.80.21 | 255.255.254.0 | 490 [VERIFY-PT] |
 | WLAN_CORP | 10.31.90.1 | 10.31.70.10 | 10.31.90.21 | 255.255.255.0 | 234 |
 
 > Server-PT tidak punya exclusion list. Start IP `.21` yang melindungi alamat `.1–.20` (VIP, SVI, dan cadangan). Server memilih pool berdasarkan alamat relay (`giaddr`), yaitu validasi V10.
+>
+> GUEST memakai mask `/23` (`255.255.254.0`) agar `10.31.81.0/24` ikut terlayani. Nilai Max Users `490` perlu diverifikasi di PT 9.0.1.
 
 **Services → DNS → Service: On.** Tambahkan record:
 

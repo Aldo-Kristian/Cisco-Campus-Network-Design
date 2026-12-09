@@ -200,9 +200,11 @@ Access switches provide endpoint connectivity, VLAN assignment, and redundant up
 | INET-SRV | A | External Services | Simulated Internet web server |
 | WLC | A | WLAN Management | Cisco WLC 3504, `10.30.99.20` |
 | WLC-B | B | WLAN Management | Cisco WLC 3504, `10.31.99.20` |
-| APs | A | Wireless Access | 56 Cisco 3702i APs (2 simulated in Packet Tracer) |
-| APs | B | Wireless Access | 72 Cisco 3702i APs (2 simulated in Packet Tracer) |
+| APs | A | Wireless Access | 56 Cisco 3702i APs (design capacity; installed count is 15 total across both campuses in PT [VERIFY live]) |
+| APs | B | Wireless Access | 72 Cisco 3702i APs (design capacity; installed count is 15 total across both campuses in PT [VERIFY live]) |
 | PC-MGMT | A and B | Management Endpoint | Authorized SSH source in each campus |
+
+**AP rule:** 128 APs (56 Campus A + 72 Campus B) are design capacity and the number of configured AP ports. APs actually installed in Packet Tracer = 15 [VERIFY live] (one per building, two in the Campus B dormitory).
 
 Campus A has seven access switches: `ACC-F1` to `ACC-F4`, `ACC-SHARED`, `ACC-LIB`, and `ACC-ASRAMA`.
 Campus B has seven access switches: `ACC-F1-B` to `ACC-F4-B`, `ACC-SHARED-B`, `ACC-ASRAMA-B`, and `ACC-LAUT-B`.

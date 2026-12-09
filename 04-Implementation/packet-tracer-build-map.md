@@ -77,11 +77,11 @@ If a feature is unsupported, record it as a limitation and document the producti
 | DMZ-SRV | Server-PT | Research and partner portal (`10.30.71.10`) |
 | INET-SRV | Server-PT | External web server (`198.51.100.10`) |
 | WLC | Cisco WLC 3504 | Wireless controller (`10.30.99.20`); port mode trunk |
-| APs | Cisco 3702i | 56 APs by design; 2 simulated; AP ports VLAN 95 |
+| APs | Cisco 3702i | 128 AP ports configured (56 A + 72 B); 15 installed in PT [VERIFY live]; AP ports VLAN 95 |
 | PC-MGMT | PC-PT | Authorized management host (`10.30.99.30`, F0/8) |
 | PC-F1...F4 | PC-PT | Faculty endpoints |
 | PC-ADMIN / PC-LIB | PC-PT | Administration / library endpoints |
-| PC-PLC / PC-CYBER | PC-PT | Industrial lab / cyber lab endpoints |
+| PC-PLC / PC-CYBER | PC-PT | Industrial lab (VLAN 110, static) / cyber lab (VLAN 120, DHCP) endpoints |
 | LAP-CORP / LAP-GUEST / LAP-ASRAMA | Laptop-PT | Wireless clients |
 
 Campus B mirrors this inventory with `-B` names and the B-specific `ACC-ASRAMA-B` and `ACC-LAUT-B`. The B WLC is `WLC-B`. Campus B has 72 APs by design.
@@ -106,6 +106,8 @@ Campus B mirrors this inventory with `-B` names and the B-specific `ACC-ASRAMA-B
 | ACC-ASRAMA | APs | F0/1-F0/6 | Access VLAN 95 |
 
 Campus B uses the same pattern with `-B` devices. `ACC-LAUT-B` has only Gi0/1 to `CORE-SW1-B` F0/7.
+
+**AP rule:** 128 APs (56 Campus A + 72 Campus B) are design capacity and the number of configured AP ports. APs actually installed in Packet Tracer = 15 [VERIFY live] (one per building, two in the Campus B dormitory).
 
 ## 5. Core and Edge Port Map
 
@@ -157,7 +159,7 @@ Campus B uses the same pattern with `-B` devices. `ACC-LAUT-B` has only Gi0/1 to
 | G0/2 | CORE-SW2 F0/2 | Trunk | Native 999, allowed 20,95,99,120 |
 | F0/1-F0/10 | APs | Access | VLAN 95 |
 | F0/11-F0/19 | FTDS endpoints | Access | VLAN 20, port security |
-| F0/20 | PC-CYBER | Access | VLAN 120 |
+| F0/20 | PC-CYBER | Access | VLAN 120, DHCP |
 | F0/21-F0/24 | Unused | Access | VLAN 998, shutdown |
 
 ### 6.3 ACC-F3 - FMPL

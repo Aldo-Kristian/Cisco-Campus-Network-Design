@@ -35,6 +35,7 @@ interface FastEthernet0/1
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
+ ip dhcp snooping trust
  no shutdown
 exit
 interface FastEthernet0/3

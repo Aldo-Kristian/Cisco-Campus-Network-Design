@@ -92,12 +92,14 @@ Satu gedung fakultas contoh: 4 switch x 24 port x 1 Gbps = 96 Gbps kapasitas por
 | Hal | Dunia nyata | Packet Tracer |
 |---|---|---|
 | Jumlah klien | Ribuan per kampus | 1–2 klien contoh per VLAN |
-| Jumlah AP | 56 di A, 72 di B | 2 AP contoh |
+| Jumlah AP | 56 di A, 72 di B | 15 AP terpasang [VERIFY live] (1 per gedung, 2 di asrama B) |
 | Switch per gedung | Beberapa switch bertumpuk | 1 switch mewakili 1 gedung |
 | PoE | Switch PoE memberi daya AP | 2960-24TT tidak PoE; AP diberi daya terpisah |
 | WLC HA | Dua WLC atau model lebih besar | Satu WLC, HA tidak disimulasikan |
 | Rate limit | Diterapkan di WLC | Tidak disimulasikan |
 | Fiber, lantai, IDF | Ada | Tidak ada |
+
+**Aturan AP:** 128 AP (56 Kampus A + 72 Kampus B) = kapasitas desain dan jumlah port AP terkonfigurasi. AP yang benar-benar terpasang di Packet Tracer = 15 [VERIFY live] (1 per gedung, 2 di asrama B).
 | Kapasitas | Diukur dengan trafik nyata | Dihitung dengan tabel dan rumus |
 
 Kapasitas 1.000+ pengguna dibuktikan lewat perhitungan IP, AP, bandwidth, dan rasio uplink. Packet Tracer dipakai untuk membuktikan logikanya benar pada klien contoh.

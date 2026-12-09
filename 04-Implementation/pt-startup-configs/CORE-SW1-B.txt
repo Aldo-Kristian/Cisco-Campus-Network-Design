@@ -347,7 +347,7 @@ interface Vlan70
 exit
 interface Vlan80
  description GUEST - HSRP standby
- ip address 10.31.80.2 255.255.255.0
+ ip address 10.31.80.2 255.255.254.0
  standby 80 ip 10.31.80.1
  standby 80 priority 100
  standby 80 preempt

@@ -197,9 +197,11 @@ Legend: **P = PERMIT**, **L = LIMITED**, **D = DENY**, **D\* = denied as a gener
 | ISP simulation router | Cisco 2911 | 2 (ISP-R1, ISP-R1-B) | 2 | Provides the simulated ISP LAN, the inter-campus link, and the external test destination (`01-Requirements/project-requirements.md:195-196`; `04-Implementation/packet-tracer-build-map.md:73-74`). |
 | Access switch | Cisco 2960-24TT | 14 (7 per campus) | 14 | 24 FastEthernet ports plus 2 Gigabit uplinks match the 10 AP ports and endpoint count per faculty building. The model has no PoE, documented as limitation V25 (`00-Foundation/04-wireless.md:39`). |
 | Wireless controller | Cisco WLC 3504 | 2 (one per campus) | 2 | One controller per campus manages the 3702i APs and the SSID-to-VLAN mapping (`01-Requirements/project-requirements.md:201-204`; `00-Foundation/04-wireless.md:71`). |
-| Wireless access point | Cisco 3702i | 128 (56 A + 72 B) | 15 (one per building; two in the Campus B dormitory) | Building-level coverage with 10 APs per faculty building; the design count is 56/72, while the PT build uses one AP per building to prove the logic (`00-Foundation/04-wireless.md:27-37`; `OPENCODE-BUILD-PKT.md:67`; `_opencode-build/CABLE-CHECK.md:59-97`). |
+| Wireless access point | Cisco 3702i | 128 (56 A + 72 B) | 15 installed [VERIFY live] (one per building; two in the Campus B dormitory) | Building-level coverage with 10 APs per faculty building; the design count is 56/72, while the PT build uses one AP per building (two in the Campus B dormitory) to prove the logic (`00-Foundation/04-wireless.md:27-37`; `OPENCODE-BUILD-PKT.md:67`; `_opencode-build/CABLE-CHECK.md:59-97`). |
 
 The models are the ones checked in Packet Tracer 9.0.1 (`_opencode-build/MODEL-CHECK.md:4-21`). The document does not claim a capability that is not in the project record. The core layer is collapsed-core; there is no separate distribution chassis.
+
+**AP rule:** 128 APs (56 Campus A + 72 Campus B) are design capacity and the number of configured AP ports. APs actually installed in Packet Tracer = 15 [VERIFY live] (one per building, two in the Campus B dormitory).
 
 ### 1.4 Requirements-Driven Topology Design & Alignment
 
@@ -416,4 +418,4 @@ The core switches route between VLANs using their SVIs. A router chooses the lon
 3. **Correction.** Restore the correct static route or next hop, then confirm the route table entry and the forwarding path.
 4. **Verification.** Repeat the client ping/traceroute, confirm the intended path, and save the before/after evidence. Do not claim the fault has been demonstrated until that evidence exists.
 
-`06-Troubleshooting/fault-02-routing.md` is currently empty, so the plan is not evidence. It remains open in `DRAFT-OPEN-ITEMS.md`.
+The tutorial is available at `06-Troubleshooting/fault-02-routing.md`; evidence has not been collected.
