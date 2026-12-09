@@ -4,7 +4,7 @@ Lampiran ini merangkum peran, alamat/akses, dan protokol utama setiap perangkat.
 
 Alamat manajemen perangkat IOS berada pada VLAN 99, kecuali edge router yang dijangkau melalui alamat transit dan router ISP yang hanya memakai konsol. Core memakai `.2` dan `.3`, switch akses memakai `.10` sampai `.16`, WLC memakai `.20`, dan PC-MGMT memakai `.30`. Server memakai alamat statis pada VLAN 70 atau 71. Access point memperoleh alamat dari `AP_POOL` VLAN 95. Build Packet Tracer memakai empat access point contoh, dua per kampus, sedangkan jumlah desain adalah 56 di Kampus A dan 72 di Kampus B. Model 3702i telah retired; akhir penjualan ditetapkan 30 April 2019 dan akhir dukungan 30 April 2024.[^eol3702] Pemakaiannya dalam laporan mengikuti model yang tersedia pada Packet Tracer, bukan rekomendasi pengadaan.
 
-: Tabel L2.1 Ringkasan perangkat, peran, alamat/akses, dan protokol utama {tbl-colwidths="[16,23,11,15,35]"}
+: Tabel L2.1 Ringkasan Perangkat, Peran, Alamat/Akses, dan Protokol Utama {tbl-colwidths="[16,23,11,15,35]"}
 
 | Perangkat | Peran | Kampus | Alamat/akses | Protokol dan kontrol utama |
 |---|---|---|---|---|

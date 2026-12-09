@@ -2,7 +2,7 @@
 
 Glosarium ini memuat istilah dan singkatan yang dipakai pada laporan. Singkatan yang hanya muncul sekali tetap dijelaskan pada teks pertama, sedangkan singkatan yang berulang diringkas di sini. Tabel L5.1 mendaftar istilah dan singkatan tersebut.
 
-: Tabel L5.1 Glosarium istilah dan singkatan {tbl-colwidths="[12,29,59]"}
+: Tabel L5.1 Glosarium Istilah dan Singkatan {tbl-colwidths="[12,29,59]"}
 
 | Istilah atau singkatan | Kepanjangan | Arti dalam laporan |
 |---|---|---|

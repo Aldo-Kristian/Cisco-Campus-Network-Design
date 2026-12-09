@@ -6,7 +6,7 @@ Lampiran ini menetapkan rencana dan format bukti untuk lima skenario gangguan wa
 
 Injeksi dilakukan satu gangguan pada satu waktu, pada salinan berkas, setelah baseline stabil dan cadangan `.pkt` tersedia. Perubahan dicatat sebelum dan sesudah injeksi. Hipotesis disusun sebagai dugaan yang dapat diuji, bukan kesimpulan. Akar masalah ditetapkan hanya setelah bukti diagnosis mendukungnya. Rencana gejala, diagnosis, dan pemulihan kelima skenario diringkas pada Tabel L4.1.
 
-: Tabel L4.1 Rencana gangguan, gejala, diagnosis, dan pemulihan {tbl-colwidths="[10,13,19,16,21,21]"}
+: Tabel L4.1 Rencana Gangguan, Gejala, Diagnosis, dan Pemulihan {tbl-colwidths="[10,13,19,16,21,21]"}
 
 | ID | Kategori | Gangguan yang disuntikkan | Gejala yang diharapkan | Bukti diagnosis | Pemulihan |
 |---|---|---|---|---|---|
@@ -22,7 +22,7 @@ Sumber: `01-Requirements/traceability-matrix.xlsx` (lembar Fault Scenarios); `02
 
 Setiap laporan gangguan memakai urutan yang sama agar gejala tidak tertukar dengan diagnosis. Berkas bukti memakai awalan `FLT-`, misalnya `FLT-01-symptom-01.png` dan `FLT-01-diagnosis-01.txt`. Laporan disimpan sebagai `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md` setelah diisi oleh tim implementasi. Berkas rencana yang ada sekarang belum memuat hasil. Tabel L4.2 merangkum unsur yang wajib diisi pada laporan gangguan.
 
-: Tabel L4.2 Unsur wajib laporan gangguan {tbl-colwidths="[20,80]"}
+: Tabel L4.2 Unsur Wajib Laporan Gangguan {tbl-colwidths="[20,80]"}
 
 | Unsur | Isi wajib |
 |---|---|

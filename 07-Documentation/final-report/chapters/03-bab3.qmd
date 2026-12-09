@@ -20,7 +20,7 @@ Urutan build mengikuti ketergantungan, bukan urutan nomor perangkat. Lapisan fis
 
 Dua belas fase build, checkpoint, dan berkas cadangan dirangkum pada Tabel 3.1. Berkas cadangan menjadi titik kembali jika fase berikutnya gagal, sehingga kesalahan tidak menumpuk.
 
-: Tabel 3.1 Fase build Packet Tracer, checkpoint, dan berkas cadangan {tbl-colwidths="[20,35,23,22]"}
+: Tabel 3.1 Fase Build Packet Tracer, Checkpoint, dan Berkas Cadangan {tbl-colwidths="[20,35,23,22]"}
 
 | Fase | Isi utama | Checkpoint | Cadangan |
 |---|---|---|---|
@@ -61,7 +61,7 @@ Repositori memuat seluruh baris konfigurasi, sehingga laporan tidak mengulangnya
 
 Verifikasi memakai matriks uji pada `05-Verification/test-matrix.xlsx` yang berisi delapan puluh butir uji. Setiap baris memuat identitas uji, kategori, dokumen sumber, kebutuhan terkait, uraian dan perintah uji, hasil yang diharapkan, hasil sebenarnya, berkas bukti, status, penguji, tanggal, dan catatan. Identitas uji dipakai ulang pada laporan gangguan, sehingga satu bukti tidak dirujuk dengan dua nama. Kelompok butir uji tersebut diringkas pada Tabel 3.2.
 
-: Tabel 3.2 Kelompok butir uji pada matriks verifikasi {tbl-colwidths="[16,10,74]"}
+: Tabel 3.2 Kelompok Butir Uji pada Matriks Verifikasi {tbl-colwidths="[16,10,74]"}
 
 | Kelompok ID | Jumlah | Cakupan |
 |---|---:|---|
@@ -92,7 +92,7 @@ Metode mengikuti enam tahap: gejala, hipotesis, diagnosis, akar masalah, koreksi
 
 Tabel 3.3 merinci lima skenario wajib dan satu skenario opsional beserta gejala dan bukti diagnosis. Pembagiannya mengikuti lapisan: Layer 2, routing IPv4, DHCP, IPv6 dan WLAN, serta redundansi dan keamanan.
 
-: Tabel 3.3 Skenario gangguan, gejala, dan bukti diagnosis {tbl-colwidths="[15,16,27,21,21]"}
+: Tabel 3.3 Skenario Gangguan, Gejala, dan Bukti Diagnosis {tbl-colwidths="[15,16,27,21,21]"}
 
 | ID | Kategori | Gangguan yang disuntikkan | Gejala yang diharapkan | Bukti diagnosis |
 |---|---|---|---|---|

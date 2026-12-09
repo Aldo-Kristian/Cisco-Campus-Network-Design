@@ -4,11 +4,13 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml.ns import qn
 
 CM_TOLERANCE = 0.05
 FONT_TOLERANCE = 0.1
@@ -29,6 +31,53 @@ EXPECTED_FOOTER = "Universitas Internasional Batam"
 EXPECTED_FOOTER_SIZE = 10.0
 EXPECTED_FOOTER_DISTANCE = 2.0
 EXPECTED_FONT = "Times New Roman"
+EXPECTED_TABLE_CAPTIONS = 34
+EXPECTED_FIGURE_CAPTIONS = 3
+EXPECTED_CAPTION_SIZE = 12.0
+EXPECTED_TABLE_COUNT = 34
+FULL_REPORT_TABLE_THRESHOLD = 10
+WIDE_TABLE_COLUMNS = 10
+WIDE_TABLE_MARGIN_TWIPS = 28
+NORMAL_TABLE_MARGIN_TWIPS = 72
+FIGURE_PREFIX_RE = re.compile(r"^Gambar\s+\d+\.\d+\s*$")
+
+TBLPR_ORDER = [
+    "tblStyle",
+    "tblpPr",
+    "tblOverlap",
+    "bidiVisual",
+    "tblStyleRowBandSize",
+    "tblStyleColBandSize",
+    "tblW",
+    "jc",
+    "tblCellSpacing",
+    "tblInd",
+    "tblBorders",
+    "shd",
+    "tblLayout",
+    "tblCellMar",
+    "tblLook",
+    "tblCaption",
+    "tblDescription",
+    "tblPrChange",
+]
+TRPR_ORDER = [
+    "cnfStyle",
+    "divId",
+    "gridBefore",
+    "gridAfter",
+    "wBefore",
+    "wAfter",
+    "cantSplit",
+    "trHeight",
+    "tblHeader",
+    "tblCellSpacing",
+    "jc",
+    "hidden",
+    "ins",
+    "del",
+    "trPrChange",
+]
 
 
 class CheckFailure(Exception):
@@ -129,6 +178,152 @@ def _check_footer(section) -> list[str]:
     return results
 
 
+def _effective_italic(run, paragraph):
+    if run.font.italic is not None:
+        return run.font.italic
+    return paragraph.style.font.italic
+
+
+def _check_child_order(label: str, element, order: list[str]) -> None:
+    rank = {qn(f"w:{name}"): index for index, name in enumerate(order)}
+    last_rank = -1
+    for child in element:
+        child_rank = rank.get(child.tag)
+        if child_rank is None:
+            continue
+        if child_rank < last_rank:
+            name = child.tag.split("}")[-1]
+            raise CheckFailure(f"{label}: {name} is out of schema order")
+        last_rank = child_rank
+
+
+def _check_captions(document: Document) -> list[str]:
+    try:
+        style = document.styles["Table Caption"]
+    except KeyError:
+        raise CheckFailure("Table Caption style is missing") from None
+    if style.font.italic is not True:
+        raise CheckFailure("Table Caption style is not italic")
+    if (
+        style.font.size is None
+        or abs(style.font.size.pt - EXPECTED_CAPTION_SIZE) > FONT_TOLERANCE
+    ):
+        measured = None if style.font.size is None else round(style.font.size.pt, 2)
+        raise CheckFailure(
+            f"Table Caption size: got {measured} pt, expected "
+            f"{EXPECTED_CAPTION_SIZE:.0f} pt"
+        )
+    if style.paragraph_format.alignment != WD_ALIGN_PARAGRAPH.LEFT:
+        raise CheckFailure("Table Caption is not left-aligned")
+    if abs(float(style.paragraph_format.line_spacing) - 1.0) > 0.01:
+        raise CheckFailure("Table Caption line spacing is not single")
+
+    image_style = document.styles["Image Caption"]
+    if image_style.font.italic not in (None, False):
+        raise CheckFailure("Image Caption style must be normal, not italic")
+
+    table_captions = [
+        paragraph
+        for paragraph in document.paragraphs
+        if paragraph.style.name == "Table Caption"
+    ]
+    if len(table_captions) != EXPECTED_TABLE_CAPTIONS:
+        raise CheckFailure(
+            f"table captions: got {len(table_captions)}, expected "
+            f"{EXPECTED_TABLE_CAPTIONS}"
+        )
+    for paragraph in table_captions:
+        text = paragraph.text.strip()
+        if not text.startswith("Tabel ") or len(text) <= len("Tabel "):
+            raise CheckFailure(f"table caption is empty or unlabelled: {text!r}")
+
+    figure_captions = [
+        paragraph
+        for paragraph in document.paragraphs
+        if paragraph.style.name == "Image Caption"
+    ]
+    if len(figure_captions) != EXPECTED_FIGURE_CAPTIONS:
+        raise CheckFailure(
+            f"figure captions: got {len(figure_captions)}, expected "
+            f"{EXPECTED_FIGURE_CAPTIONS}"
+        )
+    for paragraph in figure_captions:
+        if not paragraph.runs:
+            raise CheckFailure("figure caption has no runs")
+        prefix = paragraph.runs[0]
+        if FIGURE_PREFIX_RE.match(prefix.text) is None:
+            raise CheckFailure(
+                f"figure caption prefix: got {prefix.text!r}, expected 'Gambar x.y'"
+            )
+        if not prefix.font.bold or not prefix.font.italic:
+            raise CheckFailure(
+                f"figure caption prefix {prefix.text!r} is not bold italic"
+            )
+        title = "".join(run.text for run in paragraph.runs[1:]).strip()
+        if not title:
+            raise CheckFailure(f"figure caption has no title: {paragraph.text!r}")
+        for run in paragraph.runs[1:]:
+            if _effective_italic(run, paragraph):
+                raise CheckFailure(f"figure caption title run is italic: {run.text!r}")
+
+    results = [
+        f"OK   table captions: {EXPECTED_TABLE_CAPTIONS}, italic 12 pt left",
+        f"OK   figure captions: {EXPECTED_FIGURE_CAPTIONS}, bold-italic prefix",
+    ]
+    return results
+
+
+def _check_tables(document: Document) -> list[str]:
+    tables = document.tables
+    if len(tables) != EXPECTED_TABLE_COUNT:
+        raise CheckFailure(
+            f"tables: got {len(tables)}, expected {EXPECTED_TABLE_COUNT}"
+        )
+
+    for index, table in enumerate(tables, start=1):
+        _check_child_order(f"table {index} tblPr", table._tbl.tblPr, TBLPR_ORDER)
+        if not table.rows:
+            raise CheckFailure(f"table {index} has no rows")
+
+        margins = table._tbl.tblPr.find(qn("w:tblCellMar"))
+        if margins is None:
+            raise CheckFailure(f"table {index} has no tblCellMar")
+        expected_margin = (
+            WIDE_TABLE_MARGIN_TWIPS
+            if len(table.columns) >= WIDE_TABLE_COLUMNS
+            else NORMAL_TABLE_MARGIN_TWIPS
+        )
+        left = margins.find(qn("w:left"))
+        if left is None or left.get(qn("w:w")) != str(expected_margin):
+            measured = None if left is None else left.get(qn("w:w"))
+            raise CheckFailure(
+                f"table {index} left cell margin: got {measured}, "
+                f"expected {expected_margin}"
+            )
+
+        for row_index, row in enumerate(table.rows):
+            properties = row._tr.trPr
+            if properties is None:
+                raise CheckFailure(f"table {index} row {row_index} has no trPr")
+            _check_child_order(
+                f"table {index} row {row_index} trPr", properties, TRPR_ORDER
+            )
+            if properties.find(qn("w:cantSplit")) is None:
+                raise CheckFailure(
+                    f"table {index} row {row_index} is missing cantSplit"
+                )
+
+        header = table.rows[0]._tr.trPr.find(qn("w:tblHeader"))
+        if header is None:
+            raise CheckFailure(f"table {index} row 0 is missing tblHeader")
+
+    results = [
+        f"OK   tables: {EXPECTED_TABLE_COUNT}, header row repeat, ordered OOXML",
+        "OK   table cell margins: 72 twips normal, 28 twips wide",
+    ]
+    return results
+
+
 def check(path: Path) -> list[str]:
     if not path.is_file():
         raise CheckFailure(f"file not found: {path}")
@@ -208,6 +403,12 @@ def check(path: Path) -> list[str]:
     results.append("OK   Normal line spacing: 2.0")
 
     results.extend(_check_footer(main))
+    is_full_report = len(document.tables) >= FULL_REPORT_TABLE_THRESHOLD
+    if is_full_report:
+        results.extend(_check_captions(document))
+        results.extend(_check_tables(document))
+    else:
+        results.append("SKIP caption/table checks: not a full report")
     return results
 
 

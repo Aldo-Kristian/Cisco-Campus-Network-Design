@@ -26,11 +26,28 @@ make clean   # hapus report.docx, report.pdf, dan .quarto/
   `flatpak run org.libreoffice.LibreOffice`. Bila LibreOffice tersedia sebagai
   binary biasa, jalankan misalnya `make pdf SOFFICE=soffice`.
 - Hasil build (`report.docx`, `report.pdf`) dan cache `.quarto/` diabaikan Git.
-- `make docx` menjalankan `scripts/apply_table_text_size.py` setelah render agar
-  teks tabel 10 pt tanpa mengubah spasi daftar. Ukuran 10 pt berada dalam
-  rentang 8–10 pt yang diizinkan pedoman UIB untuk tabel lebar.
+- `make docx` menjalankan `scripts/apply_table_text_size.py` setelah render.
+  Tabel normal memakai 10 pt dan margin sel 72 twips; tabel lebar (10 kolom
+  atau lebih) memakai 8 pt dan margin sel 28 twips. Skrip juga memperbaiki
+  urutan OOXML, menandai baris pertama sebagai `w:tblHeader`, dan memformat
+  awalan `Gambar x.y` sebagai bold italic.
 - `python3 scripts/check_captions.py` memeriksa bahwa setiap tabel dan gambar
   memiliki caption serta dirujuk di prosa.
+
+## Gambar
+
+Sumber Mermaid ada di `assets/figures/*.mmd`. Render ulang dengan:
+
+```bash
+cd assets/figures
+mmdc -i logical-topology-a-v2.mmd -o logical-topology-a-v2.png -b white -c report-figures.json
+mmdc -i logical-topology-b-v2.mmd -o logical-topology-b-v2.png -b white -c report-figures.json
+mmdc -i physical-topology-v2.mmd -o physical-topology-v2.png -b white -c report-figures.json
+```
+
+Ketiga gambar memakai label 32 px pada kanvas selebar 14 cm sehingga teks
+tercetak sekitar 12–16 pt; diagram logis tetap bisa dibaca tanpa membuka tabel
+VLAN.
 
 ## Front matter dan referensi gaya
 

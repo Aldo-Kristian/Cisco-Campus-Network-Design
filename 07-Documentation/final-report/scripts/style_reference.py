@@ -177,7 +177,7 @@ def _apply_styles(document: Document) -> None:
             keep_with_next=True,
         )
 
-    for name in ("Caption", "Table Caption", "Image Caption"):
+    for name in ("Caption", "Image Caption"):
         _paragraph_style(
             _style(document, name),
             size=12,
@@ -186,6 +186,15 @@ def _apply_styles(document: Document) -> None:
             line_spacing=1.0,
             first_line=0.0,
         )
+
+    _paragraph_style(
+        _style(document, "Table Caption"),
+        size=12,
+        italic=True,
+        alignment=WD_ALIGN_PARAGRAPH.LEFT,
+        line_spacing=1.0,
+        first_line=0.0,
+    )
 
     try:
         bibliography = _style(document, "Bibliography")

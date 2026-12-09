@@ -1,0 +1,20 @@
+flowchart TB
+  WAN["ISP-R1 + ISP-R1-B<br/>INET-SRV 198.51.100.10"]
+  EDGE["EDGE-R1-B<br/>PAT"]
+  subgraph CORE["Collapsed Core - HSRP<br/>Po1 native 999"]
+    C1["CORE-SW1-B"]
+    C2["CORE-SW2-B"]
+  end
+  ACC["Access Layer<br/>ACC-F1-B-F4-B<br/>SHARED-B - ASRAMA-B"]
+  LAUT["ACC-LAUT-B<br/>single uplink"]
+  SRV["Shared Services<br/>DHCP-DNS - WEB<br/>PC-MGMT"]
+  WLAN["WLC 3504-B - native 99<br/>WLAN APs - VLAN 95"]
+  WAN --- EDGE
+  EDGE --- C1
+  EDGE --- C2
+  C1 <--> C2
+  C1 --- ACC
+  C2 --- ACC
+  C1 --- LAUT
+  ACC --- SRV
+  ACC --- WLAN
