@@ -40,6 +40,8 @@ WIDE_TABLE_COLUMNS = 10
 WIDE_TABLE_MARGIN_TWIPS = 28
 NORMAL_TABLE_MARGIN_TWIPS = 72
 FIGURE_PREFIX_RE = re.compile(r"^Gambar\s+\d+\.\d+\s*$")
+FORM_CELL_STYLES = {"Signature", "Field"}
+EXPECTED_FIGURE_WIDTH = 13.5
 
 TBLPR_ORDER = [
     "tblStyle",
@@ -109,9 +111,13 @@ def _has_footer(section) -> bool:
 
 
 def _select_body_section(document: Document):
-    # The merged report has a cover section, a no-footer forms section, and a
-    # body/front-matter section. The body section is the one with body margins
-    # (4 cm top) and the UIB footer.
+    # In the merged report the front matter also carries the UIB footer, so the
+    # body section is identified by its decimal page numbering. Single-section
+    # files fall back to the body margins and footer.
+    for section in document.sections:
+        numbering = section._sectPr.find(qn("w:pgNumType"))
+        if numbering is not None and numbering.get(qn("w:fmt")) == "decimal":
+            return section
     for section in document.sections:
         if _cm(section.top_margin) == 4.0 and _has_footer(section):
             return section
@@ -273,11 +279,95 @@ def _check_captions(document: Document) -> list[str]:
     return results
 
 
-def _check_tables(document: Document) -> list[str]:
-    tables = document.tables
+def _is_form_table(table) -> bool:
+    for row in table.rows:
+        for cell in row.cells:
+            for paragraph in cell.paragraphs:
+                if paragraph.style.name in FORM_CELL_STYLES:
+                    return True
+    return False
+
+
+def _report_tables(document: Document):
+    return [table for table in document.tables if not _is_form_table(table)]
+
+
+def _check_figures(document: Document) -> list[str]:
+    style = document.styles["Captioned Figure"]
+    indent = style.paragraph_format.first_line_indent
+    if indent is not None and abs(indent.cm) > 0.01:
+        raise CheckFailure(
+            f"Captioned Figure first-line indent: got {indent.cm:.2f} cm, expected 0 cm"
+        )
+    if style.paragraph_format.alignment != WD_ALIGN_PARAGRAPH.CENTER:
+        raise CheckFailure("Captioned Figure is not centred")
+
+    for index, shape in enumerate(document.inline_shapes, start=1):
+        width = round(shape.width.cm, 2)
+        if width > EXPECTED_FIGURE_WIDTH + 0.01:
+            raise CheckFailure(
+                f"inline image {index} width: got {width} cm, expected at most "
+                f"{EXPECTED_FIGURE_WIDTH} cm"
+            )
+
+    return [
+        f"OK   figure width: at most {EXPECTED_FIGURE_WIDTH} cm, centred, no indent",
+    ]
+
+
+def _section_page_numbering(section):
+    numbering = section._sectPr.find(qn("w:pgNumType"))
+    if numbering is None:
+        return None, None
+    return numbering.get(qn("w:fmt")), numbering.get(qn("w:start"))
+
+
+def _contains_page_field(part) -> bool:
+    return " PAGE " in part._element.xml
+
+
+def _check_page_numbering(document: Document) -> list[str]:
+    sections = document.sections
+    if len(sections) != 4:
+        raise CheckFailure(f"merged report sections: got {len(sections)}, expected 4")
+
+    expected = [
+        (None, None),
+        ("lowerRoman", "2"),
+        ("lowerRoman", None),
+        ("decimal", "1"),
+    ]
+    for index, (section, (fmt, start)) in enumerate(zip(sections, expected), start=1):
+        got_fmt, got_start = _section_page_numbering(section)
+        if (got_fmt, got_start) != (fmt, start):
+            raise CheckFailure(
+                f"section {index} page numbering: got {got_fmt!r}/{got_start!r}, "
+                f"expected {fmt!r}/{start!r}"
+            )
+
+    if _contains_page_field(sections[0].footer):
+        raise CheckFailure("cover footer contains a page number")
+    if _contains_page_field(sections[0].header):
+        raise CheckFailure("cover header contains a page number")
+    if not _contains_page_field(sections[1].footer):
+        raise CheckFailure("front matter forms footer has no page number")
+    if not _contains_page_field(sections[2].footer):
+        raise CheckFailure("front matter list footer has no page number")
+    if not _contains_page_field(sections[3].header):
+        raise CheckFailure("body header has no page number")
+
+    return [
+        "OK   page numbering: cover none, front matter ii-xii, body 1-95",
+        "OK   page number field: front matter footer, body header",
+    ]
+
+
+def _check_tables(document: Document, *, report_mode: bool) -> list[str]:
+    tables = _report_tables(document) if report_mode else document.tables
     if len(tables) != EXPECTED_TABLE_COUNT:
         raise CheckFailure(
             f"tables: got {len(tables)}, expected {EXPECTED_TABLE_COUNT}"
+            + (" report tables" if report_mode else "")
         )
 
     for index, table in enumerate(tables, start=1):
@@ -324,7 +414,7 @@ def _check_tables(document: Document) -> list[str]:
     return results
 
 
-def check(path: Path) -> list[str]:
+def check(path: Path, *, report_mode: bool = False) -> list[str]:
     if not path.is_file():
         raise CheckFailure(f"file not found: {path}")
 
@@ -403,10 +493,15 @@ def check(path: Path) -> list[str]:
     results.append("OK   Normal line spacing: 2.0")
 
     results.extend(_check_footer(main))
-    is_full_report = len(document.tables) >= FULL_REPORT_TABLE_THRESHOLD
+    is_full_report = report_mode or (
+        len(_report_tables(document)) >= FULL_REPORT_TABLE_THRESHOLD
+    )
     if is_full_report:
         results.extend(_check_captions(document))
-        results.extend(_check_tables(document))
+        results.extend(_check_tables(document, report_mode=report_mode))
+        results.extend(_check_figures(document))
+        if report_mode:
+            results.extend(_check_page_numbering(document))
     else:
         results.append("SKIP caption/table checks: not a full report")
     return results
@@ -415,10 +510,15 @@ def check(path: Path) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("docx", type=Path, help="DOCX file to inspect")
+    parser.add_argument(
+        "--report",
+        action="store_true",
+        help="check a merged report and skip front-matter form tables",
+    )
     args = parser.parse_args(argv)
 
     try:
-        results = check(args.docx)
+        results = check(args.docx, report_mode=args.report)
     except CheckFailure as error:
         print(f"FAIL: {args.docx}")
         print(f"  - {error}")

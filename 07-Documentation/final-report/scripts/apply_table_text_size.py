@@ -13,7 +13,7 @@ from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Cm, Pt
+from docx.shared import Cm, Pt, RGBColor
 
 STYLE_NAME = "Table Text"
 TNR = "Times New Roman"
@@ -23,6 +23,14 @@ WIDE_TABLE_COLUMNS = 10
 WIDE_TABLE_MARGIN_TWIPS = 28
 NORMAL_TABLE_MARGIN_TWIPS = 72
 FIGURE_PREFIX_RE = re.compile(r"^(Gambar\s+\d+\.\d+)\s*(.*)$")
+HEADING_SIZES = {
+    "Heading 1": 14,
+    "Heading 2": 12,
+    "Heading 3": 12,
+    "Heading 4": 12,
+    "Heading 5": 12,
+    "Heading 6": 12,
+}
 
 TBLPR_SUCCESSORS = (
     "w:tblLook",
@@ -137,6 +145,24 @@ def _keep_captions_with_content(document: Document) -> None:
                 image.paragraph_format.keep_together = True
 
 
+def _normalize_headings(document: Document) -> None:
+    # LibreOffice imports the linked Pandoc heading character styles and
+    # renders the theme accent colour and Carlito instead of the black Times
+    # New Roman paragraph style. Direct run formatting wins in every renderer.
+    for paragraph in document.paragraphs:
+        size = HEADING_SIZES.get(paragraph.style.name)
+        if size is None:
+            continue
+        for run in paragraph.runs:
+            run.font.name = TNR
+            run.font.size = Pt(size)
+            run.font.bold = True
+            run.font.color.rgb = RGBColor(0, 0, 0)
+            r_fonts = run._element.get_or_add_rPr().get_or_add_rFonts()
+            for attribute in ("w:ascii", "w:hAnsi", "w:eastAsia", "w:cs"):
+                r_fonts.set(qn(attribute), TNR)
+
+
 def _is_form_table(table) -> bool:
     for row in table.rows:
         for cell in row.cells:
@@ -149,6 +175,7 @@ def _is_form_table(table) -> bool:
 def apply(path: Path) -> int:
     document = Document(str(path))
     style = _table_text_style(document)
+    _normalize_headings(document)
     _keep_captions_with_content(document)
     _format_figure_captions(document)
     count = 0

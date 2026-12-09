@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -12,10 +14,40 @@ from docx import Document
 from docx.enum.section import WD_SECTION
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.text import (
+    WD_ALIGN_PARAGRAPH,
+    WD_BREAK,
+    WD_TAB_ALIGNMENT,
+    WD_TAB_LEADER,
+)
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
+
+REPORT_DIR = Path(__file__).resolve().parent.parent
+CHAPTER_FILES = [
+    REPORT_DIR / "chapters" / f"0{number}-bab{number}.qmd" for number in range(1, 6)
+]
+BIBLIOGRAPHY_FILE = REPORT_DIR / "chapters" / "06-daftar-pustaka.qmd"
+APPENDIX_FILES = [
+    REPORT_DIR / "appendices" / f"{number:02d}-{name}.qmd"
+    for number, name in (
+        (1, "teori"),
+        (2, "konfigurasi"),
+        (3, "verifikasi"),
+        (4, "gangguan"),
+        (5, "glosarium"),
+        (6, "peta-kebutuhan"),
+    )
+]
+LIST_TAB_POSITION = Cm(14.0)
+TABLE_CAPTION_RE = re.compile(r"^: (Tabel [A-Z0-9]+\.\d+ .+?)(?:\s+\{.*)?$")
+FIGURE_CAPTION_RE = re.compile(r"^!\[(Gambar \d+\.\d+ .+?)\]\(.+$")
+
+
+class BuildError(Exception):
+    pass
+
 
 REPORT_LABEL = "LAPORAN TUGAS AKHIR"
 REPORT_TITLE = (
@@ -446,6 +478,13 @@ def _style_document(document: Document) -> None:
         alignment=WD_ALIGN_PARAGRAPH.LEFT,
         line_spacing=1.0,
     )
+    _add_style(
+        document,
+        "List Entry",
+        size=12,
+        alignment=WD_ALIGN_PARAGRAPH.LEFT,
+        line_spacing=Pt(13.2),
+    )
 
 
 def _build_cover(document: Document, logo: Path) -> None:
@@ -644,6 +683,155 @@ def _add_keywords(document: Document, label: str, keywords: str) -> None:
     paragraph.add_run(keywords)
 
 
+def _normalise(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
+def _body_pages(pdf_path: Path) -> list[str]:
+    if not pdf_path.is_file():
+        raise BuildError(f"body PDF not found: {pdf_path}")
+    info = subprocess.run(
+        ["pdfinfo", str(pdf_path)], check=True, capture_output=True, text=True
+    ).stdout
+    match = re.search(r"^Pages:\s+(\d+)$", info, re.MULTILINE)
+    if match is None:
+        raise BuildError(f"cannot read page count from {pdf_path}")
+    pages = []
+    for page in range(1, int(match.group(1)) + 1):
+        text = subprocess.run(
+            [
+                "pdftotext",
+                "-layout",
+                "-f",
+                str(page),
+                "-l",
+                str(page),
+                str(pdf_path),
+                "-",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        pages.append(_normalise(text))
+    return pages
+
+
+def _locate(pages: list[str], label: str, *, at_start: bool) -> int:
+    needle = _normalise(label)
+    hits = [
+        index + 1
+        for index, page in enumerate(pages)
+        if (page.startswith(needle) if at_start else needle in page)
+    ]
+    if len(hits) != 1:
+        raise BuildError(
+            f"cannot locate {label!r}: found on pages {hits or 'none'}; "
+            "fix the heading or rebuild report.pdf"
+        )
+    return hits[0]
+
+
+def _headings(path: Path) -> list[tuple[int, str]]:
+    headings = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"^(#{1,2})\s+(.*?)\s*$", line)
+        if match is not None:
+            headings.append((len(match.group(1)), match.group(2)))
+    return headings
+
+
+def _captions(path: Path, pattern: re.Pattern[str]) -> list[str]:
+    captions = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        match = pattern.match(line)
+        if match is not None:
+            captions.append(match.group(1).strip())
+    return captions
+
+
+def _toc_entries(pages: list[str]) -> list[tuple[str, int, int]]:
+    entries: list[tuple[str, int, int]] = []
+    for path in CHAPTER_FILES:
+        for level, text in _headings(path):
+            entries.append((text, _locate(pages, text, at_start=level == 1), level))
+    bibliography = _headings(BIBLIOGRAPHY_FILE)[0][1]
+    entries.append((bibliography, _locate(pages, bibliography, at_start=True), 1))
+    for path in APPENDIX_FILES:
+        text = _headings(path)[0][1].upper()
+        entries.append((text, _locate(pages, text, at_start=True), 1))
+    return entries
+
+
+def _table_entries(pages: list[str]) -> list[tuple[str, int]]:
+    entries = []
+    for path in CHAPTER_FILES + APPENDIX_FILES:
+        for caption in _captions(path, TABLE_CAPTION_RE):
+            entries.append((caption, _locate(pages, caption, at_start=False)))
+    return entries
+
+
+def _figure_entries(pages: list[str]) -> list[tuple[str, int]]:
+    entries = []
+    for path in CHAPTER_FILES:
+        for caption in _captions(path, FIGURE_CAPTION_RE):
+            entries.append((caption, _locate(pages, caption, at_start=False)))
+    return entries
+
+
+def _appendix_entries(pages: list[str]) -> list[tuple[str, int]]:
+    entries = []
+    for path in APPENDIX_FILES:
+        text = _headings(path)[0][1].upper()
+        entries.append((text, _locate(pages, text, at_start=True)))
+    return entries
+
+
+def _add_list_entry(
+    document: Document, text: str, page: int, *, indent: float = 0.0, bold: bool = False
+) -> None:
+    paragraph = document.add_paragraph(style="List Entry")
+    paragraph.paragraph_format.left_indent = Cm(indent)
+    paragraph.paragraph_format.tab_stops.add_tab_stop(
+        LIST_TAB_POSITION, WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS
+    )
+    run = paragraph.add_run(text)
+    run.bold = bold
+    paragraph.add_run("\t")
+    paragraph.add_run(str(page))
+
+
+def _build_list(
+    document: Document,
+    title: str,
+    entries: list[tuple[str, int]] | list[tuple[str, int, int]],
+    *,
+    structured: bool = False,
+) -> None:
+    _add_page_break(document)
+    _add_paragraph(document, title, "Front Matter Heading")
+    for entry in entries:
+        if structured:
+            text, page, level = entry
+            _add_list_entry(
+                document,
+                text,
+                page,
+                indent=0.0 if level == 1 else 0.75,
+                bold=level == 1,
+            )
+        else:
+            text, page = entry
+            _add_list_entry(document, text, page)
+
+
+def _build_lists(document: Document, pages: list[str]) -> None:
+    _build_list(document, "DAFTAR ISI", _toc_entries(pages), structured=True)
+    _build_list(document, "DAFTAR TABEL", _table_entries(pages))
+    _build_list(document, "DAFTAR GAMBAR", _figure_entries(pages))
+    _build_list(document, "DAFTAR LAMPIRAN", _appendix_entries(pages))
+
+
 def _build_front_matter_content(document: Document) -> None:
     _add_paragraph(document, "ABSTRAK", "Front Matter Heading")
     for paragraph in ABSTRAK:
@@ -671,9 +859,10 @@ def _build_front_matter_content(document: Document) -> None:
         _add_paragraph(document, paragraph, "Body Paragraph")
 
 
-def build(out: Path, logo: Path) -> Path:
+def build(out: Path, logo: Path, body_pdf: Path) -> Path:
     if not logo.is_file():
         raise FileNotFoundError(f"logo not found: {logo}")
+    pages = _body_pages(body_pdf)
 
     document = Document()
     _style_document(document)
@@ -703,6 +892,7 @@ def build(out: Path, logo: Path) -> Path:
     body = document.add_section(WD_SECTION.NEW_PAGE)
     _configure_body_section(body, with_footer=True)
     _build_front_matter_content(document)
+    _build_lists(document, pages)
 
     out.parent.mkdir(parents=True, exist_ok=True)
     document.save(out)
@@ -718,11 +908,17 @@ def main(argv: list[str] | None = None) -> int:
         default=Path(__file__).resolve().parents[1] / "assets" / "uib-logo.png",
         help="UIB logo PNG (default: ../assets/uib-logo.png)",
     )
+    parser.add_argument(
+        "--body-pdf",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "report.pdf",
+        help="body PDF used for list page numbers (default: ../report.pdf)",
+    )
     args = parser.parse_args(argv)
 
     try:
-        output = build(args.out, args.logo)
-    except FileNotFoundError as error:
+        output = build(args.out, args.logo, args.body_pdf)
+    except (FileNotFoundError, BuildError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
 

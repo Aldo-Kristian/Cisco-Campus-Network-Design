@@ -177,6 +177,16 @@ def _apply_styles(document: Document) -> None:
             keep_with_next=True,
         )
 
+    # Word links each heading to a character style that still carries the
+    # Pandoc theme accent colour. LibreOffice applies it to heading runs, so
+    # the linked styles must be black with the same serif font.
+    for level, size in ((1, 14), (2, 12), (3, 12), (4, 12), (5, 12), (6, 12)):
+        try:
+            linked = _style(document, f"Heading {level} Char")
+        except KeyError:
+            continue
+        _set_font(linked, size)
+
     for name in ("Caption", "Image Caption"):
         _paragraph_style(
             _style(document, name),
@@ -194,6 +204,20 @@ def _apply_styles(document: Document) -> None:
         alignment=WD_ALIGN_PARAGRAPH.LEFT,
         line_spacing=1.0,
         first_line=0.0,
+    )
+
+    # The Normal style carries a 1.5 cm first-line indent. A figure paragraph
+    # inherits it and pushes the image past the right margin, so the figure
+    # style must clear the indent and centre the image in the text area.
+    _paragraph_style(
+        _style(document, "Captioned Figure"),
+        size=12,
+        alignment=WD_ALIGN_PARAGRAPH.CENTER,
+        line_spacing=1.0,
+        first_line=0.0,
+        space_before=6.0,
+        space_after=0.0,
+        keep_with_next=True,
     )
 
     try:

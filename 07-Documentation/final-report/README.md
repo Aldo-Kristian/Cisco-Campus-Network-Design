@@ -10,6 +10,7 @@ Sumber laporan ada di `report.qmd`, dengan bab-bab di `chapters/` dan aset di
 - Vale `3.30.0` untuk lint prosa
 - LibreOffice `26.8.3.1` (Flatpak `org.libreoffice.LibreOffice`)
 - `python-docx` `1.2.0` untuk membangun dan memeriksa DOCX
+- `docxcompose` `2.2.0` untuk menggabungkan front matter dan isi
 - GNU Make
 
 ## Build
@@ -45,9 +46,8 @@ mmdc -i logical-topology-b-v2.mmd -o logical-topology-b-v2.png -b white -c repor
 mmdc -i physical-topology-v2.mmd -o physical-topology-v2.png -b white -c report-figures.json
 ```
 
-Ketiga gambar memakai label 32 px pada kanvas selebar 14 cm sehingga teks
-tercetak sekitar 12–16 pt; diagram logis tetap bisa dibaca tanpa membuka tabel
-VLAN.
+Ketiga gambar dicetak selebar 13,5 cm di dalam area teks 14 cm sehingga label
+tetap terbaca tanpa melewati margin kanan.
 
 ## Front matter dan referensi gaya
 
@@ -57,9 +57,33 @@ uv run --with python-docx==1.2.0 python scripts/check_docx.py front-matter.docx
 uv run --with python-docx==1.2.0 python scripts/style_reference.py reference.docx
 ```
 
+- `build_front_matter.py` membaca `report.pdf` untuk nomor halaman Daftar Isi,
+  Daftar Tabel, Daftar Gambar, dan Daftar Lampiran. Jalankan `make pdf` lebih
+  dulu; skrip berhenti bila ada judul atau caption yang tidak ditemukan.
 - Footer dimulai pada halaman Abstrak; halaman judul, Lembar Pengesahan, dan
   Lembar Pernyataan tidak memakai footer.
 - Daftar Pustaka dikelola manual di `chapters/06-daftar-pustaka.qmd`; tidak ada
   `references.bib`, sehingga daftar manual menjadi sumber acuan.
 - Teks tabel memakai gaya `Table Text` 10 pt. Gaya `Compact` tetap 12 pt untuk
   daftar rapat.
+
+## Laporan final
+
+Urutan build dari checkout bersih:
+
+```bash
+make pdf
+uv run --with python-docx==1.2.0 python scripts/build_front_matter.py --out front-matter.docx
+uv run --with python-docx==1.2.0 --with docxcompose==2.2.0 python scripts/build_docx.py
+flatpak run org.libreoffice.LibreOffice --headless --convert-to pdf final-report.docx
+uv run --with python-docx==1.2.0 python scripts/check_docx.py final-report.docx --report
+```
+
+- `build_docx.py` menggabungkan `front-matter.docx` dan `report.docx`, lalu
+  menetapkan sampul tanpa nomor halaman, front matter angka Romawi mulai ii,
+  isi angka Arab mulai 1, nomor halaman isi di kanan atas, dan footer UIB di
+  kanan bawah.
+- Halaman pertama setiap bab memakai nomor halaman kanan atas seperti halaman
+  isi lain; aturan nomor di tengah bawah belum diterapkan.
+- `final-report.docx` dan `final-report.pdf` adalah keluaran akhir yang
+  disimpan di repositori.

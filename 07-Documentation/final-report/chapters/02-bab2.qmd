@@ -28,13 +28,13 @@ Setiap kampus memakai pola collapsed core. Dua switch Layer 3, CORE-SW1 dan CORE
 
 Gambar 2.1 menampilkan topologi logis Kampus A. Access switch ACC-F1 sampai ACC-F4, ACC-SHARED, ACC-LIB, dan ACC-ASRAMA berada di lapisan bawah; dua core di tengah; edge router, router ISP, dan INET-SRV di atas. ACC-SHARED menghubungkan DHCP-DNS-SRV, WEB-SRV, DMZ-SRV, PC-MGMT, dan WLC; WLC memakai trunk native VLAN 99, sedangkan access point di setiap gedung terhubung ke access switch melalui port access VLAN 95. Diagram ini adalah gambar rancangan, bukan tangkapan layar Packet Tracer. Lapisan akses digambarkan sebagai satu kelompok agar label terbaca; rincian switch, port, dan VLAN tetap pada Tabel 2.1. Tangkapan layar build Packet Tracer tidak disertakan dalam laporan ini; bukti tersebut menjadi bagian serah terima eksternal tim implementasi.
 
-![Gambar 2.1 Topologi logis Kampus A](assets/figures/logical-topology-a-v2.png){width=14cm}
+![Gambar 2.1 Topologi logis Kampus A](assets/figures/logical-topology-a-v2.png){width=13.5cm}
 
 Sumber: `assets/figures/logical-topology-a-v2.mmd` (Mermaid), disederhanakan dari `02-Architecture/logical-topology.md`.
 
 Gambar 2.2 menampilkan topologi logis Kampus B. Polanya sama, dan hampir semua perangkat memakai akhiran `-B`: CORE-SW1-B dan CORE-SW2-B, ACC-F1-B sampai ACC-F4-B, ACC-SHARED-B, ACC-ASRAMA-B, dan ACC-LAUT-B. Dua perangkat tetap memakai nama tanpa akhiran, yaitu ISP-R1 sebagai router ISP bersama antarkampus dan PC-MGMT sebagai klien manajemen. Kampus B tidak memiliki ACC-LIB karena perpustakaan menyatu dengan gedung rektorat, dan ACC-LAUT-B hanya memiliki satu uplink ke CORE-SW1-B. Kampus B juga tidak memiliki DMZ, VLAN 110, dan VLAN 120. Sebaliknya, Kampus A memiliki ACC-LIB, DMZ pada VLAN 71, VLAN 110, dan VLAN 120.
 
-![Gambar 2.2 Topologi logis Kampus B](assets/figures/logical-topology-b-v2.png){width=14cm}
+![Gambar 2.2 Topologi logis Kampus B](assets/figures/logical-topology-b-v2.png){width=13.5cm}
 
 Sumber: `assets/figures/logical-topology-b-v2.mmd` (Mermaid), disederhanakan dari `02-Architecture/logical-topology.md`.
 
@@ -42,7 +42,7 @@ Bentuk lahan menentukan bentuk bangunan dan jenis kabel. Lahan Kampus A diperlak
 
 Gambar 2.3 menampilkan topologi fisik kedua kampus. Pada Kampus A, ruang MDF memuat CORE-SW1, CORE-SW2, EDGE-R1, ISP-R1, dan INET-SRV; gedung fakultas, layanan bersama, perpustakaan, dan asrama memiliki IDF sendiri. Pada Kampus B, ruang MDF memuat core, edge, dan ISP kampus; gedung fakultas, layanan bersama, asrama, dan stasiun laut memiliki IDF sendiri, dan stasiun laut hanya dihubungkan oleh satu tautan. Setiap IDF memperoleh dua tautan backbone, satu untuk setiap core, kecuali ACC-LAUT-B. Kabel lokal memakai Cat6 dan tautan antarbangunan memakai fiber. Diagram fisik ini disederhanakan menjadi blok MDF dan IDF; rincian lantai, ruang, dan jenis fiber ada pada `02-Architecture/physical-topology.md`. Lantai, ruang IDF, jenis fiber, dan access point luar ruang tidak dimodelkan di Packet Tracer; build memakai satu switch untuk satu gedung. Tangkapan layar build tidak disertakan dalam laporan ini dan diserahkan bersama bukti implementasi.
 
-![Gambar 2.3 Topologi fisik kedua kampus](assets/figures/physical-topology-v2.png){width=14cm}
+![Gambar 2.3 Topologi fisik kedua kampus](assets/figures/physical-topology-v2.png){width=13.5cm}
 
 Sumber: `assets/figures/physical-topology-v2.mmd` (Mermaid), disederhanakan dari `02-Architecture/physical-topology.md`.
 
