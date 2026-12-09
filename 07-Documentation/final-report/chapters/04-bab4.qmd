@@ -22,7 +22,7 @@ Pada tingkat dokumen, rancangan terdokumentasi lengkap. Status itu tidak berarti
 
 Rencana verifikasi memakai matriks uji `05-Verification/test-matrix.xlsx` yang berisi 80 butir dalam 13 kategori. Setiap butir memuat identitas, kategori, dokumen sumber, kebutuhan terkait, tindakan, hasil yang diharapkan dan sebenarnya, bukti, status, penguji, tanggal, dan catatan. Tabel 4.1 merangkum sebaran butir per kategori.
 
-: Tabel 4.1 Ringkasan butir uji per kategori {tbl-colwidths="[18,8,74]"}
+: Tabel 4.1 Ringkasan butir uji per kategori {tbl-colwidths="[18,10,72]"}
 
 | Kategori | Jumlah | Butir uji |
 |---|---:|---|
@@ -51,7 +51,7 @@ Serah terima bukti memakai format tetap: identitas uji, perangkat, perintah atau
 
 ## 4.3 Pembahasan Keterlacakan Kebutuhan
 
-Keterlacakan disusun pada tingkat desain. Setiap kebutuhan FR-01 sampai FR-27 dipetakan ke unsur rancangan, sedangkan butir ujinya dikelompokkan pada Tabel 4.1 dan matriks. Tabel 4.2 memakai dua kolom status: Terpenuhi pada kolom desain berarti unsur rancangan sudah ditetapkan dan dapat ditunjuk pada dokumen; Belum diuji pada kolom uji berarti belum ada hasil perilaku yang dapat diperiksa. Kedua status itu tidak setara.
+Keterlacakan disusun pada tingkat desain. Setiap kebutuhan FR-01 sampai FR-27 dipetakan ke unsur rancangan, sedangkan butir ujinya dikelompokkan pada Tabel 4.1 dan matriks. Tabel 4.2 memakai dua kolom status: Terpenuhi pada kolom desain berarti unsur rancangan sudah ditetapkan dan dapat ditunjuk pada dokumen, sedangkan Terpenuhi sebagian berarti kebutuhan baru dipenuhi pada sebagian cakupan; Belum diuji pada kolom uji berarti belum ada hasil perilaku yang dapat diperiksa. Ketiga status itu tidak setara.
 
 : Tabel 4.2 Keterlacakan kebutuhan FR-01 sampai FR-27 pada tingkat desain {tbl-colwidths="[7,24,31,14,24]"}
 
@@ -97,7 +97,7 @@ Dua kebutuhan perlu dibaca dengan hati-hati. FR-16 menuntut gangguan routing yan
 
 Analisis gangguan direncanakan melalui lima skenario wajib FLT-01 sampai FLT-05. Berkas `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md` belum memuat laporan, sehingga seluruh skenario berstatus rencana. Tidak ada gangguan yang telah disuntikkan, tidak ada gejala yang diamati, dan tidak ada pemulihan yang dapat diklaim. Tabel 4.3 memuat rencana gejala, hipotesis, diagnosis, koreksi, dan pemulihan.
 
-: Tabel 4.3 Rencana analisis gangguan FLT-01 sampai FLT-05 {tbl-colwidths="[8,12,18,20,22,10,10]"}
+: Tabel 4.3 Rencana analisis gangguan FLT-01 sampai FLT-05 {tbl-colwidths="[9,13,16,18,18,11,15]"}
 
 | ID | Kategori | Gejala rencana | Hipotesis | Diagnosis | Koreksi | Pemulihan |
 |---|---|---|---|---|---|---|

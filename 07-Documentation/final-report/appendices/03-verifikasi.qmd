@@ -6,7 +6,7 @@ Lampiran ini menetapkan cara bukti verifikasi dikumpulkan dan diserahkan. Isinya
 
 Tabel L3.1 mengulang sebaran kategori dari BAB IV agar tim implementasi dapat menyiapkan folder dan urutan pekerjaan. Butir Layer 2, Layer 3, FHRP, DHCPv4, Routing, Management, Redundancy, dan Services memeriksa perilaku dasar jaringan. Butir IPv6, Wireless, Security, Capacity, dan Design memeriksa cakupan yang lebih khusus. Setiap butir memiliki identitas tetap dan tidak boleh diberi nama baru pada laporan gangguan.
 
-: Tabel L3.1 Sebaran 80 butir uji menurut kategori
+: Tabel L3.1 Sebaran 80 butir uji menurut kategori {tbl-colwidths="[16,10,74]"}
 
 | Kategori | Jumlah | Kelompok identitas |
 |---|---:|---|
@@ -29,7 +29,9 @@ Sumber: `05-Verification/test-matrix.xlsx` (lembar Test Matrix dan Summary).
 
 ## L3.2 Format Bukti dan Penamaan Berkas
 
-Bukti disimpan di luar Git pada direktori `evidence/`, dengan subdirektori per kampus dan kategori. Setiap berkas diberi nama menurut identitas uji, nomor urut bukti, dan jenis berkas. Tangkapan layar memakai `.png`, keluaran perintah memakai `.txt`, dan rekaman konfigurasi memakai `.cfg`. Contoh nama yang benar adalah `EV-ARC-07-01.png` untuk bukti pertama ARC-07 dan `EV-IP-004-02.txt` untuk keluaran perintah kedua IP-004. Nama berkas tidak boleh memakai nama perangkat saja karena satu butir dapat memeriksa lebih dari satu perangkat.
+Bukti disimpan di luar Git pada direktori `evidence/`, dengan subdirektori per kampus dan kategori. Setiap berkas diberi nama menurut identitas uji, nomor urut bukti, dan jenis berkas. Tangkapan layar memakai `.png`, keluaran perintah memakai `.txt`, dan rekaman konfigurasi memakai `.cfg`. Contoh nama yang benar adalah `EV-ARC-07-01.png` untuk bukti pertama ARC-07 dan `EV-IP-004-02.txt` untuk keluaran perintah kedua IP-004. Nama berkas tidak boleh memakai nama perangkat saja karena satu butir dapat memeriksa lebih dari satu perangkat. Tabel L3.2 merangkum unsur yang wajib diisi pada setiap berkas bukti.
+
+: Tabel L3.2 Unsur wajib format bukti verifikasi {tbl-colwidths="[20,80]"}
 
 | Unsur | Isi wajib |
 |---|---|
@@ -50,7 +52,9 @@ Sumber: `05-Verification/test-matrix.xlsx`; `03-Verification` pada `02-Architect
 
 ## L3.3 Pemetaan Status
 
-Status dipakai secara konsisten agar satu istilah tidak berarti dua hal. Status Terverifikasi hanya diberikan bila hasil yang diamati sama dengan hasil yang diharapkan dan berkas bukti lengkap. Status Hanya desain dipakai untuk fitur yang tidak dapat dijalankan pada Packet Tracer; fitur tersebut tetap dijelaskan pada rancangan, tetapi tidak boleh disebut terpasang.
+Status dipakai secara konsisten agar satu istilah tidak berarti dua hal. Status Terverifikasi hanya diberikan bila hasil yang diamati sama dengan hasil yang diharapkan dan berkas bukti lengkap. Status Hanya desain dipakai untuk fitur yang tidak dapat dijalankan pada Packet Tracer; fitur tersebut tetap dijelaskan pada rancangan, tetapi tidak boleh disebut terpasang. Tabel L3.3 memetakan setiap status ke arti dan syarat pemberiannya.
+
+: Tabel L3.3 Pemetaan status butir uji {tbl-colwidths="[14,28,58]"}
 
 | Status | Arti | Syarat pemberian |
 |---|---|---|

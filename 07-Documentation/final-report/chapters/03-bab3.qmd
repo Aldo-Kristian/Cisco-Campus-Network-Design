@@ -59,7 +59,7 @@ Repositori memuat seluruh baris konfigurasi, sehingga laporan tidak mengulangnya
 
 ## 3.4 Metode Verifikasi
 
-Verifikasi memakai matriks uji pada `05-Verification/test-matrix.xlsx` yang berisi delapan puluh butir uji. Setiap baris memuat identitas uji, kategori, dokumen sumber, kebutuhan terkait, uraian dan perintah uji, hasil yang diharapkan, hasil sebenarnya, berkas bukti, status, penguji, tanggal, dan catatan. Identitas uji dipakai ulang pada laporan gangguan, sehingga satu bukti tidak dirujuk dengan dua nama.
+Verifikasi memakai matriks uji pada `05-Verification/test-matrix.xlsx` yang berisi delapan puluh butir uji. Setiap baris memuat identitas uji, kategori, dokumen sumber, kebutuhan terkait, uraian dan perintah uji, hasil yang diharapkan, hasil sebenarnya, berkas bukti, status, penguji, tanggal, dan catatan. Identitas uji dipakai ulang pada laporan gangguan, sehingga satu bukti tidak dirujuk dengan dua nama. Tabel 3.2 merangkum kelompok butir uji tersebut.
 
 : Tabel 3.2 Kelompok butir uji pada matriks verifikasi {tbl-colwidths="[16,10,74]"}
 

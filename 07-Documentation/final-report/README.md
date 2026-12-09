@@ -29,6 +29,8 @@ make clean   # hapus report.docx, report.pdf, dan .quarto/
 - `make docx` menjalankan `scripts/apply_table_text_size.py` setelah render agar
   teks tabel 10 pt tanpa mengubah spasi daftar. Ukuran 10 pt berada dalam
   rentang 8–10 pt yang diizinkan pedoman UIB untuk tabel lebar.
+- `python3 scripts/check_captions.py` memeriksa bahwa setiap tabel dan gambar
+  memiliki caption serta dirujuk di prosa.
 
 ## Front matter dan referensi gaya
 

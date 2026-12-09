@@ -1,15 +1,15 @@
 # Lampiran 5: Glosarium dan Daftar Singkatan
 
-Glosarium ini memuat istilah dan singkatan yang dipakai pada laporan. Singkatan yang hanya muncul sekali tetap dijelaskan pada teks pertama, sedangkan singkatan yang berulang diringkas di sini.
+Glosarium ini memuat istilah dan singkatan yang dipakai pada laporan. Singkatan yang hanya muncul sekali tetap dijelaskan pada teks pertama, sedangkan singkatan yang berulang diringkas di sini. Tabel L5.1 merangkum istilah dan singkatan tersebut.
 
-: Tabel L5.1 Glosarium istilah dan singkatan
+: Tabel L5.1 Glosarium istilah dan singkatan {tbl-colwidths="[12,29,59]"}
 
 | Istilah atau singkatan | Kepanjangan | Arti dalam laporan |
 |---|---|---|
 | ACL | Access Control List | Daftar aturan izin dan tolak pada antarmuka atau VTY |
 | AP | Access Point | Perangkat nirkabel yang melayani klien Wi-Fi |
-| BPDU | Bridge Protocol Data Unit | Pesan kontrol Spanning Tree antar-switch |
 | ARC | Architecture | Kelompok butir uji arsitektur pada matriks |
+| BPDU | Bridge Protocol Data Unit | Pesan kontrol Spanning Tree antar-switch |
 | CAPWAP | Control and Provisioning of Wireless Access Points | Protokol kendali antara access point dan WLC |
 | CBT | Computer Based Test | Ujian berbasis komputer |
 | DHCP | Dynamic Host Configuration Protocol | Layanan pemberian alamat IP secara otomatis |
@@ -39,8 +39,8 @@ Glosarium ini memuat istilah dan singkatan yang dipakai pada laporan. Singkatan 
 | SDM | Switch Database Management | Templat alokasi memori fitur switch |
 | SLAAC | Stateless Address Autoconfiguration | Autokonfigurasi alamat IPv6 tanpa server |
 | SPOF | Single Point of Failure | Titik tunggal yang kegagalannya menghentikan layanan |
-| SSID | Service Set Identifier | Nama jaringan Wi-Fi |
 | SSH | Secure Shell | Protokol akses manajemen terenkripsi |
+| SSID | Service Set Identifier | Nama jaringan Wi-Fi |
 | STP | Spanning Tree Protocol | Protokol pencegahan loop Layer 2 |
 | SVI | Switched Virtual Interface | Antarmuka virtual Layer 3 untuk VLAN |
 | UIB | Universitas Internasional Batam | Institusi tempat laporan disusun |

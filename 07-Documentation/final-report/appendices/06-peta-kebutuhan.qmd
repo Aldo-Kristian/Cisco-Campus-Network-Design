@@ -2,7 +2,7 @@
 
 Lampiran ini memetakan kebutuhan FR-01 sampai FR-27 ke bagian laporan yang memuat jawabannya. Kolom status menyatakan status pada tingkat desain, bukan status pengujian. Status Terpenuhi desain berarti unsur rancangan sudah ditetapkan dan dapat ditunjuk pada dokumen; status Terpenuhi sebagian berarti ada bagian yang belum dijalankan atau berada di luar cakupan tabel bab. Seluruh butir uji tetap berstatus Belum diuji.
 
-: Tabel L6.1 Peta kebutuhan fungsional ke bagian laporan
+: Tabel L6.1 Peta kebutuhan fungsional ke bagian laporan {tbl-colwidths="[9,24,38,29]"}
 
 | FR | Kebutuhan | Bagian laporan | Status desain |
 |---|---|---|---|

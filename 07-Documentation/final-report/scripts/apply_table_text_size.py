@@ -10,12 +10,16 @@ from pathlib import Path
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
 STYLE_NAME = "Table Text"
 TNR = "Times New Roman"
 SIZE = 10
+WIDE_TABLE_COLUMNS = 10
+WIDE_TABLE_MARGIN_TWIPS = 28
+TABLE_MARGIN_TWIPS = 28
 
 
 def _table_text_style(document: Document):
@@ -40,6 +44,43 @@ def _table_text_style(document: Document):
     return style
 
 
+def _set_cell_margins(table, twips: int) -> None:
+    table_properties = table._tbl.tblPr
+    margins = table_properties.find(qn("w:tblCellMar"))
+    if margins is None:
+        margins = OxmlElement("w:tblCellMar")
+        table_properties.append(margins)
+    for side, value in (("top", 0), ("left", twips), ("bottom", 0), ("right", twips)):
+        element = margins.find(qn(f"w:{side}"))
+        if element is None:
+            element = OxmlElement(f"w:{side}")
+            margins.append(element)
+        element.set(qn("w:w"), str(value))
+        element.set(qn("w:type"), "dxa")
+
+
+def _protect_table_rows(table) -> None:
+    for row in table.rows:
+        properties = row._tr.get_or_add_trPr()
+        if properties.find(qn("w:cantSplit")) is None:
+            properties.append(OxmlElement("w:cantSplit"))
+
+
+def _keep_captions_with_content(document: Document) -> None:
+    paragraphs = document.paragraphs
+    for index, paragraph in enumerate(paragraphs):
+        if paragraph.style.name == "Table Caption":
+            paragraph.paragraph_format.keep_with_next = True
+            paragraph.paragraph_format.keep_together = True
+            paragraph.paragraph_format.space_after = Pt(6)
+        if paragraph.style.name == "Image Caption":
+            paragraph.paragraph_format.keep_together = True
+            if index > 0:
+                image = paragraphs[index - 1]
+                image.paragraph_format.keep_with_next = True
+                image.paragraph_format.keep_together = True
+
+
 def _is_form_table(table) -> bool:
     for row in table.rows:
         for cell in row.cells:
@@ -52,10 +93,16 @@ def _is_form_table(table) -> bool:
 def apply(path: Path) -> int:
     document = Document(str(path))
     style = _table_text_style(document)
+    _keep_captions_with_content(document)
     count = 0
     for table in document.tables:
         if _is_form_table(table):
             continue
+        if len(table.columns) >= WIDE_TABLE_COLUMNS:
+            _set_cell_margins(table, WIDE_TABLE_MARGIN_TWIPS)
+        else:
+            _set_cell_margins(table, TABLE_MARGIN_TWIPS)
+        _protect_table_rows(table)
         for row in table.rows:
             for cell in row.cells:
                 for paragraph in cell.paragraphs:

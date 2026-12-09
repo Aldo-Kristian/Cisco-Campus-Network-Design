@@ -38,6 +38,8 @@ Layanan akademik diasumsikan beroperasi pada pukul 07.00 sampai 22.00, Senin sam
 
 Pengguna jaringan tidak hanya manusia. Access point, pengendali WLAN, switch, dan server juga merupakan konsumen jaringan yang memerlukan alamat, VLAN, dan kebijakan tersendiri. Tabel 1.1 merangkum dua belas kelompok pengguna yang menjadi dasar pemisahan zona. Kolom alasan pemisahan menunjukkan mengapa kelompok tersebut tidak cukup dilayani oleh satu VLAN umum.
 
+: Tabel 1.1 Kelompok pengguna dan alasan pemisahannya {tbl-colwidths="[18,18,32,32]"}
+
 | Kelompok pengguna | Siapa | Pekerjaan harian | Alasan pemisahan |
 |---|---|---|---|
 | Mahasiswa | Mahasiswa terdaftar di kedua kampus | Mengikuti kelas, membuka SIAKAD dan e-learning, mengerjakan CBT, memakai Wi-Fi perpustakaan dan asrama | Populasi besar dan tidak tepercaya; tidak boleh mencapai data staf, keuangan, atau manajemen |
@@ -58,6 +60,8 @@ Sumber: `00-Foundation/01-latar-belakang.md` ("Siapa butuh apa"); `01-Requiremen
 ### 1.2.3 Zona Keamanan Z01 sampai Z15
 
 Zona menggabungkan fungsi bisnis, bukan VLAN. Satu zona dapat memuat beberapa VLAN pada satu atau kedua kampus. Dengan cara ini, kebijakan akses dapat dibahas pada tingkat layanan, sedangkan VLAN tetap menjadi detail implementasi di BAB II. Tabel 1.2 memakai kolom yang sama dengan matriks zona pada dokumen desain proyek, yaitu identitas zona, kelompok pengguna, lokasi, jumlah pengguna atau perangkat terkelola, sensitivitas, dan kontrol teknis yang diwajibkan.
+
+: Tabel 1.2 Zona keamanan, sensitivitas, dan kontrol teknis wajib {tbl-colwidths="[8,19,16,16,14,27]"}
 
 | Zona | Kelompok pengguna | Lokasi | Pengguna/perangkat terkelola (kini → Tahun 3) | Sensitivitas | Kontrol teknis wajib |
 |---|---|---|---|---|---|
@@ -87,6 +91,8 @@ Sensitivitas zona ditentukan oleh jenis data dan tingkat keterbukaan layanan. Zo
 
 Peta zona ke VLAN menghubungkan bahasa bisnis pada Tabel 1.2 dengan konfigurasi VLAN di BAB II. Satu zona dapat memiliki VLAN yang berbeda di setiap kampus karena kampus memiliki blok alamat sendiri. Tabel 1.3 merangkum pemetaan tersebut. VLAN 71, 110, dan 120 hanya ada di Kampus A; VLAN 115 dan 151 hanya ada di Kampus B. VLAN 150 muncul di kedua kampus dengan nama yang berbeda.
 
+: Tabel 1.3 Peta zona keamanan ke VLAN dan subnet {tbl-colwidths="[7,20,73]"}
+
 | Zona | VLAN | Subnet |
 |---|---|---|
 | Z01 | 10, 20, 30, 40 (A dan B) | `10.30.10.0/24`, `10.30.20.0/24`, `10.30.30.0/24`, `10.30.40.0/24`; `10.31.10.0/24`, `10.31.20.0/24`, `10.31.30.0/24`, `10.31.40.0/24` |
@@ -112,6 +118,8 @@ VLAN Wi-Fi klien, yaitu 11, 21, 31, 41, 61, 150, dan 151, hanya berada pada jalu
 ### 1.2.5 Matriks Komunikasi Antarzona
 
 Matriks antarzona menetapkan apakah satu zona boleh berkomunikasi dengan zona lain. Matriks ini bukan daftar konfigurasi ACL, melainkan ringkasan kebijakan yang harus diterjemahkan menjadi ACL pada setiap SVI klien. Keterangan yang dipakai adalah **P** untuk diizinkan, **L** untuk terbatas pada layanan bernama, **D** untuk ditolak, dan **D\*** untuk ditolak sebagai layanan kampus umum dengan pengecualian yang dijelaskan setelah tabel. Tanda **D\*** pada umumnya menyisakan ICMP, kecuali arah Z08 ke Z06 yang hanya menyisakan DHCP, DNS, dan HTTPS portal.
+
+: Tabel 1.4 Matriks komunikasi antarzona {tbl-colwidths="[11,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,11]"}
 
 | Sumber → Tujuan | Z01 | Z02 | Z03 | Z04 | Z05 | Z06 | Z07 | Z08 | Z09 | Z10 | Z11 | Z12 | Z13 | Z14 | Z15 | Internet/WAN |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -143,6 +151,8 @@ Matriks pada Tabel 1.4 menjadi dasar untuk dua hal. Pertama, matriks menentukan 
 
 Pertumbuhan tiga tahun diterapkan seragam sebesar 25%, dengan jumlah host Tahun 3 dibulatkan ke atas. Angka itu asumsi desain, bukan prakiraan institusi, dan tidak mengubah subnet yang ada. Tabel 1.5 merangkum populasi dan perangkat pada kedua kampus.
 
+: Tabel 1.5 Populasi dan perangkat kedua kampus kini dan Tahun 3 {tbl-colwidths="[34,16,16,17,17]"}
+
 | Komponen | Kampus A kini | Kampus A Tahun 3 | Kampus B kini | Kampus B Tahun 3 |
 |---|---:|---:|---:|---:|
 | Mahasiswa terdaftar | 4.000 | 5.000 | 3.000 | 3.750 |
@@ -161,6 +171,8 @@ Total puncak siang menjumlahkan perangkat Wi-Fi mahasiswa, perangkat dosen dan s
 ## 1.4 Pemilihan Perangkat dan Rasional Arsitektur
 
 Perangkat dipilih menurut peran arsitektur. Arsitektur yang dipakai adalah collapsed core: dua switch Layer 3 per kampus memikul SVI, HSRP, dan kebijakan antarvlan, sehingga tidak ada chassis distribusi terpisah. Tabel 1.6 merangkum peran, model, jumlah desain dan build, serta alasan pemilihan. Jumlah build lebih kecil karena build hanya menunjukkan logika dengan dua AP contoh per kampus.
+
+: Tabel 1.6 Peran perangkat, jumlah desain dan build, serta alasan pemilihan {tbl-colwidths="[17,13,10,11,49]"}
 
 | Peran arsitektur | Model | Jumlah desain | Jumlah build Packet Tracer | Alasan pemilihan |
 |---|---|---:|---:|---|
@@ -203,6 +215,8 @@ Batasan pertama menyangkut pengalamatan. Seluruh tabel alamat pada bab-bab inti 
 
 Batasan kedua menyangkut bukti. Packet Tracer tidak dapat menjalankan ribuan klien, sehingga simulasi hanya menunjukkan logika VLAN, DHCP, routing, ACL, HSRP, dan perpindahan jalur pada beberapa klien contoh. Kapasitas ribuan pengguna dihitung, bukan diukur. Laporan ini tidak menyajikan bukti hasil pengujian Packet Tracer; Tabel 1.7 memisahkan hal yang dihitung dari hal yang disimulasikan.
 
+: Tabel 1.7 Perbandingan dunia nyata dan simulasi Packet Tracer {tbl-colwidths="[22,39,39]"}
+
 | Hal | Dunia nyata | Packet Tracer |
 |---|---|---|
 | Jumlah klien | Ribuan per kampus | Satu sampai dua klien contoh per VLAN |
@@ -220,7 +234,7 @@ Batasan ketiga menyangkut cakupan perangkat. Hal di luar baseline tidak dirancan
 
 ## 1.9 Sistematika Penulisan
 
-Laporan disusun dalam lima bab. BAB I memuat pendahuluan, dari latar belakang hingga sistematika. BAB II memuat landasan teori dan tinjauan arsitektur: topologi, VLAN dan trunk, VLSM, routing, layanan, wireless, dan keamanan. BAB III menjelaskan metodologi implementasi dan pengumpulan bukti. BAB IV memuat analisis perancangan, keputusan teknis, serta rencana verifikasi dan penanganan gangguan. BAB V memuat kesimpulan, keterbatasan, dan saran. Laporan dilengkapi lampiran: Lampiran 1: Kajian Teori dan Konsep (termasuk catatan IPv6), Lampiran 2: Ringkasan Konfigurasi, Lampiran 3: Rencana dan Format Bukti Verifikasi, Lampiran 4: Rencana dan Format Bukti Gangguan, Lampiran 5: Glosarium, dan Lampiran 6: Peta Kebutuhan.
+Laporan disusun dalam lima bab. BAB I memuat pendahuluan, dari latar belakang hingga sistematika. BAB II memuat landasan teori dan tinjauan arsitektur: topologi, VLAN dan trunk, VLSM, routing, layanan, wireless, dan keamanan. BAB III menjelaskan metodologi implementasi dan pengumpulan bukti. BAB IV memuat analisis perancangan, keputusan teknis, serta rencana verifikasi dan penanganan gangguan. BAB V memuat kesimpulan, keterbatasan, dan rekomendasi. Laporan dilengkapi lampiran: Lampiran 1: Kajian Teori dan Konsep (termasuk catatan IPv6), Lampiran 2: Ringkasan Konfigurasi, Lampiran 3: Rencana dan Format Bukti Verifikasi, Lampiran 4: Rencana dan Format Bukti Gangguan, Lampiran 5: Glosarium, dan Lampiran 6: Peta Kebutuhan.
 
 [^bpbatam]: Badan Pengusahaan Kawasan Perdagangan Bebas dan Pelabuhan Bebas Batam, "Profil BP Batam", https://bpbatam.go.id/, diakses 9 Desember 2026.
 

@@ -193,6 +193,9 @@ def prose_text(text: str) -> str:
             continue
         if stripped.startswith("|"):
             continue
+        if stripped.startswith(":"):
+            # Pandoc table caption lines are titles, not narrative prose.
+            continue
         if re.fullmatch(r"[-*_]{3,}", stripped):
             continue
         if stripped.startswith(">"):
