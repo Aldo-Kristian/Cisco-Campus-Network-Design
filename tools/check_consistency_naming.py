@@ -81,9 +81,9 @@ def active_files():
             continue
         if set(p.parts) & SKIP_DIRS:
             continue
-        if p.as_posix() in ("docs/naming-audit.md", "docs/daftar-nama.md", "docs/cli-migration-naming.md"):
+        if p.as_posix() in ("docs/naming-audit.md", "docs/daftar-nama.md", "docs/cli-migration-naming.md", "docs/pt-rename-checklist.md"):
             continue
-        if p.name in {"naming-audit.md", "daftar-nama.md", "cli-migration-naming.md"}:
+        if p.name in {"naming-audit.md", "daftar-nama.md", "cli-migration-naming.md", "pt-rename-checklist.md"}:
             continue
         yield p
 
