@@ -10,8 +10,8 @@ Each full-set file is an exact copy of that device's block from `enable` through
 `write memory`, in document order. Comments (`!`) are kept because they are
 harmless when pasted. Do not edit the files.
 
-GUI-only devices (servers, Batam-WLC, APs, PCs, laptops) are **not** in this package.
-They remain in `manual-steps-batam.md` and `manual-steps-tanjungpinang.md`.
+GUI-only devices (servers, Batam-WLC / Tanjungpinang-WLC, APs, PCs, laptops) are **not** in this package.
+They remain in `playbook-batam.md` and `playbook-tanjungpinang.md`.
 
 ## 1. Before pasting: clean the device first
 
@@ -183,11 +183,11 @@ of any device full-set file, and it must not be pasted earlier.
 
 ## 9. Not in this package
 
-The following are GUI-only and remain in `manual-steps-batam.md` /
-`manual-steps-tanjungpinang.md`:
+The following are GUI-only and remain in `playbook-batam.md` /
+`playbook-tanjungpinang.md`:
 
 - servers (Internet-Simulasi, DHCP/DNS, WEB, DMZ, and Tanjungpinang equivalents)
-- Batam-WLC-3504
+- Batam-WLC / Tanjungpinang-WLC
 - APs (3702i)
 - PCs and laptops
 

@@ -24,21 +24,21 @@
 2. [Peta Device: CLI vs GUI](#2-peta-device-cli-vs-gui)
 3. [Ringkasan Addressing](#3-ringkasan-addressing)
 4. [Blok Bersama (dipakai banyak device)](#4-blok-bersama)
-5. [Batam-Core-1](#5-core-sw1)
-6. [Batam-Core-2](#6-core-sw2)
-7. [Batam-Access-FTIM + Batam-Access-FTDS + Batam-Access-FMPL + Batam-Access-FBPI](#7-acc-f1--acc-f2f3f4)
-8. [Batam-Access-Rektorat-IT](#8-acc-shared)
-9. [Batam-Edge](#9-edge-r1)
-10. [Batam-ISP](#10-isp-r1)
+5. [Batam-Core-1](#5-batam-core-1)
+6. [Batam-Core-2](#6-batam-core-2)
+7. [Batam-Access-FTIM + Batam-Access-FTDS + Batam-Access-FMPL + Batam-Access-FBPI](#7-batam-access-ftim--batam-access-ftds--batam-access-fmpl--batam-access-fbpi)
+8. [Batam-Access-Rektorat-IT](#8-batam-access-rektorat-it)
+9. [Batam-Edge](#9-batam-edge)
+10. [Batam-ISP](#10-batam-isp)
 11. [Server-PT: Batam-Server-DHCP-DNS, Batam-Server-Web-Portal, Internet-Simulasi (GUI)](#11-server-pt-gui)
-12. [Batam-WLC 3504 + AP 3702i (GUI)](#12-wlc-3504--ap-3702i-gui)
+12. [Batam-WLC 3504 + AP 3702i (GUI)](#12-batam-wlc-3504--ap-3702i-gui)
 13. [Endpoint: PC & Laptop (GUI)](#13-endpoint-pc--laptop-gui)
 14. [Verifikasi](#14-verifikasi)
 15. [Log Limitasi PT](#15-log-limitasi-pt)
 16. [Urutan Build (Tahap 1-12)](#16-urutan-build-tahap-1-12)
-17. [Inter-Campus Link ke Kampus Tanjungpinang](#17-inter-campus-link-ke-kampus-b-isp-r1--isp-r1-b)
-18. [Perluasan Kampus Batam: Batam-Access-Perpustakaan dan Batam-Access-Asrama](#18-perluasan-kampus-a-acc-lib-dan-acc-asrama)
-19. [Tahap 11 (perluasan Batam) dan L](#19-fase-k-dan-l)
+17. [Inter-Campus Link ke Kampus Tanjungpinang](#17-inter-campus-link-ke-kampus-tanjungpinang-batam-isp-ke-tanjungpinang-isp)
+18. [Perluasan Kampus Batam: Batam-Access-Perpustakaan dan Batam-Access-Asrama](#18-perluasan-kampus-batam-batam-access-perpustakaan-dan-batam-access-asrama)
+19. [Tahap 11 dan 12 (perluasan Batam dan Tanjungpinang)](#19-tahap-11-dan-12-perluasan-batam-dan-tanjungpinang)
 
 ---
 
@@ -52,7 +52,7 @@
 - **Batam-Core-1/2 wajib ganti template SDM dulu** (Ganti template memori switch untuk IPv6 di bagian 4, butuh `reload`). Template bawaan `desktop default` menolak semua konfigurasi IPv6. Access switch 2960 tidak perlu.
 - Fitur yang **ditolak PT** (misalnya DHCP snooping di sebagian image 2960) **jangan diklaim berhasil**. Catat di bagian 15. Untuk IPv6 di core, pastikan dulu SDM sudah dual sebelum menyimpulkan fitur tidak didukung.
 - Password `class` hanya untuk lab. Jangan dipakai di jaringan sungguhan.
-- Model yang diasumsikan: Batam-Core-1/2 = **3560-24PS**, ACC-* = **2960-24TT**, Batam-Edge/Batam-ISP = **2911**.
+- Model yang diasumsikan: Batam-Core-1/2 = **3560-24PS**, Batam-Access-* = **2960-24TT**, Batam-Edge/Batam-ISP = **2911**.
 
 > Kalau PT menolak sebuah perintah, jangan langsung menyimpulkan salah ketik. Cek dulu apakah itu fitur yang tidak didukung (bagian 15), atau prasyaratnya belum aktif (contoh: SDM template untuk IPv6).
 
@@ -77,7 +77,7 @@
 
 ### VLAN dan HSRP
 
-| VLAN | Nama A / B | Subnet A | Subnet B | HSRP Active |
+| VLAN | Nama Batam / Tanjungpinang | Subnet Batam | Subnet Tanjungpinang | HSRP Active |
 |---:|---|---|---|---|
 | 10 | KABEL-FTIM / KABEL-FKP | 10.30.10.0/24 | 10.31.10.0/24 | Batam-Core-1 / Tanjungpinang-Core-1 |
 | 20 | KABEL-FTDS / KABEL-FPP | 10.30.20.0/24 | 10.31.20.0/24 | Batam-Core-2 / Tanjungpinang-Core-2 |
@@ -137,7 +137,7 @@ Wi-Fi client VLANs (11, 21, 31, 41, 61, 150, 151) tidak ditulis di switch access
 
 Batam prefix `2001:DB8:3000::/48`, Tanjungpinang prefix `2001:DB8:3001::/48`. Setiap VLAN memakai `/64`. DHCPv6 tidak dipakai (limitasi limitasi DHCPv6 tidak didukung). IPv6 tidak memakai HSRP; pengirim RA adalah core yang HSRP-Active untuk VLAN tersebut. Hanya VLAN 10-60 yang punya IPv6; VLAN tambahan IPv4 saja.
 
-| VLAN | Nama A / B | Prefix A | Prefix B | Pengirim RA | Status |
+| VLAN | Nama Batam / Tanjungpinang | Prefix Batam | Prefix Tanjungpinang | Pengirim RA | Status |
 |---:|---|---|---|---|---|
 | 10 | KABEL-FTIM / KABEL-FKP | `2001:DB8:3000:10::/64` | `2001:DB8:3001:10::/64` | Batam-Core-1 / Tanjungpinang-Core-1 | Implemented, verifikasi klien tertunda |
 | 20 | KABEL-FTDS / KABEL-FPP | `2001:DB8:3000:20::/64` | `2001:DB8:3001:20::/64` | Batam-Core-2 / Tanjungpinang-Core-2 | Implemented, verifikasi klien tertunda |
@@ -1342,7 +1342,7 @@ interface FastEthernet0/1
 ! TANPA portfast dan TANPA bpduguard. Wajib snooping trust.
 ! Catatan: Batam-WLC 3504 mengirim management UNTAGGED, jadi native VLAN = 99 (awalnya 999).
 interface FastEthernet0/2
- description Batam-WLC-3504 trunk - native 99, Wi-Fi VLANs
+ description To Batam-WLC trunk - native 99, Wi-Fi VLANs
  switchport mode trunk
  switchport trunk native vlan 99
  switchport trunk allowed vlan 11,21,31,41,61,80,90,99,150
@@ -1895,7 +1895,7 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 2. Dekat `Batam-AP-FTDS-1`, `Batam-Mahasiswa` harus memberi IP `10.30.132.21+`.
 3. Dekat `Batam-AP-Asrama-1`, laptop melihat `Batam-Asrama`, `Batam-Staf`, dan `Batam-Tamu`; tidak melihat `Batam-Mahasiswa`. `Batam-Asrama` harus memberi IP `10.30.148.21+`.
 
-**Cadangan jika PT tidak menyaring WLAN per grup atau tidak mendukung override interface:** buat SSID per gedung `Batam-Mahasiswa-FTIM`, `-F2`, `-F3`, `-F4`, dan `-Pustaka`, satu interface masing-masing dengan passphrase `3timaMhs!`; `Batam-Staf` dan `Batam-Tamu` tetap memakai `wifi-staf`/`wifi-tamu`. Catat sebagai limitasi limitasi AP group mungkin tidak didukung.
+**Cadangan jika PT tidak menyaring WLAN per grup atau tidak mendukung override interface:** buat SSID per gedung `Batam-Mahasiswa-FTIM`, `Batam-Mahasiswa-FTDS`, `Batam-Mahasiswa-FMPL`, `Batam-Mahasiswa-FBPI`, dan `Batam-Mahasiswa-Perpustakaan`, satu interface masing-masing dengan passphrase `3timaMhs!`; `Batam-Staf` dan `Batam-Tamu` tetap memakai `wifi-staf`/`wifi-tamu`. Catat sebagai limitasi limitasi AP group mungkin tidak didukung.
 
 **Hasil yang benar:** semua AP berada di grup khusus, `default-group` kosong, setiap grup berisi `Batam-Staf` dan `Batam-Tamu` plus SSID khas gedung, dan tidak ada AP yang memancarkan `Batam-Mahasiswa` lewat `wifi-mahasiswa-ftim` dari `default-group`.
 
@@ -2129,8 +2129,8 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | `ipv6 access-list`, `ipv6 traffic-filter` | Batam-Core-1/2 VLAN 10/20 (30-60 Planned) | Diterima setelah SDM dual; bukti lama VLAN 10/20 dipertahankan. Untuk VLAN 30-60, uji ulang |
 | `ipv6 unicast-routing`, alamat SVI, RA suppress | Batam-Core-1/2 | Diterima setelah SDM dual. Alamat SVI VLAN 10/20 punya bukti lama |
 | `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, `ipv6 dhcp relay destination` | Batam-Core-1/2 VLAN 10-60 | Ditolak walau SDM dual. Semua VLAN IPv6 memakai SLAAC. Catat limitasi DHCPv6 tidak didukung |
-| `ip dhcp snooping`, `no ip dhcp snooping information option` | ACC-* | Jika tidak didukung, keamanan switch jadi limitasi |
-| DAI / IP Source Guard | ACC-* | Bukan baseline; catat jika PT tidak punya |
+| `ip dhcp snooping`, `no ip dhcp snooping information option` | Batam-Access-* | Jika tidak didukung, keamanan switch jadi limitasi |
+| DAI / IP Source Guard | Batam-Access-* | Bukan baseline; catat jika PT tidak punya |
 | LACP / HSRP / routed port di 3560 | Batam-Core-1/2 | Catat hasil V1, V2 |
 | NAT overload | Batam-Edge / Tanjungpinang-Edge | Jika gagal, pakai route fallback di ISP dan catat (V12) |
 | Static NAT DMZ | Batam-Edge | Bentuk `interface` ditolak PT 9.0.1; bentuk alamat global `203.0.113.2` diterima; uji HTTPS end-to-end Pending. Catat limitasi static NAT bentuk interface ditolak PT |
@@ -2138,23 +2138,23 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | Exclusion list DHCP | Batam-Server-DHCP-DNS | Pakai metode Start IP `.21`; terdokumentasi |
 | Batam-WLC 3504 / AP 3702i join / VLAN tagging | Batam-WLC | Catat hasil V4, V7, V8. WPA2-Enterprise hanya rekomendasi produksi |
 | AP join VLAN 95 ke Batam-WLC VLAN 99 | Batam-WLC | Jika gagal, AP kembali ke VLAN 99, `AP-CADANGAN-VLAN99` diperluas ke `.100-.199`, catat limitasi AP join VLAN 95 ke WLC VLAN 99 |
-| AP Group per AP | Batam-WLC | AP Group per AP (7 A / 8 B) dengan WLAN per grup: belum diuji di PT 9.0.1 (Planned). Jika PT tidak menyaring WLAN per grup atau override interface gagal, pakai SSID per gedung dan catat. |
+| AP Group per AP | Batam-WLC | AP Group per AP (7 Batam / 8 Tanjungpinang) dengan WLAN per grup: belum diuji di PT 9.0.1 (Planned). Jika PT tidak menyaring WLAN per grup atau override interface gagal, pakai SSID per gedung dan catat. |
 | FlexConnect | Batam-WLC | Hanya desain; catat limitasi FlexConnect hanya desain |
-| PoE | ACC-* | 2960-24TT tidak PoE; AP diberi daya terpisah; catat limitasi switch 2960-24TT tidak punya PoE |
-| Kapasitas Batam-WLC A | Batam-WLC A | 2.850 dari 3.000 klien; Batam-WLC HA atau model lebih besar; catat limitasi Batam dekat batas klien WLC |
+| PoE | Batam-Access-* | 2960-24TT tidak PoE; AP diberi daya terpisah; catat limitasi switch 2960-24TT tidak punya PoE |
+| Kapasitas Batam-WLC | Batam-WLC | 2.850 dari 3.000 klien; Batam-WLC HA atau model lebih besar; catat limitasi Batam dekat batas klien WLC |
 | Uplink Tanjungpinang-Access-Stasiun-Laut | Tanjungpinang-Access-Stasiun-Laut | Hanya satu; catat limitasi Stasiun Laut hanya satu uplink |
-| Satu switch per gedung | ACC-* | PT hanya satu switch; stack di produksi; catat limitasi satu switch mewakili satu gedung |
+| Satu switch per gedung | Batam-Access-* | PT hanya satu switch; stack di produksi; catat limitasi satu switch mewakili satu gedung |
 | Rate limit guest/asrama | Batam-WLC | Hanya desain; catat limitasi rate limit hanya desain |
 | Batam-WLC HA | Batam-WLC | Tidak disimulasikan; catat limitasi WLC HA tidak disimulasikan |
 | IPv6 VLAN tambahan | Semua | IPv4 only; catat limitasi VLAN baru IPv4 saja |
 | AP outdoor dan fiber | Dokumentasi | Tidak ada di PT; catat limitasi AP outdoor dan fiber hanya dokumentasi |
 | Kapasitas 1.000+ pengguna | Dokumen | Dihitung, bukan ribuan klien PT; catat limitasi kapasitas dibuktikan lewat perhitungan |
-| `errdisable recovery` | ACC-* | Ditolak PT 9.0.1; pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat limitasi errdisable recovery ditolak |
+| `errdisable recovery` | Batam-Access-* | Ditolak PT 9.0.1; pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat limitasi errdisable recovery ditolak |
 | Po1 LACP | Batam-Core-1/2 | Live 2026-12-10: `Po1(SD)`, member `I`; re-seat, reset T1, reload; `mode on` hanya fallback terakhir; catat limitasi Po1 LACP tetap SD |
 | Wizard Batam-WLC | Batam-WLC | Wizard Batam-WLC tidak membuat interface dinamis maupun WLAN Guest; interface dan WLAN dibuat manual setelah wizard (12.2-12.3). Catat limitasi wizard WLC tidak membuat interface dinamis |
 | Jumlah AP di PT | Topologi / Batam-WLC | PT memuat 15 AP total: 7 di Kampus Batam dan 8 di Kampus Tanjungpinang, bukan 56/72 unit desain; kapasitas dan coverage tidak diuji. Catat limitasi PT memuat 15 AP total |
 | `standby` group number | Batam-Core-1/2 | HSRP v1 (grup 0-255), VLAN ID dipakai sebagai nomor grup |
-| `switchport trunk encapsulation` di 2960 | ACC-* | Tidak tersedia, hanya 802.1Q. Ini normal |
+| `switchport trunk encapsulation` di 2960 | Batam-Access-* | Tidak tersedia, hanya 802.1Q. Ini normal |
 | IPv6 antar-kampus | Batam-ISP dan Tanjungpinang-ISP | Tidak dirutekan: link `203.0.113.8/30` hanya IPv4 |
 | Akses privat antar-kampus | EDGE dan ISP | Tidak ada, disengaja: alamat `10.x` kena PAT dan tidak dirutekan di ISP |
 
@@ -2183,7 +2183,7 @@ Terverifikasi live PT 9.0.1 (2026-12-10): `show ip nat statistics`, `ipv6 nd ra 
 
 ---
 
-## 17. Inter-Campus Link ke Kampus Tanjungpinang (Batam-ISP ↔ Tanjungpinang-ISP)
+## 17. Inter-Campus Link ke Kampus Tanjungpinang (Batam-ISP ke Tanjungpinang-ISP)
 
 Kampus Batam dan Kampus Tanjungpinang tersambung lewat **Batam-ISP ↔ Tanjungpinang-ISP** (`Gi0/2` di Batam-ISP, `Gi0/1` di Tanjungpinang-ISP). Kampus Tanjungpinang punya ISP dan PAT sendiri, jadi internetnya keluar lewat Tanjungpinang-ISP lalu ke Internet-Simulasi Kampus Batam (`198.51.100.10`) melewati link ini. Konfigurasi final Batam-ISP dan Tanjungpinang-ISP sudah ada di CLI; tidak ada patch tambahan. Kerjakan Tahap 10 (koneksi antar-kampus) (bagian 16).
 
@@ -2209,7 +2209,7 @@ Jumlah port per router tetap muat: Batam-Edge dan Tanjungpinang-Edge masing-masi
 
 ### 17.2 Konfigurasi final
 
-Blok final Batam-ISP ada di `cli-batam.md` bagian 9. Batam-ISP memakai `Gi0/0` ke Batam-Edge, `Gi0/1` ke Internet-Simulasi, dan `Gi0/2` ke Tanjungpinang-ISP. Route `203.0.113.4/30` via `203.0.113.10` sudah termasuk di blok itu. Di sisi B, Tanjungpinang-ISP memakai route `198.51.100.0/24` via `203.0.113.9`.
+Blok final Batam-ISP ada di `cli-batam.md` bagian 9. Batam-ISP memakai `Gi0/0` ke Batam-Edge, `Gi0/1` ke Internet-Simulasi, dan `Gi0/2` ke Tanjungpinang-ISP. Route `203.0.113.4/30` via `203.0.113.10` sudah termasuk di blok itu. Di sisi Tanjungpinang, Tanjungpinang-ISP memakai route `198.51.100.0/24` via `203.0.113.9`.
 
 ### 17.3 Verifikasi inter-campus dan internet
 
@@ -2272,7 +2272,7 @@ Yang diharapkan:
 
 Blok final kedua switch ada di `cli-batam.md` bagian 7A dan 7B. Jangan menambahkan VLAN Wi-Fi klien ke trunk kedua switch ini; VLAN itu hanya lewat Batam-WLC ke core.
 
-## 19. Tahap 11 (perluasan Batam) dan L
+## 19. Tahap 11 dan 12 (perluasan Batam dan Tanjungpinang)
 
 **Tahap 11 (perluasan Batam) - Perluasan Kampus Batam:**
 1. Tambah Batam-Access-Perpustakaan dan Batam-Access-Asrama, kabel uplink ke F0/6 dan F0/7 di kedua core.
@@ -2293,7 +2293,7 @@ Blok final kedua switch ada di `cli-batam.md` bagian 7A dan 7B. Jangan menambahk
 
 ## Changelog
 
-- **1.7 - 10 Desember 2026:** Alur Batam-WLC dibuat linear (12.0-12.7); interface dinamis dan WLAN Guest dibuat manual, Port Number 1; AP Group per AP (7 grup A / 9 grup B) dengan Batam-Staf dan Batam-Tamu di setiap grup, default-group kosong; jumlah AP PT 15 (A 7, B 8); limitasi wizard WLC tidak membuat interface dinamis, limitasi PT memuat 15 AP total.
+- **1.7 - 10 Desember 2026:** Alur Batam-WLC dibuat linear (12.0-12.7); interface dinamis dan WLAN Guest dibuat manual, Port Number 1; AP Group per AP (7 grup Batam / 9 grup Tanjungpinang) dengan Batam-Staf dan Batam-Tamu di setiap grup, default-group kosong; jumlah AP PT 15 (Batam 7, Tanjungpinang 8); limitasi wizard WLC tidak membuat interface dinamis, limitasi PT memuat 15 AP total.
 - **1.6 - 10 Desember 2026:** VLAN 90 diselaraskan ke `/23` (SVI, wildcard ACL, pool DHCP `wifi-staf`); VLAN 80 Kampus Tanjungpinang diverifikasi `/23`; tutorial Batam-WLC 3504 ditulis ulang mengikuti wizard PT 9.0.1; pool DHCP Wi-Fi (`wifi-mahasiswa-ftim`-`wifi-mahasiswa-fbpi`, `wifi-perpustakaan`, `wifi-asrama`) dan Batam-Laptop-Asrama dilengkapi; temuan audit playbook diselesaikan.
 - **1.5 - 5 Desember 2026:** Baseline 1.5.
 

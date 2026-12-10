@@ -3716,7 +3716,7 @@ Kalau tes dari Batam-PC-FTIM masih berhasil, `access-class` VTY belum aktif.
 | AP group | PT bisa tidak mendukung | SSID per gedung hanya untuk demo; catat limitasi AP group mungkin tidak didukung |
 | FlexConnect | Hanya desain | Tidak disimulasikan; catat limitasi FlexConnect hanya desain |
 | PoE di 2960-24TT | Tidak ada | AP diberi daya terpisah; catat limitasi switch 2960-24TT tidak punya PoE |
-| Kapasitas Batam-WLC A | 2.850 dari 3.000 klien | Batam-WLC HA atau model lebih besar; catat limitasi Batam dekat batas klien WLC |
+| Kapasitas Batam-WLC | 2.850 dari 3.000 klien | Batam-WLC HA atau model lebih besar; catat limitasi Batam dekat batas klien WLC |
 | Uplink Tanjungpinang-Access-Stasiun-Laut | Hanya satu | Link cadangan di produksi; catat limitasi Stasiun Laut hanya satu uplink |
 | Satu switch per gedung | PT hanya satu switch | Stack di produksi; catat limitasi satu switch mewakili satu gedung |
 | Rate limit guest/asrama | Tidak disimulasikan | Desain QoS di Batam-WLC; catat limitasi rate limit hanya desain |

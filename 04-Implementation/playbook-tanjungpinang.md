@@ -24,21 +24,21 @@
 2. [Peta Device: CLI vs GUI](#2-peta-device-cli-vs-gui)
 3. [Ringkasan Addressing](#3-ringkasan-addressing)
 4. [Blok Bersama (dipakai banyak device)](#4-blok-bersama)
-5. [Tanjungpinang-Core-1](#5-core-sw1-b)
-6. [Tanjungpinang-Core-2](#6-core-sw2-b)
-7. [Tanjungpinang-Access-FKP + tambahan Tanjungpinang-Access-FPP/Tanjungpinang-Access-FAPP/Tanjungpinang-Access-FKBM](#7-acc-f1-b--tambahan-acc-f2-bf3-bf4-b)
-8. [Tanjungpinang-Access-Rektorat-IT](#8-acc-shared-b)
-9. [Tanjungpinang-Edge](#9-edge-r1-b)
-10. [Tanjungpinang-ISP](#10-isp-r1-b)
-11. [Server-PT: Batam-Server-DHCP-DNS, Batam-Server-Web-Portal, Internet-Simulasi (GUI)](#11-server-pt-gui)
-12. [WLC 3504 + AP 3702i (GUI)](#12-wlc-3504--ap-3702i-gui)
+5. [Tanjungpinang-Core-1](#5-tanjungpinang-core-1)
+6. [Tanjungpinang-Core-2](#6-tanjungpinang-core-2)
+7. [Tanjungpinang-Access-FKP + tambahan Tanjungpinang-Access-FPP/Tanjungpinang-Access-FAPP/Tanjungpinang-Access-FKBM](#7-tanjungpinang-access-fkp--tambahan-tanjungpinang-access-fpptanjungpinang-access-fapptanjungpinang-access-fkbm)
+8. [Tanjungpinang-Access-Rektorat-IT](#8-tanjungpinang-access-rektorat-it)
+9. [Tanjungpinang-Edge](#9-tanjungpinang-edge)
+10. [Tanjungpinang-ISP](#10-tanjungpinang-isp)
+11. [Server-PT: Tanjungpinang-Server-DHCP-DNS, Tanjungpinang-Server-Web-Portal (GUI)](#11-server-pt-gui)
+12. [Tanjungpinang-WLC 3504 + AP 3702i (GUI)](#12-tanjungpinang-wlc-3504--ap-3702i-gui)
 13. [Endpoint: PC & Laptop (GUI)](#13-endpoint-pc--laptop-gui)
 14. [Verifikasi](#14-verifikasi)
 15. [Log Limitasi PT](#15-log-limitasi-pt)
 16. [Urutan Build (Tahap 1-12)](#16-urutan-build-tahap-1-12)
-17. [Inter-Campus Link ke Kampus Batam](#17-inter-campus-link-ke-kampus-a-isp-r1-b--isp-r1)
-18. [Perluasan Kampus Tanjungpinang: Tanjungpinang-Access-Asrama dan Tanjungpinang-Access-Stasiun-Laut](#18-perluasan-kampus-b-acc-asrama-b-dan-acc-laut-b)
-19. [Tahap 11 (perluasan Batam) dan L](#19-fase-k-dan-l)
+17. [Inter-Campus Link ke Kampus Batam](#17-inter-campus-link-ke-kampus-batam-tanjungpinang-isp-ke-batam-isp)
+18. [Perluasan Kampus Tanjungpinang: Tanjungpinang-Access-Asrama dan Tanjungpinang-Access-Stasiun-Laut](#18-perluasan-kampus-tanjungpinang-tanjungpinang-access-asrama-dan-tanjungpinang-access-stasiun-laut)
+19. [Tahap 11 dan 12 (perluasan Batam dan Tanjungpinang)](#19-tahap-11-dan-12-perluasan-batam-dan-tanjungpinang)
 
 ---
 
@@ -52,7 +52,7 @@
 - **Tanjungpinang-Core-1/Tanjungpinang-Core-2 wajib ganti template SDM dulu** (Ganti template memori switch untuk IPv6 di bagian 4, butuh `reload`). Template bawaan `desktop default` menolak semua konfigurasi IPv6. Access switch 2960 tidak perlu.
 - Fitur yang **ditolak PT** (misalnya DHCP snooping di sebagian image 2960) **jangan diklaim berhasil**. Catat di bagian 15. Untuk IPv6 di core, pastikan dulu SDM sudah dual sebelum menyimpulkan fitur tidak didukung.
 - Password `class` hanya untuk lab. Jangan dipakai di jaringan sungguhan.
-- Model yang diasumsikan: Tanjungpinang-Core-1/Tanjungpinang-Core-2 = **3560-24PS**, ACC-* = **2960-24TT**, Tanjungpinang-Edge dan Tanjungpinang-ISP = **2911**.
+- Model yang diasumsikan: Tanjungpinang-Core-1/Tanjungpinang-Core-2 = **3560-24PS**, Tanjungpinang-Access-* = **2960-24TT**, Tanjungpinang-Edge dan Tanjungpinang-ISP = **2911**.
 
 > Kalau PT menolak sebuah perintah, jangan langsung menyimpulkan salah ketik. Cek dulu apakah itu fitur yang tidak didukung (bagian 15), atau prasyaratnya belum aktif (contoh: SDM template untuk IPv6).
 
@@ -1325,9 +1325,9 @@ interface range GigabitEthernet0/1 - 2
  ip dhcp snooping trust
  no shutdown
 
-! ---- F0/1 Batam-Server-DHCP-DNS (VLAN 70, snooping trusted, tanpa port-security) ----
+! ---- F0/1 Tanjungpinang-Server-DHCP-DNS (VLAN 70, snooping trusted, tanpa port-security) ----
 interface FastEthernet0/1
- description Batam-Server-DHCP-DNS 10.31.70.10
+ description Tanjungpinang-Server-DHCP-DNS 10.31.70.10
  switchport mode access
  switchport access vlan 70
  switchport nonegotiate
@@ -1339,7 +1339,7 @@ interface FastEthernet0/1
 ! TANPA portfast dan TANPA bpduguard. Wajib snooping trust.
 ! Catatan: WLC 3504 mengirim management UNTAGGED, jadi native VLAN = 99 (awalnya 999).
 interface FastEthernet0/2
- description WLC-3504 trunk - native 99, Wi-Fi VLANs
+ description To Tanjungpinang-WLC trunk - native 99, Wi-Fi VLANs
  switchport mode trunk
  switchport trunk native vlan 99
  switchport trunk allowed vlan 11,21,31,41,61,80,90,99,150,151
@@ -1395,9 +1395,9 @@ interface FastEthernet0/6
  spanning-tree bpduguard enable
  no shutdown
 
-! ---- F0/7 Batam-Server-Web-Portal (VLAN 70, tanpa port-security) ----
+! ---- F0/7 Tanjungpinang-Server-Web-Portal (VLAN 70, tanpa port-security) ----
 interface FastEthernet0/7
- description Batam-Server-Web-Portal 10.31.70.12 (HTTPS portal)
+ description Tanjungpinang-Server-Web-Portal 10.31.70.12 (HTTPS portal)
  switchport mode access
  switchport access vlan 70
  switchport nonegotiate
@@ -1422,7 +1422,7 @@ interface FastEthernet0/8
 
 ! ---- Slot cadangan ----
 interface FastEthernet0/9
- description Batam-Server-Operasional reserved (10.31.70.13)
+ description Tanjungpinang-Server-Operasional reserved (10.31.70.13)
  switchport mode access
  switchport access vlan 70
  shutdown
@@ -1577,7 +1577,7 @@ ip route 10.31.0.0 255.255.0.0 203.0.113.6
 
 Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** dan **Services**.
 
-### 11.1 Batam-Server-DHCP-DNS — 10.31.70.10
+### 11.1 Tanjungpinang-Server-DHCP-DNS — 10.31.70.10
 
 **Desktop → IP Configuration (Static)**
 
@@ -1623,7 +1623,7 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 | `dns.3tima.test` | A Record | `10.31.70.10` |
 | `www.internet.test` | A Record | `198.51.100.10` |
 
-### 11.2 Batam-Server-Web-Portal — 10.31.70.12
+### 11.2 Tanjungpinang-Server-Web-Portal — 10.31.70.12
 
 **Desktop → IP Configuration (Static)**
 
@@ -1644,11 +1644,11 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 
 ### 11.3 Internet-Simulasi — tidak dipakai di Kampus Tanjungpinang
 
-Kampus Tanjungpinang memakai Internet-Simulasi Kampus Batam (`198.51.100.10`) lewat Tanjungpinang-ISP dan Batam-ISP. Tidak ada konfigurasi di Kampus Tanjungpinang. Record DNS `www.internet.test` di Batam-Server-DHCP-DNS Kampus Tanjungpinang menunjuk ke `198.51.100.10`.
+Kampus Tanjungpinang memakai Internet-Simulasi Kampus Batam (`198.51.100.10`) lewat Tanjungpinang-ISP dan Batam-ISP. Tidak ada konfigurasi di Kampus Tanjungpinang. Record DNS `www.internet.test` di Tanjungpinang-Server-DHCP-DNS Kampus Tanjungpinang menunjuk ke `198.51.100.10`.
 
 ---
 
-## 12. WLC 3504 + AP 3702i (GUI)
+## 12. Tanjungpinang-WLC 3504 + AP 3702i (GUI)
 
 WLC-PT dan LAP-PT tidak dipakai. Wireless Kampus Tanjungpinang memakai Cisco WLC 3504 dan Cisco 3702i. Nama menu bisa sedikit berbeda antar versi PT; prinsipnya sama.
 
@@ -1758,7 +1758,7 @@ Wizard hanya menyediakan dua jaringan: **Employee** dan **Guest**. Pada PT 9.0.1
 | Field | Isi | Alasan |
 |---|---|---|
 | RF Parameter Optimization | Biarkan **OFF** | Tidak ada RF nyata di Packet Tracer. |
-| Virtual IP Address | `192.0.2.1` (default) | IP virtual WLC untuk mobility dan redirect web-auth; tidak perlu dirutekan. Blok `192.0.2.0/24` tidak bentrok dengan rencana addressing (Internet-Simulasi `198.51.100.x`, link ISP `203.0.113.x`). Kampus Tanjungpinang boleh memakai nilai yang sama karena WLC A dan B terpisah. |
+| Virtual IP Address | `192.0.2.1` (default) | IP virtual WLC untuk mobility dan redirect web-auth; tidak perlu dirutekan. Blok `192.0.2.0/24` tidak bentrok dengan rencana addressing (Internet-Simulasi `198.51.100.x`, link ISP `203.0.113.x`). Kampus Tanjungpinang boleh memakai nilai yang sama karena Batam-WLC dan Tanjungpinang-WLC terpisah. |
 | Local Mobility Group | `Default` | Tidak ada roaming antar-kampus, jadi tidak perlu nama grup berbeda. |
 
 Klik **Next**. Selesaikan wizard dengan Next/Apply pada layar berikutnya; tidak ada nilai tambahan dari playbook.
@@ -1889,7 +1889,7 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 2. Dekat `Tanjungpinang-AP-FPP-1`, `Tanjungpinang-Mahasiswa` harus memberi IP `10.31.132.21+`.
 3. Dekat `Tanjungpinang-AP-Asrama-Putra-1`/`Tanjungpinang-AP-Asrama-Putri-1`, laptop melihat `Tanjungpinang-Asrama`, `Tanjungpinang-Staf`, dan `Tanjungpinang-Tamu`; tidak melihat `Tanjungpinang-Mahasiswa`. Asrama putra harus `10.31.148.21+`, asrama putri `10.31.152.21+`.
 
-**Cadangan jika PT tidak menyaring WLAN per grup atau tidak mendukung override interface:** buat SSID per gedung `Tanjungpinang-Mahasiswa-FKP`, `-F2`, `-F3`, `-F4`, dan `-Pustaka`, satu interface masing-masing dengan passphrase `3timaMhs!`; untuk asrama buat `Tanjungpinang-Asrama-Putra` dan `Tanjungpinang-Asrama-Putri` dengan passphrase `3timaAsrama!`; `Tanjungpinang-Staf` dan `Tanjungpinang-Tamu` tetap memakai `wifi-staf`/`wifi-tamu`. Catat sebagai limitasi limitasi AP group mungkin tidak didukung.
+**Cadangan jika PT tidak menyaring WLAN per grup atau tidak mendukung override interface:** buat SSID per gedung `Tanjungpinang-Mahasiswa-FKP`, `Tanjungpinang-Mahasiswa-FPP`, `Tanjungpinang-Mahasiswa-FAPP`, `Tanjungpinang-Mahasiswa-FKBM`, dan `Tanjungpinang-Mahasiswa-Perpustakaan`, satu interface masing-masing dengan passphrase `3timaMhs!`; untuk asrama buat `Tanjungpinang-Asrama-Putra` dan `Tanjungpinang-Asrama-Putri` dengan passphrase `3timaAsrama!`; `Tanjungpinang-Staf` dan `Tanjungpinang-Tamu` tetap memakai `wifi-staf`/`wifi-tamu`. Catat sebagai limitasi limitasi AP group mungkin tidak didukung.
 
 **Hasil yang benar:** semua AP berada di grup khusus, `default-group` kosong, setiap grup berisi `Tanjungpinang-Staf` dan `Tanjungpinang-Tamu` plus SSID khas gedung, dan tidak ada AP yang memancarkan `Tanjungpinang-Mahasiswa` lewat `wifi-mahasiswa-fkp` dari `default-group`.
 
@@ -2091,33 +2091,33 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | Item | Lokasi | Yang dicatat |
 |---|---|---|
 | SDM template `dual-ipv4-and-ipv6` | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | Wajib untuk IPv6. `desktop default` menolak perintah IPv6 |
-| `ipv6 access-list`, `ipv6 traffic-filter` | Tanjungpinang-Core-1/Tanjungpinang-Core-2 VLAN 10/20 (30-60 Planned) | Diterima setelah SDM dual; terverifikasi live PT 9.0.1 di Kampus Batam. Untuk B, uji ulang |
-| `ipv6 unicast-routing`, alamat SVI, RA suppress | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | Diterima setelah SDM dual; `ipv6 nd ra suppress` terverifikasi live PT 9.0.1 di Kampus Batam. Alamat SVI VLAN 10/20 perlu bukti B |
+| `ipv6 access-list`, `ipv6 traffic-filter` | Tanjungpinang-Core-1/Tanjungpinang-Core-2 VLAN 10/20 (30-60 Planned) | Diterima setelah SDM dual; terverifikasi live PT 9.0.1 di Kampus Batam. Untuk Tanjungpinang, uji ulang |
+| `ipv6 unicast-routing`, alamat SVI, RA suppress | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | Diterima setelah SDM dual; `ipv6 nd ra suppress` terverifikasi live PT 9.0.1 di Kampus Batam. Alamat SVI VLAN 10/20 perlu bukti Tanjungpinang |
 | `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, `ipv6 dhcp relay destination` | Tanjungpinang-Core-1/Tanjungpinang-Core-2 VLAN 10-60 | Ditolak walau SDM dual. Semua VLAN IPv6 memakai SLAAC. Catat limitasi DHCPv6 tidak didukung |
-| `ip dhcp snooping`, `no ip dhcp snooping information option` | ACC-* | Terverifikasi live PT 9.0.1 di Batam-Access-FTIM; terapkan di Kampus Tanjungpinang. Jika model lain menolak, keamanan switch jadi limitasi |
-| DAI / IP Source Guard | ACC-* | Bukan baseline; catat jika PT tidak punya |
+| `ip dhcp snooping`, `no ip dhcp snooping information option` | switch access Tanjungpinang | Terverifikasi live PT 9.0.1 di Batam-Access-FTIM; terapkan di Kampus Tanjungpinang. Jika model lain menolak, keamanan switch jadi limitasi |
+| DAI / IP Source Guard | Tanjungpinang-Access-* | Bukan baseline; catat jika PT tidak punya |
 | LACP / HSRP / routed port di 3560 | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | Catat hasil V1, V2 |
 | NAT overload | Tanjungpinang-Edge | Jika gagal, pakai route fallback di Tanjungpinang-ISP dan catat (V12) |
 | HTTPS | Tanjungpinang-Server-Web-Portal | Simulasi saja, jangan klaim TLS |
 | Exclusion list DHCP | Tanjungpinang-Server-DHCP-DNS | Pakai metode Start IP `.21`; terdokumentasi |
 | WLC 3504 / AP 3702i join / VLAN tagging | Tanjungpinang-WLC | Catat hasil V4, V7, V8. WPA2-Enterprise hanya rekomendasi produksi |
 | AP join VLAN 95 ke WLC VLAN 99 | Tanjungpinang-WLC | Jika gagal, AP kembali ke VLAN 99, `AP-CADANGAN-VLAN99` diperluas ke `.100-.199`, catat limitasi AP join VLAN 95 ke WLC VLAN 99 |
-| AP Group per AP | Tanjungpinang-WLC | AP Group per AP (7 A / 8 B) dengan WLAN per grup: belum diuji di PT 9.0.1 (Planned). Jika PT tidak menyaring WLAN per grup atau override interface gagal, pakai SSID per gedung dan catat. |
+| AP Group per AP | Tanjungpinang-WLC | AP Group per AP (7 Batam / 8 Tanjungpinang) dengan WLAN per grup: belum diuji di PT 9.0.1 (Planned). Jika PT tidak menyaring WLAN per grup atau override interface gagal, pakai SSID per gedung dan catat. |
 | FlexConnect | Tanjungpinang-WLC | Hanya desain; catat limitasi FlexConnect hanya desain |
-| PoE | ACC-* | 2960-24TT tidak PoE; AP diberi daya terpisah; catat limitasi switch 2960-24TT tidak punya PoE |
+| PoE | Tanjungpinang-Access-* | 2960-24TT tidak PoE; AP diberi daya terpisah; catat limitasi switch 2960-24TT tidak punya PoE |
 | Uplink Tanjungpinang-Access-Stasiun-Laut | Tanjungpinang-Access-Stasiun-Laut | Hanya satu; catat limitasi Stasiun Laut hanya satu uplink |
-| Satu switch per gedung | ACC-* | PT hanya satu switch; stack di produksi; catat limitasi satu switch mewakili satu gedung |
+| Satu switch per gedung | Tanjungpinang-Access-* | PT hanya satu switch; stack di produksi; catat limitasi satu switch mewakili satu gedung |
 | Rate limit guest/asrama | Tanjungpinang-WLC | Hanya desain; catat limitasi rate limit hanya desain |
 | WLC HA | Tanjungpinang-WLC | Tidak disimulasikan; catat limitasi WLC HA tidak disimulasikan |
 | IPv6 VLAN tambahan | Semua | IPv4 only; catat limitasi VLAN baru IPv4 saja |
 | AP outdoor dan fiber | Dokumentasi | Tidak ada di PT; catat limitasi AP outdoor dan fiber hanya dokumentasi |
 | Kapasitas 1.000+ pengguna | Dokumen | Dihitung, bukan ribuan klien PT; catat limitasi kapasitas dibuktikan lewat perhitungan |
-| `errdisable recovery` | ACC-* | Ditolak PT 9.0.1; pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat limitasi errdisable recovery ditolak |
+| `errdisable recovery` | Tanjungpinang-Access-* | Ditolak PT 9.0.1; pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat limitasi errdisable recovery ditolak |
 | Po1 LACP | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | Live 2026-12-10: `Po1(SD)`, member `I`; re-seat, reset T1, reload; `mode on` hanya fallback terakhir; catat limitasi Po1 LACP tetap SD |
 | Wizard WLC | Tanjungpinang-WLC | Wizard WLC tidak membuat interface dinamis maupun WLAN Guest; interface dan WLAN dibuat manual setelah wizard (12.2-12.3). Catat limitasi wizard WLC tidak membuat interface dinamis |
 | Jumlah AP di PT | Topologi / WLC | PT memuat 15 AP total: 7 di Kampus Batam dan 8 di Kampus Tanjungpinang, bukan 56/72 unit desain; kapasitas dan coverage tidak diuji. Catat limitasi PT memuat 15 AP total |
 | `standby` group number | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | HSRP v1 (grup 0-255), VLAN ID dipakai sebagai nomor grup |
-| `switchport trunk encapsulation` di 2960 | ACC-* | Tidak tersedia, hanya 802.1Q. Ini normal |
+| `switchport trunk encapsulation` di 2960 | Tanjungpinang-Access-* | Tidak tersedia, hanya 802.1Q. Ini normal |
 | IPv6 antar-kampus | Batam-ISP dan Tanjungpinang-ISP | Tidak dirutekan: link `203.0.113.8/30` hanya IPv4 |
 | Akses privat antar-kampus | EDGE dan ISP | Tidak ada, disengaja: alamat `10.x` kena PAT dan tidak dirutekan di ISP |
 
@@ -2144,9 +2144,9 @@ Terverifikasi live PT 9.0.1 (2026-12-10): `ipv6 nd ra suppress`, `ipv6 traffic-f
 
 > Jangan pasang ACL (Tahap 9 (kebijakan akses)) sebelum konektivitas dan layanan lulus.
 
-## 17. Inter-Campus Link ke Kampus Batam (Tanjungpinang-ISP ↔ Batam-ISP)
+## 17. Inter-Campus Link ke Kampus Batam (Tanjungpinang-ISP ke Batam-ISP)
 
-Kampus Tanjungpinang tersambung ke Kampus Batam lewat **Tanjungpinang-ISP ↔ Batam-ISP** (`Gi0/1` di Tanjungpinang-ISP, `Gi0/2` di Batam-ISP Kampus Batam). Kampus Tanjungpinang punya Tanjungpinang-ISP dan PAT sendiri di Tanjungpinang-Edge (bagian 9 dan bagian 10), jadi tidak ada paste tambahan di sisi B. Internet Kampus Tanjungpinang keluar lewat Tanjungpinang-ISP lalu ke Internet-Simulasi Kampus Batam (`198.51.100.10`). Konfigurasi final Batam-ISP dan Tanjungpinang-ISP sudah ada di CLI; tidak ada patch tambahan. Kerjakan Tahap 10 (koneksi antar-kampus) (bagian 16).
+Kampus Tanjungpinang tersambung ke Kampus Batam lewat **Tanjungpinang-ISP ↔ Batam-ISP** (`Gi0/1` di Tanjungpinang-ISP, `Gi0/2` di Batam-ISP Kampus Batam). Kampus Tanjungpinang punya Tanjungpinang-ISP dan PAT sendiri di Tanjungpinang-Edge (bagian 9 dan bagian 10), jadi tidak ada paste tambahan di sisi Tanjungpinang. Internet Kampus Tanjungpinang keluar lewat Tanjungpinang-ISP lalu ke Internet-Simulasi Kampus Batam (`198.51.100.10`). Konfigurasi final Batam-ISP dan Tanjungpinang-ISP sudah ada di CLI; tidak ada patch tambahan. Kerjakan Tahap 10 (koneksi antar-kampus) (bagian 16).
 
 ### 17.1 Parameter link
 
@@ -2170,7 +2170,7 @@ Jumlah port per router tetap muat: Batam-Edge dan Tanjungpinang-Edge masing-masi
 
 ### 17.2 Konfigurasi final
 
-Blok final Tanjungpinang-ISP ada di `cli-tanjungpinang.md` bagian 9. Tanjungpinang-ISP memakai `Gi0/0` ke Tanjungpinang-Edge dan `Gi0/1` ke Batam-ISP. Route `198.51.100.0/24` via `203.0.113.9` sudah termasuk. Di sisi A, Batam-ISP memakai `Gi0/2` ke Tanjungpinang-ISP dan route `203.0.113.4/30` via `203.0.113.10`.
+Blok final Tanjungpinang-ISP ada di `cli-tanjungpinang.md` bagian 9. Tanjungpinang-ISP memakai `Gi0/0` ke Tanjungpinang-Edge dan `Gi0/1` ke Batam-ISP. Route `198.51.100.0/24` via `203.0.113.9` sudah termasuk. Di sisi Batam, Batam-ISP memakai `Gi0/2` ke Tanjungpinang-ISP dan route `203.0.113.4/30` via `203.0.113.10`.
 
 ### 17.3 Verifikasi inter-campus dan internet
 
@@ -2234,7 +2234,7 @@ Yang diharapkan:
 
 Blok final kedua switch ada di `cli-tanjungpinang.md` bagian 7A dan 7B.
 
-## 19. Tahap 11 (perluasan Batam) dan L
+## 19. Tahap 11 dan 12 (perluasan Batam dan Tanjungpinang)
 
 **Tahap 11 (perluasan Batam) - Perluasan Kampus Batam:** lihat playbook Kampus Batam bagian 19.
 
@@ -2249,7 +2249,7 @@ Blok final kedua switch ada di `cli-tanjungpinang.md` bagian 7A dan 7B.
 
 ## Changelog
 
-- **1.7 - 10 Desember 2026:** Alur WLC dibuat linear (12.0-12.7); interface dinamis dan WLAN Guest dibuat manual, Port Number 1; AP Group per AP (7 grup A / 9 grup B) dengan Tanjungpinang-Staf dan Tanjungpinang-Tamu di setiap grup, default-group kosong; jumlah AP PT 15 (A 7, B 8); limitasi wizard WLC tidak membuat interface dinamis, limitasi PT memuat 15 AP total.
+- **1.7 - 10 Desember 2026:** Alur WLC dibuat linear (12.0-12.7); interface dinamis dan WLAN Guest dibuat manual, Port Number 1; AP Group per AP (7 grup Batam / 9 grup Tanjungpinang) dengan Tanjungpinang-Staf dan Tanjungpinang-Tamu di setiap grup, default-group kosong; jumlah AP PT 15 (Batam 7, Tanjungpinang 8); limitasi wizard WLC tidak membuat interface dinamis, limitasi PT memuat 15 AP total.
 - **1.6 - 10 Desember 2026:** VLAN 90 diselaraskan ke `/23` (SVI, wildcard ACL, pool DHCP `wifi-staf`); VLAN 80 `/23` dan interface WLC VLAN 61/150/151 diverifikasi; tutorial WLC 3504 ditulis ulang mengikuti wizard PT 9.0.1; pool DHCP Wi-Fi (`wifi-mahasiswa-fkp`-`wifi-mahasiswa-fkbm`, `wifi-perpustakaan`, `wifi-asrama-putra`, `wifi-asrama-putri`) dan Tanjungpinang-Laptop-Asrama dilengkapi; temuan audit playbook diselesaikan.
 - **1.5 - 5 Desember 2026:** Baseline 1.5.
 
