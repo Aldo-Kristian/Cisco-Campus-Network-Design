@@ -5,7 +5,7 @@ Dokumen ini menghitung apakah jaringan cukup untuk jumlah pengguna di kedua kamp
 
 ## Asumsi dasar
 
-| Item | Batam (A) | Tanjungpinang (B) |
+| Item | Batam | Tanjungpinang |
 |---|---|---|
 | Mahasiswa terdaftar | 4.000 | 3.000 |
 | Online bersamaan saat puncak | 1.200 siang, 150 asrama malam | 1.000 siang, 400 asrama malam |
@@ -16,7 +16,7 @@ Dokumen ini menghitung apakah jaringan cukup untuk jumlah pengguna di kedua kamp
 | Kebutuhan bandwidth (2,5 Mbps per pengguna aktif) | 3 Gbps | 2,5 Gbps |
 | Internet yang disediakan | 2 Gbps utama + 1 Gbps cadangan | 1 Gbps + cadangan kecil |
 
-Kampus B sengaja diberi Internet lebih kecil dari kebutuhan puncak. Itu alasan nyata kenapa B butuh pengaturan pemakaian untuk guest dan asrama.
+Kampus Tanjungpinang sengaja diberi Internet lebih kecil dari kebutuhan puncak. Itu alasan nyata kenapa B butuh pengaturan pemakaian untuk guest dan asrama.
 
 ## Cara menghitung alamat IP
 
@@ -44,15 +44,15 @@ Contoh satu gedung fakultas: 250 mahasiswa aktif x 2 perangkat = 500 perangkat. 
 | Wi-Fi staf A | 150 | 300 | /23 (510) | 59% |
 | Wi-Fi staf B | 120 | 240 | /23 (510) | 47% |
 
-## Perpustakaan Kampus B
+## Perpustakaan Kampus Tanjungpinang
 
 Perpustakaan B memakai 100 pengguna aktif x 2 perangkat = 200 alamat. Subnet /23 punya 510 alamat, jadi terpakai sekitar 39%. Angka ini dipakai karena perpustakaan B kecil dan menyatu dengan gedung rektorat (brief bagian 6 dan R-B5). Kalau pengguna aktif lebih dari 175, pemakaian melewati 70% dan subnet perlu /22.
 
 ## Kenapa asrama B dipecah dua
 
-Kampus A: 150 penghuni x 2 perangkat = 300 alamat. Satu /23 punya 510 alamat, terpakai sekitar 59%.
+Kampus Batam: 150 penghuni x 2 perangkat = 300 alamat. Satu /23 punya 510 alamat, terpakai sekitar 59%.
 
-Kampus B: 400 penghuni x 2,5 perangkat = 1.000 alamat. Satu /22 hanya punya 1.022 alamat, jadi hampir penuh, sekitar 98%. Karena itu asrama B dipecah menjadi dua gedung, putra dan putri. Tiap gedung sekitar 200 penghuni x 2,5 = 500 alamat di /22, terpakai sekitar 49%.
+Kampus Tanjungpinang: 400 penghuni x 2,5 perangkat = 1.000 alamat. Satu /22 hanya punya 1.022 alamat, jadi hampir penuh, sekitar 98%. Karena itu asrama B dipecah menjadi dua gedung, putra dan putri. Tiap gedung sekitar 200 penghuni x 2,5 = 500 alamat di /22, terpakai sekitar 49%.
 
 ## Lease DHCP
 
@@ -99,7 +99,7 @@ Satu gedung fakultas contoh: 4 switch x 24 port x 1 Gbps = 96 Gbps kapasitas por
 | Rate limit | Diterapkan di WLC | Tidak disimulasikan |
 | Fiber, lantai, IDF | Ada | Tidak ada |
 
-**Aturan AP:** 128 AP (56 Kampus A + 72 Kampus B) = kapasitas desain dan jumlah port AP terkonfigurasi. AP yang benar-benar terpasang di Packet Tracer = 15 [VERIFY live] (1 per gedung, 2 di asrama B).
+**Aturan AP:** 128 AP (56 Kampus Batam + 72 Kampus Tanjungpinang) = kapasitas desain dan jumlah port AP terkonfigurasi. AP yang benar-benar terpasang di Packet Tracer = 15 [VERIFY live] (1 per gedung, 2 di asrama B).
 | Kapasitas | Diukur dengan trafik nyata | Dihitung dengan tabel dan rumus |
 
 Kapasitas 1.000+ pengguna dibuktikan lewat perhitungan IP, AP, bandwidth, dan rasio uplink. Packet Tracer dipakai untuk membuktikan logikanya benar pada klien contoh.

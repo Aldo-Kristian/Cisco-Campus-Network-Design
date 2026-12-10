@@ -1,6 +1,6 @@
 # Task for opencode: build the 3TIMA Packet Tracer file from scratch
 
-Build one Packet Tracer file containing Campus A (Batam), Campus B (Tanjungpinang), and the ISP. Do the work through the `packet-tracer` MCP (enhanced server). Device configurations come from the existing final documentation, not from invention.
+Build one Packet Tracer file containing Batam (Batam), Tanjungpinang (Tanjungpinang), and the ISP. Do the work through the `packet-tracer` MCP (enhanced server). Device configurations come from the existing final documentation, not from invention.
 
 Work stage by stage without waiting for approval, **except** at the "STOP" points and under the stop rules below.
 
@@ -52,9 +52,9 @@ Other things already proven:
 
 Priority order when documents disagree:
 
-1. `04-Implementation/campus-cli-per-device.md` and `campus-cli-per-device-KampusB.md`: the configuration of each device.
+1. `04-Implementation/cli-batam.md` and `cli-tanjungpinang.md`: the configuration of each device.
 2. `04-Implementation/packet-tracer-build-map.md` and `02-Architecture/physical-topology.md`: device list, models, ports, cables, and cable types.
-3. `04-Implementation/campus-network-device-playbook.md` and the Campus B version: build order, GUI steps, and fallbacks.
+3. `04-Implementation/playbook-batam.md` and the Tanjungpinang version: build order, GUI steps, and fallbacks.
 4. `03-Addressing/vlan-ip-plan.md`: endpoint and server IP addresses.
 
 Ignore the `_arsip/` (archive) folder. It holds old documents that must not be used as a reference.
@@ -63,8 +63,8 @@ If two documents conflict and the order above does not resolve it, record it in 
 
 ## Decisions already made
 
-- **One `.pkt` file** for both campuses, because there is an ISP-R1 G0/2 to ISP-R1-B G0/1 link.
-- **1 AP per building**, plugged into the first AP port on that building's switch according to the port table. Exception: ACC-ASRAMA-B gets 2 APs (boys and girls), because VLAN 150 and 151 each need their own AP to be proven. Other AP ports are still configured as access VLAN 95 per the documents, they just have no AP attached.
+- **One `.pkt` file** for both campuses, because there is an Batam-ISP G0/2 to Tanjungpinang-ISP G0/1 link.
+- **1 AP per building**, plugged into the first AP port on that building's switch according to the port table. Exception: Tanjungpinang-Access-Asrama gets 2 APs (boys and girls), because VLAN 150 and 151 each need their own AP to be proven. Other AP ports are still configured as access VLAN 95 per the documents, they just have no AP attached.
 - **Core ports F0/6 and F0/7** for the new switches are approved (OPEN-QUESTIONS no. 3).
 
 ## Hard rules
@@ -73,7 +73,7 @@ If two documents conflict and the order above does not resolve it, record it in 
 2. Do not invent commands. Config files are exact copies of each device's block in the CLI documents. No extra commands, except fallbacks already written in the documents' limitations sections. One mechanical exception for push-ready files, see Stage 1.
 3. Do not edit the documentation. One exception: the AP-count line in the "Nyata vs PT" ("Real vs PT") table may be changed to "1 AP per building (2 in dorm B)".
 4. Do not change Planned or Validated status in the documents, and never write "passed". Verification output is stored as evidence in the `evidence/` folder. The team decides the status.
-5. Device names in PT must match the documents exactly (e.g. `CORE-SW1`, `CORE-SW1-B`, `ACC-LAUT-B`).
+5. Device names in PT must match the documents exactly (e.g. `Batam-Core-1`, `Tanjungpinang-Core-1`, `Tanjungpinang-Access-Stasiun-Laut`).
 6. One device per MCP call. After every 5 devices, run `pt_list_devices` or `pt_list_connections` and compare against the plan.
 7. Record progress in `_opencode-build/BUILD-LOG.md` after every step. If the session is interrupted, resume from this log and do not start over.
 8. **Saving.** Never call any `.pkt` save command. At every STOP point, ask me to press Ctrl+S to save `3TIMA-REWORK.pkt`, then save a copy under the checkpoint name given in that stage to `C:\3TIMA-SRWE-FINAL\08-Packet-Tracer\checkpoints\`. Wait for my confirmation.
@@ -116,24 +116,24 @@ If a command fails but the documents have its fallback (e.g. LACP to `mode on`, 
 ## Stages
 
 **Stage 0: Check MCP and models.**
-Make sure all prerequisites are met. In an empty area, add one device for each model the documents use: 3560-24PS, 2960-24TT, 2911, WLC 3504, AP 3702i, Server-PT, PC-PT, and Laptop-PT. For each model, check with `pt_get_device_info` that the port names the documents use exist (e.g. F0/24 and Gi0/1-2 on the 3560-24PS, G0/0-G0/2 on the 2911). Then remove the test devices one by one with `pt_remove_device` and confirm that `pt_list_devices` is empty again. Write the results to `_opencode-build/MODEL-CHECK.md`. If any model or port does not match, STOP.
+Make sure all prerequisites are met. In an empty area, add one device for each model the documents use: 3560-24PS, 2960-24TT, 2911, Batam-WLC 3504, AP 3702i, Server-PT, PC-PT, and Laptop-PT. For each model, check with `pt_get_device_info` that the port names the documents use exist (e.g. F0/24 and Gi0/1-2 on the 3560-24PS, G0/0-G0/2 on the 2911). Then remove the test devices one by one with `pt_remove_device` and confirm that `pt_list_devices` is empty again. Write the results to `_opencode-build/MODEL-CHECK.md`. If any model or port does not match, STOP.
 
 **Stage 1: Per-device config files.**
 Take each device's block from the CLI documents and save it as a text file:
 
 - `configs/A/<DEVICE-NAME>.txt` and `configs/B/<DEVICE-NAME>.txt`, containing everything from `enable` through `write memory` (exact copy).
-- For cores, the SDM block is saved separately as `configs/A/CORE-SW1.00-sdm.txt` (and so on), because it must be run and reloaded first.
-- `configs/IMPORT-ORDER.md` holds the import order following the playbook phases: core (SDM, reload, then full config), access, edge, ISP. Campus A first, then Campus B.
+- For cores, the SDM block is saved separately as `configs/A/Batam-Core-1.00-sdm.txt` (and so on), because it must be run and reloaded first.
+- `configs/IMPORT-ORDER.md` holds the import order following the playbook phases: core (SDM, reload, then full config), access, edge, ISP. Batam first, then Tanjungpinang.
 - **Push-ready files** in `configs-push/A/` and `configs-push/B/`: mechanical copies of `configs/` with **only** the lines `enable`, `configure terminal`, `write memory`, and `reload` removed (the tool handles modes itself, and `write_memory=True` replaces `write memory`). No commands may be added or changed. This is the only exception to rule 2; record it in `BUILD-LOG.md`. File names must exactly match the device names in PT. The SDM blocks also get push-ready versions.
 - Run the bulk dry run (`pt_push_startup_config_all(dry_run=True, config_dir=...)`) for `configs-push/A` and `configs-push/B` once the devices are placed (Stage 3). Before that, just compare line counts.
 
 Compare each file's line count with its original block (a push-ready file must be shorter by exactly the number of removed lines). If anything differs, fix it before continuing.
 
 **Stage 2: Place devices.**
-Take the device list from the inventory in the build map, for both campuses. Layout: Campus A on the left, ISP and INET-SRV top center, Campus B on the right. In each campus, the core is in the middle, access switches in a row below it, and endpoints below their switches. Endpoints follow the build map. If the build map names no endpoint for a wired VLAN, add one sample PC for that VLAN. Also add one Laptop-PT per SSID per campus as a sample Wi-Fi client. Their wireless configuration will be done manually later.
+Take the device list from the inventory in the build map, for both campuses. Layout: Batam on the left, ISP and Internet-Simulasi top center, Tanjungpinang on the right. In each campus, the core is in the middle, access switches in a row below it, and endpoints below their switches. Endpoints follow the build map. If the build map names no endpoint for a wired VLAN, add one sample PC for that VLAN. Also add one Laptop-PT per SSID per campus as a sample Wi-Fi client. Their wireless configuration will be done manually later.
 
 **Stage 3: Cabling.**
-Connect cables according to the port table in the build map and physical topology, using the cable types from the build map's "Cable Types" section. ACC-LAUT-B has only one uplink (to CORE-SW1-B F0/7), and that is intentional. When finished, compare `pt_list_connections` against the cable table with a small script and save the result in `_opencode-build/CABLE-CHECK.md`.
+Connect cables according to the port table in the build map and physical topology, using the cable types from the build map's "Cable Types" section. Tanjungpinang-Access-Stasiun-Laut has only one uplink (to Tanjungpinang-Core-1 F0/7), and that is intentional. When finished, compare `pt_list_connections` against the cable table with a small script and save the result in `_opencode-build/CABLE-CHECK.md`.
 
 `pt_query_topology` may report a different cable type than `pt_connect`
 reported, even though both ports are up/up. Match the device and port;
@@ -141,9 +141,9 @@ compare the cable type against what you sent to `pt_connect`. A cable-type
 difference in `pt_query_topology` is recorded as information in
 CABLE-CHECK.md, not as a mismatch.
 
-**STOP:** ask me to press Ctrl+S, then save a copy as `checkpoints\A-physical.pkt`.
+**STOP:** ask me to press Ctrl+S, then save a copy as `checkpoints\01-pemasangan-kabel.pkt`.
 
-**Stage 4: Import Campus A config.**
+**Stage 4: Import Batam config.**
 The main path is `pt_push_startup_config`, **per device**, using files from `configs-push/A/`.
 
 1. **Dry run first** for the whole folder (`pt_push_startup_config_all(dry_run=True)`). Report ALL flagged lines. If there are any flags, STOP.
@@ -153,29 +153,29 @@ The main path is `pt_push_startup_config`, **per device**, using files from `con
 5. After each device: `pt_run_show show running-config` (full), confirm the `hostname` is correct, and store it as evidence (rule 9). Record the push duration.
 6. **`pt_send_commands`** only for commands that cannot go through push (interactive commands such as `banner motd` and `crypto key generate`, which the planner skips and reports). Because it returns no output, the result must be verified with `pt_run_show`. If such a command is important and unverified, write it in `BUILD-ISSUES.md` and ask me to do it manually.
 
-WLC, AP, servers, and PCs remain manual (see MANUAL-STEPS).
+Batam-WLC, AP, servers, and PCs remain manual (see MANUAL-STEPS).
 
 **STOP:** ask me to press Ctrl+S, then save a copy as `checkpoints\E-external.pkt`.
 
-**Stage 5: Campus A manual steps and risk tests.**
+**Stage 5: Batam manual steps and risk tests.**
 Write `_opencode-build/MANUAL-STEPS-A.md` containing the exact values from the documents for the steps that must go through the GUI:
 
 - Server-PT services (DHCP pool, DNS, HTTPS);
-- WLC 3504 (dynamic interface, SSID, AP group);
+- Batam-WLC 3504 (dynamic interface, SSID, AP group);
 - endpoint IP settings that cannot be set through `pt_configure_pc`;
 - Wi-Fi clients (including any module install, such as a Wi-Fi card on a Laptop-PT; this is always done by me).
 
 **STOP:** wait until I have finished those manual steps. After that, run the two highest-risk tests:
 
-1. AP join (VLAN 95 to the WLC in VLAN 99, via option 150). Evidence: `pt_run_show` on the relevant switch/WLC (e.g. `show cdp neighbors`, `show ip dhcp binding`); the AP join status on the WLC is confirmed manually by me.
-2. Static NAT DMZ from INET-SRV. Evidence: `pt_run_show show ip nat translations` on the edge. Then ask me to run the access test from INET-SRV and report the result (the tool cannot run ping from a server).
+1. AP join (VLAN 95 to the Batam-WLC in VLAN 99, via option 150). Evidence: `pt_run_show` on the relevant switch/Batam-WLC (e.g. `show cdp neighbors`, `show ip dhcp binding`); the AP join status on the Batam-WLC is confirmed manually by me.
+2. Static NAT DMZ from Internet-Simulasi. Evidence: `pt_run_show show ip nat translations` on the edge. Then ask me to run the access test from Internet-Simulasi and report the result (the tool cannot run ping from a server).
 
 Store the output in `evidence/`. If either test fails, STOP and show the fallback written in the documents. Do not apply it before I agree.
 
 **STOP:** ask me to press Ctrl+S, then save a copy as `checkpoints\A-manual-tested.pkt`.
 
-**Stage 6: Campus B.**
-Repeat Stages 4 and 5 for Campus B (using `configs-push/B`), including the inter-campus link. Write `MANUAL-STEPS-B.md`.
+**Stage 6: Tanjungpinang.**
+Repeat Stages 4 and 5 for Tanjungpinang (using `configs-push/B`), including the inter-campus link. Write `MANUAL-STEPS-B.md`.
 
 **STOP:** ask me to press Ctrl+S, then save a copy as `checkpoints\L-expansion-B.pkt`.
 

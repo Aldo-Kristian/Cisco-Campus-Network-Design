@@ -7,7 +7,7 @@ Kedua kampus tidak dirancang identik. Perbedaan mengikuti kebutuhan pengguna dan
 
 Angka luas lahan adalah asumsi skenario, bukan data resmi. Kalau mengutip luas sungguhan, sumbernya harus ditulis.
 
-| Aspek | Batam (A) | Tanjungpinang (B) |
+| Aspek | Batam | Tanjungpinang |
 |---|---|---|
 | Lahan (asumsi) | Sempit, sekitar 10 hektar | Lebih lapang, sekitar 25 hektar |
 | Bentuk gedung | Bertingkat, 5 lantai, saling berdekatan | 2–3 lantai, tersebar |
@@ -29,21 +29,21 @@ Fiber, lantai, dan ruang server tidak ada di Packet Tracer. Bagian ini hanya did
 |---|---|---|---|
 | R-A1 | VLAN 110 Lab Industri, terisolasi total | FTIM mengajarkan PLC dan robotika; alat otomasi tidak boleh terjangkau dari jaringan lain | ACL hanya izinkan ICMP ke gateway |
 | R-A2 | VLAN 120 Cyber Lab, Internet saja | FTDS melatih serangan dan pertahanan; alat uji tidak boleh mengenai jaringan kampus | ACL izinkan Internet, tolak VLAN kampus |
-| R-A3 | VLAN 71 DMZ dengan static NAT | Portal riset dan mitra industri harus bisa dibuka dari luar, tapi tidak boleh di jaringan dalam | Static NAT di EDGE-R1; DMZ tidak bisa memulai koneksi ke klien |
-| R-A4 | ACC-LIB terpisah | Perpustakaan adalah gedung sendiri dengan ratusan pengguna bersamaan | Switch baru, VLAN 60 dan 95 |
+| R-A3 | VLAN 71 DMZ dengan static NAT | Portal riset dan mitra industri harus bisa dibuka dari luar, tapi tidak boleh di jaringan dalam | Static NAT di Batam-Edge; DMZ tidak bisa memulai koneksi ke klien |
+| R-A4 | Batam-Access-Perpustakaan terpisah | Perpustakaan adalah gedung sendiri dengan ratusan pengguna bersamaan | Switch baru, VLAN 60 dan 95 |
 | R-A5 | WLC dan Internet berlapis | Hampir di batas 3.000 klien; industri dan riset butuh uptime tinggi | Hanya rekomendasi produksi, tidak diubah di PT |
-| R-A6 | VLAN 150 Asrama internasional + ACC-ASRAMA | Mahasiswa internasional dan penerima beasiswa tinggal di asrama kecil di kampus | Switch baru dan VLAN /23 |
+| R-A6 | VLAN 150 Asrama internasional + Batam-Access-Asrama | Mahasiswa internasional dan penerima beasiswa tinggal di asrama kecil di kampus | Switch baru dan VLAN /23 |
 | R-A7 | Gedung bertingkat, switch per lantai, fiber multimode | Lahan sempit sehingga gedung tinggi dan rapat | Hanya dokumentasi; PT memakai satu switch per gedung |
 
 ### Kampus Tanjungpinang
 
 | ID | Perbedaan | Alasan | Dampak |
 |---|---|---|---|
-| R-B1 | ACC-LAUT-B di Stasiun Laut, hanya satu uplink | FKP punya lab lapangan jauh di tepi laut; di kepulauan biasanya hanya ada satu link | Pengecualian aturan dua uplink; masuk SPOF register |
-| R-B2 | VLAN 150 dan 151 Asrama putra dan putri + ACC-ASRAMA-B | Mahasiswa dari pulau lain tinggal di asrama; 400 penghuni x 2,5 perangkat hampir memenuhi satu /22 | Satu switch baru dan dua VLAN /22 |
+| R-B1 | Tanjungpinang-Access-Stasiun-Laut di Stasiun Laut, hanya satu uplink | FKP punya lab lapangan jauh di tepi laut; di kepulauan biasanya hanya ada satu link | Pengecualian aturan dua uplink; masuk SPOF register |
+| R-B2 | VLAN 150 dan 151 Asrama putra dan putri + Tanjungpinang-Access-Asrama | Mahasiswa dari pulau lain tinggal di asrama; 400 penghuni x 2,5 perangkat hampir memenuhi satu /22 | Satu switch baru dan dua VLAN /22 |
 | R-B3 | Guest diperbesar jadi /23, lease 1 jam | Acara pariwisata dan pemerintah mendatangkan banyak tamu sekaligus | Ubah mask VLAN 80 dan pool |
 | R-B4 | Rate limit guest dan asrama | Internet 1 Gbps, kebutuhan puncak 2,5 Gbps | Hanya desain QoS di WLC; tidak disimulasikan |
-| R-B5 | Tidak ada ACC-LIB | Perpustakaan kecil, satu gedung dengan rektorat | VLAN 60 tetap di ACC-SHARED-B |
+| R-B5 | Tidak ada Batam-Access-Perpustakaan | Perpustakaan kecil, satu gedung dengan rektorat | VLAN 60 tetap di Tanjungpinang-Access-Rektorat-IT |
 | R-B6 | Gedung rendah dan tersebar, fiber single-mode, AP outdoor | Lahan lebih lapang, jarak antar gedung jauh, ada plaza untuk acara | Hanya dokumentasi |
 | R-B7 | FlexConnect untuk AP di Stasiun Laut | Link ke kampus utama satu-satunya dan bisa putus; stasiun tetap perlu Wi-Fi lokal | Hanya desain, tidak disimulasikan |
 
@@ -51,22 +51,22 @@ Fiber, lantai, dan ruang server tidak ada di Packet Tracer. Bagian ini hanya did
 
 | Kampus | Gedung | Switch | VLAN utama |
 |---|---|---|---|
-| A | FTIM | ACC-F1 | 10, 95, 110, 99 |
-| A | FTDS | ACC-F2 | 20, 95, 120, 99 |
-| A | FMPL | ACC-F3 | 30, 95, 99 |
-| A | FBPI | ACC-F4 | 40, 95, 99 |
-| A | Rektorat dan IT | ACC-SHARED | 50, 60, 70, 71, 80, 90, 95, 99, Wi-Fi |
-| A | Perpustakaan | ACC-LIB | 60, 95, 99 |
-| A | Asrama internasional | ACC-ASRAMA | 95, 99 |
-| B | FKP | ACC-F1-B | 10, 95, 99 |
-| B | FPP | ACC-F2-B | 20, 95, 99 |
-| B | FAPP | ACC-F3-B | 30, 95, 99 |
-| B | FKBM | ACC-F4-B | 40, 95, 99 |
-| B | Rektorat, IT, perpustakaan | ACC-SHARED-B | 50, 60, 70, 80, 90, 95, 99, Wi-Fi |
-| B | Asrama putra dan putri | ACC-ASRAMA-B | 95, 99 |
-| B | Stasiun Laut | ACC-LAUT-B | 115, 95, 99 |
+| Batam | FTIM | Batam-Access-FTIM | 10, 95, 110, 99 |
+| Batam | FTDS | Batam-Access-FTDS | 20, 95, 120, 99 |
+| Batam | FMPL | Batam-Access-FMPL | 30, 95, 99 |
+| Batam | FBPI | Batam-Access-FBPI | 40, 95, 99 |
+| Batam | Rektorat dan IT | Batam-Access-Rektorat-IT | 50, 60, 70, 71, 80, 90, 95, 99, Wi-Fi |
+| Batam | Perpustakaan | Batam-Access-Perpustakaan | 60, 95, 99 |
+| Batam | Asrama internasional | Batam-Access-Asrama | 95, 99 |
+| Tanjungpinang | FKP | Tanjungpinang-Access-FKP | 10, 95, 99 |
+| Tanjungpinang | FPP | Tanjungpinang-Access-FPP | 20, 95, 99 |
+| Tanjungpinang | FAPP | Tanjungpinang-Access-FAPP | 30, 95, 99 |
+| Tanjungpinang | FKBM | Tanjungpinang-Access-FKBM | 40, 95, 99 |
+| Tanjungpinang | Rektorat, IT, perpustakaan | Tanjungpinang-Access-Rektorat-IT | 50, 60, 70, 80, 90, 95, 99, Wi-Fi |
+| Tanjungpinang | Asrama putra dan putri | Tanjungpinang-Access-Asrama | 95, 99 |
+| Tanjungpinang | Stasiun Laut | Tanjungpinang-Access-Stasiun-Laut | 115, 95, 99 |
 
-Kampus B tidak punya ACC-LIB karena perpustakaannya kecil dan menyatu dengan gedung rektorat. Itu sengaja, supaya kedua kampus tidak identik.
+Kampus Tanjungpinang tidak punya Batam-Access-Perpustakaan karena perpustakaannya kecil dan menyatu dengan gedung rektorat. Itu sengaja, supaya kedua kampus tidak identik.
 
 ## Keputusan desain
 
@@ -78,6 +78,6 @@ Kampus B tidak punya ACC-LIB karena perpustakaannya kecil dan menyatu dengan ged
 **Kenapa:** lokasi terpencil di kepulauan biasanya hanya punya satu jalur.
 **Risikonya:** kalau link putus, stasiun terputus. Risiko diterima dan dicatat di SPOF register.
 
-**Apa:** Kampus B punya asrama putra dan putri, Kampus A hanya asrama internasional kecil.
+**Apa:** Kampus Tanjungpinang punya asrama putra dan putri, Kampus Batam hanya asrama internasional kecil.
 **Kenapa:** jumlah penghuni dan kebutuhan malam hari berbeda.
 **Risikonya:** B butuh dua subnet /22 dan lebih banyak AP.

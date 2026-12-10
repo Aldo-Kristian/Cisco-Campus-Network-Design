@@ -1,5 +1,7 @@
 # Troubleshooting 3TIMA - Panduan Kerja
 
+> **Singkatan:** WLC = Wireless LAN Controller (pengendali Wi-Fi); VLAN = Virtual Local Area Network; ACL = Access Control List (daftar kendali akses); DHCP = Dynamic Host Configuration Protocol; DNS = Domain Name System; HSRP = Hot Standby Router Protocol; DMZ = Demilitarized Zone (zona terisolasi); PoE = Power over Ethernet; PLC = Programmable Logic Controller; SSID = Service Set Identifier (nama Wi-Fi).
+
 Dokumen ini adalah indeks dan aturan main untuk lima skenario wajib (`FLT-01` sampai `FLT-05`) dan satu skenario opsional (`FLT-06`). Setiap worksheet adalah **tutorial langkah-demi-langkah**: device, command, expected output, command fix, dan kriteria verifikasi sudah ditulis. Setiap skenario dikerjakan pada **file Packet Tracer terpisah** yang diberikan oleh instruktur. Topologi sehat tidak disertakan di folder ini.
 
 > **Status di lab:** semua skenario berstatus **Planned**; worksheet berstatus **Tutorial available**. Ubah ke **Validated** hanya setelah screenshot/evidence lengkap. Jangan memakai istilah "Complete" tanpa bukti.
@@ -15,24 +17,24 @@ Dokumen ini adalah indeks dan aturan main untuk lima skenario wajib (`FLT-01` sa
   - `FLT-05-fault.pkt`
   - `FLT-06-fault.pkt` (opsional)
 - File `3TIMA-REWORK.pkt` tidak dilacak Git (di-ignore); jangan mencari atau mengubahnya.
-- Baca `04-Implementation/campus-cli-per-device.md` dan `03-Addressing/vlan-ip-plan.md` sebagai referensi konfigurasi normal.
+- Baca `04-Implementation/cli-batam.md` dan `03-Addressing/vlan-ip-plan.md` sebagai referensi konfigurasi normal.
 - Jangan membuka `06-Troubleshooting/_instructor/`; folder itu hanya untuk instruktur.
 
 ## 2. Daftar skenario
 
 | ID | Layer | Titik awal (gejala/PC awal) | Estimasi | Worksheet | Evidence |
 |---|---|---|---|---|---|
-| FLT-01 | Layer 2 | PC-F1/AP-F1 kehilangan konektivitas ke VLAN lokal | 20-25 menit | [`fault-01-layer2.md`](fault-01-layer2.md) | `evidence/FLT-01/` |
-| FLT-02 | Layer 3 | PC-F1 dapat mengakses layanan internal, tidak dapat mencapai Internet | 20-25 menit | [`fault-02-routing.md`](fault-02-routing.md) | `evidence/FLT-02/` |
-| FLT-03 | DHCP | PC-F1 tidak mendapat alamat IPv4; alamat `169.254.x.x` | 15-20 menit | [`fault-03-dhcp.md`](fault-03-dhcp.md) | `evidence/FLT-03/` |
-| FLT-04 | IPv6 | PC-F1 mendapat IPv4, tetapi tidak mendapat alamat IPv6/SLAAC | 20-25 menit | [`fault-04-ipv6-wlan.md`](fault-04-ipv6-wlan.md) | `evidence/FLT-04/` |
-| FLT-05 | Security | PC-F1 tidak dapat ping gateway; port ACC-F1 F0/11 err-disabled; AP VLAN95 normal | 20-25 menit | [`fault-05-security-fhrp.md`](fault-05-security-fhrp.md) | `evidence/FLT-05/` |
-| FLT-06 (opsional) | Services/NAT | PC-F1 dapat ping internal, tidak dapat ping `198.51.100.10`; translasi NAT tidak muncul | 20-25 menit | [`fault-06-services-nat.md`](fault-06-services-nat.md) | `evidence/FLT-06/` |
+| FLT-01 | Layer 2 | Batam-PC-FTIM/Batam-AP-FTIM-1 kehilangan konektivitas ke VLAN lokal | 20-25 menit | [`fault-01-layer2.md`](fault-01-layer2.md) | `evidence/FLT-01/` |
+| FLT-02 | Layer 3 | Batam-PC-FTIM dapat mengakses layanan internal, tidak dapat mencapai Internet | 20-25 menit | [`fault-02-routing.md`](fault-02-routing.md) | `evidence/FLT-02/` |
+| FLT-03 | DHCP | Batam-PC-FTIM tidak mendapat alamat IPv4; alamat `169.254.x.x` | 15-20 menit | [`fault-03-dhcp.md`](fault-03-dhcp.md) | `evidence/FLT-03/` |
+| FLT-04 | IPv6 | Batam-PC-FTIM mendapat IPv4, tetapi tidak mendapat alamat IPv6/SLAAC | 20-25 menit | [`fault-04-ipv6-wlan.md`](fault-04-ipv6-wlan.md) | `evidence/FLT-04/` |
+| FLT-05 | Security | Batam-PC-FTIM tidak dapat ping gateway; port Batam-Access-FTIM F0/11 err-disabled; AP VLAN95 normal | 20-25 menit | [`fault-05-security-fhrp.md`](fault-05-security-fhrp.md) | `evidence/FLT-05/` |
+| FLT-06 (opsional) | Services/NAT | Batam-PC-FTIM dapat ping internal, tidak dapat ping `198.51.100.10`; translasi NAT tidak muncul | 20-25 menit | [`fault-06-services-nat.md`](fault-06-services-nat.md) | `evidence/FLT-06/` |
 
 Catatan cakupan:
 
 - **FLT-04** hanya menilai IPv6/SLAAC. WLAN **tidak di-scope: AP/WLC belum terbukti join** pada baseline; jangan menambah fault WLAN.
-- **FLT-05** memakai fault port-security pada ACC-F1 F0/11. FHRP VLAN 10 hanya observasi di Bagian B; tidak ada fault HSRP tambahan.
+- **FLT-05** memakai fault port-security pada Batam-Access-FTIM F0/11. FHRP VLAN 10 hanya observasi di Bagian B; tidak ada fault HSRP tambahan.
 - **FLT-06** pada paket ini adalah latihan layanan NAT. Sheet `Fault Scenarios` sudah disamakan ke Services/NAT; requirement opsional menyebut services/ACL, dan divergensi ini dicatat di kolom Catatan workbook.
 
 ## 3. Cara mengerjakan tutorial
@@ -63,7 +65,7 @@ Jangan melompat ke langkah fix sebelum menyelesaikan langkah diagnosis. Semua co
 
 - Format: **PNG**, lebar minimal 900 px; gunakan `Win+Shift+S` atau Snipping Tool.
 - Nama file: `EV-FLT-<nn>-<urut>-<stage>-<DEVICE>-<command-atau-aksi>.png`
-  - Contoh: `EV-FLT-01-03-diagnosis-ACC-F1-show-interfaces-trunk.png`
+  - Contoh: `EV-FLT-01-03-diagnosis-Batam-Access-FTIM-show-interfaces-trunk.png`
   - Huruf kecil untuk stage/command; nama device tetap huruf besar.
 - Stage: `01-symptom`, `02-diagnosis`, `03-fix`, `04-after`.
 - Setiap screenshot harus menunjukkan **prompt device + command + output**. Untuk PC, tampilkan Command Prompt dengan `ipconfig`/`ping` dan nama PC terlihat.

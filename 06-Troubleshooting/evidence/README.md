@@ -26,9 +26,9 @@ Setiap subfolder memiliki `.gitkeep` agar folder ikut tersimpan; checklist ada d
 Contoh:
 
 ```text
-EV-FLT-01-03-diagnosis-ACC-F1-show-interfaces-trunk.png
-EV-FLT-04-05-diagnosis-CORE-SW1-show-ipv6-interface-vlan10.png
-EV-FLT-06-08-after-PC-F1-ping-internet.png
+EV-FLT-01-03-diagnosis-Batam-Access-FTIM-show-interfaces-trunk.png
+EV-FLT-04-05-diagnosis-Batam-Core-1-show-ipv6-interface-vlan10.png
+EV-FLT-06-08-after-Batam-PC-FTIM-ping-internet.png
 ```
 
 - Huruf kecil untuk stage dan command/aksi.
@@ -49,7 +49,7 @@ EV-FLT-06-08-after-PC-F1-ping-internet.png
 
 ## 4. Yang harus terlihat
 
-- Nama device/prompt (mis. `CORE-SW1` atau `PC-F1>`).
+- Nama device/prompt (mis. `Batam-Core-1` atau `Batam-PC-FTIM>`).
 - Command lengkap yang diketik.
 - Output lengkap yang relevan.
 - Untuk `show` yang panjang, ambil beberapa screenshot berurutan dan beri nomor.

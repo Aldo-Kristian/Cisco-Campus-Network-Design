@@ -70,8 +70,8 @@ production recommendations that follow from the Packet Tracer implementation.
 
 The design provides VLAN segmentation, 802.1Q trunks, LACP EtherChannel, Rapid PVST+,
 HSRP, DHCPv4 with relay, IPv6 SLAAC configured on VLAN~10--60, static/default/floating routing,
-PAT, and a WLC-based WLAN with the Kampus-Mahasiswa, Kampus-Staf, Kampus-Tamu, and
-Kampus-Asrama SSIDs. The network is designed so a failure of one core or one Core-to-Edge link
+PAT, and a WLC-based WLAN with the Batam-Mahasiswa / Tanjungpinang-Mahasiswa, Batam-Staf / Tanjungpinang-Staf, Batam-Tamu / Tanjungpinang-Tamu, and
+Batam-Asrama / Tanjungpinang-Asrama SSIDs. The network is designed so a failure of one core or one Core-to-Edge link
 does not remove IPv4 gateway service from the VLAN group owned by the surviving core.
 
 \pending{Verification status: no test is marked Verified until a real screenshot or command log
@@ -91,15 +91,15 @@ under fault conditions.
         Guest wireless (80), Corporate wireless (90), Management (99).
   \item Routed transit: VLAN~100 on Po1 only.
   \item Redundancy: LACP Po1 between cores; dual access uplinks; HSRP per VLAN group;
-        floating static return paths on EDGE-R1.
+        floating static return paths on Batam-Edge.
   \item IPv6: SLAAC is configured on VLAN~10--60. Verification is pending evidence;
-        DHCPv6 is not demonstrated because of Packet Tracer limitation V5. The production
+        DHCPv6 is not demonstrated because of Packet Tracer limitasi DHCPv6 tidak didukung. The production
         design is documented in Section~\ref{sec:limitations}.
   \item Security: port security, unused-port shutdown, native VLAN~999, DHCP snooping,
         DTP off, Root Guard, BPDU Guard, and the inter-VLAN policy matrix.
-  \item WLAN: Cisco WLC 3504 and Cisco 3702i APs; SSIDs \texttt{Kampus-Mahasiswa},
-        \texttt{Kampus-Staf} (VLAN~90), \texttt{Kampus-Tamu} (VLAN~80), and
-        \texttt{Kampus-Asrama} (VLAN~150; Campus~B also VLAN~151). AP management uses
+  \item WLAN: Cisco WLC 3504 and Cisco 3702i APs; SSIDs \texttt{Batam-Mahasiswa / Tanjungpinang-Mahasiswa},
+        \texttt{Batam-Staf / Tanjungpinang-Staf} (VLAN~90), \texttt{Batam-Tamu / Tanjungpinang-Tamu} (VLAN~80), and
+        \texttt{Batam-Asrama / Tanjungpinang-Asrama} (VLAN~150; Tanjungpinang also VLAN~151). AP management uses
         VLAN~95.
 \end{itemize}
 
@@ -128,33 +128,33 @@ under fault conditions.
 \small
 \begin{tabularx}{\linewidth}{@{}r l l l X@{}}
 \toprule
-\textbf{VLAN} & \textbf{Name (A / B)} & \textbf{Subnet A} & \textbf{Subnet B} & \textbf{Role / notes}\\
+\textbf{VLAN} & \textbf{Name (Batam / Tanjungpinang)} & \textbf{Subnet Batam} & \textbf{Subnet Tanjungpinang} & \textbf{Role / notes}\\
 \midrule
-10 & FTIM / FKP & 10.30.10.0/24 & 10.31.10.0/24 & Wired faculty 1 \\
-20 & FTDS / FPP & 10.30.20.0/24 & 10.31.20.0/24 & Wired faculty 2 \\
-30 & FMPL / FAPP & 10.30.30.0/24 & 10.31.30.0/24 & Wired faculty 3 \\
-40 & FBPI / FKBM & 10.30.40.0/24 & 10.31.40.0/24 & Wired faculty 4 \\
-50 & ADMIN & 10.30.50.0/24 & 10.31.50.0/24 & Administration \\
-60 & LIBRARY & 10.30.60.0/24 & 10.31.60.0/24 & Library \\
-70 & SERVER\_FARM & 10.30.70.0/24 & 10.31.70.0/24 & DHCP/DNS .10; WEB .12 \\
-80 & GUEST & 10.30.80.0/24 & 10.31.80.0/23 & Guest wireless \\
-90 & WLAN\_CORP & 10.30.90.0/23 & 10.31.90.0/23 & Staff wireless \\
-95 & AP\_MGMT & 10.30.95.0/24 & 10.31.95.0/24 & AP management; DHCP \texttt{AP\_POOL} .10--.250 \\
-99 & MANAGEMENT & 10.30.99.0/24 & 10.31.99.0/24 & WLC .20; PC-MGMT .30; \texttt{MGMT\_AP} fallback \\
-11 & WIFI\_MHS\_F1 & 10.30.128.0/22 & 10.31.128.0/22 & Student Wi-Fi, faculty 1 \\
-21 & WIFI\_MHS\_F2 & 10.30.132.0/22 & 10.31.132.0/22 & Student Wi-Fi, faculty 2 \\
-31 & WIFI\_MHS\_F3 & 10.30.136.0/22 & 10.31.136.0/22 & Student Wi-Fi, faculty 3 \\
-41 & WIFI\_MHS\_F4 & 10.30.140.0/22 & 10.31.140.0/22 & Student Wi-Fi, faculty 4 \\
-61 & WIFI\_PUSTAKA & 10.30.144.0/22 & 10.31.144.0/23 & Library Wi-Fi \\
-71 & DMZ & 10.30.71.0/24 & --- & Research/partner portal \\
-110 & LAB\_INDUSTRI & 10.30.110.0/24 & --- & PLC/robotics, static .10--.200 \\
-115 & --- / STASIUN\_LAUT & --- & 10.31.115.0/24 & Sea station sensors/local lab \\
-120 & CYBER\_LAB & 10.30.120.0/24 & --- & Cyber range, DHCP \\
-150 & ASRAMA\_INTL / ASRAMA\_PUTRA & 10.30.148.0/23 & 10.31.148.0/22 & Dormitory Wi-Fi \\
-151 & --- / ASRAMA\_PUTRI & --- & 10.31.152.0/22 & Female dormitory Wi-Fi \\
-100 & CORE\_TRANSIT & 10.30.100.8/30 & 10.31.100.8/30 & Routed transit on Po1 only \\
-998 & PARKING & --- & --- & Unused ports \\
-999 & NATIVE & --- & --- & Trunk native \\
+10 & KABEL-FTIM / KABEL-FKP & 10.30.10.0/24 & 10.31.10.0/24 & Wired faculty 1 \\
+20 & KABEL-FTDS / KABEL-FPP & 10.30.20.0/24 & 10.31.20.0/24 & Wired faculty 2 \\
+30 & KABEL-FMPL / KABEL-FAPP & 10.30.30.0/24 & 10.31.30.0/24 & Wired faculty 3 \\
+40 & KABEL-FBPI / KABEL-FKBM & 10.30.40.0/24 & 10.31.40.0/24 & Wired faculty 4 \\
+50 & KABEL-ADMINISTRASI & 10.30.50.0/24 & 10.31.50.0/24 & Administration \\
+60 & KABEL-PERPUSTAKAAN & 10.30.60.0/24 & 10.31.60.0/24 & Library \\
+70 & SERVER-INTERNAL & 10.30.70.0/24 & 10.31.70.0/24 & DHCP/DNS .10; WEB .12 \\
+80 & WIFI-TAMU & 10.30.80.0/24 & 10.31.80.0/23 & Guest wireless \\
+90 & WIFI-STAF & 10.30.90.0/23 & 10.31.90.0/23 & Staff wireless \\
+95 & MANAJEMEN-AP & 10.30.95.0/24 & 10.31.95.0/24 & AP management; DHCP \texttt{AP-UTAMA-VLAN95} .10--.250 \\
+99 & MANAJEMEN-PERANGKAT & 10.30.99.0/24 & 10.31.99.0/24 & WLC .20; Batam-PC-Pengelola-Jaringan .30; \texttt{AP-CADANGAN-VLAN99} fallback \\
+11 & WIFI-MAHASISWA-FTIM / WIFI-MAHASISWA-FKP & 10.30.128.0/22 & 10.31.128.0/22 & Student Wi-Fi, faculty 1 \\
+21 & WIFI-MAHASISWA-FTDS / WIFI-MAHASISWA-FPP & 10.30.132.0/22 & 10.31.132.0/22 & Student Wi-Fi, faculty 2 \\
+31 & WIFI-MAHASISWA-FMPL / WIFI-MAHASISWA-FAPP & 10.30.136.0/22 & 10.31.136.0/22 & Student Wi-Fi, faculty 3 \\
+41 & WIFI-MAHASISWA-FBPI / WIFI-MAHASISWA-FKBM & 10.30.140.0/22 & 10.31.140.0/22 & Student Wi-Fi, faculty 4 \\
+61 & WIFI-PERPUSTAKAAN & 10.30.144.0/22 & 10.31.144.0/23 & Library Wi-Fi \\
+71 & SERVER-DMZ & 10.30.71.0/24 & --- & Research/partner portal \\
+110 & LAB-INDUSTRI & 10.30.110.0/24 & --- & PLC/robotics, static .10--.200 \\
+115 & --- / STASIUN-LAUT & --- & 10.31.115.0/24 & Sea station sensors/local lab \\
+120 & LAB-SIBER & 10.30.120.0/24 & --- & Cyber range, DHCP \\
+150 & WIFI-ASRAMA / WIFI-ASRAMA-PUTRA & 10.30.148.0/23 & 10.31.148.0/22 & Dormitory Wi-Fi \\
+151 & --- / WIFI-ASRAMA-PUTRI & --- & 10.31.152.0/22 & Female dormitory Wi-Fi \\
+100 & TRANSIT-INTI & 10.30.100.8/30 & 10.31.100.8/30 & Routed transit on Po1 only \\
+998 & TIDAK-DIPAKAI & --- & --- & Unused ports \\
+999 & NATIVE-TRUNK & --- & --- & Trunk native \\
 \bottomrule
 \end{tabularx}
 \caption{VLAN and subnet summary. Full addresses are in the addressing plans.}
@@ -166,14 +166,14 @@ under fault conditions.
   \item Inter-VLAN routing is performed by the two Cisco 3560 cores using SVIs.
   \item HSRP group number equals the VLAN ID. The complete active sets are in
         Table~\ref{tab:hsrp}.
-  \item DHCPv4 and DNS are centralized on DHCP-DNS-SRV (10.30.70.10); client SVIs use
-        \texttt{ip helper-address 10.30.70.10}. The IOS pool \texttt{AP\_POOL} on
-        CORE-SW2 is the primary AP pool in VLAN~95 (option~150); \texttt{MGMT\_AP}
+  \item DHCPv4 and DNS are centralized on Batam-Server-DHCP-DNS (10.30.70.10); client SVIs use
+        \texttt{ip helper-address 10.30.70.10}. The IOS pool \texttt{AP-UTAMA-VLAN95} on
+        Batam-Core-2 is the primary AP pool in VLAN~95 (option~150); \texttt{AP-CADANGAN-VLAN99}
         in VLAN~99 is the fallback.
   \item IPv6 uses SLAAC on VLAN~10--60. The designated RA sender follows the HSRP
-        Active core: CORE-SW1 for 10/30/50, CORE-SW2 for 20/40/60. DHCPv6 is not used
-        because of limitation V5; client verification is pending evidence.
-  \item EDGE-R1 provides default and floating static return paths and PAT to ISP-R1.
+        Active core: Batam-Core-1 for 10/30/50, Batam-Core-2 for 20/40/60. DHCPv6 is not used
+        because of limitasi DHCPv6 tidak didukung; client verification is pending evidence.
+  \item Batam-Edge provides default and floating static return paths and PAT to Batam-ISP.
 \end{itemize}
 
 \begin{table}[H]
@@ -181,7 +181,7 @@ under fault conditions.
 \small
 \begin{tabularx}{\linewidth}{@{}l X X@{}}
 \toprule
-\textbf{Campus} & \textbf{CORE-SW1 / CORE-SW1-B Active} & \textbf{CORE-SW2 / CORE-SW2-B Active}\\
+\textbf{Campus} & \textbf{Batam-Core-1 / Tanjungpinang-Core-1 Active} & \textbf{Batam-Core-2 / Tanjungpinang-Core-2 Active}\\
 \midrule
 A & 10, 11, 30, 31, 50, 70, 71, 90, 95, 110 & 20, 21, 40, 41, 60, 61, 80, 99, 120, 150\\
 B & 10, 11, 30, 31, 50, 70, 90, 95, 115, 151 & 20, 21, 40, 41, 60, 61, 80, 99, 150\\
@@ -203,7 +203,7 @@ B & 10, 11, 30, 31, 50, 70, 90, 95, 115, 151 & 20, 21, 40, 41, 60, 61, 80, 99, 1
   \item VLAN~100 is carried only on Po1 and provides the floating-default next hop.
 \end{itemize}
 
-The live PT~9.0.1 baseline on 2026-12-10 still shows \texttt{Po1(SD)} with members in state \texttt{I} on both cores. LACP formation is tracked as V35 and is not claimed as verified.
+The live PT~9.0.1 baseline on 2026-12-10 still shows \texttt{Po1(SD)} with members in state \texttt{I} on both cores. LACP formation is tracked as limitasi Po1 LACP tetap SD and is not claimed as verified.
 
 \subsection{Security and WLAN}
 
@@ -218,7 +218,7 @@ The live PT~9.0.1 baseline on 2026-12-10 still shows \texttt{Po1(SD)} with membe
         VLAN~95 across the campus switches (128 AP ports configured; 15 AP devices
         installed in Packet Tracer [VERIFY live]). F0/2 is a trunk with native VLAN~99
         (management untagged) carrying VLAN~11,21,31,41,61,80,90,99,150 (and 151 on
-        Campus~B). AP discovery uses DHCP option~150.
+        Tanjungpinang). AP discovery uses DHCP option~150.
 \end{itemize}
 
 \section{Verification and Evidence}
@@ -247,7 +247,7 @@ only when the actual result matches the expected result and an evidence file exi
 5 & STP / Rapid PVST+ & Documented & \pending{show spanning-tree}\\
 6 & EtherChannel / LACP & Documented & \pending{show etherchannel summary / port-channel}\\
 7 & DHCPv4 and relay & Documented & \pending{ipconfig/binding}\\
-8 & SLAAC and DHCPv6 & Documented --- V5 limitation & \pending{V5 evidence}\\
+8 & SLAAC and DHCPv6 & Documented --- limitasi DHCPv6 tidak didukung limitation & \pending{limitasi DHCPv6 tidak didukung evidence}\\
 9 & FHRP / HSRP & Documented & \pending{show standby/failover}\\
 10 & LAN security concepts & Documented & \pending{design/evidence}\\
 11 & Switch security configuration & Documented & \pending{port-security/snooping}\\
@@ -274,8 +274,8 @@ Layer~2 / VLAN / STP / EtherChannel & 7 & 0 & --- & \texttt{06-Troubleshooting/e
 Layer~3 / routing & 5 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
 FHRP / resilience & 3 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
 DHCPv4 & 6 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
-IPv6 / SLAAC / DHCPv6 & 16 & 0 & V5 & \texttt{06-Troubleshooting/evidence/}\\
-Wireless & 11 & 0 & V18--V20 & \texttt{06-Troubleshooting/evidence/}\\
+IPv6 / SLAAC / DHCPv6 & 16 & 0 & limitasi DHCPv6 tidak didukung & \texttt{06-Troubleshooting/evidence/}\\
+Wireless & 11 & 0 & limitasi platform wireless & \texttt{06-Troubleshooting/evidence/}\\
 Security & 8 & 0 & DAI/IPSG & \texttt{06-Troubleshooting/evidence/}\\
 Routing & 7 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
 Management & 3 & 0 & --- & \texttt{06-Troubleshooting/evidence/}\\
@@ -323,7 +323,7 @@ ARC-13 & SRWE-10 & Guest isolation test & \pending{evidence}\\
 ARC-14 & SRWE-11 & port security / DHCP snooping & \pending{evidence}\\
 \end{longtable}
 
-\evidencefig{FLT-05/04-after/EV-FLT-05-08-after-CORE-SW1-show-standby-brief.png}{HSRP active/standby roles before failover (evidence pending).}{fig:arc07}
+\evidencefig{FLT-05/04-after/EV-FLT-05-08-after-Batam-Core-1-show-standby-brief.png}{HSRP active/standby roles before failover (evidence pending).}{fig:arc07}
 
 \section{Fault Reports}
 \label{sec:faults}
@@ -335,53 +335,53 @@ the step-by-step tutorials are in \texttt{06-Troubleshooting/fault-01..06}. Comm
 marked \texttt{[VERIFY-PT]} remain in those tutorials.
 
 \subsection{FLT-01 --- Layer~2 Fault}
-\faultfield{Initial Condition}{PC-F1 is on ACC-F1 F0/11 (VLAN~10); AP-F1 is on VLAN~95. ACC-F1 Gi0/1--Gi0/2 are trunks with allowed VLAN 10,95,99,110. HSRP and STP are normal.}
-\faultfield{Symptom}{PC-F1 and AP-F1 lose VLAN~10/95/99/110 connectivity; pings to the gateway and WEB-SRV fail.}
+\faultfield{Initial Condition}{Batam-PC-FTIM is on Batam-Access-FTIM F0/11 (VLAN~10); Batam-AP-FTIM-1 is on VLAN~95. Batam-Access-FTIM Gi0/1--Gi0/2 are trunks with allowed VLAN 10,95,99,110. HSRP and STP are normal.}
+\faultfield{Symptom}{Batam-PC-FTIM and Batam-AP-FTIM-1 lose VLAN~10/95/99/110 connectivity; pings to the gateway and Batam-Server-Web-Portal fail.}
 \faultfield{Evidence Collected}{\pending{EV-FLT-01-01..08 under \texttt{06-Troubleshooting/evidence/FLT-01/}.}}
-\faultfield{Diagnostic Procedure}{From PC-F1 run \texttt{ipconfig /all} and ping the gateway/WEB-SRV; on ACC-F1 run \texttt{show interfaces status} and \texttt{show interfaces trunk}; on CORE-SW1 check \texttt{show ip interface brief} and CDP neighbors. The trunk allowed list contains only VLAN~20.}
-\faultfield{Diagnostic Hypothesis}{The ACC-F1 trunk allowed list is too narrow, so VLAN~10 and the AP/management VLANs are not carried.}
-\faultfield{Root Cause}{\texttt{switchport trunk allowed vlan 20} on ACC-F1 Gi0/1 and Gi0/2.}
-\faultfield{Corrective Action and Verification}{Restore \texttt{switchport trunk allowed vlan 10,95,99,110} on both trunks; verify the allowed list on both ends and ping the gateway/WEB-SRV from PC-F1.}
+\faultfield{Diagnostic Procedure}{From Batam-PC-FTIM run \texttt{ipconfig /all} and ping the gateway/Batam-Server-Web-Portal; on Batam-Access-FTIM run \texttt{show interfaces status} and \texttt{show interfaces trunk}; on Batam-Core-1 check \texttt{show ip interface brief} and CDP neighbors. The trunk allowed list contains only VLAN~20.}
+\faultfield{Diagnostic Hypothesis}{The Batam-Access-FTIM trunk allowed list is too narrow, so VLAN~10 and the AP/management VLANs are not carried.}
+\faultfield{Root Cause}{\texttt{switchport trunk allowed vlan 20} on Batam-Access-FTIM Gi0/1 and Gi0/2.}
+\faultfield{Corrective Action and Verification}{Restore \texttt{switchport trunk allowed vlan 10,95,99,110} on both trunks; verify the allowed list on both ends and ping the gateway/Batam-Server-Web-Portal from Batam-PC-FTIM.}
 \faultfield{Lesson Learned}{A trunk allowed list must include the local client VLAN, AP management VLAN, management VLAN, and any campus-specific VLAN; a single missing VLAN looks like a gateway failure.}
 
 \subsection{FLT-02 --- IPv4 / Static Routing Fault}
-\faultfield{Initial Condition}{PC-F1 can reach internal services. CORE-SW1 has a primary default route via 10.30.100.2 and a floating default via 10.30.100.10 (AD~10).}
-\faultfield{Symptom}{PC-F1 can ping internal services but not \texttt{198.51.100.10}; \texttt{show ip route} on CORE-SW1 has no \texttt{S*} default.}
+\faultfield{Initial Condition}{Batam-PC-FTIM can reach internal services. Batam-Core-1 has a primary default route via 10.30.100.2 and a floating default via 10.30.100.10 (AD~10).}
+\faultfield{Symptom}{Batam-PC-FTIM can ping internal services but not \texttt{198.51.100.10}; \texttt{show ip route} on Batam-Core-1 has no \texttt{S*} default.}
 \faultfield{Evidence Collected}{\pending{EV-FLT-02-01..09 under \texttt{06-Troubleshooting/evidence/FLT-02/}.}}
-\faultfield{Diagnostic Procedure}{From PC-F1 ping internal and external destinations; on CORE-SW1 run \texttt{show ip route}; on EDGE-R1 run \texttt{show ip route} and \texttt{show ip nat translations}. The missing default is isolated to CORE-SW1.}
-\faultfield{Diagnostic Hypothesis}{Both default routes on CORE-SW1 were removed, so the core has no path to EDGE-R1.}
-\faultfield{Root Cause}{The primary and floating default routes on CORE-SW1 were deleted.}
-\faultfield{Corrective Action and Verification}{Restore \texttt{ip route 0.0.0.0 0.0.0.0 10.30.100.2} and \texttt{ip route 0.0.0.0 0.0.0.0 10.30.100.10 10}; verify the default appears, Internet ping succeeds, and EDGE-R1 shows NAT translations.}
+\faultfield{Diagnostic Procedure}{From Batam-PC-FTIM ping internal and external destinations; on Batam-Core-1 run \texttt{show ip route}; on Batam-Edge run \texttt{show ip route} and \texttt{show ip nat translations}. The missing default is isolated to Batam-Core-1.}
+\faultfield{Diagnostic Hypothesis}{Both default routes on Batam-Core-1 were removed, so the core has no path to Batam-Edge.}
+\faultfield{Root Cause}{The primary and floating default routes on Batam-Core-1 were deleted.}
+\faultfield{Corrective Action and Verification}{Restore \texttt{ip route 0.0.0.0 0.0.0.0 10.30.100.2} and \texttt{ip route 0.0.0.0 0.0.0.0 10.30.100.10 10}; verify the default appears, Internet ping succeeds, and Batam-Edge shows NAT translations.}
 \faultfield{Lesson Learned}{Check the default route before blaming NAT; a missing core default isolates the campus even when internal routing and NAT are healthy.}
 
 \subsection{FLT-03 --- DHCPv4 Fault}
-\faultfield{Initial Condition}{PC-F1 is in VLAN~10 and obtains a lease from DHCP-DNS-SRV 10.30.70.10 through \texttt{ip helper-address 10.30.70.10} on both core SVIs.}
-\faultfield{Symptom}{PC-F1 receives \texttt{169.254.x.x}; no VLAN~10 lease; the DHCP scope itself is healthy.}
+\faultfield{Initial Condition}{Batam-PC-FTIM is in VLAN~10 and obtains a lease from Batam-Server-DHCP-DNS 10.30.70.10 through \texttt{ip helper-address 10.30.70.10} on both core SVIs.}
+\faultfield{Symptom}{Batam-PC-FTIM receives \texttt{169.254.x.x}; no VLAN~10 lease; the DHCP scope itself is healthy.}
 \faultfield{Evidence Collected}{\pending{EV-FLT-03-01..09 under \texttt{06-Troubleshooting/evidence/FLT-03/}.}}
-\faultfield{Diagnostic Procedure}{Run \texttt{ipconfig /all} on PC-F1; inspect \texttt{show ip interface Vlan10} on CORE-SW1 and CORE-SW2; check the DHCP server scope and binding. The helper address is missing on both core SVIs.}
+\faultfield{Diagnostic Procedure}{Run \texttt{ipconfig /all} on Batam-PC-FTIM; inspect \texttt{show ip interface Vlan10} on Batam-Core-1 and Batam-Core-2; check the DHCP server scope and binding. The helper address is missing on both core SVIs.}
 \faultfield{Diagnostic Hypothesis}{The DHCP relay is missing, so VLAN~10 broadcasts never reach the centralized DHCP server.}
-\faultfield{Root Cause}{\texttt{ip helper-address 10.30.70.10} was removed from Vlan10 on CORE-SW1 and CORE-SW2.}
-\faultfield{Corrective Action and Verification}{Restore the helper on both core SVIs; renew the PC lease; verify a VLAN~10 address, gateway, DNS, and WEB-SRV ping.}
+\faultfield{Root Cause}{\texttt{ip helper-address 10.30.70.10} was removed from Vlan10 on Batam-Core-1 and Batam-Core-2.}
+\faultfield{Corrective Action and Verification}{Restore the helper on both core SVIs; renew the PC lease; verify a VLAN~10 address, gateway, DNS, and Batam-Server-Web-Portal ping.}
 \faultfield{Lesson Learned}{DHCP relay must exist on every client SVI; a missing helper is not a pool problem and produces link-local addresses.}
 
 \subsection{FLT-04 --- IPv6 / SLAAC Fault}
-\faultfield{Initial Condition}{IPv4 is healthy. CORE-SW1 Vlan10 has \texttt{2001:DB8:3000:10::1/64}; PC-F1 receives IPv6 by SLAAC. WLAN is out of scope for this fault.}
-\faultfield{Symptom}{PC-F1 keeps its IPv4 lease but has no global IPv6 address and no IPv6 default route.}
+\faultfield{Initial Condition}{IPv4 is healthy. Batam-Core-1 Vlan10 has \texttt{2001:DB8:3000:10::1/64}; Batam-PC-FTIM receives IPv6 by SLAAC. WLAN is out of scope for this fault.}
+\faultfield{Symptom}{Batam-PC-FTIM keeps its IPv4 lease but has no global IPv6 address and no IPv6 default route.}
 \faultfield{Evidence Collected}{\pending{EV-FLT-04-01..08 under \texttt{06-Troubleshooting/evidence/FLT-04/}.}}
-\faultfield{Diagnostic Procedure}{Run \texttt{ipconfig /all} on PC-F1; run \texttt{show ipv6 interface Vlan10} and \texttt{show ipv6 interface brief} on CORE-SW1; compare with CORE-SW2. The Vlan10 IPv6 address is missing on CORE-SW1.}
-\faultfield{Diagnostic Hypothesis}{The IPv6 address/RA source was removed from the CORE-SW1 VLAN~10 SVI.}
-\faultfield{Root Cause}{\texttt{ipv6 address 2001:DB8:3000:10::1/64} was removed from CORE-SW1 Vlan10.}
-\faultfield{Corrective Action and Verification}{Restore the address; do not change \texttt{ipv6 nd ra suppress} on CORE-SW2; verify the global address and RA, then confirm PC-F1 SLAAC and IPv6 ping.}
+\faultfield{Diagnostic Procedure}{Run \texttt{ipconfig /all} on Batam-PC-FTIM; run \texttt{show ipv6 interface Vlan10} and \texttt{show ipv6 interface brief} on Batam-Core-1; compare with Batam-Core-2. The Vlan10 IPv6 address is missing on Batam-Core-1.}
+\faultfield{Diagnostic Hypothesis}{The IPv6 address/RA source was removed from the Batam-Core-1 VLAN~10 SVI.}
+\faultfield{Root Cause}{\texttt{ipv6 address 2001:DB8:3000:10::1/64} was removed from Batam-Core-1 Vlan10.}
+\faultfield{Corrective Action and Verification}{Restore the address; do not change \texttt{ipv6 nd ra suppress} on Batam-Core-2; verify the global address and RA, then confirm Batam-PC-FTIM SLAAC and IPv6 ping.}
 \faultfield{Lesson Learned}{IPv6 SLAAC depends on the SVI address and RA; WLAN is not part of FLT-04, so do not add a wireless fault to this scenario.}
 
 \subsection{FLT-05 --- Security / Port-Security Fault}
-\faultfield{Initial Condition}{PC-F1 is on ACC-F1 F0/11 (VLAN~10). F0/11 has port-security \texttt{maximum 1}, sticky MAC, and \texttt{violation shutdown}. AP ports F0/1--F0/10 are VLAN~95 without port-security; HSRP VLAN~10 is normal.}
-\faultfield{Symptom}{PC-F1 keeps its VLAN~10 lease but cannot ping the gateway/WEB-SRV. F0/11 is \texttt{err-disabled}; \texttt{show port-security interface} shows \texttt{Secure-shutdown} and a violation count; AP VLAN~95 remains normal.}
+\faultfield{Initial Condition}{Batam-PC-FTIM is on Batam-Access-FTIM F0/11 (VLAN~10). F0/11 has port-security \texttt{maximum 1}, sticky MAC, and \texttt{violation shutdown}. AP ports F0/1--F0/10 are VLAN~95 without port-security; HSRP VLAN~10 is normal.}
+\faultfield{Symptom}{Batam-PC-FTIM keeps its VLAN~10 lease but cannot ping the gateway/Batam-Server-Web-Portal. F0/11 is \texttt{err-disabled}; \texttt{show port-security interface} shows \texttt{Secure-shutdown} and a violation count; AP VLAN~95 remains normal.}
 \faultfield{Evidence Collected}{\pending{EV-FLT-05-01..08 under \texttt{06-Troubleshooting/evidence/FLT-05/}.}}
-\faultfield{Diagnostic Procedure}{Run \texttt{show interfaces status}, \texttt{show port-security interface FastEthernet0/11}, and \texttt{show port-security address} on ACC-F1. The secure table contains static MAC \texttt{dead.beef.0001}, not PC-F1's MAC.}
-\faultfield{Diagnostic Hypothesis}{A wrong static secure MAC is installed on F0/11, so the first packet from PC-F1 triggers a port-security violation.}
-\faultfield{Root Cause}{Static secure MAC \texttt{dead.beef.0001} on ACC-F1 F0/11 with \texttt{maximum 1} and \texttt{violation shutdown}.}
-\faultfield{Corrective Action and Verification}{Remove the static MAC, clear sticky/dynamic entries, then \texttt{shutdown} + \texttt{no shutdown} F0/11; verify \texttt{Secure-up}, PC-F1 ping gateway/WEB-SRV, and observe HSRP without changing it.}
+\faultfield{Diagnostic Procedure}{Run \texttt{show interfaces status}, \texttt{show port-security interface FastEthernet0/11}, and \texttt{show port-security address} on Batam-Access-FTIM. The secure table contains static MAC \texttt{dead.beef.0001}, not Batam-PC-FTIM's MAC.}
+\faultfield{Diagnostic Hypothesis}{A wrong static secure MAC is installed on F0/11, so the first packet from Batam-PC-FTIM triggers a port-security violation.}
+\faultfield{Root Cause}{Static secure MAC \texttt{dead.beef.0001} on Batam-Access-FTIM F0/11 with \texttt{maximum 1} and \texttt{violation shutdown}.}
+\faultfield{Corrective Action and Verification}{Remove the static MAC, clear sticky/dynamic entries, then \texttt{shutdown} + \texttt{no shutdown} F0/11; verify \texttt{Secure-up}, Batam-PC-FTIM ping gateway/Batam-Server-Web-Portal, and observe HSRP without changing it.}
 \faultfield{Lesson Learned}{Port-security can look like a gateway failure; check \texttt{err-disabled}, the secure MAC table, and the violation count before blaming HSRP. FHRP in FLT-05 is observation only.}
 
 \section{Limitations and Production Recommendations}
@@ -394,13 +394,13 @@ marked \texttt{[VERIFY-PT]} remain in those tutorials.
 \toprule
 \textbf{ID} & \textbf{Limitation in Packet Tracer} & \textbf{Production recommendation}\\
 \midrule
-V5 & DHCPv6 pools/relay are rejected on the 3560; VLAN~10--60 use SLAAC, with client verification pending. & Deploy stateful or stateless DHCPv6 (or DHCPv6 relay) on production hardware; keep SLAAC for the client VLANs; verify with \texttt{show ipv6 dhcp binding} and client addressing.\\
-V18 & WLC 3504 / AP 3702i behavior differs from real controllers. & Use a production WLC with CAPWAP, a management VLAN, and a trusted trunk; verify AP join and client VLAN mapping.\\
-V19 & The WLC 3504 sends management untagged, so the F0/2 trunk uses native VLAN~99. & On hardware that supports tagged management, use native VLAN~999 and tag VLAN~99; document the controller's management mode.\\
-V20 & The 3702i needs DHCP option~150, not option~43. & Configure option~150 in the AP management pool; provide a static controller address as fallback.\\
-V21 & PT~9.0.1 rejects the \texttt{interface} form of static NAT for the DMZ; the explicit address form \texttt{ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443} is accepted and appears in \texttt{show ip nat translations}. External HTTPS reachability is still Pending. & Keep the explicit outside address; verify end-to-end HTTPS from INET-SRV (EXP-08).\\
-V34 & \texttt{errdisable recovery} is rejected on the 2960-24TT and \texttt{show errdisable recovery} gives no usable output. & Recover err-disabled ports manually with \texttt{shutdown} then \texttt{no shutdown}; do not claim auto-recovery.\\
-V35 & Po1 LACP remains \texttt{SD} with members \texttt{I} in the live baseline on both cores despite functionally identical configuration; the baseline gate is not passed. & Re-seat Gi0/1--Gi0/2, reset T1, and reload both cores; use \texttt{mode on} only as a documented last resort and do not claim LACP success.\\
+limitasi DHCPv6 tidak didukung & DHCPv6 pools/relay are rejected on the 3560; VLAN~10--60 use SLAAC, with client verification pending. & Deploy stateful or stateless DHCPv6 (or DHCPv6 relay) on production hardware; keep SLAAC for the client VLANs; verify with \texttt{show ipv6 dhcp binding} and client addressing.\\
+limitasi platform WLC 3504 dan AP 3702i & WLC 3504 / AP 3702i behavior differs from real controllers. & Use a production WLC with CAPWAP, a management VLAN, and a trusted trunk; verify AP join and client VLAN mapping.\\
+limitasi WLC mengirim management untagged (native VLAN 99) & The WLC 3504 sends management untagged, so the F0/2 trunk uses native VLAN~99. & On hardware that supports tagged management, use native VLAN~999 and tag VLAN~99; document the controller's management mode.\\
+limitasi AP discovery butuh DHCP option 150 & The 3702i needs DHCP option~150, not option~43. & Configure option~150 in the AP management pool; provide a static controller address as fallback.\\
+limitasi static NAT bentuk interface ditolak PT & PT~9.0.1 rejects the \texttt{interface} form of static NAT for the DMZ; the explicit address form \texttt{ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443} is accepted and appears in \texttt{show ip nat translations}. External HTTPS reachability is still Pending. & Keep the explicit outside address; verify end-to-end HTTPS from Internet-Simulasi (tes HTTPS DMZ dari Internet-Simulasi).\\
+limitasi errdisable recovery ditolak & \texttt{errdisable recovery} is rejected on the 2960-24TT and \texttt{show errdisable recovery} gives no usable output. & Recover err-disabled ports manually with \texttt{shutdown} then \texttt{no shutdown}; do not claim auto-recovery.\\
+limitasi Po1 LACP tetap SD & Po1 LACP remains \texttt{SD} with members \texttt{I} in the live baseline on both cores despite functionally identical configuration; the baseline gate is not passed. & Re-seat Gi0/1--Gi0/2, reset T1, and reload both cores; use \texttt{mode on} only as a documented last resort and do not claim LACP success.\\
 --- & DAI/IPSG may be absent or partial in Packet Tracer. & Enable DAI/IPSG on production access switches after validating the platform; keep DHCP snooping trust boundaries.\\
 --- & Packet Tracer ACLs are not stateful. & Use reflexive/stateful firewalls or production ACL design; do not rely on PT ACL state.\\
 \bottomrule
@@ -454,7 +454,7 @@ Verified. The author should capture the exact command and device prompt in the s
 the checked-in PDF is not evidence of the current status.}
 
 \begin{lstlisting}[caption={Example command log format.}]
-CORE-SW1# show standby brief
+Batam-Core-1# show standby brief
 ... paste output ...
 \end{lstlisting}
 

@@ -37,8 +37,8 @@ Owner & 3TIMA Network Team \\
 \textbf{Version} & \textbf{Date} & \textbf{Change}\\
 \midrule
 1.0 & 18 Nov 2026 & Initial physical layout, cabling, and port allocation baseline.\\
-1.1 & 19 Nov 2026 & Design Improvement Pack v1.1: WEB-SRV, INET-SRV, PC-MGMT, LAP-PT, WLC trunk, VLAN 100, ISP-side LAN.\\
-1.2 & 19 Nov 2026 & Double-check review corrections: servers/WLC moved to IDF Shared; port-security scope; INET-SRV and server edges added.\\
+1.1 & 19 Nov 2026 & Design Improvement Pack v1.1: Batam-Server-Web-Portal, Internet-Simulasi, Batam-PC-Pengelola-Jaringan, LAP-PT, WLC trunk, VLAN 100, ISP-side LAN.\\
+1.2 & 19 Nov 2026 & Double-check review corrections: servers/WLC moved to IDF Shared; port-security scope; Internet-Simulasi and server edges added.\\
 1.3 & 22 Nov 2026 & LaTeX edition, campus figure, rack elevations, rack tables, and media/labeling conventions; no change to the v1.2 design baseline.\\
 1.4 & 24 Nov 2026 & Architecture v1.4 alignment and isometric floor figure; Cat6 PT backbone retained, fiber remains the production recommendation; IPv6 SLAAC expansion and wireless changes are documented in the logical and network architecture. Hardware alignment: WLC 3504 + AP 3702i replace WLC-PT/LAP-PT; WLC trunk native 99; AP discovery via DHCP option 150.\\
 \bottomrule
@@ -86,13 +86,13 @@ Packet Tracer build map cites this section by number.
 \endhead
 \bottomrule
 \endlastfoot
-Main Building — MDF / Server Room & CORE-SW1, CORE-SW2, EDGE-R1, ISP-R1, INET-SRV, network rack, UPS, patch panels & Core-to-Core LACP EtherChannel using two direct links. Core-to-Edge routed links. Router-to-server copper cross-over from ISP-R1 G0/1 to INET-SRV. Campus servers, WLC 3504, and PC-MGMT are in IDF Shared, not the MDF.\\
-Faculty A — IDF A & ACC-F1, Faculty A endpoints & Backbone from MDF to IDF A. Cat6 horizontal cabling from ACC-F1 to endpoints.\\
-Faculty B — IDF B & ACC-F2, Faculty B endpoints & Backbone from MDF to IDF B. Cat6 horizontal to endpoints.\\
-Faculty C — IDF C & ACC-F3, Faculty C endpoints & Backbone from MDF to IDF C. Cat6 horizontal.\\
-Faculty D — IDF D & ACC-F4, Faculty D endpoints & Backbone from MDF to IDF D. Cat6 horizontal.\\
-Shared Services - IDF Shared & ACC-SHARED, DHCP-DNS-SRV, WEB-SRV, DMZ-SRV, PC-MGMT, WLC 3504, APs (3702i), Administration endpoints, Library endpoints & Backbone from MDF to IDF Shared (switch uplinks only). Cat6 short drops within the IDF: DHCP-DNS-SRV F0/1, WLC 3504 F0/2 trunk (native 99), APs F0/5, F0/6, F0/10, F0/11 (access VLAN~95), DMZ-SRV F0/9, WEB-SRV F0/7, PC-MGMT F0/8.\\
-Wireless coverage & APs (3702i) in every building, connected to access ports in VLAN~95 (ACC-SHARED F0/5, F0/6, F0/10, F0/11; 10 AP ports per faculty switch; 6 in library/dormitory; 20 in ACC-ASRAMA-B; 2 in ACC-LAUT-B). The PT build installs 15 AP devices [VERIFY live] (one per building, two in the Campus B dormitory). SSIDs: Kampus-Mahasiswa, Kampus-Staf, Kampus-Tamu, Kampus-Asrama; WLC trunk native 99 carries all Wi-Fi client VLANs.\\
+Main Building — MDF / Server Room & Batam-Core-1, Batam-Core-2, Batam-Edge, Batam-ISP, Internet-Simulasi, network rack, UPS, patch panels & Core-to-Core LACP EtherChannel using two direct links. Core-to-Edge routed links. Router-to-server copper cross-over from Batam-ISP G0/1 to Internet-Simulasi. Campus servers, WLC 3504, and Batam-PC-Pengelola-Jaringan are in IDF Shared, not the MDF.\\
+Faculty A — IDF A & Batam-Access-FTIM, Faculty A endpoints & Backbone from MDF to IDF A. Cat6 horizontal cabling from Batam-Access-FTIM to endpoints.\\
+Faculty B — IDF B & Batam-Access-FTDS, Faculty B endpoints & Backbone from MDF to IDF B. Cat6 horizontal to endpoints.\\
+Faculty C — IDF C & Batam-Access-FMPL, Faculty C endpoints & Backbone from MDF to IDF C. Cat6 horizontal.\\
+Faculty D — IDF D & Batam-Access-FBPI, Faculty D endpoints & Backbone from MDF to IDF D. Cat6 horizontal.\\
+Shared Services - IDF Shared & Batam-Access-Rektorat-IT, Batam-Server-DHCP-DNS, Batam-Server-Web-Portal, Batam-Server-Portal-Riset-DMZ, Batam-PC-Pengelola-Jaringan, WLC 3504, APs (3702i), Administration endpoints, Library endpoints & Backbone from MDF to IDF Shared (switch uplinks only). Cat6 short drops within the IDF: Batam-Server-DHCP-DNS F0/1, WLC 3504 F0/2 trunk (native 99), APs F0/5, F0/6, F0/10, F0/11 (access VLAN~95), Batam-Server-Portal-Riset-DMZ F0/9, Batam-Server-Web-Portal F0/7, Batam-PC-Pengelola-Jaringan F0/8.\\
+Wireless coverage & APs (3702i) in every building, connected to access ports in VLAN~95 (Batam-Access-Rektorat-IT F0/5, F0/6, F0/10, F0/11; 10 AP ports per faculty switch; 6 in library/dormitory; 20 in Tanjungpinang-Access-Asrama; 2 in Tanjungpinang-Access-Stasiun-Laut). The PT build installs 15 AP devices [VERIFY live] (one per building, two in the Tanjungpinang dormitory). SSIDs: Batam-Mahasiswa / Tanjungpinang-Mahasiswa, Batam-Staf / Tanjungpinang-Staf, Batam-Tamu / Tanjungpinang-Tamu, Batam-Asrama / Tanjungpinang-Asrama; WLC trunk native 99 carries all Wi-Fi client VLANs.\\
 \end{longtable}
 \endgroup
 
@@ -127,7 +127,7 @@ device icons are the actual switches, routers, servers, PCs, WLC, and APs.
 Each IDF has two logical backbone links, one toward each core; both are active
 for different VLAN groups. Gray lines are local Cat6 drops.
 
-\textbf{Simulated ISP.} ISP-R1 and INET-SRV are physically in the MDF rack but
+\textbf{Simulated ISP.} Batam-ISP and Internet-Simulasi are physically in the MDF rack but
 are drawn in an adjacent outlined zone because they are logically external.
 
 \textbf{Scale.} The figure is not to scale. Rack U positions and port maps are
@@ -154,28 +154,28 @@ campus media. Do not claim a fiber link on a copper port.
 \endhead
 \bottomrule
 \endlastfoot
-CORE-SW1 & G0/1--G0/2 & CORE-SW2 & G0/1--G0/2 & Cat6 UTP, RJ-45 & LACP Po1; carries VLAN~100 (\code{10.30.100.8/30}); production could use DAC/fiber if supported\\
-CORE-SW1 & F0/24 & EDGE-R1 & G0/0 & Cat6 UTP, RJ-45 & Routed \code{10.30.100.0/30}\\
-CORE-SW2 & F0/24 & EDGE-R1 & G0/1 & Cat6 UTP, RJ-45 & Routed \code{10.30.100.4/30}\\
-EDGE-R1 & G0/2 & ISP-R1 & G0/0 & Cat6 UTP, RJ-45 & Routed \code{203.0.113.0/30}\\
-ISP-R1 & G0/1 & INET-SRV & NIC & Cat6 UTP cross-over & \code{198.51.100.0/24}\\
-ACC-SHARED & F0/1 & DHCP-DNS-SRV & NIC & Cat6 UTP, RJ-45 & VLAN~70; DHCP snooping trust\\
-ACC-SHARED & F0/2 & WLC 3504 & F0 & Cat6 UTP, RJ-45 & Trunk native 99, allowed 11,21,31,41,61,80,90,99,150; DHCP snooping trust\\
-ACC-SHARED & F0/5 & AP (3702i) & F0 & Cat6 UTP, RJ-45 & Access VLAN~95\\
-ACC-SHARED & F0/6 & AP (3702i) & F0 & Cat6 UTP, RJ-45 & Access VLAN~95\\
-ACC-SHARED & F0/7 & WEB-SRV & NIC & Cat6 UTP, RJ-45 & VLAN~70\\
-ACC-SHARED & F0/8 & PC-MGMT & NIC & Cat6 UTP, RJ-45 & VLAN~99; port security\\
-ACC-F1--F4 & G0/1 & CORE-SW1 & F0/1--F0/4 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
-ACC-F1--F4 & G0/2 & CORE-SW2 & F0/1--F0/4 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
-ACC-SHARED & G0/1 & CORE-SW1 & F0/5 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
-ACC-SHARED & G0/2 & CORE-SW2 & F0/5 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
+Batam-Core-1 & G0/1--G0/2 & Batam-Core-2 & G0/1--G0/2 & Cat6 UTP, RJ-45 & LACP Po1; carries VLAN~100 (\code{10.30.100.8/30}); production could use DAC/fiber if supported\\
+Batam-Core-1 & F0/24 & Batam-Edge & G0/0 & Cat6 UTP, RJ-45 & Routed \code{10.30.100.0/30}\\
+Batam-Core-2 & F0/24 & Batam-Edge & G0/1 & Cat6 UTP, RJ-45 & Routed \code{10.30.100.4/30}\\
+Batam-Edge & G0/2 & Batam-ISP & G0/0 & Cat6 UTP, RJ-45 & Routed \code{203.0.113.0/30}\\
+Batam-ISP & G0/1 & Internet-Simulasi & NIC & Cat6 UTP cross-over & \code{198.51.100.0/24}\\
+Batam-Access-Rektorat-IT & F0/1 & Batam-Server-DHCP-DNS & NIC & Cat6 UTP, RJ-45 & VLAN~70; DHCP snooping trust\\
+Batam-Access-Rektorat-IT & F0/2 & WLC 3504 & F0 & Cat6 UTP, RJ-45 & Trunk native 99, allowed 11,21,31,41,61,80,90,99,150; DHCP snooping trust\\
+Batam-Access-Rektorat-IT & F0/5 & AP (3702i) & F0 & Cat6 UTP, RJ-45 & Access VLAN~95\\
+Batam-Access-Rektorat-IT & F0/6 & AP (3702i) & F0 & Cat6 UTP, RJ-45 & Access VLAN~95\\
+Batam-Access-Rektorat-IT & F0/7 & Batam-Server-Web-Portal & NIC & Cat6 UTP, RJ-45 & VLAN~70\\
+Batam-Access-Rektorat-IT & F0/8 & Batam-PC-Pengelola-Jaringan & NIC & Cat6 UTP, RJ-45 & VLAN~99; port security\\
+Batam-Access-FTIM--F4 & G0/1 & Batam-Core-1 & F0/1--F0/4 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
+Batam-Access-FTIM--F4 & G0/2 & Batam-Core-2 & F0/1--F0/4 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
+Batam-Access-Rektorat-IT & G0/1 & Batam-Core-1 & F0/5 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
+Batam-Access-Rektorat-IT & G0/2 & Batam-Core-2 & F0/5 & Cat6 UTP, RJ-45 & PT build; production recommendation: fiber/SFP backbone; trunk native 999\\
 \end{longtable}
 \endgroup
 
-\section{ACC-SHARED Port Map}
+\section{Batam-Access-Rektorat-IT Port Map}
 
 \begin{longtable}{@{}p{0.13\linewidth} p{0.28\linewidth} p{0.13\linewidth} p{0.40\linewidth}@{}}
-\caption{ACC-SHARED port allocation.}\label{tab:acc-shared-ports}\\
+\caption{Batam-Access-Rektorat-IT port allocation.}\label{tab:acc-shared-ports}\\
 \toprule
 \textbf{Port} & \textbf{Connect to} & \textbf{Mode} & \textbf{VLAN / notes}\\
 \midrule
@@ -186,16 +186,16 @@ ACC-SHARED & G0/2 & CORE-SW2 & F0/5 & Cat6 UTP, RJ-45 & PT build; production rec
 \endhead
 \bottomrule
 \endlastfoot
-G0/1, G0/2 & \makecell[l]{CORE-SW1 F0/5,\\CORE-SW2 F0/5} & Trunk & Native 999; allowed 50,60,70,71,80,90,95,99,11,21,31,41,61,150\\
-F0/1 & DHCP-DNS-SRV & Access & VLAN~70; DHCP snooping trust\\
+G0/1, G0/2 & \makecell[l]{Batam-Core-1 F0/5,\\Batam-Core-2 F0/5} & Trunk & Native 999; allowed 50,60,70,71,80,90,95,99,11,21,31,41,61,150\\
+F0/1 & Batam-Server-DHCP-DNS & Access & VLAN~70; DHCP snooping trust\\
 F0/2 & WLC 3504 & Trunk & Native 99; allowed 11,21,31,41,61,80,90,99,150; DHCP snooping trust\\
-F0/3 & PC-ADMIN & Access & VLAN~50; port security\\
-F0/4 & PC-LIB & Access & VLAN~60; port security\\
+F0/3 & Batam-PC-Administrasi-Kampus & Access & VLAN~50; port security\\
+F0/4 & Batam-PC-Perpustakaan & Access & VLAN~60; port security\\
 F0/5 & AP (3702i) & Access & VLAN~95\\
 F0/6 & AP (3702i) & Access & VLAN~95\\
-F0/7 & WEB-SRV & Access & VLAN~70\\
-F0/8 & PC-MGMT & Access & VLAN~99; port security\\
-F0/9 & DMZ-SRV & Access & VLAN~71\\
+F0/7 & Batam-Server-Web-Portal & Access & VLAN~70\\
+F0/8 & Batam-PC-Pengelola-Jaringan & Access & VLAN~99; port security\\
+F0/9 & Batam-Server-Portal-Riset-DMZ & Access & VLAN~71\\
 F0/10--F0/11 & APs (3702i) & Access & VLAN~95\\
 F0/12--F0/24 & Unused & Access & VLAN~998; shutdown\\
 \end{longtable}
@@ -212,9 +212,9 @@ uplinks.
 \toprule
 \textbf{Local} & \textbf{Port} & \textbf{Remote} & \textbf{Port} & \textbf{Notes}\\
 \midrule
-CORE-SW1/SW2 & Po1 (G0/1--G0/2) & each other & Po1 & Allowed VLANs include 100\\
-ISP-R1 & G0/1 & INET-SRV & NIC & \code{198.51.100.1/24}; copper cross-over\\
-CORE-SW1/SW2 & F0/1--F0/5 & Access & G0/1, G0/2 & Add \code{spanning-tree guard root}\\
+Batam-Core-1/SW2 & Po1 (G0/1--G0/2) & each other & Po1 & Allowed VLANs include 100\\
+Batam-ISP & G0/1 & Internet-Simulasi & NIC & \code{198.51.100.1/24}; copper cross-over\\
+Batam-Core-1/SW2 & F0/1--F0/5 & Access & G0/1, G0/2 & Add \code{spanning-tree guard root}\\
 \bottomrule
 \end{tabularx}
 
@@ -228,13 +228,13 @@ CORE-SW1/SW2 & F0/1--F0/5 & Access & G0/1, G0/2 & Add \code{spanning-tree guard 
 \toprule
 \textbf{Slot} & \textbf{Reserved for} & \textbf{Where} & \textbf{Notes}\\
 \midrule
-OPS-SRV & AAA/RADIUS, syslog, NTP & \code{10.30.70.13}, reserved address & Future Server-PT; no dedicated port in this build\\
+Batam-Server-Operasional & AAA/RADIUS, syslog, NTP & \code{10.30.70.13}, reserved address & Future Server-PT; no dedicated port in this build\\
 APs & Additional 3702i & Spare AP ports on access switches & 128 AP ports configured; 15 installed in PT [VERIFY live]; AP VLAN~95\\
-PC-ADMIN2, PC-LIB2 & More endpoints & Spare endpoint ports on access switches & Port-security sticky max 1\\
-Faculty endpoints & More PCs & Spare endpoint ports on ACC-F1--F4 & VLAN + port security already provisioned\\
+Batam-PC-Administrasi-Kampus-2, Batam-PC-Perpustakaan-2 & More endpoints & Spare endpoint ports on access switches & Port-security sticky max 1\\
+Faculty endpoints & More PCs & Spare endpoint ports on Batam-Access-FTIM--F4 & VLAN + port security already provisioned\\
 DNS-SRV & Dedicated DNS & \code{10.30.70.11} & Address stays reserved\\
-ACC-SHARED2 & Second shared access switch & New trunks on CORE F0/6 & Removes the ACC-SHARED single point of failure\\
-Core spare ports & Future links & CORE-SW1/2 F0/6--F0/23 & Unused; VLAN~998; shutdown\\
+Batam-Access-Rektorat-IT-2 & Second shared access switch & New trunks on CORE F0/6 & Removes the Batam-Access-Rektorat-IT single point of failure\\
+Core spare ports & Future links & Batam-Core-1/2 F0/6--F0/23 & Unused; VLAN~998; shutdown\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -260,7 +260,7 @@ status LEDs are not representative of a live rack.
 
 \topologyrackfigure
   {rack-idf-shared.pdf}
-  {IDF Shared rack elevation, front view. The rack carries ACC-SHARED, the WLC 3504, the two servers, PC-MGMT on a shelf, the UPS, and the PDU.}
+  {IDF Shared rack elevation, front view. The rack carries Batam-Access-Rektorat-IT, the WLC 3504, the two servers, Batam-PC-Pengelola-Jaringan on a shelf, the UPS, and the PDU.}
   {fig:rack-idf-shared}
   {diagrams/src/rack-idf-shared.d2}
   {98 62 195 111}
@@ -269,7 +269,7 @@ status LEDs are not representative of a live rack.
 
 \topologyrackfigure
   {rack-faculty.pdf}
-  {Typical faculty IDF rack elevation, front view. ACC-F1 through ACC-F4 use the same 12U layout; only the switch hostname changes.}
+  {Typical faculty IDF rack elevation, front view. Batam-Access-FTIM through Batam-Access-FBPI use the same 12U layout; only the switch hostname changes.}
   {fig:rack-faculty}
   {diagrams/src/rack-faculty.d2}
   {99 62 211 111}
@@ -293,10 +293,10 @@ table cannot drift without a generator change.
 Use the building, device, and port at both ends:
 
 \begin{itemize}
-  \item \code{MDF-CORE-SW1-F0/24} $\leftrightarrow$ \code{MDF-EDGE-R1-G0/0}
-  \item \code{MDF-CORE-SW1-F0/1} $\leftrightarrow$ \code{IDF-A-ACC-F1-G0/1}
-  \item \code{IDF-SHARED-ACC-SHARED-F0/2} $\leftrightarrow$ \code{IDF-SHARED-WLC-F0}
-  \item \code{IDF-A-ACC-F1-F0/1} $\leftrightarrow$ \code{IDF-A-PC-F1-NIC}
+  \item \code{MDF-Batam-Core-1-F0/24} $\leftrightarrow$ \code{MDF-Batam-Edge-G0/0}
+  \item \code{MDF-Batam-Core-1-F0/1} $\leftrightarrow$ \code{IDF-A-Batam-Access-FTIM-G0/1}
+  \item \code{IDF-SHARED-Batam-Access-Rektorat-IT-F0/2} $\leftrightarrow$ \code{IDF-SHARED-WLC-F0}
+  \item \code{IDF-A-Batam-Access-FTIM-F0/1} $\leftrightarrow$ \code{IDF-A-Batam-PC-FTIM-NIC}
 \end{itemize}
 
 \subsection{Media Rules}
@@ -324,12 +324,12 @@ Use the building, device, and port at both ends:
   \item The rack U plan is a documentation clarification, not a change to the
         v1.4 design baseline. Update \path{diagrams/data/rack-plan.json} if a
         validated device height differs.
-  \item ISP-R1 and INET-SRV are physically in the MDF rack but logically
+  \item Batam-ISP and Internet-Simulasi are physically in the MDF rack but logically
         external. The campus figure uses an adjacent simulated-ISP zone to show
         that boundary.
   \item APs (3702i) connect to access ports in VLAN~95 across the access switches;
         15 AP devices are installed in the PT build [VERIFY live] (one per building,
-        two in the Campus B dormitory). Coverage is configured; wireless evidence is pending.
+        two in the Tanjungpinang dormitory). Coverage is configured; wireless evidence is pending.
   \item Packet Tracer media behavior can differ from production hardware; the
         cable table records both the PT build media and the production
         recommendation.
@@ -358,7 +358,7 @@ and \path{rack-faculty.pdf}.
 
 The complete per-switch port map is maintained in
 \path{packet-tracer-build-map.md} v1.4. This document covers physical placement,
-the cable schedule, ACC-SHARED ports, core/edge changes, expansion slots, rack U
+the cable schedule, Batam-Access-Rektorat-IT ports, core/edge changes, expansion slots, rack U
 allocations, and media/labeling conventions.
 
 

@@ -18,15 +18,15 @@ hanya karena sebuah command diterima.
 
 | Command | Status | Bukti / catatan |
 |---|---|---|
-| `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` | Accepted | Diterima pada EDGE-R1; `show ip nat translations` menampilkan `tcp 203.0.113.2:443` -> `10.30.71.10:443`. Ini bukti sintaks, bukan bukti HTTPS dari INET-SRV. |
-| `ip nat inside source static` bentuk `interface` (port forwarding) | Rejected | PT 9.0.1 menolak bentuk `interface`; gunakan bentuk alamat global eksplisit. Jangan dipakai lagi (V21). |
+| `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` | Accepted | Diterima pada Batam-Edge; `show ip nat translations` menampilkan `tcp 203.0.113.2:443` -> `10.30.71.10:443`. Ini bukti sintaks, bukan bukti HTTPS dari Internet-Simulasi. |
+| `ip nat inside source static` bentuk `interface` (port forwarding) | Rejected | PT 9.0.1 menolak bentuk `interface`; gunakan bentuk alamat global eksplisit. Jangan dipakai lagi (limitasi static NAT bentuk interface ditolak PT). |
 | `ipv6 nd ra suppress` | Accepted | Diterima pada core 3560-24PS setelah SDM `dual-ipv4-and-ipv6`. |
-| `ipv6 traffic-filter V6_CLIENT_IN in` | Accepted | Diterima pada SVI VLAN 10/20 di kedua core. VLAN 30-60 tetap Planned sampai diterapkan dan diuji. |
-| `ip dhcp snooping` | Accepted | Diterima pada ACC-F1 (2960-24TT), termasuk `ip dhcp snooping vlan ...` dan `no ip dhcp snooping information option`. |
+| `ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in` | Accepted | Diterima pada SVI VLAN 10/20 di kedua core. VLAN 30-60 tetap Planned sampai diterapkan dan diuji. |
+| `ip dhcp snooping` | Accepted | Diterima pada Batam-Access-FTIM (2960-24TT), termasuk `ip dhcp snooping vlan ...` dan `no ip dhcp snooping information option`. |
 | `errdisable recovery cause bpduguard` | Rejected | `% Unrecognized command` pada 2960-24TT. |
 | `errdisable recovery cause psecure-violation` | Rejected | `% Unrecognized command` pada 2960-24TT. |
 | `errdisable recovery interval 300` | Rejected | `% Unrecognized command` pada 2960-24TT. |
-| `channel-group 1 mode active` | Syntax only | Diterima secara sintaks, tetapi Po1 tetap `SD` dengan member `I` pada kedua core. Jangan klaim LACP berhasil (V35). |
+| `channel-group 1 mode active` | Syntax only | Diterima secara sintaks, tetapi Po1 tetap `SD` dengan member `I` pada kedua core. Jangan klaim LACP berhasil (limitasi Po1 LACP tetap SD). |
 
 ## 2. Show / verification commands
 
@@ -34,7 +34,7 @@ hanya karena sebuah command diterima.
 |---|---|---|
 | `show ip nat translations` | Accepted | Menampilkan translasi PAT dan static NAT; dipakai sebagai bukti. |
 | `show ip nat statistics` | Accepted | Diterima dan output dapat dipakai. Tidak perlu lagi ditandai `[VERIFY-PT]`. |
-| `show ip dhcp snooping` | Accepted | Diterima pada ACC-F1; output dapat dipakai. |
+| `show ip dhcp snooping` | Accepted | Diterima pada Batam-Access-FTIM; output dapat dipakai. |
 | `show etherchannel summary` | Accepted | Diterima; live baseline menampilkan `Po1(SD)` dan member `I`. |
 | `show etherchannel port-channel` | Untested | Wajib dipakai bersama `show etherchannel summary` pada verifikasi. Belum ada bukti live terpisah; jika ditolak, gunakan `show etherchannel summary` dan catat hasilnya. |
 | `show etherchannel detail` | Rejected | Tidak didukung PT 9.0.1. Hanya boleh disebut sebagai command yang tidak didukung. |
@@ -48,10 +48,10 @@ hanya karena sebuah command diterima.
 
 | Test | Status | Catatan |
 |---|---|---|
-| HTTPS from INET-SRV to `203.0.113.2` | Pending | EXP-08 / EV-037. Static NAT translation sudah terlihat, tetapi portal belum diuji dari luar. |
-| Po1 LACP operational (`Po1(SU)`, member `P`) | Pending / Open | V35. Live baseline masih `SD`; urutan pemulihan ada di CLI T1 dan `BASELINE-GATE.md`. `mode on` bukan LACP dan hanya fallback terakhir. |
-| AP join VLAN 95 -> WLC VLAN 99 | Pending | V22. Bukan bagian checklist sintaks ini. |
-| IPv6 SLAAC VLAN 30-60 | Pending | V5/V13. Command IPv6 sudah diterima, bukti klien belum ada. |
+| HTTPS from Internet-Simulasi to `203.0.113.2` | Pending | tes HTTPS DMZ dari Internet-Simulasi / EV-037. Static NAT translation sudah terlihat, tetapi portal belum diuji dari luar. |
+| Po1 LACP operational (`Po1(SU)`, member `P`) | Pending / Open | limitasi Po1 LACP tetap SD. Live baseline masih `SD`; urutan pemulihan ada di CLI T1 dan `BASELINE-GATE.md`. `mode on` bukan LACP dan hanya fallback terakhir. |
+| AP join VLAN 95 -> WLC VLAN 99 | Pending | limitasi AP join VLAN 95 ke WLC VLAN 99. Bukan bagian checklist sintaks ini. |
+| IPv6 SLAAC VLAN 30-60 | Pending | limitasi DHCPv6 tidak didukung/limitasi IPv6 ACL awalnya ditolak template desktop default. Command IPv6 sudah diterima, bukti klien belum ada. |
 
 ## 4. Aturan penulisan status
 

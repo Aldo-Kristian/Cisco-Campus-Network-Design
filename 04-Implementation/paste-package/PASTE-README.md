@@ -1,16 +1,16 @@
 # 3TIMA manual paste package — 22 IOS devices
 
 This package contains full-set CLI text files for the **22 IOS devices only**: 11 in
-Campus A and 11 in Campus B. The source of truth is:
+Batam and 11 in Tanjungpinang. The source of truth is:
 
-- Campus A: `04-Implementation/campus-cli-per-device.md`
-- Campus B: `04-Implementation/campus-cli-per-device-KampusB.md`
+- Batam: `04-Implementation/cli-batam.md`
+- Tanjungpinang: `04-Implementation/cli-tanjungpinang.md`
 
 Each full-set file is an exact copy of that device's block from `enable` through
 `write memory`, in document order. Comments (`!`) are kept because they are
 harmless when pasted. Do not edit the files.
 
-GUI-only devices (servers, WLC, APs, PCs, laptops) are **not** in this package.
+GUI-only devices (servers, Batam-WLC, APs, PCs, laptops) are **not** in this package.
 They remain in `MANUAL-STEPS-A.md` and `MANUAL-STEPS-B.md`.
 
 ## 1. Before pasting: clean the device first
@@ -35,7 +35,7 @@ Do not paste a new configuration on top of an old one.
 
 ## 2. Paste order
 
-Paste **all of Campus A first**, then **all of Campus B**. Inside each campus the
+Paste **all of Batam first**, then **all of Tanjungpinang**. Inside each campus the
 order is: **cores → access switches → edge router → ISP router**.
 
 ### Cores (4 devices)
@@ -54,7 +54,7 @@ The SDM step is mandatory before the core's IPv6 configuration. Never paste the
 core full-set file before the SDM file and reload.
 
 > Core full-set files are the document's main block followed by its
-> `Blok 2 - IPv6` block. They therefore contain an intermediate
+> `Konfigurasi IPv6 - IPv6` block. They therefore contain an intermediate
 > `end` / `write memory` / `enable` / `configure terminal` at the join. That is
 > expected and comes from the source document. If you are pasting chunked parts,
 > that intermediate sequence may appear inside a part; let it run.
@@ -63,50 +63,50 @@ core full-set file before the SDM file and reload.
 
 After both cores in a campus are done:
 
-1. Access switches in the numbered order (`ACC-F1`, `ACC-F2`, ...).
-2. `EDGE-R1`.
-3. `ISP-R1`.
+1. Access switches in the numbered order (`Batam-Access-FTIM`, `Batam-Access-FTDS`, ...).
+2. `Batam-Edge`.
+3. `Batam-ISP`.
 
-Then repeat the whole sequence for Campus B.
+Then repeat the whole sequence for Tanjungpinang.
 
 ## 3. Per-device checklist
 
-Package numbers are sequential in paste order: `01`–`11` are Campus A,
-`12`–`22` are Campus B. They are package sequence numbers, not the row numbers
+Package numbers are sequential in paste order: `01`–`11` are Batam,
+`12`–`22` are Tanjungpinang. They are package sequence numbers, not the row numbers
 in the `IMPORT-ORDER.md` table. The `IMPORT-ORDER` column below gives the
 corresponding full-config row from `_opencode-build/configs/IMPORT-ORDER.md`.
 
-### Campus A
+### Batam
 
 | Done | # | Device | Full-set file | Lines | Parts | IMPORT-ORDER |
 |---|---|---|---|---|---|---|
-| [ ] | 01 | CORE-SW1 | `A/01-CORE-SW1.txt` + `A/01-CORE-SW1.0-sdm.txt` | 563 | 4 | 1–2 |
-| [ ] | 02 | CORE-SW2 | `A/02-CORE-SW2.txt` + `A/02-CORE-SW2.0-sdm.txt` | 581 | 5 | 3–4 |
-| [ ] | 03 | ACC-F1 | `A/03-ACC-F1.txt` | 335 | 3 | 5 |
-| [ ] | 04 | ACC-F2 | `A/04-ACC-F2.txt` | 335 | 3 | 6 |
-| [ ] | 05 | ACC-F3 | `A/05-ACC-F3.txt` | 336 | 3 | 7 |
-| [ ] | 06 | ACC-F4 | `A/06-ACC-F4.txt` | 336 | 3 | 8 |
-| [ ] | 07 | ACC-SHARED | `A/07-ACC-SHARED.txt` | 245 | 2 | 9 |
-| [ ] | 08 | ACC-LIB | `A/08-ACC-LIB.txt` | 356 | 3 | 10 |
-| [ ] | 09 | ACC-ASRAMA | `A/09-ACC-ASRAMA.txt` | 156 | 2 | 11 |
-| [ ] | 10 | EDGE-R1 | `A/10-EDGE-R1.txt` | 120 | — | 12 |
-| [ ] | 11 | ISP-R1 | `A/11-ISP-R1.txt` | 37 | — | 13 |
+| [ ] | 01 | Batam-Core-1 | `A/01-Batam-Core-1.txt` + `A/01-Batam-Core-1.0-sdm.txt` | 563 | 4 | 1–2 |
+| [ ] | 02 | Batam-Core-2 | `A/02-Batam-Core-2.txt` + `A/02-Batam-Core-2.0-sdm.txt` | 581 | 5 | 3–4 |
+| [ ] | 03 | Batam-Access-FTIM | `A/03-Batam-Access-FTIM.txt` | 335 | 3 | 5 |
+| [ ] | 04 | Batam-Access-FTDS | `A/04-Batam-Access-FTDS.txt` | 335 | 3 | 6 |
+| [ ] | 05 | Batam-Access-FMPL | `A/05-Batam-Access-FMPL.txt` | 336 | 3 | 7 |
+| [ ] | 06 | Batam-Access-FBPI | `A/06-Batam-Access-FBPI.txt` | 336 | 3 | 8 |
+| [ ] | 07 | Batam-Access-Rektorat-IT | `A/07-Batam-Access-Rektorat-IT.txt` | 245 | 2 | 9 |
+| [ ] | 08 | Batam-Access-Perpustakaan | `A/08-Batam-Access-Perpustakaan.txt` | 356 | 3 | 10 |
+| [ ] | 09 | Batam-Access-Asrama | `A/09-Batam-Access-Asrama.txt` | 156 | 2 | 11 |
+| [ ] | 10 | Batam-Edge | `A/10-Batam-Edge.txt` | 120 | — | 12 |
+| [ ] | 11 | Batam-ISP | `A/11-Batam-ISP.txt` | 37 | — | 13 |
 
-### Campus B
+### Tanjungpinang
 
 | Done | # | Device | Full-set file | Lines | Parts | IMPORT-ORDER |
 |---|---|---|---|---|---|---|
-| [ ] | 12 | CORE-SW1-B | `B/12-CORE-SW1-B.txt` + `B/12-CORE-SW1-B.0-sdm.txt` | 541 | 4 | 14–15 |
-| [ ] | 13 | CORE-SW2-B | `B/13-CORE-SW2-B.txt` + `B/13-CORE-SW2-B.0-sdm.txt` | 554 | 4 | 16–17 |
-| [ ] | 14 | ACC-F1-B | `B/14-ACC-F1-B.txt` | 336 | 3 | 18 |
-| [ ] | 15 | ACC-F2-B | `B/15-ACC-F2-B.txt` | 336 | 3 | 19 |
-| [ ] | 16 | ACC-F3-B | `B/16-ACC-F3-B.txt` | 336 | 3 | 20 |
-| [ ] | 17 | ACC-F4-B | `B/17-ACC-F4-B.txt` | 336 | 3 | 21 |
-| [ ] | 18 | ACC-SHARED-B | `B/18-ACC-SHARED-B.txt` | 299 | 3 | 22 |
-| [ ] | 19 | ACC-ASRAMA-B | `B/19-ACC-ASRAMA-B.txt` | 282 | 2 | 23 |
-| [ ] | 20 | ACC-LAUT-B | `B/20-ACC-LAUT-B.txt` | 128 | — | 24 |
-| [ ] | 21 | EDGE-R1-B | `B/21-EDGE-R1-B.txt` | 116 | — | 25 |
-| [ ] | 22 | ISP-R1-B | `B/22-ISP-R1-B.txt` | 32 | — | 26 |
+| [ ] | 12 | Tanjungpinang-Core-1 | `B/12-Tanjungpinang-Core-1.txt` + `B/12-Tanjungpinang-Core-1.0-sdm.txt` | 541 | 4 | 14–15 |
+| [ ] | 13 | Tanjungpinang-Core-2 | `B/13-Tanjungpinang-Core-2.txt` + `B/13-Tanjungpinang-Core-2.0-sdm.txt` | 554 | 4 | 16–17 |
+| [ ] | 14 | Tanjungpinang-Access-FKP | `B/14-Tanjungpinang-Access-FKP.txt` | 336 | 3 | 18 |
+| [ ] | 15 | Tanjungpinang-Access-FPP | `B/15-Tanjungpinang-Access-FPP.txt` | 336 | 3 | 19 |
+| [ ] | 16 | Tanjungpinang-Access-FAPP | `B/16-Tanjungpinang-Access-FAPP.txt` | 336 | 3 | 20 |
+| [ ] | 17 | Tanjungpinang-Access-FKBM | `B/17-Tanjungpinang-Access-FKBM.txt` | 336 | 3 | 21 |
+| [ ] | 18 | Tanjungpinang-Access-Rektorat-IT | `B/18-Tanjungpinang-Access-Rektorat-IT.txt` | 299 | 3 | 22 |
+| [ ] | 19 | Tanjungpinang-Access-Asrama | `B/19-Tanjungpinang-Access-Asrama.txt` | 282 | 2 | 23 |
+| [ ] | 20 | Tanjungpinang-Access-Stasiun-Laut | `B/20-Tanjungpinang-Access-Stasiun-Laut.txt` | 128 | — | 24 |
+| [ ] | 21 | Tanjungpinang-Edge | `B/21-Tanjungpinang-Edge.txt` | 116 | — | 25 |
+| [ ] | 22 | Tanjungpinang-ISP | `B/22-Tanjungpinang-ISP.txt` | 32 | — | 26 |
 
 ## 4. How to paste a full-set file
 
@@ -146,7 +146,7 @@ This applies to the clean-device `reload` and to the core SDM `reload`.
 
 These are expected and are **not** reasons to stop:
 
-- **2960 access switches only:** Packet Tracer 9.0.1 rejects the `errdisable recovery` commands, so these lines have been removed from this package. If a port becomes err-disabled, recover it manually with `shutdown` then `no shutdown` (limitation V34).
+- **2960 access switches only:** Packet Tracer 9.0.1 rejects the `errdisable recovery` commands, so these lines have been removed from this package. If a port becomes err-disabled, recover it manually with `shutdown` then `no shutdown` (limitasi errdisable recovery ditolak).
 - **`banner motd`** is accepted when pasted. PT may store or display the
   delimiter as `^C`; the banner text is still correct.
 - **`crypto key generate rsa general-keys modulus 1024`** is accepted when
@@ -186,8 +186,8 @@ of any device full-set file, and it must not be pasted earlier.
 The following are GUI-only and remain in `MANUAL-STEPS-A.md` /
 `MANUAL-STEPS-B.md`:
 
-- servers (INET-SRV, DHCP/DNS, WEB, DMZ, and Campus B equivalents)
-- WLC-3504
+- servers (Internet-Simulasi, DHCP/DNS, WEB, DMZ, and Tanjungpinang equivalents)
+- Batam-WLC-3504
 - APs (3702i)
 - PCs and laptops
 
