@@ -1,7 +1,0 @@
-extends: existence
-message: "Label kosmetik lama '%s' tidak boleh muncul dalam prosa."
-level: error
-tokens:
-  - 3TIMA-WLC
-  - 3TIMA-Corporate
-  - 3TIMA-Guest

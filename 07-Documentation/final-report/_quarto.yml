@@ -1,7 +1,0 @@
-project:
-  type: default
-format:
-  docx:
-    reference-doc: reference.docx
-    toc: false
-    number-sections: false
