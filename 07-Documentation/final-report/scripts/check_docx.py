@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -42,6 +43,28 @@ NORMAL_TABLE_MARGIN_TWIPS = 72
 FIGURE_PREFIX_RE = re.compile(r"^Gambar\s+\d+\.\d+\s*$")
 FORM_CELL_STYLES = {"Signature", "Field"}
 EXPECTED_FIGURE_WIDTH = 13.5
+EXPECTED_LIST_COUNTS = {
+    "DAFTAR ISI": 70,
+    "DAFTAR TABEL": 34,
+    "DAFTAR GAMBAR": 3,
+    "DAFTAR LAMPIRAN": 6,
+}
+FRONT_MATTER_LABELS = {
+    "ABSTRAK",
+    "ABSTRACT",
+    "KATA PENGANTAR",
+    "UCAPAN TERIMA KASIH",
+    "DAFTAR ISI",
+    "DAFTAR TABEL",
+    "DAFTAR GAMBAR",
+    "DAFTAR LAMPIRAN",
+}
+EXPECTED_APPENDIX_MARGINS = {
+    "left": 4.0,
+    "right": 2.0,
+    "top": 2.0,
+    "bottom": 2.0,
+}
 
 TBLPR_ORDER = [
     "tblStyle",
@@ -326,16 +349,103 @@ def _contains_page_field(part) -> bool:
     return " PAGE " in part._element.xml
 
 
+def _last_body_page(pdf_path: Path) -> int | None:
+    if not pdf_path.is_file():
+        return None
+    try:
+        info = subprocess.run(
+            ["pdfinfo", str(pdf_path)], check=True, capture_output=True, text=True
+        ).stdout
+        total = int(re.search(r"^Pages:\s+(\d+)$", info, re.MULTILINE).group(1))
+        text = subprocess.run(
+            [
+                "pdftotext",
+                "-layout",
+                "-f",
+                str(total),
+                "-l",
+                str(total),
+                str(pdf_path),
+                "-",
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+    except (OSError, subprocess.CalledProcessError, AttributeError, ValueError):
+        return None
+    for line in text.splitlines():
+        value = line.strip()
+        if value.isdigit():
+            return int(value)
+    return None
+
+
+def _check_lists(document: Document, pdf_path: Path) -> list[str]:
+    counts: dict[str, int] = {}
+    entries: list[tuple[str, str, str]] = []
+    current = None
+    for paragraph in document.paragraphs:
+        text = paragraph.text.strip()
+        if paragraph.style.name == "Front Matter Heading":
+            current = text if text in EXPECTED_LIST_COUNTS else None
+            if current is not None:
+                counts[current] = 0
+            continue
+        if current is None or paragraph.style.name != "List Entry":
+            continue
+        counts[current] += 1
+        if "\t" not in text:
+            raise CheckFailure(f"list entry has no page number: {text!r}")
+        entry_text, page = text.rsplit("\t", 1)
+        entries.append((current, entry_text.strip(), page.strip()))
+
+    if counts != EXPECTED_LIST_COUNTS:
+        raise CheckFailure(
+            f"list entry counts: got {counts}, expected {EXPECTED_LIST_COUNTS}"
+        )
+
+    body_pages = _last_body_page(pdf_path)
+    for list_name, entry_text, page in entries:
+        if list_name == "DAFTAR ISI" and entry_text in FRONT_MATTER_LABELS:
+            if re.fullmatch(r"[ivxlcdm]+", page) is None:
+                raise CheckFailure(
+                    f"front matter list page is not Roman: {entry_text!r} -> {page!r}"
+                )
+            continue
+        if not page.isdigit():
+            raise CheckFailure(f"list page is not numeric: {entry_text!r} -> {page!r}")
+        number = int(page)
+        if body_pages is not None and not 1 <= number <= body_pages:
+            raise CheckFailure(
+                f"list page out of range: {entry_text!r} -> {number}, "
+                f"body pages 1-{body_pages}"
+            )
+
+    bound = (
+        f"pages 1-{body_pages}"
+        if body_pages is not None
+        else "page bound skipped, no final PDF"
+    )
+    return [
+        f"OK   list entries: TOC {counts['DAFTAR ISI']}, "
+        f"tables {counts['DAFTAR TABEL']}, figures {counts['DAFTAR GAMBAR']}, "
+        f"appendices {counts['DAFTAR LAMPIRAN']}",
+        f"OK   list page numbers: Roman front matter, Arabic body ({bound})",
+    ]
+
+
 def _check_page_numbering(document: Document) -> list[str]:
     sections = document.sections
-    if len(sections) != 4:
-        raise CheckFailure(f"merged report sections: got {len(sections)}, expected 4")
+    if len(sections) != 5:
+        raise CheckFailure(f"merged report sections: got {len(sections)}, expected 5")
 
     expected = [
         (None, None),
         ("lowerRoman", "2"),
         ("lowerRoman", None),
         ("decimal", "1"),
+        ("decimal", None),
     ]
     for index, (section, (fmt, start)) in enumerate(zip(sections, expected), start=1):
         got_fmt, got_start = _section_page_numbering(section)
@@ -355,10 +465,24 @@ def _check_page_numbering(document: Document) -> list[str]:
         raise CheckFailure("front matter list footer has no page number")
     if not _contains_page_field(sections[3].header):
         raise CheckFailure("body header has no page number")
+    if not _contains_page_field(sections[4].header):
+        raise CheckFailure("appendix header has no page number")
+    if _contains_page_field(sections[4].footer):
+        raise CheckFailure("appendix footer contains a page number")
+    if EXPECTED_FOOTER in _footer_text(sections[4]):
+        raise CheckFailure("appendix footer contains the UIB footer")
+
+    for side, expected_value in EXPECTED_APPENDIX_MARGINS.items():
+        _check_cm(
+            f"appendix {side} margin",
+            getattr(sections[4], f"{side}_margin"),
+            expected_value,
+        )
 
     return [
-        "OK   page numbering: cover none, front matter ii-xii, body 1-95",
-        "OK   page number field: front matter footer, body header",
+        "OK   page numbering: 5 sections, cover unnumbered, "
+        "front matter lowerRoman, body/appendices decimal",
+        "OK   appendix layout: 4/2/2/2 cm, no UIB footer",
     ]
 
 
@@ -442,9 +566,10 @@ def check(path: Path, *, report_mode: bool = False) -> list[str]:
         results.append(f"OK   section {index} page: {width:.2f} x {height:.2f} cm")
 
     # In the report merge order the first section is the cover, whose margins
-    # are a deliberate exception to the body margins.
-    if len(document.sections) > 1:
-        cover = document.sections[0]
+    # are a deliberate exception to the body margins. A body-only DOCX starts
+    # with the main section, so only a 3 cm top margin marks a cover.
+    cover = document.sections[0]
+    if _cm(cover.top_margin) == 3.0 and not _has_footer(cover):
         for side, expected in EXPECTED_COVER_MARGINS.items():
             results.append(
                 _check_cm(
@@ -501,6 +626,7 @@ def check(path: Path, *, report_mode: bool = False) -> list[str]:
         results.extend(_check_tables(document, report_mode=report_mode))
         results.extend(_check_figures(document))
         if report_mode:
+            results.extend(_check_lists(document, path.with_suffix(".pdf")))
             results.extend(_check_page_numbering(document))
     else:
         results.append("SKIP caption/table checks: not a full report")

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import re
 import sys
 from pathlib import Path
@@ -163,6 +164,55 @@ def _normalize_headings(document: Document) -> None:
                 r_fonts.set(qn(attribute), TNR)
 
 
+def _split_appendix_section(document: Document) -> None:
+    # UIB appendix pages use 4/2/2/2 cm margins and no UIB footer. Splitting
+    # the body here also makes report.pdf page numbers match the final report,
+    # so the static lists can use report.pdf without a second pass.
+    if len(document.sections) > 1:
+        return
+    heading = next(
+        (
+            paragraph
+            for paragraph in document.paragraphs
+            if paragraph.style.name == "Heading 1"
+            and paragraph.text.strip().lower().startswith("lampiran 1:")
+        ),
+        None,
+    )
+    if heading is None:
+        return
+    previous = heading._p.getprevious()
+    while previous is not None and previous.tag != qn("w:p"):
+        previous = previous.getprevious()
+    if previous is None:
+        return
+    paragraph_properties = previous.find(qn("w:pPr"))
+    if paragraph_properties is None:
+        paragraph_properties = OxmlElement("w:pPr")
+        previous.insert(0, paragraph_properties)
+    if paragraph_properties.find(qn("w:sectPr")) is not None:
+        return
+
+    section_properties = copy.deepcopy(document.sections[-1]._sectPr)
+    paragraph_properties.append(section_properties)
+    heading.paragraph_format.page_break_before = False
+
+    appendix = document.sections[-1]
+    appendix.page_width = Cm(21)
+    appendix.page_height = Cm(29.7)
+    appendix.left_margin = Cm(4)
+    appendix.right_margin = Cm(2)
+    appendix.top_margin = Cm(2)
+    appendix.bottom_margin = Cm(2)
+    appendix.header_distance = Cm(1.5)
+    appendix.footer_distance = Cm(2)
+    for reference in appendix._sectPr.findall(qn("w:footerReference")):
+        appendix._sectPr.remove(reference)
+    appendix.footer.is_linked_to_previous = False
+    for paragraph in appendix.footer.paragraphs:
+        paragraph.text = ""
+
+
 def _is_form_table(table) -> bool:
     for row in table.rows:
         for cell in row.cells:
@@ -178,6 +228,7 @@ def apply(path: Path) -> int:
     _normalize_headings(document)
     _keep_captions_with_content(document)
     _format_figure_captions(document)
+    _split_appendix_section(document)
     count = 0
     for table in document.tables:
         if _is_form_table(table):

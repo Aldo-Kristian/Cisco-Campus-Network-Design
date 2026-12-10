@@ -9,6 +9,7 @@ Sumber laporan ada di `report.qmd`, dengan bab-bab di `chapters/` dan aset di
 - Pandoc `3.14`
 - Vale `3.30.0` untuk lint prosa
 - LibreOffice `26.8.3.1` (Flatpak `org.libreoffice.LibreOffice`)
+- Poppler `26.08.0` (`pdfinfo`, `pdftotext`) untuk membaca nomor halaman PDF
 - `python-docx` `1.2.0` untuk membangun dan memeriksa DOCX
 - `docxcompose` `2.2.0` untuk menggabungkan front matter dan isi
 - GNU Make
@@ -57,9 +58,10 @@ uv run --with python-docx==1.2.0 python scripts/check_docx.py front-matter.docx
 uv run --with python-docx==1.2.0 python scripts/style_reference.py reference.docx
 ```
 
-- `build_front_matter.py` membaca `report.pdf` untuk nomor halaman Daftar Isi,
-  Daftar Tabel, Daftar Gambar, dan Daftar Lampiran. Jalankan `make pdf` lebih
-  dulu; skrip berhenti bila ada judul atau caption yang tidak ditemukan.
+- `build_front_matter.py` membaca `report.pdf` untuk nomor halaman isi dan
+  Lampiran, lalu menjalankan satu putaran LibreOffice pada front matter untuk
+  nomor halaman Romawi (Abstrak sampai Daftar Lampiran). Jalankan `make pdf`
+  lebih dulu; skrip berhenti bila ada judul atau caption yang tidak ditemukan.
 - Footer dimulai pada halaman Abstrak; halaman judul, Lembar Pengesahan, dan
   Lembar Pernyataan tidak memakai footer.
 - Daftar Pustaka dikelola manual di `chapters/06-daftar-pustaka.qmd`; tidak ada
@@ -80,10 +82,14 @@ uv run --with python-docx==1.2.0 python scripts/check_docx.py final-report.docx 
 ```
 
 - `build_docx.py` menggabungkan `front-matter.docx` dan `report.docx`, lalu
-  menetapkan sampul tanpa nomor halaman, front matter angka Romawi mulai ii,
-  isi angka Arab mulai 1, nomor halaman isi di kanan atas, dan footer UIB di
-  kanan bawah.
+  menetapkan lima bagian: sampul tanpa nomor halaman, front matter angka
+  Romawi mulai ii, isi angka Arab mulai 1, dan Lampiran dengan angka Arab
+  lanjutan. Footer UIB berhenti di Daftar Pustaka.
+- Halaman Lampiran memakai margin kiri 4 cm dan atas/bawah/kanan 2 cm, tanpa
+  footer UIB, dengan nomor halaman tetap di kanan atas.
 - Halaman pertama setiap bab memakai nomor halaman kanan atas seperti halaman
   isi lain; aturan nomor di tengah bawah belum diterapkan.
+- Daftar Isi memuat front matter, bab dan subbab sampai level 3, Daftar
+  Pustaka, serta Lampiran dan subbagiannya; daftar ini menempati dua halaman.
 - `final-report.docx` dan `final-report.pdf` adalah keluaran akhir yang
   disimpan di repositori.

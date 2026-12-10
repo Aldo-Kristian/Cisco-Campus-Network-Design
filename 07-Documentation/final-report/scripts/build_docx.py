@@ -197,9 +197,9 @@ def merge(front_path: Path, body_path: Path, out_path: Path) -> Path:
     composer.save(str(out_path))
 
     document = Document(str(out_path))
-    if len(document.sections) != 4:
+    if len(document.sections) != 5:
         raise RuntimeError(
-            f"expected 4 sections after merge, got {len(document.sections)}"
+            f"expected 5 sections after merge, got {len(document.sections)}"
         )
 
     # The stock Footer style carries centre/right tabs at 8.25/16.5 cm. They
@@ -221,6 +221,17 @@ def merge(front_path: Path, body_path: Path, out_path: Path) -> Path:
     _set_page_numbering(document.sections[3], fmt="decimal", start=1)
     _configure_header(document.sections[3], page_number=True)
     _configure_footer(document.sections[3], page_number=False, footer_text=True)
+
+    appendix = document.sections[4]
+    appendix.left_margin = Cm(4)
+    appendix.right_margin = Cm(2)
+    appendix.top_margin = Cm(2)
+    appendix.bottom_margin = Cm(2)
+    appendix.header_distance = Cm(1.5)
+    appendix.footer_distance = Cm(2)
+    _set_page_numbering(appendix, fmt="decimal", start=None)
+    _configure_header(appendix, page_number=True)
+    _configure_footer(appendix, page_number=False, footer_text=False)
 
     document.save(str(out_path))
     return out_path

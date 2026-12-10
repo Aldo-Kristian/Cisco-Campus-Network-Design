@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
+import shlex
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -43,6 +45,18 @@ APPENDIX_FILES = [
 LIST_TAB_POSITION = Cm(14.0)
 TABLE_CAPTION_RE = re.compile(r"^: (Tabel [A-Z0-9]+\.\d+ .+?)(?:\s+\{.*)?$")
 FIGURE_CAPTION_RE = re.compile(r"^!\[(Gambar \d+\.\d+ .+?)\]\(.+$")
+FRONT_MATTER_TOC = (
+    "ABSTRAK",
+    "ABSTRACT",
+    "KATA PENGANTAR",
+    "UCAPAN TERIMA KASIH",
+    "DAFTAR ISI",
+    "DAFTAR TABEL",
+    "DAFTAR GAMBAR",
+    "DAFTAR LAMPIRAN",
+)
+FRONT_MATTER_PLACEHOLDER = "00"
+DEFAULT_SOFFICE = "flatpak run org.libreoffice.LibreOffice"
 
 
 class BuildError(Exception):
@@ -687,9 +701,9 @@ def _normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
-def _body_pages(pdf_path: Path) -> list[str]:
+def _pdf_pages(pdf_path: Path) -> list[str]:
     if not pdf_path.is_file():
-        raise BuildError(f"body PDF not found: {pdf_path}")
+        raise BuildError(f"PDF not found: {pdf_path}")
     info = subprocess.run(
         ["pdfinfo", str(pdf_path)], check=True, capture_output=True, text=True
     ).stdout
@@ -732,10 +746,66 @@ def _locate(pages: list[str], label: str, *, at_start: bool) -> int:
     return hits[0]
 
 
+def _roman(number: int) -> str:
+    numerals = (
+        (1000, "m"),
+        (900, "cm"),
+        (500, "d"),
+        (400, "cd"),
+        (100, "c"),
+        (90, "xc"),
+        (50, "l"),
+        (40, "xl"),
+        (10, "x"),
+        (9, "ix"),
+        (5, "v"),
+        (4, "iv"),
+        (1, "i"),
+    )
+    result = []
+    for value, symbol in numerals:
+        while number >= value:
+            result.append(symbol)
+            number -= value
+    return "".join(result)
+
+
+def _front_matter_page_map(docx_path: Path, soffice: list[str]) -> dict[str, str]:
+    pdf_path = docx_path.with_suffix(".pdf")
+    try:
+        subprocess.run(
+            [
+                *soffice,
+                "--headless",
+                "--convert-to",
+                "pdf",
+                "--outdir",
+                str(docx_path.parent),
+                str(docx_path),
+            ],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError as error:
+        raise BuildError(f"LibreOffice command not found: {soffice[0]}") from error
+    except subprocess.CalledProcessError as error:
+        raise BuildError(
+            f"LibreOffice failed to convert {docx_path.name}: {error.stderr.strip()}"
+        ) from error
+    if not pdf_path.is_file():
+        raise BuildError(f"LibreOffice did not write {pdf_path}")
+    pages = _pdf_pages(pdf_path)
+    return {
+        label: _roman(_locate(pages, label, at_start=True))
+        for label in FRONT_MATTER_TOC
+    }
+
+
 def _headings(path: Path) -> list[tuple[int, str]]:
     headings = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        match = re.match(r"^(#{1,2})\s+(.*?)\s*$", line)
+        match = re.match(r"^(#{1,3})\s+(.*?)\s*$", line)
         if match is not None:
             headings.append((len(match.group(1)), match.group(2)))
     return headings
@@ -750,16 +820,27 @@ def _captions(path: Path, pattern: re.Pattern[str]) -> list[str]:
     return captions
 
 
-def _toc_entries(pages: list[str]) -> list[tuple[str, int, int]]:
-    entries: list[tuple[str, int, int]] = []
+def _toc_entries(
+    pages: list[str], front_pages: dict[str, str]
+) -> list[tuple[str, str, int]]:
+    entries: list[tuple[str, str, int]] = [
+        (label, front_pages[label], 1) for label in FRONT_MATTER_TOC
+    ]
     for path in CHAPTER_FILES:
         for level, text in _headings(path):
-            entries.append((text, _locate(pages, text, at_start=level == 1), level))
+            page = str(_locate(pages, text, at_start=level == 1))
+            entries.append((text, page, level))
     bibliography = _headings(BIBLIOGRAPHY_FILE)[0][1]
-    entries.append((bibliography, _locate(pages, bibliography, at_start=True), 1))
+    entries.append((bibliography, str(_locate(pages, bibliography, at_start=True)), 1))
     for path in APPENDIX_FILES:
-        text = _headings(path)[0][1].upper()
-        entries.append((text, _locate(pages, text, at_start=True), 1))
+        for level, text in _headings(path):
+            if level == 1:
+                label = text.upper()
+                page = str(_locate(pages, label, at_start=True))
+            else:
+                label = text
+                page = str(_locate(pages, label, at_start=False))
+            entries.append((label, page, level))
     return entries
 
 
@@ -788,7 +869,7 @@ def _appendix_entries(pages: list[str]) -> list[tuple[str, int]]:
 
 
 def _add_list_entry(
-    document: Document, text: str, page: int, *, indent: float = 0.0, bold: bool = False
+    document: Document, text: str, page: str, *, indent: float = 0.0, bold: bool = False
 ) -> None:
     paragraph = document.add_paragraph(style="List Entry")
     paragraph.paragraph_format.left_indent = Cm(indent)
@@ -798,13 +879,13 @@ def _add_list_entry(
     run = paragraph.add_run(text)
     run.bold = bold
     paragraph.add_run("\t")
-    paragraph.add_run(str(page))
+    paragraph.add_run(page)
 
 
 def _build_list(
     document: Document,
     title: str,
-    entries: list[tuple[str, int]] | list[tuple[str, int, int]],
+    entries: list[tuple[str, int]] | list[tuple[str, str, int]],
     *,
     structured: bool = False,
 ) -> None:
@@ -817,16 +898,20 @@ def _build_list(
                 document,
                 text,
                 page,
-                indent=0.0 if level == 1 else 0.75,
+                indent=0.0 if level == 1 else 0.75 * (level - 1),
                 bold=level == 1,
             )
         else:
             text, page = entry
-            _add_list_entry(document, text, page)
+            _add_list_entry(document, text, str(page))
 
 
-def _build_lists(document: Document, pages: list[str]) -> None:
-    _build_list(document, "DAFTAR ISI", _toc_entries(pages), structured=True)
+def _build_lists(
+    document: Document, pages: list[str], front_pages: dict[str, str]
+) -> None:
+    _build_list(
+        document, "DAFTAR ISI", _toc_entries(pages, front_pages), structured=True
+    )
     _build_list(document, "DAFTAR TABEL", _table_entries(pages))
     _build_list(document, "DAFTAR GAMBAR", _figure_entries(pages))
     _build_list(document, "DAFTAR LAMPIRAN", _appendix_entries(pages))
@@ -859,11 +944,9 @@ def _build_front_matter_content(document: Document) -> None:
         _add_paragraph(document, paragraph, "Body Paragraph")
 
 
-def build(out: Path, logo: Path, body_pdf: Path) -> Path:
-    if not logo.is_file():
-        raise FileNotFoundError(f"logo not found: {logo}")
-    pages = _body_pages(body_pdf)
-
+def _build_document(
+    logo: Path, pages: list[str], front_pages: dict[str, str]
+) -> Document:
     document = Document()
     _style_document(document)
 
@@ -892,11 +975,33 @@ def build(out: Path, logo: Path, body_pdf: Path) -> Path:
     body = document.add_section(WD_SECTION.NEW_PAGE)
     _configure_body_section(body, with_footer=True)
     _build_front_matter_content(document)
-    _build_lists(document, pages)
+    _build_lists(document, pages, front_pages)
+    return document
 
+
+def build(out: Path, logo: Path, body_pdf: Path, soffice: list[str]) -> Path:
+    if not logo.is_file():
+        raise FileNotFoundError(f"logo not found: {logo}")
+    if not soffice:
+        raise BuildError("LibreOffice command is empty")
+    pages = _pdf_pages(body_pdf)
+    front_pages = {label: FRONT_MATTER_PLACEHOLDER for label in FRONT_MATTER_TOC}
     out.parent.mkdir(parents=True, exist_ok=True)
-    document.save(out)
-    return out
+    temporary_docx = out.parent / f".{out.stem}-tmp.docx"
+    temporary_pdf = temporary_docx.with_suffix(".pdf")
+    try:
+        for _ in range(4):
+            document = _build_document(logo, pages, front_pages)
+            document.save(temporary_docx)
+            resolved = _front_matter_page_map(temporary_docx, soffice)
+            if resolved == front_pages:
+                document.save(out)
+                return out
+            front_pages = resolved
+    finally:
+        temporary_docx.unlink(missing_ok=True)
+        temporary_pdf.unlink(missing_ok=True)
+    raise BuildError("front matter page numbers did not stabilise after 4 passes")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -914,10 +1019,15 @@ def main(argv: list[str] | None = None) -> int:
         default=Path(__file__).resolve().parents[1] / "report.pdf",
         help="body PDF used for list page numbers (default: ../report.pdf)",
     )
+    parser.add_argument(
+        "--soffice",
+        default=os.environ.get("SOFFICE", DEFAULT_SOFFICE),
+        help="LibreOffice command used for the front-matter page pass",
+    )
     args = parser.parse_args(argv)
 
     try:
-        output = build(args.out, args.logo, args.body_pdf)
+        output = build(args.out, args.logo, args.body_pdf, shlex.split(args.soffice))
     except (FileNotFoundError, BuildError) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1
