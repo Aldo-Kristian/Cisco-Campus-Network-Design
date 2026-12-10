@@ -4,36 +4,35 @@
 
 Universitas Internasional Batam (UIB) is a private university with two
 campuses: Kampus Batam and Kampus Tanjungpinang. Batam is the primary site and
-holds the main distribution frame, the server farm, and the DMZ. Tanjungpinang
-is an independent campus with its own core switches, edge router, ISP link, and
-wireless controller; it is reached through the ISP and is not a branch of
+holds the main distribution frame, the primary server room, and the DMZ.
+Tanjungpinang is an independent campus with its own core switches, edge router,
+ISP link, and wireless controller, reached through the ISP and not a branch of
 Batam. The university has eight faculties, four at each campus, each in its own
-building with one access switch. Both campuses add a shared-services building,
-a library, and a dormitory; Batam also holds the industrial and cyber
-laboratories, and Tanjungpinang the sea station.
+building with one access switch. Both campuses have a shared-services building
+and a dormitory; Batam also has a library building, while Tanjungpinang's
+library sits in its shared-services building. Batam holds the industrial and
+cyber laboratories in the FTIM and FTDS buildings; Tanjungpinang holds the sea
+station.
 
 The network carries teaching and computer-based examinations, student
-administration and finance, library services, dormitory life, the industrial
-and cyber laboratories, and the Tanjungpinang sea station. The industrial
-laboratory runs programmable logic controllers and robotics, the cyber
-laboratory runs isolated attack and defence exercises, and the sea station
-collects sensor data over a single uplink. Access points, controllers,
-switches, and servers are consumers too.
+administration and finance, library services, and dormitory life. The
+industrial laboratory runs programmable logic controllers and robotics, the
+cyber laboratory runs isolated attack and defence exercises, and the sea
+station collects sensor data over a single uplink. Network hardware consumes
+addresses and policy as well.
 
 Operating hours are a design assumption: academic services run from 07:00 to
 22:00, Monday to Saturday, while dormitories, the sea station, Wi-Fi, and
 Internet access run continuously, with maintenance on Sunday from 01:00 to
-05:00. An examination may lose at most five minutes and the general campus
-network at most thirty minutes within operating hours; both are targets, not
-measured results.
+05:00. An examination may lose at most five minutes, the general campus network at
+most thirty; both are targets, not measured results.
 
-Planning starts from 7,000 registered students and 2,200 online at the daytime
-peak, and a uniform 25\% growth to Year~3 is applied to every segment without
-renumbering any subnet.
+Planning starts from 7,000 registered students and 2,200 online at the peak,
+with uniform 25\% growth to Year~3 that renumbers no subnet.
 
 \subsection{User groups}
 
-Twelve groups use or run the network; Table~\ref{tab:user-groups} covers each
+Twelve groups depend on the network; Table~\ref{tab:user-groups} covers each
 group.
 
 \begin{table}[H]
@@ -56,12 +55,12 @@ group.
     Lecturers and academic staff & Teaching staff and faculty employees & Teach,
       prepare material, enter grades, use faculty services & Grades and
       laboratory access away from student Wi-Fi \\
-    Faculty leadership and laboratory managers & Deans and laboratory owners
+    Faculty leadership and laboratory managers & Deans and laboratory managers
       & Run faculty laboratories, protect special equipment & One faculty must
       not disrupt another; special laboratories need a VLAN \\
-    Administration and finance & Management and administrative staff & Process
+    Administration and finance & Rectorate and administrative staff & Process
       student records, finance, and correspondence & Student and financial data
-      unreachable from open Wi-Fi \\
+      unreachable from student or guest Wi-Fi \\
     Library staff and visitors & Library employees and PC users & Use library
       computers and Wi-Fi, assist visitors & Controlled access without exposing
       management \\
@@ -92,11 +91,10 @@ group.
 
 \subsection{Security zones}
 
-A zone groups business functions, not VLANs: one zone may hold several VLANs
-on one or both campuses, and policy is stated at zone level. Fifteen zones
-cover the user groups above. Table~\ref{tab:zones} gives each zone's
-population now and in Year~3, its sensitivity, and the controls the design
-requires.
+A zone groups business functions, not VLANs: it may hold several VLANs on one
+or both campuses, and policy is stated at zone level. Fifteen zones cover the
+groups above; Table~\ref{tab:zones} gives each zone's population now and in
+Year~3, its sensitivity, and its required controls.
 
 \begin{table}[H]
   \centering
@@ -121,12 +119,12 @@ requires.
     Zone~2 & Student Wi-Fi & Faculty buildings, both campuses
       & 2,000\,$\rightarrow$\,2,500 & Medium & Student Wi-Fi ACL; WLC local
       mode; portal HTTPS only \\
-    Zone~3 & Library, wired & Both campus libraries
-      & 15\,$\rightarrow$\,19 & Medium & Library ACL; port security; native
-      999 \\
-    Zone~4 & Library Wi-Fi & Both campus libraries
-      & 350\,$\rightarrow$\,438 & Medium & Student Wi-Fi ACL; WLC local mode;
-      portal HTTPS only \\
+    Zone~3 & Library, wired & Batam library; Tanjungpinang shared-services
+      building & 15\,$\rightarrow$\,19 & Medium & Library ACL; port security;
+      native 999 \\
+    Zone~4 & Library Wi-Fi & Batam library; Tanjungpinang shared-services
+      building & 350\,$\rightarrow$\,438 & Medium & Student Wi-Fi ACL; WLC
+      local mode; portal HTTPS only \\
     Zone~5 & Administration and finance & Shared building, both campuses
       & 2\,$\rightarrow$\,3 & High & Administration ACL; port security;
       no VLAN 99 \\
@@ -145,10 +143,10 @@ requires.
     Zone~11 & Infrastructure management & Both campuses
       & 22\,$\rightarrow$\,28 & High & Management ACL; SSH version 2;
       management computer only \\
-    Zone~12 & Industrial laboratory & Batam engineering building
+    Zone~12 & Industrial laboratory & Batam FTIM building
       & 1\,$\rightarrow$\,2 & High & Industrial-lab ACL; static addressing;
       ICMP to gateway \\
-    Zone~13 & Cyber laboratory & Batam computing building & 1\,$\rightarrow$\,2
+    Zone~13 & Cyber laboratory & Batam FTDS building & 1\,$\rightarrow$\,2
       & High & Cyber-lab ACL; Internet only; no campus VLANs \\
     Zone~14 & Dormitory & Dormitories, both campuses
       & 550\,$\rightarrow$\,688 & Medium & Dormitory ACL; WLC local mode;
@@ -159,29 +157,29 @@ requires.
   \end{tabularx}
 \end{table}
 
-The population column counts users or devices for the student, library,
-dormitory, staff, and guest zones; documented servers, access points, and
-managed devices for the server, DMZ, and management zones; and one device per
-access port, a lower bound rather than a census, for the wired faculty,
-library, administration, laboratory, and sea-station zones. Year~3 applies the
-25\% growth and rounds up. High zones carry grades, finance, management access,
-or hazardous equipment; medium zones still need restriction; the guest zone is
-low because it reaches only the Internet and the public portal. These counts
-size the subnets, and Year~3 device load leaves 52.27\% of usable addresses
-free.
+Counts are users or devices for the student, library, dormitory, staff, and
+guest zones; documented servers, access points, and managed devices for the
+server, DMZ, and management zones; and one device per port, a lower bound
+rather than a census, for the wired faculty, library, administration,
+laboratory, and sea-station zones. Year~3 applies the 25\% growth and
+rounds up. High zones carry grades, finance, management access, or hazardous
+equipment; medium zones still need restriction; guest is low because it
+reaches only the Internet and the portal. These counts size the subnets, and
+Year~3 device load leaves 52.27\% of usable addresses free.
 
 \subsection{Inter-zone policy}
 
 Table~\ref{tab:interzone} summarises the policy between zone groups; rows are
-sources and columns destinations. \textbf{P} permits, \textbf{L} limits to a
-named service (DNS, portal HTTPS, or the published DMZ service), and
-\textbf{D} denies, with ICMP diagnostics where the zone matrix allows them.
-Students cover student Wi-Fi and the dormitory; academic staff cover wired
-faculty, staff Wi-Fi, both laboratories, and the sea station; library covers
-wired and wireless library; servers cover the server farm and the DMZ;
-management covers both management zones. Where member zones differ, the cell
-records the least restrictive outcome; the diagonal covers traffic between
-member zones, not within a single VLAN.
+sources and columns destinations. \textbf{P} permits; \textbf{L} limits to a
+named service (DNS, HTTPS to the server farm or portal, or the published DMZ
+service); and \textbf{D} denies, with ICMP diagnostics where the zone matrix
+allows them. Where member zones differ, the cell records the least restrictive
+outcome: a P or L cell means at least one member zone has that access, and the
+full matrix gives the per-zone result. The diagonal covers traffic between
+member zones, not within a single VLAN; single-zone groups show same-VLAN
+traffic. The DMZ still cannot initiate to client VLANs, and access-point
+management stays closed to user zones, so a cell does not widen an individual
+zone.
 
 \begin{table}[H]
   \centering
@@ -212,19 +210,25 @@ member zones, not within a single VLAN.
   \end{tabular}
 \end{table}
 
+The rows and columns group the zones as follows: students cover student Wi-Fi
+and the dormitory; academic staff cover wired faculty, staff Wi-Fi, both
+laboratories, and the sea station; library covers wired and wireless library;
+servers cover the server farm and the DMZ; management covers both management
+zones.
+
 The matrix describes zone pairs within one campus. No private route exists
 between Kampus Batam and Kampus Tanjungpinang, so private traffic between the
-campuses is denied and each campus reaches the other through the Internet. The
-Internet reaches only the DMZ, through static NAT.
+campuses is denied, and each campus reaches the Internet through its own ISP
+link. The Internet reaches only the DMZ, through static NAT.
 
 \begin{itemize}[leftmargin=*,itemsep=1pt]
   \item \textbf{Students} reach the Internet and the portal over HTTPS. They
         cannot initiate traffic to management, and they cannot reach the server
         farm beyond the portal.
   \item \textbf{Faculty wired and staff Wi-Fi} reach the server farm for DNS
-        and HTTPS and otherwise exchange only ICMP diagnostics. The industrial
-        laboratory reaches only its own gateway; the cyber laboratory reaches
-        only the Internet.
+        and HTTPS and exchange only ICMP diagnostics where the policy allows.
+        The industrial laboratory reaches only its own gateway; the cyber
+        laboratory reaches only the Internet.
   \item \textbf{Guests} receive DNS, the portal, and the Internet. No client,
         library, or management zone is reachable from guest Wi-Fi, and the
         server farm only for DNS and the portal.
