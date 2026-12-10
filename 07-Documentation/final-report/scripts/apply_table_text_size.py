@@ -310,6 +310,69 @@ def _center_named_table_headers(document: Document) -> None:
             pending = False
 
 
+def _protect_hyphen_token(paragraph, token: str) -> None:
+    for run in list(paragraph.runs):
+        if token not in run.text:
+            continue
+        before, after = run.text.split(token, 1)
+        prefix, suffix = token.split("-", 1)
+        formatted = copy.deepcopy(run._r.get_or_add_rPr())
+        run.text = f"{before}{prefix}"
+        hyphen = OxmlElement("w:r")
+        if formatted is not None:
+            hyphen.append(copy.deepcopy(formatted))
+        hyphen.append(OxmlElement("w:noBreakHyphen"))
+        run._r.addnext(hyphen)
+        tail = OxmlElement("w:r")
+        if formatted is not None:
+            tail.append(copy.deepcopy(formatted))
+        text = OxmlElement("w:t")
+        text.set(qn("xml:space"), "preserve")
+        text.text = f"{suffix}{after}"
+        tail.append(text)
+        hyphen.addnext(tail)
+        break
+
+
+def _tighten_fault_table(document: Document) -> None:
+    pending = False
+    for child in document.element.body.iterchildren():
+        if child.tag == qn("w:p"):
+            paragraph = Paragraph(child, document)
+            pending = (
+                paragraph.style.name == "Table Caption"
+                and paragraph.text.strip().startswith("Tabel 4.3 ")
+            )
+        elif child.tag == qn("w:tbl") and pending:
+            table = Table(child, document)
+            _set_cell_margins(table, 14)
+            for row in table.rows:
+                for cell in row.cells:
+                    for paragraph in cell.paragraphs:
+                        for run in paragraph.runs:
+                            run.font.size = Pt(WIDE_SIZE)
+                        _protect_hyphen_token(paragraph, "V6-002")
+            pending = False
+
+
+def _protect_table_token(document: Document, caption_prefix: str, token: str) -> None:
+    pending = False
+    for child in document.element.body.iterchildren():
+        if child.tag == qn("w:p"):
+            paragraph = Paragraph(child, document)
+            pending = (
+                paragraph.style.name == "Table Caption"
+                and paragraph.text.strip().startswith(caption_prefix)
+            )
+        elif child.tag == qn("w:tbl") and pending:
+            table = Table(child, document)
+            for row in table.rows:
+                for cell in row.cells:
+                    for paragraph in cell.paragraphs:
+                        _protect_hyphen_token(paragraph, token)
+            pending = False
+
+
 def _is_form_table(table) -> bool:
     for row in table.rows:
         for cell in row.cells:
@@ -351,6 +414,8 @@ def apply(path: Path) -> int:
                         run.font.name = TNR
                         run.font.size = Pt(font_size)
                     count += 1
+    _tighten_fault_table(document)
+    _protect_table_token(document, "Tabel L4.1 ", "PC-F1")
     document.save(str(path))
     return count
 

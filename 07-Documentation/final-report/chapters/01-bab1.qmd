@@ -172,15 +172,15 @@ Total puncak siang menjumlahkan perangkat Wi-Fi mahasiswa, perangkat dosen dan s
 
 Perangkat dipilih menurut peran arsitektur. Arsitektur yang dipakai adalah collapsed core: dua switch Layer 3 per kampus memikul SVI, HSRP, dan kebijakan antarvlan, sehingga tidak ada chassis distribusi terpisah. Peran, model, jumlah desain dan build, serta alasan pemilihan disajikan pada Tabel 1.6. Jumlah build lebih kecil karena build hanya menunjukkan logika dengan 15 AP sampel: satu per gedung dan dua di asrama Kampus B.
 
-: Tabel 1.6 Peran Perangkat, Jumlah Desain dan Build, serta Alasan Pemilihan {tbl-colwidths="[17,13,10,11,49]"}
+: Tabel 1.6 Peran Perangkat, Jumlah Desain dan Build, serta Alasan Pemilihan {tbl-colwidths="[15,15,16,12,42]"}
 
-| Peran arsitektur | Model | Jumlah desain | Jumlah build Packet Tracer | Alasan pemilihan |
+| Peran arsitektur | Model | Jumlah desain | Jumlah build | Alasan pemilihan |
 |---|---|---:|---:|---|
 | Core/distribusi | Cisco 3560-24PS | 4 (2 per kampus) | 4 | SVI Layer 3 dan HSRP; 24 port FastEthernet dengan F0/24 untuk tautan routed ke edge; 2 port Gigabit untuk Po1 EtherChannel |
 | Edge router | Cisco 2911 | 2 | 2 | Tiga port Gigabit untuk dua tautan core dan satu tautan ISP; platform NAT/PAT pada desain |
 | Router ISP tiruan | Cisco 2911 | 2 | 2 | Menyediakan LAN ISP, tautan antarkampus, dan tujuan uji eksternal |
 | Access switch | Cisco 2960-24TT | 14 (7 per kampus) | 14 | 24 port FastEthernet dan 2 uplink Gigabit sesuai jumlah port AP dan endpoint per gedung |
-| Pengendali WLAN | Cisco WLC 3504 | 2 (satu per kampus) | 2 | Mengelola AP 3702i dan pemetaan SSID ke VLAN |
+| Pengendali WLAN | Cisco WLC 3504 | 2 (1 per kampus) | 2 | Mengelola AP 3702i dan pemetaan SSID ke VLAN |
 | Access point | Cisco 3702i | 128 (56 A + 72 B) | 15 (sampel) | Cakupan gedung fakultas, perpustakaan, gedung bersama, asrama, stasiun laut, dan AP luar ruang; build memakai 15 AP sampel, satu per gedung dan dua di asrama Kampus B, untuk menunjukkan logika |
 
 Sumber: Project Master Blueprint, 2026; Dokumen Kebutuhan Proyek 1.4, 2026; Dokumen Fondasi Proyek, 2026; Dokumen Implementasi Proyek, 2026.

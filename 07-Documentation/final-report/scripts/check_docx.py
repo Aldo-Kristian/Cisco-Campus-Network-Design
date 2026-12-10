@@ -12,6 +12,8 @@ from pathlib import Path
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
+from docx.table import Table
+from docx.text.paragraph import Paragraph
 
 CM_TOLERANCE = 0.05
 FONT_TOLERANCE = 0.1
@@ -315,6 +317,22 @@ def _report_tables(document: Document):
     return [table for table in document.tables if not _is_form_table(table)]
 
 
+def _table_captions(document: Document) -> list[str | None]:
+    captions: list[str | None] = []
+    current = None
+    for child in document.element.body.iterchildren():
+        if child.tag == qn("w:p"):
+            paragraph = Paragraph(child, document)
+            if paragraph.style.name == "Table Caption":
+                current = paragraph.text.strip()
+        elif child.tag == qn("w:tbl"):
+            table = Table(child, document)
+            if not _is_form_table(table):
+                captions.append(current)
+            current = None
+    return captions
+
+
 def _check_figures(document: Document) -> list[str]:
     style = document.styles["Captioned Figure"]
     indent = style.paragraph_format.first_line_indent
@@ -516,6 +534,7 @@ def _check_tables(document: Document, *, report_mode: bool) -> list[str]:
             f"tables: got {len(tables)}, expected {EXPECTED_TABLE_COUNT}"
             + (" report tables" if report_mode else "")
         )
+    captions = _table_captions(document)
 
     for index, table in enumerate(tables, start=1):
         _check_child_order(f"table {index} tblPr", table._tbl.tblPr, TBLPR_ORDER)
@@ -525,10 +544,15 @@ def _check_tables(document: Document, *, report_mode: bool) -> list[str]:
         margins = table._tbl.tblPr.find(qn("w:tblCellMar"))
         if margins is None:
             raise CheckFailure(f"table {index} has no tblCellMar")
+        caption = captions[index - 1] if captions else None
         expected_margin = (
             WIDE_TABLE_MARGIN_TWIPS
             if len(table.columns) >= WIDE_TABLE_COLUMNS
-            else NORMAL_TABLE_MARGIN_TWIPS
+            else (
+                14
+                if caption is not None and caption.startswith("Tabel 4.3 ")
+                else NORMAL_TABLE_MARGIN_TWIPS
+            )
         )
         left = margins.find(qn("w:left"))
         if left is None or left.get(qn("w:w")) != str(expected_margin):
@@ -556,7 +580,7 @@ def _check_tables(document: Document, *, report_mode: bool) -> list[str]:
 
     results = [
         f"OK   tables: {EXPECTED_TABLE_COUNT}, header row repeat, ordered OOXML",
-        "OK   table cell margins: 72 twips normal, 28 twips wide",
+        "OK   table cell margins: 72 normal, 28 wide, 14 fault table",
     ]
     return results
 
