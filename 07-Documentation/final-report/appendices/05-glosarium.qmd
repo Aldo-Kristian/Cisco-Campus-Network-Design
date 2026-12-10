@@ -52,4 +52,4 @@ Glosarium ini memuat istilah dan singkatan yang dipakai pada laporan. Singkatan 
 | WL | Wireless LAN | Kelompok butir uji nirkabel |
 | WLC | Wireless LAN Controller | Pengendali access point dan klien Wi-Fi |
 
-Sumber: `01-Requirements/project-requirements.md`; `02-Architecture/network-architecture.md`; `05-Verification/test-matrix.xlsx`.
+Sumber: Dokumen Kebutuhan Proyek 1.4, 2026; Dokumen Arsitektur Proyek, 2026; Matriks Verifikasi Proyek, 2026.

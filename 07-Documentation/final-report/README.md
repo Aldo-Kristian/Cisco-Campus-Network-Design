@@ -68,6 +68,10 @@ uv run --with python-docx==1.2.0 python scripts/style_reference.py reference.doc
   `references.bib`, sehingga daftar manual menjadi sumber acuan.
 - Teks tabel memakai gaya `Table Text` 10 pt. Gaya `Compact` tetap 12 pt untuk
   daftar rapat.
+- Baris `Sumber:` memakai judul dokumen publik, bukan path repositori. Path
+  internal hanya dicantumkan di README dan skrip build.
+- Catatan kaki bernomor kontinu mulai 1, rata kiri, 10 pt, dan memakai Times
+  New Roman seperti teks utama.
 
 ## Laporan final
 
@@ -82,14 +86,16 @@ uv run --with python-docx==1.2.0 python scripts/check_docx.py final-report.docx 
 ```
 
 - `build_docx.py` menggabungkan `front-matter.docx` dan `report.docx`, lalu
-  menetapkan lima bagian: sampul tanpa nomor halaman, front matter angka
-  Romawi mulai ii, isi angka Arab mulai 1, dan Lampiran dengan angka Arab
-  lanjutan. Footer UIB berhenti di Daftar Pustaka.
+  menetapkan sembilan bagian: sampul tanpa nomor halaman, front matter angka
+  Romawi mulai ii, lima bagian bab dengan angka Arab mulai 1, dan Lampiran
+  dengan angka Arab lanjutan. Footer UIB berhenti di Daftar Pustaka.
+- Halaman pertama setiap bab memakai nomor halaman di tengah bawah; halaman
+  berikutnya memakai nomor di kanan atas. Halaman Lampiran tidak memakai nomor
+  halaman maupun footer UIB.
 - Halaman Lampiran memakai margin kiri 4 cm dan atas/bawah/kanan 2 cm, tanpa
-  footer UIB, dengan nomor halaman tetap di kanan atas.
-- Halaman pertama setiap bab memakai nomor halaman kanan atas seperti halaman
-  isi lain; aturan nomor di tengah bawah belum diterapkan.
+  nomor halaman dan tanpa footer UIB.
 - Daftar Isi memuat front matter, bab dan subbab sampai level 3, Daftar
   Pustaka, serta Lampiran dan subbagiannya; daftar ini menempati dua halaman.
 - `final-report.docx` dan `final-report.pdf` adalah keluaran akhir yang
-  disimpan di repositori.
+  disimpan di repositori. Setelah TNR terpasang, `pdffonts final-report.pdf`
+  harus menampilkan `TimesNewRoman`, bukan `LiberationSerif`.

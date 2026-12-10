@@ -41,7 +41,7 @@ WIDE_TABLE_COLUMNS = 10
 WIDE_TABLE_MARGIN_TWIPS = 28
 NORMAL_TABLE_MARGIN_TWIPS = 72
 FIGURE_PREFIX_RE = re.compile(r"^Gambar\s+\d+\.\d+\s*$")
-FORM_CELL_STYLES = {"Signature", "Field"}
+FORM_CELL_STYLES = {"Signature", "Signature Small", "Field"}
 EXPECTED_FIGURE_WIDTH = 13.5
 EXPECTED_LIST_COUNTS = {
     "DAFTAR ISI": 70,
@@ -349,7 +349,7 @@ def _contains_page_field(part) -> bool:
     return " PAGE " in part._element.xml
 
 
-def _last_body_page(pdf_path: Path) -> int | None:
+def _body_page_count(pdf_path: Path) -> int | None:
     if not pdf_path.is_file():
         return None
     try:
@@ -357,27 +357,28 @@ def _last_body_page(pdf_path: Path) -> int | None:
             ["pdfinfo", str(pdf_path)], check=True, capture_output=True, text=True
         ).stdout
         total = int(re.search(r"^Pages:\s+(\d+)$", info, re.MULTILINE).group(1))
-        text = subprocess.run(
-            [
-                "pdftotext",
-                "-layout",
-                "-f",
-                str(total),
-                "-l",
-                str(total),
-                str(pdf_path),
-                "-",
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
-        ).stdout
+        for page in range(1, min(total, 40) + 1):
+            text = subprocess.run(
+                [
+                    "pdftotext",
+                    "-layout",
+                    "-f",
+                    str(page),
+                    "-l",
+                    str(page),
+                    str(pdf_path),
+                    "-",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout
+            normalised = re.sub(r"\s+", " ", text).strip()
+            normalised = re.sub(r"^\d+\s+", "", normalised)
+            if normalised.lower().startswith("bab i pendahuluan"):
+                return total - page + 1
     except (OSError, subprocess.CalledProcessError, AttributeError, ValueError):
         return None
-    for line in text.splitlines():
-        value = line.strip()
-        if value.isdigit():
-            return int(value)
     return None
 
 
@@ -405,7 +406,7 @@ def _check_lists(document: Document, pdf_path: Path) -> list[str]:
             f"list entry counts: got {counts}, expected {EXPECTED_LIST_COUNTS}"
         )
 
-    body_pages = _last_body_page(pdf_path)
+    body_pages = _body_page_count(pdf_path)
     for list_name, entry_text, page in entries:
         if list_name == "DAFTAR ISI" and entry_text in FRONT_MATTER_LABELS:
             if re.fullmatch(r"[ivxlcdm]+", page) is None:
@@ -437,14 +438,18 @@ def _check_lists(document: Document, pdf_path: Path) -> list[str]:
 
 def _check_page_numbering(document: Document) -> list[str]:
     sections = document.sections
-    if len(sections) != 5:
-        raise CheckFailure(f"merged report sections: got {len(sections)}, expected 5")
+    if len(sections) != 9:
+        raise CheckFailure(f"merged report sections: got {len(sections)}, expected 9")
 
     expected = [
         (None, None),
         ("lowerRoman", "2"),
         ("lowerRoman", None),
         ("decimal", "1"),
+        ("decimal", None),
+        ("decimal", None),
+        ("decimal", None),
+        ("decimal", None),
         ("decimal", None),
     ]
     for index, (section, (fmt, start)) in enumerate(zip(sections, expected), start=1):
@@ -463,25 +468,43 @@ def _check_page_numbering(document: Document) -> list[str]:
         raise CheckFailure("front matter forms footer has no page number")
     if not _contains_page_field(sections[2].footer):
         raise CheckFailure("front matter list footer has no page number")
-    if not _contains_page_field(sections[3].header):
-        raise CheckFailure("body header has no page number")
-    if not _contains_page_field(sections[4].header):
-        raise CheckFailure("appendix header has no page number")
-    if _contains_page_field(sections[4].footer):
+
+    for index, section in enumerate(sections[3:8], start=4):
+        if not section.different_first_page_header_footer:
+            raise CheckFailure(f"section {index} has no first-page variant")
+        if _contains_page_field(section.first_page_header):
+            raise CheckFailure(f"section {index} first-page header has a page number")
+        if not _contains_page_field(section.first_page_footer):
+            raise CheckFailure(f"section {index} first-page footer has no page number")
+        if EXPECTED_FOOTER not in _footer_text(section):
+            raise CheckFailure(f"section {index} footer has no UIB text")
+        if not _contains_page_field(section.header):
+            raise CheckFailure(f"section {index} header has no page number")
+        if EXPECTED_FOOTER not in "\n".join(
+            paragraph.text for paragraph in section.first_page_footer.paragraphs
+        ):
+            raise CheckFailure(f"section {index} first-page footer has no UIB text")
+
+    appendix = sections[8]
+    if appendix.different_first_page_header_footer:
+        raise CheckFailure("appendix has a first-page variant")
+    if _contains_page_field(appendix.header):
+        raise CheckFailure("appendix header contains a page number")
+    if _contains_page_field(appendix.footer):
         raise CheckFailure("appendix footer contains a page number")
-    if EXPECTED_FOOTER in _footer_text(sections[4]):
+    if EXPECTED_FOOTER in _footer_text(appendix):
         raise CheckFailure("appendix footer contains the UIB footer")
 
     for side, expected_value in EXPECTED_APPENDIX_MARGINS.items():
         _check_cm(
             f"appendix {side} margin",
-            getattr(sections[4], f"{side}_margin"),
+            getattr(appendix, f"{side}_margin"),
             expected_value,
         )
 
     return [
-        "OK   page numbering: 5 sections, cover unnumbered, "
-        "front matter lowerRoman, body/appendices decimal",
+        "OK   page numbering: 9 sections, chapter first pages bottom centre, "
+        "later body pages top right, appendix unnumbered",
         "OK   appendix layout: 4/2/2/2 cm, no UIB footer",
     ]
 

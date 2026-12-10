@@ -30,21 +30,21 @@ Gambar 2.1 menampilkan topologi logis Kampus A. Access switch ACC-F1 sampai ACC-
 
 ![Gambar 2.1 Topologi logis Kampus A](assets/figures/logical-topology-a-v2.png){width=13.5cm}
 
-Sumber: `assets/figures/logical-topology-a-v2.mmd` (Mermaid), disederhanakan dari `02-Architecture/logical-topology.md`.
+Sumber: Diolah dari dokumentasi arsitektur proyek, 2026.
 
 Gambar 2.2 menampilkan topologi logis Kampus B. Polanya sama, dan hampir semua perangkat memakai akhiran `-B`: CORE-SW1-B dan CORE-SW2-B, ACC-F1-B sampai ACC-F4-B, ACC-SHARED-B, ACC-ASRAMA-B, dan ACC-LAUT-B. Dua perangkat tetap memakai nama tanpa akhiran, yaitu ISP-R1 sebagai router ISP bersama antarkampus dan PC-MGMT sebagai klien manajemen. Kampus B tidak memiliki ACC-LIB karena perpustakaan menyatu dengan gedung rektorat, dan ACC-LAUT-B hanya memiliki satu uplink ke CORE-SW1-B. Kampus B juga tidak memiliki DMZ, VLAN 110, dan VLAN 120. Sebaliknya, Kampus A memiliki ACC-LIB, DMZ pada VLAN 71, VLAN 110, dan VLAN 120.
 
 ![Gambar 2.2 Topologi logis Kampus B](assets/figures/logical-topology-b-v2.png){width=13.5cm}
 
-Sumber: `assets/figures/logical-topology-b-v2.mmd` (Mermaid), disederhanakan dari `02-Architecture/logical-topology.md`.
+Sumber: Diolah dari dokumentasi arsitektur proyek, 2026.
 
 Bentuk lahan menentukan bentuk bangunan dan jenis kabel. Lahan Kampus A diperlakukan sebagai lahan sempit sekitar 10 hektar dengan bangunan lima lantai yang berdekatan, sedangkan Kampus B sebagai lahan terbuka sekitar 25 hektar dengan bangunan dua sampai tiga lantai yang tersebar. Jarak antarbangunan di Kampus A mencapai sekitar 300 meter, sedangkan di Kampus B sekitar 300 sampai 900 meter. Angka itu adalah asumsi perencanaan, bukan data resmi institusi. Karena UTP dibatasi 100 meter, bangunan bertingkat memerlukan switch di setiap lantai pada ruang IDF; tautan antarbangunan memakai fiber multimode di Kampus A dan single-mode di Kampus B. Dua ruang core Kampus A berada di lantai berbeda dalam satu gedung, sedangkan dua ruang core Kampus B berada di dua gedung.
 
-Gambar 2.3 menampilkan topologi fisik kedua kampus. Pada Kampus A, ruang MDF memuat CORE-SW1, CORE-SW2, EDGE-R1, ISP-R1, dan INET-SRV; gedung fakultas, layanan bersama, perpustakaan, dan asrama memiliki IDF sendiri. Pada Kampus B, ruang MDF memuat core, edge, dan ISP kampus; gedung fakultas, layanan bersama, asrama, dan stasiun laut memiliki IDF sendiri, dan stasiun laut hanya dihubungkan oleh satu tautan. Setiap IDF memperoleh dua tautan backbone, satu untuk setiap core, kecuali ACC-LAUT-B. Kabel lokal memakai Cat6 dan tautan antarbangunan memakai fiber. Diagram fisik ini disederhanakan menjadi blok MDF dan IDF; rincian lantai, ruang, dan jenis fiber ada pada `02-Architecture/physical-topology.md`. Lantai, ruang IDF, jenis fiber, dan access point luar ruang tidak dimodelkan di Packet Tracer; build memakai satu switch untuk satu gedung. Tangkapan layar build tidak disertakan dalam laporan ini dan diserahkan bersama bukti implementasi.
+Gambar 2.3 menampilkan topologi fisik kedua kampus. Pada Kampus A, ruang MDF memuat CORE-SW1, CORE-SW2, EDGE-R1, ISP-R1, dan INET-SRV; gedung fakultas, layanan bersama, perpustakaan, dan asrama memiliki IDF sendiri. Pada Kampus B, ruang MDF memuat core, edge, dan ISP kampus; gedung fakultas, layanan bersama, asrama, dan stasiun laut memiliki IDF sendiri, dan stasiun laut hanya dihubungkan oleh satu tautan. Setiap IDF memperoleh dua tautan backbone, satu untuk setiap core, kecuali ACC-LAUT-B. Kabel lokal memakai Cat6 dan tautan antarbangunan memakai fiber. Diagram fisik ini disederhanakan menjadi blok MDF dan IDF; rincian lantai, ruang, dan jenis fiber ada pada dokumentasi arsitektur proyek. Lantai, ruang IDF, jenis fiber, dan access point luar ruang tidak dimodelkan di Packet Tracer; build memakai satu switch untuk satu gedung. Tangkapan layar build tidak disertakan dalam laporan ini dan diserahkan bersama bukti implementasi.
 
 ![Gambar 2.3 Topologi fisik kedua kampus](assets/figures/physical-topology-v2.png){width=13.5cm}
 
-Sumber: `assets/figures/physical-topology-v2.mmd` (Mermaid), disederhanakan dari `02-Architecture/physical-topology.md`.
+Sumber: Diolah dari dokumentasi arsitektur proyek, 2026.
 
 ## 2.3 Alokasi VLAN dan Trunk
 
@@ -80,7 +80,7 @@ Alokasi VLAN mengikuti satu prinsip: satu VLAN untuk satu fungsi yang memiliki k
 | 998 | PARKING | - | - | - | Port tidak terpakai; dimatikan |
 | 999 | NATIVE | - | - | - | Native semua trunk kecuali WLC F0/2 |
 
-Sumber: `03-Addressing/vlan-ip-plan.md` (bagian 2, 3, dan 7); `01-Requirements/project-requirements.md` (7.1); `07-Documentation/project-master-blueprint.md` (2.2).
+Sumber: Dokumen Pengalamatan Proyek, 2026; Dokumen Kebutuhan Proyek 1.4, 2026; Project Master Blueprint, 2026.
 
 VLAN 11, 21, 31, 41, 61, 150, dan 151 tidak memiliki port akses dan tidak diizinkan pada trunk access biasa. VLAN tersebut hanya muncul pada trunk WLC, trunk ACC-SHARED/ACC-SHARED-B, dan Po1 core. Alasannya adalah mode local: access point membungkus lalu lintas klien dalam terowongan CAPWAP menuju WLC, dan WLC yang melepasnya ke VLAN klien, sehingga VLAN klien baru terlihat setelah keluar dari WLC. Port access point cukup access VLAN 95. VLAN 95 dipisahkan dari VLAN 99 karena access point banyak dan tersebar di area publik, sedangkan VLAN 99 memuat switch, WLC, dan PC-MGMT. Pemisahan itu memungkinkan ACL VLAN 95 dibatasi pada DHCP, CAPWAP, dan ICMP diagnostik.
 
@@ -103,7 +103,7 @@ Trunk pada rancangan ini bersifat statis. DTP dimatikan dengan `switchport noneg
 | ACC-SHARED F0/2 ke WLC (A) | 99 | 11, 21, 31, 41, 61, 80, 90, 99, 150 | WLC mengirim manajemen tanpa tag |
 | ACC-SHARED-B F0/2 ke WLC-B (B) | 99 | 11, 21, 31, 41, 61, 80, 90, 99, 150, 151 | WLC mengirim manajemen tanpa tag |
 
-Sumber: `03-Addressing/vlan-ip-plan.md` (bagian 7 dan 8); `00-Foundation/04-wireless.md` ("WLC dan trunk"); `04-Implementation/campus-cli-per-device.md` dan `04-Implementation/campus-cli-per-device-KampusB.md` (blok trunk).
+Sumber: Dokumen Pengalamatan Proyek, 2026; Dokumen Fondasi Proyek, 2026; Dokumen Implementasi Proyek, 2026.
 
 Access point memperoleh alamat dari pool `AP_POOL` pada VLAN 95, dengan rentang `.10` sampai `.250` dan option 150 yang menunjuk WLC pada `10.30.99.20` atau `10.31.99.20`. Pool lama `MGMT_AP` pada VLAN 99 dipertahankan sebagai cadangan karena jumlah alamatnya tidak cukup untuk 56 sampai 72 access point. WLC dan antarmuka dinamisnya memakai alamat `.20` pada subnet masing-masing, di bawah awal rentang DHCP `.21`, sehingga alamat gateway, core, WLC, dan klien tidak bertabrakan.
 
@@ -143,7 +143,11 @@ Tabel 2.3 merinci VLSM Kampus A. Setiap baris mencantumkan subnet, jumlah host y
 | 998 | PARKING | tanpa subnet | 0 | n/a | n/a | n/a | none | tanpa DHCP | N/A |
 | 999 | NATIVE | tanpa subnet | 0 | n/a | n/a | n/a | none | tanpa DHCP | N/A |
 
-Sumber: `07-Documentation/project-master-blueprint.md` (2.3, Campus A); `03-Addressing/vlan-ip-plan.md` (bagian 3, 5, dan 6); `00-Foundation/02-kapasitas.md`.
+::: {custom-style="Compact"}
+Keterangan: **Host** adalah jumlah alamat IPv4 yang dapat dipakai; **Perangkat** adalah jumlah perangkat terencana pada beban puncak saat ini; **Tahun 3** adalah jumlah perangkat pada horizon tiga tahun.
+:::
+
+Sumber: Project Master Blueprint, 2026; Dokumen Pengalamatan Proyek, 2026; Dokumen Fondasi Proyek, 2026.
 
 Pada Tabel 2.4, VLSM Kampus B mengikuti pola yang sama. Kampus B tidak memiliki VLAN 71, 110, dan 120, tetapi memiliki VLAN 115 dan 151. VLAN 61 dan VLAN 80 Kampus B memakai `/23`, sedangkan VLAN 150 dan VLAN 151 Kampus B memakai `/22`.
 
@@ -174,9 +178,13 @@ Pada Tabel 2.4, VLSM Kampus B mengikuti pola yang sama. Kampus B tidak memiliki 
 | 998 | PARKING | tanpa subnet | 0 | n/a | n/a | n/a | none | tanpa DHCP | N/A |
 | 999 | NATIVE | tanpa subnet | 0 | n/a | n/a | n/a | none | tanpa DHCP | N/A |
 
-Sumber: `07-Documentation/project-master-blueprint.md` (2.3, Campus B); `03-Addressing/vlan-ip-plan.md` (bagian 3, 5, dan 6); `00-Foundation/02-kapasitas.md`.
+::: {custom-style="Compact"}
+Keterangan: **Host** adalah jumlah alamat IPv4 yang dapat dipakai; **Perangkat** adalah jumlah perangkat terencana pada beban puncak saat ini; **Tahun 3** adalah jumlah perangkat pada horizon tiga tahun.
+:::
 
-Kolom perangkat dan Tahun 3 pada Tabel 2.3 dan 2.4 menghitung perangkat, bukan orang. VLAN kabel memakai satu perangkat per port; VLAN tamu memakai satu perangkat per orang; VLAN Wi-Fi, staf, dan asrama Kampus A memakai dua perangkat per orang; asrama Kampus B memakai 2,5 perangkat per orang. Kolom sisa dihitung terhadap jumlah perangkat Tahun 3.
+Sumber: Project Master Blueprint, 2026; Dokumen Pengalamatan Proyek, 2026; Dokumen Fondasi Proyek, 2026.
+
+Kolom perangkat dan Tahun 3 pada Tabel 2.3 dan 2.4 menghitung perangkat, bukan orang. VLAN kabel memakai satu perangkat per port; VLAN tamu memakai satu perangkat per orang; VLAN Wi-Fi, staf, dan asrama Kampus A memakai dua perangkat per orang; asrama Kampus B memakai 2,5 perangkat per orang. Kolom sisa dihitung terhadap jumlah perangkat Tahun 3. Angka 2.400 perangkat Wi-Fi mahasiswa pada Tabel 1.5 adalah populasi zona, sedangkan 4 × 500 pada Tabel 2.3 dan 2.4 adalah batas perencanaan per VLAN gedung; kedua angka tidak saling menggantikan.
 
 Baris **N/A** pada kedua tabel bukan kekurangan alokasi. VLAN 70 dan 99 memakai alamat statis untuk server dan infrastruktur, VLAN 71 hanya memuat satu server DMZ statis, VLAN 100 hanya membawa dua alamat transit, sedangkan VLAN 998 dan 999 tidak memiliki gateway karena tidak melayani host. VLAN 95 memakai pool terpisah `AP_POOL` pada CORE-SW2, bukan pool Server-PT, karena access point memerlukan option 150 yang menunjuk WLC. VLAN 110 memakai alamat statis `.10-.200` tanpa DHCP dan tanpa relay.
 
@@ -197,7 +205,7 @@ Tautan routed dan tautan eksternal memakai blok transit `10.30.100.0/24`, `10.31
 | ISP-R1 G0/2 - ISP-R1-B G0/1 | `203.0.113.8/30` | `203.0.113.9` | `203.0.113.10` |
 | ISP-R1 G0/1 - INET-SRV | `198.51.100.0/24` | `198.51.100.1` | `198.51.100.10` |
 
-Sumber: `03-Addressing/vlan-ip-plan.md` (bagian 5.1 dan 6.1); `03-Addressing/ipv4-plan.md` (bagian 7.2).
+Sumber: Dokumen Pengalamatan Proyek, 2026.
 
 Seluruh 36 segmen yang dinilai masih memuat beban Tahun 3 tanpa perubahan prefiks; tidak ada segmen berstatus **INSUFFICIENT**. Sisa alamat terkecil berada pada VLAN 80 Kampus A, yaitu 66 alamat setelah beban Tahun 3. Sisa terbesar berada pada VLAN asrama Kampus B, yaitu 397 alamat per VLAN setelah beban 625 perangkat. Secara keseluruhan, 52,27 persen dari 18.872 alamat yang dapat dipakai masih kosong; Kampus A menyisakan 52,62 persen dan Kampus B 51,96 persen. Angka itu muncul karena segmen kabel memakai `/24` dengan belasan port, sedangkan segmen Wi-Fi `/22` memuat sekitar 626 perangkat dari 1.022 alamat.
 
@@ -216,7 +224,7 @@ Setiap VLAN pengguna dan layanan memakai HSRP dengan alamat virtual `.1`, CORE-S
 | A | 10, 11, 30, 31, 50, 70, 71, 90, 95, 110 | 20, 21, 40, 41, 60, 61, 80, 99, 120, 150 |
 | B | 10, 11, 30, 31, 50, 70, 90, 95, 115, 151 | 20, 21, 40, 41, 60, 61, 80, 99, 150 |
 
-Sumber: `02-Architecture/logical-topology.md` (bagian 3); `03-Addressing/vlan-ip-plan.md` (bagian 3.1); `04-Implementation/campus-cli-per-device.md` dan `...-KampusB.md` (blok SVI dan HSRP).
+Sumber: Dokumen Arsitektur Proyek, 2026; Dokumen Pengalamatan Proyek, 2026; Dokumen Implementasi Proyek, 2026.
 
 Jembatan akar Rapid PVST+ untuk setiap VLAN diletakkan pada core yang sama dengan router HSRP aktif. VLAN 100 menjadi pengecualian karena tidak memiliki HSRP, tidak memiliki host, dan tidak memiliki peran jembatan akar. Penempatan itu membuat jalur Layer 2 dan Layer 3 untuk satu VLAN mengarah ke perangkat yang sama, sehingga kegagalan satu core hanya memindahkan VLAN yang menjadikannya aktif. Perpindahan tersebut direncanakan terjadi per kelompok VLAN, bukan sekaligus untuk seluruh kampus.
 
@@ -234,7 +242,7 @@ Routing memakai rute statis, default, dan default mengambang. Setiap core memili
 | EDGE-R1-B | grup SW1 via `10.31.100.1`; grup SW2 via `10.31.100.5` | grup SW1 via `10.31.100.5`; grup SW2 via `10.31.100.1`, AD 5 | statis per subnet |
 | EDGE-R1 / EDGE-R1-B | default ke ISP `203.0.113.1` / `203.0.113.5` | tanpa cadangan | satu edge per kampus |
 
-Sumber: `03-Addressing/ipv4-plan.md` (bagian 7.3); `02-Architecture/logical-topology.md` (bagian 4); `04-Implementation/campus-cli-per-device.md` (rute core dan EDGE-R1).
+Sumber: Dokumen Pengalamatan Proyek, 2026; Dokumen Arsitektur Proyek, 2026; Dokumen Implementasi Proyek, 2026.
 
 Keandalan rancangan ini berlapis pada core, tetapi tidak pada edge. Dua core dengan HSRP, Po1, dan rute mengambang menjaga gateway tetap tersedia ketika satu core gagal. Sebaliknya, setiap kampus hanya memiliki satu edge router, satu WLC, dan satu server DHCP-DNS. ACC-LAUT-B juga hanya memiliki satu uplink ke CORE-SW1-B. Dua ruang core Kampus A berada dalam satu gedung, meskipun pada lantai berbeda. Semua titik lemah itu dicatat pada register SPOF dan tidak dianggap hilang karena adanya HSRP.
 
@@ -255,7 +263,7 @@ Access point memakai pool `AP_POOL` pada CORE-SW2, bukan pool Server-PT. Pool it
 | `MGMT_AP` | CORE-SW2 VLAN 99 | VLAN 99 | `.100-.119` | VIP `.1` | cadangan; option 150 ke WLC `.20` |
 | VLAN 110 | tanpa pool | VLAN 110 | statis `.10-.200` | VIP `.1` | tanpa DHCP dan relay |
 
-Sumber: `03-Addressing/ipv4-plan.md` (bagian 6); `03-Addressing/vlan-ip-plan.md` (bagian 3.3); `00-Foundation/04-wireless.md` (VLAN 95).
+Sumber: Dokumen Pengalamatan Proyek, 2026; Dokumen Fondasi Proyek, 2026.
 
 DNS aktif pada alamat `.10` yang sama dengan server DHCP. Alamat `.11` disediakan untuk server DNS khusus pada masa perluasan, dan `.13` disediakan untuk OPS-SRV; keduanya belum dijalankan dan tidak boleh dianggap sebagai layanan yang tersedia. Portal kampus dan server ujian berada pada WEB-SRV `.12` dan hanya melayani HTTPS. ACL klien memberi izin eksplisit menuju alamat itu, sehingga jalur ujian berbasis komputer tidak bergantung pada izin umum antarvlan. Portal DMZ berada pada DMZ-SRV `10.30.71.10` di VLAN 71.
 
@@ -277,7 +285,7 @@ Access point dipasang di setiap gedung dan dicolok langsung ke switch gedung, ta
 | AP outdoor | - | 4 | Plaza dan area acara |
 | **Total** | **56** | **72** | Di bawah batas sekitar 150 AP WLC 3504 |
 
-Sumber: `00-Foundation/04-wireless.md` (jumlah AP per gedung); `DESIGN-BRIEF-v2.md` (5.6); `07-Documentation/project-master-blueprint.md` (1.3).
+Sumber: Dokumen Fondasi Proyek, 2026; Design Brief Proyek, 2026; Project Master Blueprint, 2026.
 
 Access point memperoleh alamat dari VLAN 95, bukan VLAN 99. Pemisahan itu diperlukan karena access point berjumlah banyak dan tersebar di area publik, sedangkan VLAN 99 memuat switch, WLC, dan PC-MGMT. Port access point selalu berupa access port VLAN 95 dengan PortFast dan BPDU Guard. VLAN klien Wi-Fi tidak dikonfigurasi pada switch access. Pada mode local, access point membungkus lalu lintas klien dalam terowongan CAPWAP menuju WLC, dan WLC yang melepasnya ke VLAN klien. Akibatnya, VLAN klien hanya muncul pada trunk WLC, trunk ACC-SHARED atau ACC-SHARED-B, dan core.
 
@@ -292,7 +300,7 @@ WLC 3504 berada di gedung IT dan terhubung ke ACC-SHARED atau ACC-SHARED-B melal
 | `Kampus-Tamu` | Tamu | 80 | 80 | Internet dan portal terbatas |
 | `Kampus-Asrama` | Penghuni asrama | 150 | 150, 151 | B memisahkan putra dan putri |
 
-Sumber: `00-Foundation/04-wireless.md` (SSID dan pemetaan VLAN); `03-Addressing/vlan-ip-plan.md` (bagian 5.4); `DESIGN-BRIEF-v2.md` (5.6).
+Sumber: Dokumen Fondasi Proyek, 2026; Dokumen Pengalamatan Proyek, 2026; Design Brief Proyek, 2026.
 
 Kapasitas WLC perlu dicatat sebagai risiko. Pada perhitungan beban puncak siang, Kampus A membawa sekitar 2.850 klien, atau 95 persen dari batas 3.000 klien WLC 3504, sedangkan Kampus B membawa sekitar 2.490 klien, atau 83 persen. Kampus A karena itu memerlukan WLC kedua untuk high availability atau model yang lebih besar pada tahap produksi. Rancangan ini tetap memakai satu WLC per kampus, sehingga kegagalan WLC menghilangkan seluruh Wi-Fi kampus tersebut. Risiko join access point lintas VLAN, yaitu AP di VLAN 95 bergabung ke WLC di VLAN 99 melalui option 150, juga dicatat sebagai risiko implementasi yang harus diuji paling awal.
 
@@ -318,7 +326,7 @@ Kebijakan keamanan diterjemahkan menjadi ACL bernama yang dipasang masuk pada se
 | 115 | `ACL_LAUT_IN` | DHCP, DNS, HTTPS WEB-SRV `.12`, internet | VLAN kampus; VLAN 99 |
 | 99 | `ACL_MGMT_IN` | lalu lintas manajemen | dibatasi oleh ACL VTY |
 
-Sumber: `04-Implementation/campus-cli-per-device.md` dan `...-KampusB.md` (blok ACL); `07-Documentation/project-master-blueprint.md` (1.2C); `DESIGN-BRIEF-v2.md` (bagian 9).
+Sumber: Dokumen Implementasi Proyek, 2026; Project Master Blueprint, 2026; Design Brief Proyek, 2026.
 
 Akses manajemen dibatasi pada PC-MGMT `10.30.99.30` atau `10.31.99.30`. VTY memakai SSH versi 2, `transport input ssh`, dan ACL standar `ACL_VTY_MGMT` yang hanya mengizinkan host tersebut. WLC, switch, dan edge router dapat dijangkau dari PC-MGMT, tetapi tidak dari VLAN pengguna. Edge router dikelola melalui alamat transitnya, sedangkan router ISP hanya dikelola melalui konsol. Pembatasan ini penting karena VLAN 99 memuat perangkat yang dapat mengubah konfigurasi seluruh jaringan.
 
@@ -345,6 +353,6 @@ Keputusan pada BAB II saling bergantung. Collapsed core memungkinkan HSRP dan ke
 | Satu edge router per kampus | Menekan biaya dan sesuai skala simulasi | Tidak ada redundansi edge; gangguan edge memutus seluruh kampus dari internet |
 | ACC-LAUT-B dengan satu uplink | Lokasi terpencil secara geografis hanya memiliki satu jalur | Stasiun laut terisolasi jika uplink putus; kampus utama tidak terganggu |
 
-Sumber: `DESIGN-BRIEF-v2.md` (bagian 2, 8, dan 10); `02-Architecture/logical-topology.md` (bagian 3 dan 4); `03-Addressing/ipv4-plan.md` (bagian 7.3).
+Sumber: Design Brief Proyek, 2026; Dokumen Arsitektur Proyek, 2026; Dokumen Pengalamatan Proyek, 2026.
 
 Ringkasan ini menutup BAB II. Seluruh keputusan berstatus rancangan dan belum menjadi hasil pengujian Packet Tracer. Angka kapasitas, jumlah AP, dan alamat adalah perhitungan desain, sedangkan perilaku HSRP, join AP, ACL, dan static NAT baru menjadi bukti setelah dijalankan pada tahap implementasi dan verifikasi.

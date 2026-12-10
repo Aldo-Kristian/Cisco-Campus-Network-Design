@@ -25,7 +25,7 @@ Tabel L3.1 mengulang sebaran kategori dari BAB IV agar tim implementasi dapat me
 | Design | 1 | EXP |
 | **Total** | **80** | Seluruh butir Belum diuji |
 
-Sumber: `05-Verification/test-matrix.xlsx` (lembar Test Matrix dan Summary).
+Sumber: Matriks Verifikasi Proyek, 2026.
 
 ## L3.2 Format Bukti dan Penamaan Berkas
 
@@ -48,7 +48,7 @@ Bukti disimpan di luar Git pada direktori `evidence/`, dengan subdirektori per k
 | Penguji dan tanggal | Nama penguji dan tanggal pelaksanaan |
 | Catatan | Penyimpangan, ketergantungan, atau tindak lanjut |
 
-Sumber: `05-Verification/test-matrix.xlsx`; `03-Verification` pada `02-Architecture/network-architecture.md`.
+Sumber: Matriks Verifikasi Proyek, 2026; Dokumen Arsitektur Proyek, 2026.
 
 ## L3.3 Pemetaan Status
 
@@ -65,7 +65,7 @@ Status dipakai secara konsisten agar satu istilah tidak berarti dua hal. Status 
 | Terverifikasi | Hasil sesuai dan didukung bukti | Hasil sama, bukti lengkap, penguji dan tanggal terisi |
 | Hanya desain | Tidak dapat dijalankan di model | Fitur dijelaskan pada desain, tanpa klaim perilaku |
 
-Sumber: `05-Verification/test-matrix.xlsx` (lembar Status); `03-Verification` pada `02-Architecture/network-architecture.md`.
+Sumber: Matriks Verifikasi Proyek, 2026; Dokumen Arsitektur Proyek, 2026.
 
 ## L3.4 Paket Serah Terima
 
@@ -73,4 +73,4 @@ Paket serah terima berisi matriks yang telah diisi, direktori `evidence/`, dan b
 
 Urutan penyerahan mengikuti urutan uji pada matriks. Butir yang gagal atau terhambat tetap diserahkan dengan status apa adanya; butir tersebut tidak dihapus dan tidak diubah menjadi Terverifikasi. Laporan ini tidak mengisi satu pun kolom hasil, bukti, penguji, atau tanggal.
 
-Sumber: `04-Implementation/packet-tracer-build-map.md` (cadangan fase); `05-Verification/test-matrix.xlsx`.
+Sumber: Dokumen Implementasi Proyek, 2026; Matriks Verifikasi Proyek, 2026.

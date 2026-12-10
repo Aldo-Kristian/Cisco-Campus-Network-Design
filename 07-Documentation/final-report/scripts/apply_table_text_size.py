@@ -11,10 +11,13 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
+from docx.table import Table
+from docx.text.paragraph import Paragraph
 
 STYLE_NAME = "Table Text"
 TNR = "Times New Roman"
@@ -164,38 +167,32 @@ def _normalize_headings(document: Document) -> None:
                 r_fonts.set(qn(attribute), TNR)
 
 
-def _split_appendix_section(document: Document) -> None:
-    # UIB appendix pages use 4/2/2/2 cm margins and no UIB footer. Splitting
-    # the body here also makes report.pdf page numbers match the final report,
-    # so the static lists can use report.pdf without a second pass.
-    if len(document.sections) > 1:
-        return
-    heading = next(
-        (
-            paragraph
-            for paragraph in document.paragraphs
-            if paragraph.style.name == "Heading 1"
-            and paragraph.text.strip().lower().startswith("lampiran 1:")
-        ),
-        None,
-    )
-    if heading is None:
-        return
-    previous = heading._p.getprevious()
-    while previous is not None and previous.tag != qn("w:p"):
-        previous = previous.getprevious()
-    if previous is None:
-        return
-    paragraph_properties = previous.find(qn("w:pPr"))
-    if paragraph_properties is None:
-        paragraph_properties = OxmlElement("w:pPr")
-        previous.insert(0, paragraph_properties)
-    if paragraph_properties.find(qn("w:sectPr")) is not None:
-        return
-
-    section_properties = copy.deepcopy(document.sections[-1]._sectPr)
-    paragraph_properties.append(section_properties)
-    heading.paragraph_format.page_break_before = False
+def _split_body_sections(document: Document) -> None:
+    # One section per chapter lets the first page use a bottom-centre page
+    # number while later pages keep the top-right one. The appendix section
+    # uses UIB's 4/2/2/2 cm margins and is not numbered in the final report.
+    # Splitting before conversion also keeps report.pdf page numbers aligned
+    # with the final document for the static lists.
+    prefixes = ("BAB II ", "BAB III ", "BAB IV ", "BAB V ", "LAMPIRAN 1:")
+    for heading in list(document.paragraphs):
+        if heading.style.name != "Heading 1":
+            continue
+        text = heading.text.strip().upper()
+        if not any(text.startswith(prefix) for prefix in prefixes):
+            continue
+        previous = heading._p.getprevious()
+        while previous is not None and previous.tag != qn("w:p"):
+            previous = previous.getprevious()
+        if previous is None:
+            continue
+        paragraph_properties = previous.find(qn("w:pPr"))
+        if paragraph_properties is None:
+            paragraph_properties = OxmlElement("w:pPr")
+            previous.insert(0, paragraph_properties)
+        heading.paragraph_format.page_break_before = False
+        if paragraph_properties.find(qn("w:sectPr")) is not None:
+            continue
+        paragraph_properties.append(copy.deepcopy(document.sections[-1]._sectPr))
 
     appendix = document.sections[-1]
     appendix.page_width = Cm(21)
@@ -213,6 +210,106 @@ def _split_appendix_section(document: Document) -> None:
         paragraph.text = ""
 
 
+def _set_footnote_numbering(document: Document) -> None:
+    settings = document.settings.element
+    footnote_properties = settings.find(qn("w:footnotePr"))
+    if footnote_properties is None:
+        footnote_properties = OxmlElement("w:footnotePr")
+        for successor in ("w:endnotePr", "w:compat", "w:docVars", "w:rsids"):
+            element = settings.find(qn(successor))
+            if element is not None:
+                element.addprevious(footnote_properties)
+                break
+        else:
+            settings.append(footnote_properties)
+    for tag in ("w:numFmt", "w:numStart", "w:numRestart"):
+        existing = footnote_properties.find(qn(tag))
+        if existing is not None:
+            footnote_properties.remove(existing)
+    number_format = OxmlElement("w:numFmt")
+    number_format.set(qn("w:val"), "decimal")
+    number_start = OxmlElement("w:numStart")
+    number_start.set(qn("w:val"), "1")
+    number_restart = OxmlElement("w:numRestart")
+    number_restart.set(qn("w:val"), "continuous")
+    for element in (number_format, number_start, number_restart):
+        footnote_properties.append(element)
+
+    for index, section in enumerate(document.sections):
+        section_properties = section._sectPr
+        section_footnotes = section_properties.find(qn("w:footnotePr"))
+        if section_footnotes is None:
+            section_footnotes = OxmlElement("w:footnotePr")
+            section_properties.insert_element_before(
+                section_footnotes,
+                "w:endnotePr",
+                "w:type",
+                "w:pgSz",
+                "w:pgMar",
+                "w:pgNumType",
+                "w:cols",
+                "w:titlePg",
+                "w:docGrid",
+            )
+        for tag in ("w:numFmt", "w:numStart", "w:numRestart"):
+            existing = section_footnotes.find(qn(tag))
+            if existing is not None:
+                section_footnotes.remove(existing)
+        fmt = OxmlElement("w:numFmt")
+        fmt.set(qn("w:val"), "decimal")
+        section_footnotes.append(fmt)
+        if index == 0:
+            start = OxmlElement("w:numStart")
+            start.set(qn("w:val"), "1")
+            section_footnotes.append(start)
+        restart = OxmlElement("w:numRestart")
+        restart.set(qn("w:val"), "continuous")
+        section_footnotes.append(restart)
+
+
+def _format_source_notes(document: Document) -> None:
+    for paragraph in document.paragraphs:
+        if not paragraph.text.strip().startswith("Sumber:"):
+            continue
+        paragraph.style = "Compact"
+        paragraph.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        paragraph.paragraph_format.first_line_indent = Cm(0)
+        paragraph.paragraph_format.left_indent = Cm(0)
+        paragraph.paragraph_format.line_spacing = 1.0
+        paragraph.paragraph_format.space_before = Pt(0)
+        paragraph.paragraph_format.space_after = Pt(0)
+        for run in paragraph.runs:
+            run.font.size = Pt(10)
+
+
+def _force_table_starts(document: Document) -> None:
+    prefixes = ("Tabel 1.2 ", "Tabel 4.1 ", "Tabel L2.1 ")
+    for paragraph in document.paragraphs:
+        if paragraph.style.name != "Table Caption":
+            continue
+        if paragraph.text.strip().startswith(prefixes):
+            paragraph.paragraph_format.page_break_before = True
+
+
+def _center_named_table_headers(document: Document) -> None:
+    names = ("Tabel 2.3 ", "Tabel 2.4 ")
+    pending = False
+    for child in document.element.body.iterchildren():
+        if child.tag == qn("w:p"):
+            paragraph = Paragraph(child, document)
+            pending = (
+                paragraph.style.name == "Table Caption"
+                and paragraph.text.strip().startswith(names)
+            )
+        elif child.tag == qn("w:tbl") and pending:
+            table = Table(child, document)
+            for cell in table.rows[0].cells:
+                cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+                for paragraph in cell.paragraphs:
+                    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            pending = False
+
+
 def _is_form_table(table) -> bool:
     for row in table.rows:
         for cell in row.cells:
@@ -228,7 +325,11 @@ def apply(path: Path) -> int:
     _normalize_headings(document)
     _keep_captions_with_content(document)
     _format_figure_captions(document)
-    _split_appendix_section(document)
+    _format_source_notes(document)
+    _force_table_starts(document)
+    _center_named_table_headers(document)
+    _split_body_sections(document)
+    _set_footnote_numbering(document)
     count = 0
     for table in document.tables:
         if _is_form_table(table):

@@ -130,6 +130,31 @@ def _configure_header(section, *, page_number: bool) -> None:
         _add_page_field(paragraph)
 
 
+def _configure_first_page_footer(section) -> None:
+    section.first_page_footer.is_linked_to_previous = False
+    paragraph = section.first_page_footer.paragraphs[0]
+    _prepare_paragraph(paragraph, WD_ALIGN_PARAGRAPH.LEFT)
+    paragraph.paragraph_format.tab_stops.add_tab_stop(
+        FOOTER_CENTER_TAB, WD_TAB_ALIGNMENT.CENTER
+    )
+    paragraph.paragraph_format.tab_stops.add_tab_stop(
+        FOOTER_TEXT_WIDTH, WD_TAB_ALIGNMENT.RIGHT
+    )
+    paragraph.add_run("\t")
+    _add_page_field(paragraph)
+    paragraph.add_run("\t")
+    _add_footer_text(paragraph)
+
+
+def _configure_chapter_section(section) -> None:
+    section.different_first_page_header_footer = True
+    _configure_header(section, page_number=True)
+    _configure_footer(section, page_number=False, footer_text=True)
+    section.first_page_header.is_linked_to_previous = False
+    _prepare_paragraph(section.first_page_header.paragraphs[0], WD_ALIGN_PARAGRAPH.LEFT)
+    _configure_first_page_footer(section)
+
+
 def _set_page_numbering(section, *, fmt: str, start: int | None) -> None:
     sect_pr = section._sectPr
     existing = sect_pr.find(qn("w:pgNumType"))
@@ -197,9 +222,9 @@ def merge(front_path: Path, body_path: Path, out_path: Path) -> Path:
     composer.save(str(out_path))
 
     document = Document(str(out_path))
-    if len(document.sections) != 5:
+    if len(document.sections) != 9:
         raise RuntimeError(
-            f"expected 5 sections after merge, got {len(document.sections)}"
+            f"expected 9 sections after merge, got {len(document.sections)}"
         )
 
     # The stock Footer style carries centre/right tabs at 8.25/16.5 cm. They
@@ -218,19 +243,20 @@ def merge(front_path: Path, body_path: Path, out_path: Path) -> Path:
     _configure_header(document.sections[2], page_number=False)
     _configure_footer(document.sections[2], page_number=True, footer_text=True)
 
-    _set_page_numbering(document.sections[3], fmt="decimal", start=1)
-    _configure_header(document.sections[3], page_number=True)
-    _configure_footer(document.sections[3], page_number=False, footer_text=True)
+    for index, section in enumerate(document.sections[3:8], start=3):
+        _set_page_numbering(section, fmt="decimal", start=1 if index == 3 else None)
+        _configure_chapter_section(section)
 
-    appendix = document.sections[4]
+    appendix = document.sections[8]
     appendix.left_margin = Cm(4)
     appendix.right_margin = Cm(2)
     appendix.top_margin = Cm(2)
     appendix.bottom_margin = Cm(2)
     appendix.header_distance = Cm(1.5)
     appendix.footer_distance = Cm(2)
+    appendix.different_first_page_header_footer = False
     _set_page_numbering(appendix, fmt="decimal", start=None)
-    _configure_header(appendix, page_number=True)
+    _configure_header(appendix, page_number=False)
     _configure_footer(appendix, page_number=False, footer_text=False)
 
     document.save(str(out_path))

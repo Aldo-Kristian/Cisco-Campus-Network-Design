@@ -37,7 +37,7 @@ Dua belas fase build, checkpoint, dan berkas cadangan dirangkum pada Tabel 3.1. 
 | K. Ekspansi A | ACC-LIB, ACC-ASRAMA, VLAN 71/110/120/150, DMZ, AP per gedung | Trunk dan SVI baru aktif | `K-expansion-A.pkt` |
 | L. Ekspansi B | ACC-ASRAMA-B, ACC-LAUT-B, VLAN 115/150/151, guest /23, AP per gedung | Trunk dan SVI baru aktif | `L-expansion-B.pkt` |
 
-Sumber: `04-Implementation/packet-tracer-build-map.md` (bagian 8 dan 9).
+Sumber: Dokumen Implementasi Proyek, 2026.
 
 Fase B berlaku untuk kedua core; perangkat lain menerima baseline yang sama di dalam bloknya pada fase terkait.
 
@@ -47,9 +47,9 @@ Sebelum topologi penuh dibangun, kemampuan model divalidasi melalui tujuh belas 
 
 ## 3.3 Konfigurasi Perangkat
 
-Konfigurasi perangkat bersumber dari dua dokumen CLI per perangkat pada direktori `04-Implementation/`: `campus-cli-per-device.md` untuk Kampus A dan `...-KampusB.md` untuk Kampus B. Keduanya memuat dua puluh dua perangkat IOS, sebelas per kampus: dua core, tujuh switch akses, satu edge router, dan satu router ISP. Server, WLC, access point, PC, dan laptop tidak termasuk karena dikonfigurasi melalui GUI; langkah WLC dan server berada di `MANUAL-STEPS-A.md` dan `MANUAL-STEPS-B.md`, di luar paket paste.
+Konfigurasi perangkat bersumber dari dua dokumen konfigurasi per perangkat pada dokumentasi implementasi proyek: satu untuk Kampus A dan satu untuk Kampus B. Keduanya memuat dua puluh dua perangkat IOS, sebelas per kampus: dua core, tujuh switch akses, satu edge router, dan satu router ISP. Server, WLC, access point, PC, dan laptop tidak termasuk karena dikonfigurasi melalui GUI; langkah WLC dan server berada di panduan manual terpisah, di luar paket konfigurasi proyek.
 
-Paket paste pada `04-Implementation/paste-package/` menyalin blok setiap perangkat secara persis dari `enable` sampai `write memory`, dengan nomor urut 01 sampai 22. Berkas lebih dari 150 baris tersedia dalam potongan `parts/`, dan berkas `FINAL-console-timeout.txt` dipakai paling akhir untuk mengembalikan batas idle konsol menjadi lima menit. Perangkat dibersihkan dengan menghapus `vlan.dat`, menghapus startup-config, dan memuat ulang, agar konfigurasi baru tidak ditumpuk pada yang lama.
+Paket konfigurasi proyek menyalin blok setiap perangkat secara persis dari `enable` sampai `write memory`, dengan nomor urut 01 sampai 22. Berkas lebih dari 150 baris tersedia dalam potongan berkas, dan berkas akhir dipakai paling akhir untuk mengembalikan batas idle konsol menjadi lima menit. Perangkat dibersihkan dengan menghapus `vlan.dat`, menghapus startup-config, dan memuat ulang, agar konfigurasi baru tidak ditumpuk pada yang lama.
 
 Kedua core memakai template SDM `dual-ipv4-and-ipv6 default`. Berkas SDM ditempelkan lebih dahulu, perangkat dimuat ulang, lalu `show sdm prefer` diperiksa sebelum blok utama dan konfigurasi IPv6 dipasang. Urutan paste adalah seluruh Kampus A lebih dahulu, lalu Kampus B; di dalam setiap kampus urutannya core, switch akses, edge router, dan router ISP.
 
@@ -59,7 +59,7 @@ Repositori memuat seluruh baris konfigurasi, sehingga laporan tidak mengulangnya
 
 ## 3.4 Metode Verifikasi
 
-Verifikasi memakai matriks uji pada `05-Verification/test-matrix.xlsx` yang berisi delapan puluh butir uji. Setiap baris memuat identitas uji, kategori, dokumen sumber, kebutuhan terkait, uraian dan perintah uji, hasil yang diharapkan, hasil sebenarnya, berkas bukti, status, penguji, tanggal, dan catatan. Identitas uji dipakai ulang pada laporan gangguan, sehingga satu bukti tidak dirujuk dengan dua nama. Kelompok butir uji tersebut diringkas pada Tabel 3.2.
+Verifikasi memakai matriks verifikasi proyek yang berisi delapan puluh butir uji. Setiap baris memuat identitas uji, kategori, dokumen sumber, kebutuhan terkait, uraian dan perintah uji, hasil yang diharapkan, hasil sebenarnya, berkas bukti, status, penguji, tanggal, dan catatan. Identitas uji dipakai ulang pada laporan gangguan, sehingga satu bukti tidak dirujuk dengan dua nama. Kelompok butir uji tersebut diringkas pada Tabel 3.2.
 
 : Tabel 3.2 Kelompok Butir Uji pada Matriks Verifikasi {tbl-colwidths="[16,10,74]"}
 
@@ -74,7 +74,7 @@ Verifikasi memakai matriks uji pada `05-Verification/test-matrix.xlsx` yang beri
 | MGT | 2 | Konektivitas VLAN 99, pembatasan sumber SSH |
 | **Total** | **80** | Seluruh butir berstatus Belum diuji |
 
-Sumber: `05-Verification/test-matrix.xlsx` (lembar Test Matrix dan Summary).
+Sumber: Matriks Verifikasi Proyek, 2026.
 
 Butir dijalankan dengan urutan tetap. Penguji menyiapkan cadangan berkas, menjalankan perintah atau tindakan yang tertulis, mengambil bukti, lalu membandingkan hasil sebenarnya dengan hasil yang diharapkan. Berkas bukti diberi nama menurut identitas uji, misalnya `EV-ARC-07-01.png` untuk tangkapan layar pertama ARC-07. Hasil yang tidak sesuai dicatat sebagai kegagalan, bukan diubah dengan menyesuaikan hasil yang diharapkan.
 
@@ -103,9 +103,9 @@ Tabel 3.3 merinci lima skenario wajib dan satu skenario opsional beserta gejala 
 | FLT-05 | Redundansi dan keamanan | HSRP salah atau kebijakan port security salah | Failover gateway atau perilaku akses gagal | `show standby brief`, `show port-security` |
 | FLT-06 (opsional) | Layanan dan ACL | HTTPS mati, DNS salah, atau ACL memblokir portal | Portal tidak terbuka menurut nama atau alamat | `nslookup`, `show access-lists` |
 
-Sumber: `01-Requirements/traceability-matrix.xlsx` (lembar Fault Scenarios); `02-Architecture/network-architecture.md` (bagian 14).
+Sumber: Matriks Ketertelusuran Proyek, 2026; Dokumen Arsitektur Proyek, 2026.
 
-Seluruh skenario berstatus rencana. Berkas `06-Troubleshooting/fault-*.md` belum memuat laporan, sehingga tidak ada gangguan yang telah disuntikkan dan tidak ada pemulihan yang dapat diklaim. Pemulihan HSRP direncanakan diperiksa melalui ARC-07; kegagalan core melalui RED-03 dan RED-04, floating static melalui RED-05, dan jalur kembali edge melalui RED-06. Pelajaran dari setiap gangguan dicatat untuk memperbaiki urutan build atau kriteria uji.
+Seluruh skenario berstatus rencana. Berkas laporan gangguan proyek belum memuat laporan, sehingga tidak ada gangguan yang telah disuntikkan dan tidak ada pemulihan yang dapat diklaim. Pemulihan HSRP direncanakan diperiksa melalui ARC-07; kegagalan core melalui RED-03 dan RED-04, floating static melalui RED-05, dan jalur kembali edge melalui RED-06. Pelajaran dari setiap gangguan dicatat untuk memperbaiki urutan build atau kriteria uji.
 
 ## 3.6 Alat dan Lingkungan
 

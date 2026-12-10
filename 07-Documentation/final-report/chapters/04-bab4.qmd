@@ -20,7 +20,7 @@ Pada tingkat dokumen, rancangan terdokumentasi lengkap. Status itu tidak berarti
 
 ## 4.2 Rencana Verifikasi
 
-Rencana verifikasi memakai matriks uji `05-Verification/test-matrix.xlsx` yang berisi 80 butir dalam 13 kategori. Setiap butir memuat identitas, kategori, dokumen sumber, kebutuhan terkait, tindakan, hasil yang diharapkan dan sebenarnya, bukti, status, penguji, tanggal, dan catatan. Tabel 4.1 merinci sebaran butir per kategori.
+Rencana verifikasi memakai matriks verifikasi proyek yang berisi 80 butir dalam 13 kategori. Setiap butir memuat identitas, kategori, dokumen sumber, kebutuhan terkait, tindakan, hasil yang diharapkan dan sebenarnya, bukti, status, penguji, tanggal, dan catatan. Tabel 4.1 merinci sebaran butir per kategori.
 
 : Tabel 4.1 Ringkasan Butir Uji per Kategori {tbl-colwidths="[18,10,72]"}
 
@@ -41,7 +41,7 @@ Rencana verifikasi memakai matriks uji `05-Verification/test-matrix.xlsx` yang b
 | Design | 1 | EXP-02 |
 | **Total** | **80** | Seluruh butir berstatus Belum diuji |
 
-Sumber: `05-Verification/test-matrix.xlsx` (lembar Test Matrix dan Summary).
+Sumber: Matriks Verifikasi Proyek, 2026.
 
 IPv6 memuat 16 butir, Wireless 11 butir, serta Security dan Redundancy masing-masing 8 butir. Sisanya Layer 2 dan Routing 7 butir, DHCPv4 6 butir, Layer 3 5 butir, Services 4 butir, FHRP dan Management 3 butir, serta Capacity dan Design 1 butir. Jumlah seluruhnya 80 butir dan dipakai konsisten pada bab ini dan matriks.
 
@@ -85,7 +85,7 @@ Keterlacakan disusun pada tingkat desain. Setiap kebutuhan FR-01 sampai FR-27 di
 | FR-26 | Kebutuhan khusus kampus | Lab, DMZ, asrama, guest B, stasiun laut | Terpenuhi | Belum diuji |
 | FR-27 | Wireless realistis | AP per gedung, VLAN 95, antarmuka dinamis, SSID | Terpenuhi | Belum diuji |
 
-Sumber: `01-Requirements/project-requirements.md` (bagian 6); `07-Documentation/project-master-blueprint.md` (1.4); `05-Verification/test-matrix.xlsx`.
+Sumber: Dokumen Kebutuhan Proyek 1.4, 2026; Project Master Blueprint, 2026; Matriks Verifikasi Proyek, 2026.
 
 Pola pemetaan mengikuti kelompok kebutuhan. FR-01 sampai FR-23 terhubung ke butir bertanda ARC, IP, V6, WL, MGT, dan RED, sedangkan FR-24 sampai FR-27 terhubung ke butir EXP-01 sampai EXP-12. Beberapa kebutuhan memiliki lebih dari satu butir karena satu memeriksa konfigurasi dan lainnya perilaku; misalnya FR-07 tercakup pada ARC-08, IP-004 sampai IP-006, ARC-21, dan IP-014. Tumpang tindih itu disengaja agar bukti konfigurasi tidak menggantikan bukti konektivitas.
 
@@ -95,7 +95,7 @@ Dua kebutuhan perlu dibaca dengan hati-hati. FR-16 menuntut gangguan routing yan
 
 ## 4.4 Rencana Analisis Gangguan
 
-Analisis gangguan direncanakan melalui lima skenario wajib FLT-01 sampai FLT-05. Berkas `06-Troubleshooting/fault-01-layer2.md` sampai `fault-05-security-fhrp.md` belum memuat laporan, sehingga seluruh skenario berstatus rencana. Tidak ada gangguan yang telah disuntikkan, tidak ada gejala yang diamati, dan tidak ada pemulihan yang dapat diklaim. Tabel 4.3 merinci rencana gejala, hipotesis, diagnosis, koreksi, dan pemulihan.
+Analisis gangguan direncanakan melalui lima skenario wajib FLT-01 sampai FLT-05. Berkas laporan gangguan proyek belum memuat laporan, sehingga seluruh skenario berstatus rencana. Tidak ada gangguan yang telah disuntikkan, tidak ada gejala yang diamati, dan tidak ada pemulihan yang dapat diklaim. Tabel 4.3 merinci rencana gejala, hipotesis, diagnosis, koreksi, dan pemulihan.
 
 : Tabel 4.3 Rencana Analisis Gangguan FLT-01 sampai FLT-05 {tbl-colwidths="[9,13,16,18,18,11,15]"}
 
@@ -107,7 +107,7 @@ Analisis gangguan direncanakan melalui lima skenario wajib FLT-01 sampai FLT-05.
 | FLT-04 | IPv6 dan WLAN | Klien IPv6 atau Wi-Fi gagal | Prefiks RA salah atau pemetaan SSID salah | `show ipv6 interface`, konfigurasi WLAN | Perbaiki RA atau pemetaan VLAN | Kembalikan baseline; ulangi ARC-09, ARC-12, V6-002, WL-02 |
 | FLT-05 | Redundansi dan keamanan | Failover gateway atau akses gagal | HSRP atau port security salah | `show standby brief`, `show port-security` | Perbaiki HSRP atau kebijakan port | Kembalikan baseline; ulangi ARC-07, ARC-14, IP-010, RED-03, RED-04 |
 
-Sumber: `01-Requirements/traceability-matrix.xlsx` (lembar Fault Scenarios); `02-Architecture/network-architecture.md` (bagian 14).
+Sumber: Matriks Ketertelusuran Proyek, 2026; Dokumen Arsitektur Proyek, 2026.
 
 Injeksi dilakukan satu gangguan pada satu waktu. Penguji menyiapkan cadangan `.pkt`, mencatat kondisi awal, menyuntikkan perubahan pada satu variabel, lalu mencatat gejala apa adanya. Hipotesis disusun sebagai dugaan yang dapat diuji, bukan kesimpulan. Diagnosis mengumpulkan bukti dari perintah yang relevan, dan akar masalah ditetapkan hanya setelah bukti mendukungnya. Koreksi dilakukan pada satu variabel, kemudian pemulihan mengembalikan baseline dan mengulang butir uji yang sama seperti sebelum gangguan.
 
@@ -144,10 +144,10 @@ Tabel 4.4 membandingkan dunia nyata dengan simulasi sebagai batas klaim.
 | Fiber, lantai, IDF | Ada | Tidak ada |
 | Kapasitas | Diukur dari trafik nyata | Dihitung dengan tabel dan rumus |
 
-Sumber: `00-Foundation/02-kapasitas.md` ("Nyata vs Packet Tracer", angka klien dan AP desain); `04-Implementation/packet-tracer-build-map.md` (2 AP simulasi per kampus).
+Sumber: Dokumen Fondasi Proyek, 2026; Dokumen Implementasi Proyek, 2026.
 
 Simulasi dapat menunjukkan logika VLAN, DHCP, routing, ACL, HSRP, dan perpindahan jalur pada beberapa klien contoh. Simulasi tidak dapat menunjukkan perilaku ribuan klien, PoE, WLC HA, rate limiting, fiber, lantai, IDF, atau kapasitas trafik sebenarnya. Build memakai empat AP contoh, bukan 56 dan 72 AP desain, sehingga join AP dan pemetaan SSID hanya menunjukkan alur logika. Kapasitas sedikitnya 1.000 pengguna per kampus dibuktikan lewat perhitungan subnet, AP, bandwidth, dan rasio uplink, bukan lewat jumlah klien pada Packet Tracer.
 
 Batas itu berlaku pada kesimpulan. Pernyataan yang sah dari bab ini adalah bahwa rancangan menjawab kebutuhan pada tingkat desain dan bahwa rencana pembuktiannya tersedia. Pernyataan bahwa jaringan bekerja pada Packet Tracer menunggu 80 butir uji dijalankan dan buktinya diserahkan. Perbedaan dua tingkat klaim itu menjadi dasar penilaian pada BAB V.
 
-[^eol3504]: Cisco Systems, "End-of-Sale and End-of-Life Announcement for the Cisco 3504 Wireless Controller", EOL13656, https://www.cisco.com/c/en/us/products/collateral/wireless/3504-wireless-controller/eos-eol-notice-c51-744737.html, diakses 9 Desember 2026.
+[^eol3504]: Cisco Systems, "End-of-Sale and End-of-Life Announcement for the Cisco 3504 Wireless Controller", EOL13656, diakses 9 Desember 2026 (lihat Daftar Pustaka).

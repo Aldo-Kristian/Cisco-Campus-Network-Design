@@ -272,9 +272,11 @@ def _add_page_break(document: Document) -> None:
     paragraph = document.add_paragraph()
     paragraph.paragraph_format.space_before = Pt(0)
     paragraph.paragraph_format.space_after = Pt(0)
-    paragraph.paragraph_format.line_spacing = 1.0
+    paragraph.paragraph_format.line_spacing = Pt(1)
     paragraph.paragraph_format.first_line_indent = Cm(0)
-    paragraph.add_run().add_break(WD_BREAK.PAGE)
+    run = paragraph.add_run()
+    run.font.size = Pt(1)
+    run.add_break(WD_BREAK.PAGE)
 
 
 def _remove_table_borders(table) -> None:
@@ -302,12 +304,48 @@ def _add_cell_text(
     paragraph.add_run(text)
 
 
+def _fix_signature_layout(table, widths) -> None:
+    table_properties = table._tbl.tblPr
+    total_twips = str(round(sum(widths) * 567))
+    width = table_properties.find(qn("w:tblW"))
+    if width is None:
+        width = OxmlElement("w:tblW")
+        table_properties.insert_element_before(
+            width,
+            "w:jc",
+            "w:tblCellSpacing",
+            "w:tblInd",
+            "w:tblBorders",
+            "w:shd",
+            "w:tblLayout",
+            "w:tblCellMar",
+            "w:tblLook",
+        )
+    width.set(qn("w:type"), "dxa")
+    width.set(qn("w:w"), total_twips)
+
+    layout = table_properties.find(qn("w:tblLayout"))
+    if layout is None:
+        layout = OxmlElement("w:tblLayout")
+        table_properties.insert_element_before(layout, "w:tblCellMar", "w:tblLook")
+    layout.set(qn("w:type"), "fixed")
+
+    margins = OxmlElement("w:tblCellMar")
+    for side in ("top", "left", "bottom", "right"):
+        node = OxmlElement(f"w:{side}")
+        node.set(qn("w:w"), "0")
+        node.set(qn("w:type"), "dxa")
+        margins.append(node)
+    table_properties.insert_element_before(margins, "w:tblLook")
+
+
 def _add_signature_table(document: Document, rows, style: str, widths):
     columns = len(widths)
     table = document.add_table(rows=len(rows), cols=columns)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = False
     _remove_table_borders(table)
+    _fix_signature_layout(table, widths)
     for column, width in zip(table.columns, widths):
         column.width = Cm(width)
     for row, values in zip(table.rows, rows):
@@ -487,6 +525,13 @@ def _style_document(document: Document) -> None:
     )
     _add_style(
         document,
+        "Signature Small",
+        size=11,
+        alignment=WD_ALIGN_PARAGRAPH.CENTER,
+        line_spacing=1.0,
+    )
+    _add_style(
+        document,
         "Field",
         size=12,
         alignment=WD_ALIGN_PARAGRAPH.LEFT,
@@ -532,10 +577,10 @@ def _build_pengesahan(document: Document) -> None:
     _add_paragraph(document, GROUP, "Cover Member")
     _add_paragraph(
         document,
-        "Laporan ini telah disusun dan dipertahankan oleh Kelompok 4 \u2014 AI "
-        "(Aldo Intelligence) di depan tim penguji pada tanggal 12 Desember 2026 "
-        "dan dinyatakan memenuhi sebagian syarat untuk menyelesaikan mata kuliah "
-        "Jaringan Terapan.",
+        "Laporan ini telah disusun dan dipertahankan oleh Jonatan, NPM "
+        "2532035, mewakili Kelompok 4 \u2014 AI (Aldo Intelligence) di depan tim "
+        "penguji pada tanggal 12 Desember 2026 dan dinyatakan memenuhi sebagian "
+        "syarat untuk menyelesaikan mata kuliah Jaringan Terapan.",
         "Body Paragraph",
     )
     _add_spacer(document, 12)
@@ -546,8 +591,8 @@ def _build_pengesahan(document: Document) -> None:
             ("____________________", "____________________", "____________________"),
             ("Ketua Penguji", "Pembimbing I", "Pembimbing II"),
         ],
-        "Signature",
-        widths=(4.4, 4.8, 4.8),
+        "Signature Small",
+        widths=(4.0, 5.0, 5.0),
     )
     _add_spacer(document, 18)
     _add_paragraph(document, DATE, "Signature")
@@ -557,12 +602,12 @@ def _build_pengesahan(document: Document) -> None:
     _add_signature_table(
         document,
         [
-            ("(Nama Ketua Program Studi)", ""),
-            ("____________________", ""),
-            ("Ketua Program Studi", ""),
+            ("(Nama Ketua Program Studi)",),
+            ("____________________",),
+            ("Ketua Program Studi",),
         ],
         "Signature",
-        widths=(7.0, 7.0),
+        widths=(7.0,),
     )
 
 
@@ -571,11 +616,6 @@ def _build_anti_plagiat(document: Document) -> None:
         document,
         "LEMBAR PERNYATAAN ANTI-PLAGIAT DAN HAK PUBLIKASI",
         "Front Matter Heading",
-    )
-    _add_paragraph(
-        document,
-        "PERNYATAAN ANTI-PLAGIAT DAN HAK PUBLIKASI",
-        "Front Matter Subheading",
     )
     _add_paragraph(document, "Yang bertandatangan di bawah ini:", "Statement Paragraph")
 
@@ -829,7 +869,7 @@ def _toc_entries(
     for path in CHAPTER_FILES:
         for level, text in _headings(path):
             page = str(_locate(pages, text, at_start=level == 1))
-            entries.append((text, page, level))
+            entries.append((text.upper() if level == 1 else text, page, level))
     bibliography = _headings(BIBLIOGRAPHY_FILE)[0][1]
     entries.append((bibliography, str(_locate(pages, bibliography, at_start=True)), 1))
     for path in APPENDIX_FILES:
@@ -933,13 +973,9 @@ def _build_front_matter_content(document: Document) -> None:
     _add_paragraph(document, "KATA PENGANTAR", "Front Matter Heading")
     for paragraph in KATA_PENGANTAR:
         _add_paragraph(document, paragraph, "Body Paragraph")
-    _add_spacer(document, 12)
-    _add_paragraph(document, DATE, "Signature")
-    _add_paragraph(document, "Tim Penyusun", "Signature")
-    _add_paragraph(document, GROUP, "Signature")
 
-    _add_page_break(document)
-    _add_paragraph(document, "UCAPAN TERIMA KASIH", "Front Matter Heading")
+    thanks = _add_paragraph(document, "UCAPAN TERIMA KASIH", "Front Matter Heading")
+    thanks.paragraph_format.page_break_before = True
     for paragraph in UCAPAN_TERIMA_KASIH:
         _add_paragraph(document, paragraph, "Body Paragraph")
 

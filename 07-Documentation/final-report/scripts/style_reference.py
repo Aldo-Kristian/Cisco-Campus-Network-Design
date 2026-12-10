@@ -10,6 +10,7 @@ from pathlib import Path
 from docx import Document
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
@@ -205,6 +206,23 @@ def _apply_styles(document: Document) -> None:
         line_spacing=1.0,
         first_line=0.0,
     )
+
+    footnote = _style(document, "Footnote Text")
+    _paragraph_style(
+        footnote,
+        size=10,
+        alignment=WD_ALIGN_PARAGRAPH.LEFT,
+        line_spacing=1.0,
+        first_line=0.0,
+        space_before=0.0,
+        space_after=0.0,
+    )
+    word_wrap = OxmlElement("w:wordWrap")
+    word_wrap.set(qn("w:val"), "off")
+    footnote.element.get_or_add_pPr().append(word_wrap)
+
+    verbatim = _style(document, "Verbatim Char")
+    _set_font(verbatim, 11, italic=True)
 
     # The Normal style carries a 1.5 cm first-line indent. A figure paragraph
     # inherits it and pushes the image past the right margin, so the figure

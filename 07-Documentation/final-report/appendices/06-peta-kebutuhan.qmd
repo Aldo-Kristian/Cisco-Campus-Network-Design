@@ -34,7 +34,7 @@ Lampiran ini memetakan kebutuhan FR-01 sampai FR-27 ke bagian laporan yang memua
 | FR-26 | Kebutuhan khusus kampus | 1.2, 2.3, 2.7 | Terpenuhi desain |
 | FR-27 | Wireless realistis | 2.3, 2.7 | Terpenuhi desain |
 
-Sumber: `01-Requirements/project-requirements.md` (bagian 6); `07-Documentation/project-master-blueprint.md` (1.4); `05-Verification/test-matrix.xlsx`.
+Sumber: Dokumen Kebutuhan Proyek 1.4, 2026; Project Master Blueprint, 2026; Matriks Verifikasi Proyek, 2026.
 
 Dua kebutuhan perlu dibaca dengan hati-hati. FR-08 dan FR-22 berada di luar tabel IPv4 pada BAB II karena tabel alamat bab inti hanya memuat IPv4; cakupan IPv6 dibahas pada Lampiran 1 dan matriks uji, sedangkan kebijakannya pada BAB I Subbab 1.8 dan BAB IV. Keduanya terpenuhi sebagian: SLAAC ditetapkan untuk VLAN 10 sampai 60, tetapi VLAN 30 sampai 60 berstatus rencana dan DHCPv6 tidak dijalankan karena limitasi V5. FR-16 memiliki rencana FLT-02 dan butir rute, tetapi demonstrasi gangguan belum dilakukan. FR-23 memiliki register SPOF, tetapi perilaku failover baru menjadi bukti setelah RED-03 sampai RED-06 dijalankan.
 
