@@ -1781,7 +1781,7 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 
 #### 12.1.7 AP Group untuk Kampus-Mahasiswa (5 VLAN) dan Asrama B
 
-Satu WLAN hanya bisa dipetakan ke satu interface. SSID yang sama dipetakan ke interface berbeda per gedung lewat **WLANs -> Advanced -> AP Groups**. **Controller -> Interface Groups** abu-abu dan tidak dipakai.
+Satu WLAN hanya bisa dipetakan ke satu interface. SSID yang sama dipetakan ke interface berbeda per gedung lewat **WLANs -> Advanced -> AP Groups**.
 
 > **Status: rancangan, belum diuji di PT 9.0.1.** Langkah di bawah adalah prosedur yang akan diuji; jangan klaim AP Group atau override interface berhasil sebelum ada hasil uji.
 
