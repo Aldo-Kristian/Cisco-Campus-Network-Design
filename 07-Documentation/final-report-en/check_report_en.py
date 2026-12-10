@@ -40,10 +40,6 @@ APPENDIX_HEADING_ALIASES = (
 )
 
 FORBIDDEN_STRINGS = (
-    "Kampus A",
-    "Kampus B",
-    "Campus A",
-    "Campus B",
     "CORE-SW",
     "ACC-",
     "EDGE-R1",
@@ -58,6 +54,10 @@ FORBIDDEN_STRINGS = (
     "Blok",
     "Fase",
 )
+
+# The old campus letters must match as whole tokens: "Kampus Batam" and
+# "Kampus Asrama" are current text, not "Kampus A" or "Kampus B".
+CAMPUS_NAME_RE = re.compile(r"\b(?:Kampus|Campus) [AB]\b")
 
 FORBIDDEN_CODE_RE = re.compile(r"\b(?:V|FR|FLT|ARC|IP|EXP|WL|RED|MGT|V6)-\d+\b")
 # F0/1 is interface shorthand, not the old faculty label.
@@ -154,6 +154,8 @@ def check_forbidden_strings(
         for forbidden in FORBIDDEN_STRINGS:
             if forbidden in text:
                 errors.append(f"{location}: forbidden string {forbidden!r}")
+        for match in CAMPUS_NAME_RE.finditer(text):
+            errors.append(f"{location}: forbidden campus name {match.group(0)!r}")
 
 
 def check_forbidden_codes(

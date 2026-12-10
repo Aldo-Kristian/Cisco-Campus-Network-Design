@@ -66,9 +66,12 @@ are design diagrams, not Packet Tracer screenshots. Regenerate them from
 `assets/figures/` with:
 
 ```bash
-mmdc -i logical-topology.mmd -o logical-topology.png -w 1600 -H 900 -b white
-mmdc -i physical-topology.mmd -o physical-topology.png -w 1600 -H 900 -b white
+mmdc -i logical-topology.mmd -o logical-topology.png --size 1600 -b white
+mmdc -i physical-topology.mmd -o physical-topology.png --size 1600 -b white
 ```
+
+These commands use `@mermaid-js/mermaid-cli` 12.2.0, where `--size` sets
+the maximum output dimension and `-b` sets the background.
 
 ## Data sources
 
