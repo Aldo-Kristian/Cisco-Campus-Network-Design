@@ -136,7 +136,7 @@ For human zones, the population is users where a project count exists. For Z01, 
 | Z11 | 99 (A and B) | `10.30.99.0/24`; `10.31.99.0/24` |
 | Z12 | 110 (A only) | `10.30.110.0/24` |
 | Z13 | 120 (A only) | `10.30.120.0/24` |
-| Z14 | 150 (A), 150 and 151 (B) | `10.30.148.0/23`; `10.31.148.0/22`; `10.31.152.0/22` |
+| Z14 | 150 (Batam), 150 and 151 (Tanjungpinang) | `10.30.148.0/23`; `10.31.148.0/22`; `10.31.152.0/22` |
 | Z15 | 115 (B only) | `10.31.115.0/24` |
 
 **Sensitivity rationale.**
@@ -278,7 +278,7 @@ The logical and physical source diagrams are in `02-Architecture/logical-topolog
 | 70 | SERVER-INTERNAL | Z06 | A/B: Batam-Access-Rektorat-IT F0/1, F0/7 | Allowed on Batam-Access-Rektorat-IT trunk; native 999 |
 | 80 | WIFI-TAMU | Z08 | No access ports; WLC dynamic interface | WLC trunk only; native 99 on F0/2 |
 | 90 | WIFI-STAF | Z09 | No access ports; WLC dynamic interface | WLC trunk only; native 99 on F0/2 |
-| 95 | MANAJEMEN-AP | Z10 | A: Batam-Access-FTIM-F4 F0/1-10; Batam-Access-Rektorat-IT F0/5,6,10,11; Batam-Access-Perpustakaan F0/1-6; Batam-Access-Asrama F0/1-6. B: Tanjungpinang-Access-FKP-F4-B F0/1-10; Tanjungpinang-Access-Rektorat-IT F0/5,6,10-17; Tanjungpinang-Access-Asrama F0/1-20; Tanjungpinang-Access-Stasiun-Laut F0/2-3 | Allowed on all access-to-core trunks; native 999 |
+| 95 | MANAJEMEN-AP | Z10 | A: Batam-Access-FTIM-F4 F0/1-10; Batam-Access-Rektorat-IT F0/5,6,10,11; Batam-Access-Perpustakaan F0/1-6; Batam-Access-Asrama F0/1-6. B: Tanjungpinang-Access-FKP-Tanjungpinang-Access-FKBM F0/1-10; Tanjungpinang-Access-Rektorat-IT F0/5,6,10-17; Tanjungpinang-Access-Asrama F0/1-20; Tanjungpinang-Access-Stasiun-Laut F0/2-3 | Allowed on all access-to-core trunks; native 999 |
 | 99 | MANAJEMEN-PERANGKAT | Z11 | Batam-PC-Pengelola-Jaringan on Batam-Access-Rektorat-IT/Tanjungpinang-Access-Rektorat-IT F0/8; management SVIs | Allowed on all access-to-core trunks; native 999; WLC F0/2 native 99 |
 | 11, 21, 31, 41 | WIFI_MHS_F1-F4 | Z02 | No access ports; WLC dynamic interfaces | WLC trunk only; native 99 on F0/2 |
 | 61 | WIFI-PERPUSTAKAAN | Z04 | No access ports; WLC dynamic interface | WLC trunk only; native 99 on F0/2 |

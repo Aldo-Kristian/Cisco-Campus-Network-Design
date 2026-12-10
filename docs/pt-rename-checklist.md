@@ -1,6 +1,6 @@
 # Checklist Rename Packet Tracer — 3TIMA
 
-**Status:** otomatisasi tidak dijalankan pada topologi live. Tooling MCP bisa mengganti nama perangkat, tetapi tidak bisa menyimpan file `.pkt`, tidak bisa mengubah GUI WLC, dan tidak bisa mengubah Services Server-PT. Karena itu perubahan PT dikerjakan manual dengan checklist ini. File `3TIMA-REWORK.pkt` tidak diubah oleh refactor ini; backup ada di luar repo.
+**Status:** nama perangkat PT sudah di-rename dan hostname IOS sudah diubah untuk 70 dari 71 perangkat. `PC0` sengaja belum di-rename karena fungsinya belum diketahui. Kunci RSA sudah dibuat ulang di 22 perangkat IOS. GUI WLC, Services Server-PT, VLAN name, ACL name, dan pool DHCP di PT masih menunggu langkah manual di bawah. File `.pkt` harus disimpan manual dari Packet Tracer (`Ctrl+S`) karena MCP tidak menyediakan simpan file.
 
 **Prinsip:** satu perangkat, satu nama. Hostname IOS harus sama dengan nama perangkat di kanvas.
 

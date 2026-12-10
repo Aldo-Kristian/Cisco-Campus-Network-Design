@@ -268,7 +268,7 @@ All 16 module areas must be mapped to implementation or documented evidence, wit
 
 ### 7.1 IPv4 VLAN Baseline
 
-Campus IPv4 supernets: `10.30.0.0/16` for Batam (A) and `10.31.0.0/16` for Tanjungpinang (B).
+Campus IPv4 supernets: `10.30.0.0/16` for Batam (Batam) and `10.31.0.0/16` for Tanjungpinang (Tanjungpinang).
 
 Common VLANs:
 

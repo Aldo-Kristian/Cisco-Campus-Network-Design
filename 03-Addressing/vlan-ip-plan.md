@@ -146,9 +146,9 @@ The two Layer 3 Core switches on each campus provide redundant default gateways 
 | 11, 31 | Batam-Core-1 | Tanjungpinang-Core-1 |
 | 21, 41, 61 | Batam-Core-2 | Tanjungpinang-Core-2 |
 | 71, 110 | Batam-Core-1 | — |
-| 120, 150 (A) | Batam-Core-2 | — |
+| 120, 150 (Batam) | Batam-Core-2 | — |
 | 115, 151 | — | Tanjungpinang-Core-1 |
-| 150 (B) | — | Tanjungpinang-Core-2 |
+| 150 (Tanjungpinang) | — | Tanjungpinang-Core-2 |
 
 Convention per routed user/service VLAN:
 
@@ -460,8 +460,8 @@ AP management addresses come from `AP-UTAMA-VLAN95`, not from the WLC dynamic in
 | Tanjungpinang-Core-1 ↔ Tanjungpinang-Core-2 (VLAN 100 over Po1) | 10.31.100.8/30 | 10.31.100.9 | 10.31.100.10 |
 | Batam-Edge G0/2 ↔ Batam-ISP G0/0 | 203.0.113.0/30 | 203.0.113.1 (ISP) | 203.0.113.2 (EDGE) |
 | Batam-ISP G0/1 ↔ Internet-Simulasi | 198.51.100.0/24 | 198.51.100.1 (ISP) | 198.51.100.10 (Internet-Simulasi) |
-| Tanjungpinang-Edge G0/2 ↔ Tanjungpinang-ISP G0/0 | 203.0.113.4/30 | 203.0.113.5 (ISP-B) | 203.0.113.6 (EDGE-B) |
-| Batam-ISP G0/2 ↔ Tanjungpinang-ISP G0/1 | 203.0.113.8/30 | 203.0.113.9 (ISP) | 203.0.113.10 (ISP-B) |
+| Tanjungpinang-Edge G0/2 ↔ Tanjungpinang-ISP G0/0 | 203.0.113.4/30 | 203.0.113.5 (Tanjungpinang-ISP) | 203.0.113.6 (Tanjungpinang-Edge) |
+| Batam-ISP G0/2 ↔ Tanjungpinang-ISP G0/1 | 203.0.113.8/30 | 203.0.113.9 (ISP) | 203.0.113.10 (Tanjungpinang-ISP) |
 
 ### 6.2 Core SVIs
 
@@ -574,7 +574,7 @@ All Batam IPv4 addresses follow `10.30.<VLAN>.x`; all Tanjungpinang addresses fo
 | tes alamat SVI | SVI addresses | `show ip interface brief` | SVI addresses match the plan on both campuses |
 | tes alokasi subnet | Subnet allocation | Inspect client IP configuration | Clients use the correct subnet and mask |
 | tes gateway default | Default gateway | `ipconfig /all` | Correct HSRP gateway assigned |
-| tes DHCPv4 | DHCPv4 | Renew client lease | Client receives valid IPv4 configuration with DNS `10.30.70.10` (A) or `10.31.70.10` (B) |
+| tes DHCPv4 | DHCPv4 | Renew client lease | Client receives valid IPv4 configuration with DNS `10.30.70.10` (Batam) or `10.31.70.10` (Tanjungpinang) |
 | tes relay DHCP | DHCP relay | Inspect SVI configuration | Correct DHCP server address configured; no helper on 70, 95, 99, 110 |
 | tes alamat IPv6 | IPv6 addressing | `show ipv6 interface brief` | Interfaces use assigned prefixes; no IPv6 on new VLANs |
 | tes SLAAC VLAN 10 | SLAAC (VLAN 10) | Inspect a VLAN 10 client | Client obtains an IPv6 address via SLAAC |

@@ -144,9 +144,9 @@ This table is the single authoritative source for gateway and root-bridge roles.
 | 10, 11, 30, 31, 50, 70, 90, 95 | Batam-Core-1 | Tanjungpinang-Core-1 | Active core |
 | 20, 21, 40, 41, 60, 61, 80, 99 | Batam-Core-2 | Tanjungpinang-Core-2 | Active core |
 | 71, 110 | Batam-Core-1 | - | Batam-Core-1 |
-| 120, 150 (A) | Batam-Core-2 | - | Batam-Core-2 |
+| 120, 150 (Batam) | Batam-Core-2 | - | Batam-Core-2 |
 | 115, 151 | - | Tanjungpinang-Core-1 | Tanjungpinang-Core-1 |
-| 150 (B) | - | Tanjungpinang-Core-2 | Tanjungpinang-Core-2 |
+| 150 (Tanjungpinang) | - | Tanjungpinang-Core-2 | Tanjungpinang-Core-2 |
 | 100 (TRANSIT-INTI) | None | None | None |
 
 Rules:
@@ -183,8 +183,8 @@ The designated IPv6 router (the core that sends Router Advertisements) is the HS
 
 | Element | Design |
 |---|---|
-| Campus to ISP forward path (A) | Batam-Core-1/SW2 default routes to Batam-Edge G0/0 or G0/1, then Batam-Edge G0/2 to Batam-ISP G0/0 |
-| Campus to ISP forward path (B) | Tanjungpinang-Core-1/SW2-B default routes to Tanjungpinang-Edge G0/0 or G0/1, then Tanjungpinang-Edge G0/2 to Tanjungpinang-ISP G0/0, then Tanjungpinang-ISP G0/1 to Batam-ISP G0/2 |
+| Campus to ISP forward path (Batam) | Batam-Core-1/SW2 default routes to Batam-Edge G0/0 or G0/1, then Batam-Edge G0/2 to Batam-ISP G0/0 |
+| Campus to ISP forward path (Tanjungpinang) | Tanjungpinang-Core-1/Tanjungpinang-Core-2 default routes to Tanjungpinang-Edge G0/0 or G0/1, then Tanjungpinang-Edge G0/2 to Tanjungpinang-ISP G0/0, then Tanjungpinang-ISP G0/1 to Batam-ISP G0/2 |
 | Batam-Edge return path | Batam-Core-1 group via `10.30.100.1` (AD 1), backup `10.30.100.5` (AD 5); Batam-Core-2 group via `10.30.100.5` (AD 1), backup `10.30.100.1` (AD 5) |
 | Tanjungpinang-Edge return path | Tanjungpinang-Core-1 group via `10.31.100.1` (AD 1), backup `10.31.100.5` (AD 5); Tanjungpinang-Core-2 group via `10.31.100.5` (AD 1), backup `10.31.100.1` (AD 5) |
 | PAT | Each edge router translates its campus supernet to its outside interface |

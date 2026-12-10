@@ -38,13 +38,13 @@ Semua perintah global (ACL, route, DHCP pool, `spanning-tree vlan`) ada di globa
 |---|---|---|---|
 | Tanjungpinang-Core-1 | Gi0/1 | Tanjungpinang-Core-2 | Gi0/1 |
 | Tanjungpinang-Core-1 | Gi0/2 | Tanjungpinang-Core-2 | Gi0/2 |
-| Tanjungpinang-Core-1 | F0/1-F0/7 | Tanjungpinang-Access-FKP, F2-B, F3-B, F4-B, SHARED-B, ASRAMA-B, LAUT-B | Gi0/1 |
-| Tanjungpinang-Core-2 | F0/1-F0/6 | Tanjungpinang-Access-FKP, F2-B, F3-B, F4-B, SHARED-B, ASRAMA-B | Gi0/2 |
+| Tanjungpinang-Core-1 | F0/1-F0/7 | Tanjungpinang-Access-FKP, Tanjungpinang-Access-FPP, Tanjungpinang-Access-FAPP, Tanjungpinang-Access-FKBM, Tanjungpinang-Access-Rektorat-IT, Tanjungpinang-Access-Asrama, Tanjungpinang-Access-Stasiun-Laut | Gi0/1 |
+| Tanjungpinang-Core-2 | F0/1-F0/6 | Tanjungpinang-Access-FKP, Tanjungpinang-Access-FPP, Tanjungpinang-Access-FAPP, Tanjungpinang-Access-FKBM, Tanjungpinang-Access-Rektorat-IT, Tanjungpinang-Access-Asrama | Gi0/2 |
 | Tanjungpinang-Core-1 | F0/24 | Tanjungpinang-Edge | G0/0 |
 | Tanjungpinang-Core-2 | F0/24 | Tanjungpinang-Edge | G0/1 |
 | Tanjungpinang-Edge | G0/2 | Tanjungpinang-ISP | G0/0 |
 | Tanjungpinang-ISP | G0/1 | Batam-ISP Kampus Batam | G0/2 |
-| Tanjungpinang-Access-FKP/F2-B/F3-B/F4-B | F0/1-F0/10 | AP | NIC |
+| Tanjungpinang-Access-FKP/Tanjungpinang-Access-FPP/Tanjungpinang-Access-FAPP/Tanjungpinang-Access-FKBM | F0/1-F0/10 | AP | NIC |
 | Tanjungpinang-Access-Asrama | F0/1-F0/20 | AP | NIC |
 | Tanjungpinang-Access-Stasiun-Laut | F0/1 | Sea sensor | NIC |
 | Tanjungpinang-Access-Stasiun-Laut | F0/2-F0/3 | AP | NIC |

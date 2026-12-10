@@ -116,9 +116,9 @@ Wi-Fi client VLANs (11, 21, 31, 41, 61, 150, 151) tidak ditulis di switch access
 | Tanjungpinang-Core-1 F0/24 ↔ Tanjungpinang-Edge G0/0 | 10.31.100.0/30 | CORE `.1`, EDGE `.2` |
 | Tanjungpinang-Core-2 F0/24 ↔ Tanjungpinang-Edge G0/1 | 10.31.100.4/30 | CORE `.5`, EDGE `.6` |
 | Batam-Edge G0/2 ↔ Batam-ISP G0/0 | 203.0.113.0/30 | ISP `.1`, EDGE `.2` |
-| Tanjungpinang-Edge G0/2 ↔ Tanjungpinang-ISP G0/0 | 203.0.113.4/30 | ISP-B `.5`, EDGE-B `.6` |
+| Tanjungpinang-Edge G0/2 ↔ Tanjungpinang-ISP G0/0 | 203.0.113.4/30 | Tanjungpinang-ISP `.5`, Tanjungpinang-Edge `.6` |
 | Batam-ISP G0/1 ↔ Internet-Simulasi | 198.51.100.0/24 | ISP `.1`, Internet-Simulasi `.10` |
-| Batam-ISP G0/2 ↔ Tanjungpinang-ISP G0/1 | 203.0.113.8/30 | ISP `.9`, ISP-B `.10` |
+| Batam-ISP G0/2 ↔ Tanjungpinang-ISP G0/1 | 203.0.113.8/30 | ISP `.9`, Tanjungpinang-ISP `.10` |
 
 | Device | IP management Kampus Batam | IP management Kampus Tanjungpinang |
 |---|---|---|
@@ -1695,7 +1695,7 @@ AP Group grup-ap-ftim -> aturan grup-ap-ftim: Batam-Mahasiswa -> interface wifi-
 **Urutan kerja:**
 
 - [ ] 12.1 Wizard Batam-WLC
-- [ ] 12.2 Buat 10 interface (A), Port Number 1
+- [ ] 12.2 Buat 10 interface (Batam), Port Number 1
 - [ ] 12.3 Perbaiki Batam-Staf; buat Batam-Tamu, Batam-Mahasiswa, Batam-Asrama
 - [ ] 12.4 Pastikan semua AP joined (A: 7)
 - [ ] 12.5 Buat AP Group, isi WLAN-nya, lalu pindahkan AP
@@ -1905,7 +1905,7 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 
 | Cek | Hasil yang benar |
 |---|---|
-| **Controller -> Interfaces** | 10 baris (A), tanpa entri ganda; setiap interface dinamis Port = 1 |
+| **Controller -> Interfaces** | 10 baris (Batam), tanpa entri ganda; setiap interface dinamis Port = 1 |
 | **WLANs** | 4 WLAN (`Batam-Staf`, `Batam-Tamu`, `Batam-Mahasiswa`, `Batam-Asrama`), semua Enabled; interface benar (BUKAN `management`); Security Policies `[WPA2][Auth(PSK)]` |
 | **WLANs -> Advanced -> AP Groups** | Target: 7 grup (`grup-ap-ftim`-`grup-ap-fbpi`, `grup-ap-perpustakaan`, `grup-ap-rektorat-it`, `grup-ap-asrama`) dengan WLAN per grup; semua AP dipindah; `default-group` kosong; status belum diuji |
 | **default-group** | kosong; tidak ada AP yang tersisa |
@@ -2176,8 +2176,8 @@ Terverifikasi live PT 9.0.1 (2026-12-10): `show ip nat statistics`, `ipv6 nd ra 
 | H. Wireless | Batam-WLC, dynamic interface, SSID, AP join VLAN 95, laptop wireless | `H-wlan.pkt` |
 | I. Policy | Aturan akses antar-jaringan (ACL IPv4) dan P-6 di kedua core, Batasi remote login hanya dari PC pengelola jaringan di semua device, test matrix dan fault injection | `I-final.pkt` |
 | J. Inter-Campus | Link Batam-ISP ↔ Tanjungpinang-ISP, verifikasi internet Kampus Tanjungpinang | `J-intercampus.pkt` |
-| K. Perluasan A | Batam-Access-Perpustakaan, Batam-Access-Asrama, VLAN 71/110/120/150, DMZ, AP per gedung | `K-expansion-A.pkt` |
-| L. Perluasan B | Tanjungpinang-Access-Asrama, Tanjungpinang-Access-Stasiun-Laut, VLAN 115/150/151, guest /23, AP per gedung | `L-expansion-B.pkt` |
+| K. Perluasan A | Batam-Access-Perpustakaan, Batam-Access-Asrama, VLAN 71/110/120/150, DMZ, AP per gedung | `11-perluasan-batam.pkt` |
+| L. Perluasan B | Tanjungpinang-Access-Asrama, Tanjungpinang-Access-Stasiun-Laut, VLAN 115/150/151, guest /23, AP per gedung | `12-perluasan-tanjungpinang.pkt` |
 
 > Jangan pasang ACL (Tahap 9 (kebijakan akses)) sebelum konektivitas dan layanan lulus. Kalau tidak, kegagalan sulit dipisahkan antara masalah jaringan dan masalah policy.
 

@@ -292,9 +292,9 @@ HSRP uses per-VLAN load-sharing between the two Core switches on each campus:
 | 10, 11, 30, 31, 50, 70, 90, 95 | Batam-Core-1 | Tanjungpinang-Core-1 | Active core |
 | 20, 21, 40, 41, 60, 61, 80, 99 | Batam-Core-2 | Tanjungpinang-Core-2 | Active core |
 | 71, 110 | Batam-Core-1 | - | Batam-Core-1 |
-| 120, 150 (A) | Batam-Core-2 | - | Batam-Core-2 |
+| 120, 150 (Batam) | Batam-Core-2 | - | Batam-Core-2 |
 | 115, 151 | - | Tanjungpinang-Core-1 | Tanjungpinang-Core-1 |
-| 150 (B) | - | Tanjungpinang-Core-2 | Tanjungpinang-Core-2 |
+| 150 (Tanjungpinang) | - | Tanjungpinang-Core-2 | Tanjungpinang-Core-2 |
 
 Rules:
 
@@ -543,10 +543,10 @@ RSA keys use `crypto key generate rsa general-keys modulus 1024` in Packet Trace
 | Single DHCP/DNS server per campus | Two servers with DHCP failover | Documented; important for CBT |
 | Single WLC per campus | WLC HA (SSO) | Documented; urgent for Batam |
 | One ISP per campus | Two different ISPs | Production recommendation; outside the build |
-| Single DMZ server (A) | Two servers behind a load balancer | Documented |
+| Single DMZ server (Batam) | Two servers behind a load balancer | Documented |
 | Two cores in one room (A, tight land) | Separate fire-rated rooms or floors | Documented |
 | IPv6 first hop per VLAN | No IPv6 FHRP | Documented; no failover |
-| WLC 3504 near client limit (A) | Second WLC or larger model | Documented; 2,850 of 3,000 clients |
+| WLC 3504 near client limit (Batam) | Second WLC or larger model | Documented; 2,850 of 3,000 clients |
 | AP PoE | PoE switch in production | 2960-24TT is not PoE; limitasi switch 2960-24TT tidak punya PoE |
 
 **Scope of external return-path redundancy:** recovers from the loss of one Core-to-Edge link or one Core switch. It does not recover from edge router or ISP failure (single device). Do not claim otherwise.

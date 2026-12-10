@@ -11,7 +11,7 @@ Each full-set file is an exact copy of that device's block from `enable` through
 harmless when pasted. Do not edit the files.
 
 GUI-only devices (servers, Batam-WLC, APs, PCs, laptops) are **not** in this package.
-They remain in `MANUAL-STEPS-A.md` and `MANUAL-STEPS-B.md`.
+They remain in `manual-steps-batam.md` and `manual-steps-tanjungpinang.md`.
 
 ## 1. Before pasting: clean the device first
 
@@ -183,8 +183,8 @@ of any device full-set file, and it must not be pasted earlier.
 
 ## 9. Not in this package
 
-The following are GUI-only and remain in `MANUAL-STEPS-A.md` /
-`MANUAL-STEPS-B.md`:
+The following are GUI-only and remain in `manual-steps-batam.md` /
+`manual-steps-tanjungpinang.md`:
 
 - servers (Internet-Simulasi, DHCP/DNS, WEB, DMZ, and Tanjungpinang equivalents)
 - Batam-WLC-3504

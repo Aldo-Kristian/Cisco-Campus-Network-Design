@@ -26,7 +26,7 @@
 4. [Blok Bersama (dipakai banyak device)](#4-blok-bersama)
 5. [Tanjungpinang-Core-1](#5-core-sw1-b)
 6. [Tanjungpinang-Core-2](#6-core-sw2-b)
-7. [Tanjungpinang-Access-FKP + tambahan Tanjungpinang-Access-FPP/F3-B/F4-B](#7-acc-f1-b--tambahan-acc-f2-bf3-bf4-b)
+7. [Tanjungpinang-Access-FKP + tambahan Tanjungpinang-Access-FPP/Tanjungpinang-Access-FAPP/Tanjungpinang-Access-FKBM](#7-acc-f1-b--tambahan-acc-f2-bf3-bf4-b)
 8. [Tanjungpinang-Access-Rektorat-IT](#8-acc-shared-b)
 9. [Tanjungpinang-Edge](#9-edge-r1-b)
 10. [Tanjungpinang-ISP](#10-isp-r1-b)
@@ -115,7 +115,7 @@ Wi-Fi client VLANs (11, 21, 31, 41, 61, 150, 151) tidak ditulis di switch access
 
 | Device | IP management Kampus Tanjungpinang |
 |---|---|
-| Tanjungpinang-Access-FKP / F2-B / F3-B / F4-B | 10.31.99.10 / .11 / .12 / .13 |
+| Tanjungpinang-Access-FKP / Tanjungpinang-Access-FPP / Tanjungpinang-Access-FAPP / Tanjungpinang-Access-FKBM | 10.31.99.10 / .11 / .12 / .13 |
 | Tanjungpinang-Access-Rektorat-IT | 10.31.99.14 |
 | Tanjungpinang-Access-Asrama / Tanjungpinang-Access-Stasiun-Laut | 10.31.99.15 / .16 |
 | Tanjungpinang-WLC | 10.31.99.20 |
@@ -1187,7 +1187,7 @@ Status VLAN 30–60 tetap **Planned** sampai klien (Tanjungpinang-PC-FAPP, Tanju
 
 ---
 
-## 7. Tanjungpinang-Access-FKP + tambahan Tanjungpinang-Access-FPP/F3-B/F4-B
+## 7. Tanjungpinang-Access-FKP + tambahan Tanjungpinang-Access-FPP/Tanjungpinang-Access-FAPP/Tanjungpinang-Access-FKBM
 
 **Urutan paste:** Pengaturan dasar switch (`hostname Tanjungpinang-Access-FKP`) → 7.1 → Batasi remote login hanya dari PC pengelola jaringan → `write memory`
 
@@ -1683,7 +1683,7 @@ AP Group grup-ap-fkp -> aturan grup-ap-fkp: Tanjungpinang-Mahasiswa -> interface
 **Urutan kerja:**
 
 - [ ] 12.1 Wizard WLC
-- [ ] 12.2 Buat 11 interface (B), Port Number 1
+- [ ] 12.2 Buat 11 interface (Tanjungpinang), Port Number 1
 - [ ] 12.3 Perbaiki Tanjungpinang-Staf; buat Tanjungpinang-Tamu, Tanjungpinang-Mahasiswa, Tanjungpinang-Asrama
 - [ ] 12.4 Pastikan semua AP joined (B: 8)
 - [ ] 12.5 Buat AP Group, isi WLAN-nya, lalu pindahkan AP
@@ -1899,7 +1899,7 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 
 | Cek | Hasil yang benar |
 |---|---|
-| **Controller -> Interfaces** | 11 baris (B), tanpa entri ganda; setiap interface dinamis Port = 1 |
+| **Controller -> Interfaces** | 11 baris (Tanjungpinang), tanpa entri ganda; setiap interface dinamis Port = 1 |
 | **WLANs** | 4 WLAN (`Tanjungpinang-Staf`, `Tanjungpinang-Tamu`, `Tanjungpinang-Mahasiswa`, `Tanjungpinang-Asrama`), semua Enabled; interface benar (BUKAN `management`); Security Policies `[WPA2][Auth(PSK)]` |
 | **WLANs -> Advanced -> AP Groups** | Target: 9 grup (`grup-ap-fkp`-`grup-ap-fkbm`, `grup-ap-rektorat-it`, `grup-ap-stasiun-laut`, `grup-ap-wifi-asrama-putra`, `grup-ap-wifi-asrama-putri`, `grup-ap-perpustakaan`) dengan WLAN per grup; 8 AP dipindah, `grup-ap-perpustakaan` tanpa AP; `default-group` kosong; status belum diuji |
 | **default-group** | kosong; tidak ada AP yang tersisa |
@@ -2129,18 +2129,18 @@ Terverifikasi live PT 9.0.1 (2026-12-10): `ipv6 nd ra suppress`, `ipv6 traffic-f
 
 | Fase | Isi | Backup file |
 |---|---|---|
-| A. Physical | Pasang semua kabel (lihat tabel port), pastikan tidak ada port err-disabled | `A-physical-B.pkt` |
-| B. Base | Ganti template memori switch untuk IPv6 (SDM + reload, hanya core), lalu Pengaturan dasar switch / A-R di semua IOS device, IP management | `B-base-B.pkt` |
-| C. Layer 2 | VLAN, trunk, LACP Po1, Rapid PVST+, STP root, PortFast/BPDU Guard, Root Guard, DHCP snooping, port-security | `C-l2-B.pkt` |
-| D. Layer 3 | SVI, HSRP, helper, routed port F0/24, VLAN 100 | `D-l3-B.pkt` |
-| E. External | Default route core, edge return route, PAT, Tanjungpinang-ISP | `E-external-B.pkt` |
-| F. Services | Pool DHCP dan DNS Server-PT B, Tanjungpinang-Server-Web-Portal, pool `AP-UTAMA-VLAN95` (option 150) | `F-services-B.pkt` |
-| G. IPv6 | SDM dual di kedua core, lalu VLAN 10/20; VLAN 30-60 planned | `G-ipv6-B.pkt` |
-| H. Wireless | Tanjungpinang-WLC, dynamic interface, SSID, AP join VLAN 95, laptop wireless | `H-wlan-B.pkt` |
-| I. Policy | Aturan akses antar-jaringan (ACL IPv4) dan P-6 di kedua core, Batasi remote login hanya dari PC pengelola jaringan di semua device, test matrix dan fault injection | `I-final-B.pkt` |
-| J. Inter-Campus | Link Tanjungpinang-ISP ↔ Batam-ISP, verifikasi internet Kampus Tanjungpinang | `J-intercampus-B.pkt` |
-| K. Perluasan A | Batam-Access-Perpustakaan, Batam-Access-Asrama, VLAN 71/110/120/150, DMZ | `K-expansion-A.pkt` |
-| L. Perluasan B | Tanjungpinang-Access-Asrama, Tanjungpinang-Access-Stasiun-Laut, VLAN 115/150/151, guest /23, AP per gedung | `L-expansion-B.pkt` |
+| A. Physical | Pasang semua kabel (lihat tabel port), pastikan tidak ada port err-disabled | `01-pemasangan-kabel-tanjungpinang.pkt` |
+| B. Base | Ganti template memori switch untuk IPv6 (SDM + reload, hanya core), lalu Pengaturan dasar switch / A-R di semua IOS device, IP management | `02-konfigurasi-dasar-tanjungpinang.pkt` |
+| C. Layer 2 | VLAN, trunk, LACP Po1, Rapid PVST+, STP root, PortFast/BPDU Guard, Root Guard, DHCP snooping, port-security | `03-layer-2-tanjungpinang.pkt` |
+| D. Layer 3 | SVI, HSRP, helper, routed port F0/24, VLAN 100 | `04-layer-3-tanjungpinang.pkt` |
+| E. External | Default route core, edge return route, PAT, Tanjungpinang-ISP | `05-jaringan-eksternal-tanjungpinang.pkt` |
+| F. Services | Pool DHCP dan DNS Server-PT B, Tanjungpinang-Server-Web-Portal, pool `AP-UTAMA-VLAN95` (option 150) | `06-layanan-tanjungpinang.pkt` |
+| G. IPv6 | SDM dual di kedua core, lalu VLAN 10/20; VLAN 30-60 planned | `07-ipv6-tanjungpinang.pkt` |
+| H. Wireless | Tanjungpinang-WLC, dynamic interface, SSID, AP join VLAN 95, laptop wireless | `08-wireless-tanjungpinang.pkt` |
+| I. Policy | Aturan akses antar-jaringan (ACL IPv4) dan P-6 di kedua core, Batasi remote login hanya dari PC pengelola jaringan di semua device, test matrix dan fault injection | `09-kebijakan-tanjungpinang.pkt` |
+| J. Inter-Campus | Link Tanjungpinang-ISP ↔ Batam-ISP, verifikasi internet Kampus Tanjungpinang | `10-koneksi-antar-kampus-tanjungpinang.pkt` |
+| K. Perluasan A | Batam-Access-Perpustakaan, Batam-Access-Asrama, VLAN 71/110/120/150, DMZ | `11-perluasan-batam.pkt` |
+| L. Perluasan B | Tanjungpinang-Access-Asrama, Tanjungpinang-Access-Stasiun-Laut, VLAN 115/150/151, guest /23, AP per gedung | `12-perluasan-tanjungpinang.pkt` |
 
 > Jangan pasang ACL (Tahap 9 (kebijakan akses)) sebelum konektivitas dan layanan lulus.
 

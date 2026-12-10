@@ -106,9 +106,9 @@ Example - VLAN 10: HSRP `.1`; Batam-Core-1 `.2`; Batam-Core-2 `.3`. The same con
 | 11, 31 | Batam-Core-1 | Tanjungpinang-Core-1 | Active core |
 | 21, 41, 61 | Batam-Core-2 | Tanjungpinang-Core-2 | Active core |
 | 71, 110 | Batam-Core-1 | - | Active core |
-| 120, 150 (A) | Batam-Core-2 | - | Active core |
+| 120, 150 (Batam) | Batam-Core-2 | - | Active core |
 | 115, 151 | - | Tanjungpinang-Core-1 | Active core |
-| 150 (B) | - | Tanjungpinang-Core-2 | Active core |
+| 150 (Tanjungpinang) | - | Tanjungpinang-Core-2 | Active core |
 | 100 (TRANSIT-INTI) | None | None | None |
 
 Rules:
@@ -234,7 +234,7 @@ Server-PT has no exclusion list. Set the pool Start IP to `.21` so gateway, SVI 
 | 21 | 10.30.132.0/22 | 10.31.132.0/22 | .21 | /22 | 1002 |
 | 31 | 10.30.136.0/22 | 10.31.136.0/22 | .21 | /22 | 1002 |
 | 41 | 10.30.140.0/22 | 10.31.140.0/22 | .21 | /22 | 1002 |
-| 61 | 10.30.144.0/22 | 10.31.144.0/23 | .21 | 255.255.252.0 (A), 255.255.254.0 (B) | 1002, 490 |
+| 61 | 10.30.144.0/22 | 10.31.144.0/23 | .21 | 255.255.252.0 (Batam), 255.255.254.0 (Tanjungpinang) | 1002, 490 |
 | 71 | 10.30.71.0/24 | - | .21 | /24 | 234 |
 | 120 | 10.30.120.0/24 | - | .21 | /24 | 234 |
 | 150 | 10.30.148.0/23 | 10.31.148.0/22 | .21 | /23, /22 | 490, 1002 |

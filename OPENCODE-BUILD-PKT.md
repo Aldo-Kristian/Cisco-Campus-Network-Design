@@ -158,7 +158,7 @@ Batam-WLC, AP, servers, and PCs remain manual (see MANUAL-STEPS).
 **STOP:** ask me to press Ctrl+S, then save a copy as `checkpoints\E-external.pkt`.
 
 **Stage 5: Batam manual steps and risk tests.**
-Write `_opencode-build/MANUAL-STEPS-A.md` containing the exact values from the documents for the steps that must go through the GUI:
+Write `_opencode-build/manual-steps-batam.md` containing the exact values from the documents for the steps that must go through the GUI:
 
 - Server-PT services (DHCP pool, DNS, HTTPS);
 - Batam-WLC 3504 (dynamic interface, SSID, AP group);
@@ -175,9 +175,9 @@ Store the output in `evidence/`. If either test fails, STOP and show the fallbac
 **STOP:** ask me to press Ctrl+S, then save a copy as `checkpoints\A-manual-tested.pkt`.
 
 **Stage 6: Tanjungpinang.**
-Repeat Stages 4 and 5 for Tanjungpinang (using `configs-push/B`), including the inter-campus link. Write `MANUAL-STEPS-B.md`.
+Repeat Stages 4 and 5 for Tanjungpinang (using `configs-push/B`), including the inter-campus link. Write `manual-steps-tanjungpinang.md`.
 
-**STOP:** ask me to press Ctrl+S, then save a copy as `checkpoints\L-expansion-B.pkt`.
+**STOP:** ask me to press Ctrl+S, then save a copy as `checkpoints\12-perluasan-tanjungpinang.pkt`.
 
 **Stage 7: Verification.**
 Run the verification commands from the verification section of both campuses' CLI documents and the tests in the test matrix, only through `pt_run_show` (prefix `show `): `show standby brief`, `show ip dhcp binding`, `show ip nat translations`, `show access-lists`, `show vlan brief`, `show etherchannel summary`, `show ip route`, and similar. Store each output as `evidence/<TEST-ID>.txt` (rule 9).

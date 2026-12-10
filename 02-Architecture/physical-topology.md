@@ -24,7 +24,7 @@ Use this document to build the Packet Tracer physical workspace and to draw the 
 
 The land figures are planning assumptions, not official data.
 
-| Aspect | Batam (A) | Tanjungpinang (B) |
+| Aspect | Batam (Batam) | Tanjungpinang (Tanjungpinang) |
 |---|---|---|
 | Land (assumption) | About 10 hectares, tight | About 25 hectares, open |
 | Building form | 5 floors, close together | 2-3 floors, spread out |
@@ -158,8 +158,8 @@ flowchart TB
 | Batam-Access-Perpustakaan | G0/2 | Batam-Core-2 | F0/6 | Fiber | Trunk native 999 |
 | Batam-Access-Asrama | G0/1 | Batam-Core-1 | F0/7 | Fiber | Trunk native 999 |
 | Batam-Access-Asrama | G0/2 | Batam-Core-2 | F0/7 | Fiber | Trunk native 999 |
-| Tanjungpinang-Access-FKP-F4-B | G0/1 | Tanjungpinang-Core-1 | F0/1-F0/4 | Single-mode fiber | Trunk native 999 |
-| Tanjungpinang-Access-FKP-F4-B | G0/2 | Tanjungpinang-Core-2 | F0/1-F0/4 | Single-mode fiber | Trunk native 999 |
+| Tanjungpinang-Access-FKP-Tanjungpinang-Access-FKBM | G0/1 | Tanjungpinang-Core-1 | F0/1-F0/4 | Single-mode fiber | Trunk native 999 |
+| Tanjungpinang-Access-FKP-Tanjungpinang-Access-FKBM | G0/2 | Tanjungpinang-Core-2 | F0/1-F0/4 | Single-mode fiber | Trunk native 999 |
 | Tanjungpinang-Access-Rektorat-IT | G0/1 | Tanjungpinang-Core-1 | F0/5 | Single-mode fiber | Trunk native 999 |
 | Tanjungpinang-Access-Rektorat-IT | G0/2 | Tanjungpinang-Core-2 | F0/5 | Single-mode fiber | Trunk native 999 |
 | Tanjungpinang-Access-Asrama | G0/1 | Tanjungpinang-Core-1 | F0/6 | Single-mode fiber | Trunk native 999 |
@@ -245,7 +245,7 @@ flowchart TB
 |---|---|---|---|---|
 | Batam-Core-1/SW2 | Po1 (G0/1-G0/2) | each other | Po1 | Allowed VLANs include 100 |
 | Batam-Core-1/SW2 | F0/1-F0/7 | Access switches | G0/1, G0/2 | Add `spanning-tree guard root` |
-| Tanjungpinang-Core-1/SW2-B | F0/1-F0/6 | Access switches | G0/1, G0/2 | Add `spanning-tree guard root` |
+| Tanjungpinang-Core-1/Tanjungpinang-Core-2 | F0/1-F0/6 | Access switches | G0/1, G0/2 | Add `spanning-tree guard root` |
 | Tanjungpinang-Core-1 | F0/7 | Tanjungpinang-Access-Stasiun-Laut | G0/1 | Single uplink; still guarded |
 | Batam-Core-1/SW2 | F0/8-F0/23 | Spare | - | VLAN 998, shutdown |
 | Batam-ISP | G0/1 | Internet-Simulasi | NIC | `198.51.100.1/24`, copper cross-over |

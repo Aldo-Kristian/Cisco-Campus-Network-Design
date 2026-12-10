@@ -248,8 +248,8 @@ If a link does not come up in Packet Tracer, try the other copper cable type. So
 | H. Wireless | WLC dynamic interfaces, SSIDs, AP join VLAN 95, AP-UTAMA-VLAN95 option 150, wireless clients. | `H-wlan.pkt` |
 | I. Policy | ACLs for all client VLANs, VTY ACL, test matrix, fault injection. | `I-final.pkt` |
 | J. Inter-Campus | Batam-ISP to Tanjungpinang-ISP link, NAT, internet test from Tanjungpinang. | `J-intercampus.pkt` |
-| K. Expansion A | Batam-Access-Perpustakaan, Batam-Access-Asrama, VLAN 71/110/120/150, DMZ, AP per building. | `K-expansion-A.pkt` |
-| L. Expansion B | Tanjungpinang-Access-Asrama, Tanjungpinang-Access-Stasiun-Laut, VLAN 115/150/151, guest /23, AP per building. | `L-expansion-B.pkt` |
+| K. Expansion A | Batam-Access-Perpustakaan, Batam-Access-Asrama, VLAN 71/110/120/150, DMZ, AP per building. | `11-perluasan-batam.pkt` |
+| L. Expansion B | Tanjungpinang-Access-Asrama, Tanjungpinang-Access-Stasiun-Laut, VLAN 115/150/151, guest /23, AP per building. | `12-perluasan-tanjungpinang.pkt` |
 
 **Do not apply ACLs (phase I) before connectivity and services pass**, otherwise a failure cannot be isolated.
 

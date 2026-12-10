@@ -43,10 +43,10 @@ Port AP di tiap switch sama dengan jumlah AP di gedung itu, dan semuanya butuh P
 | Switch | Jumlah AP | Port AP |
 |---|---:|---|
 | Batam-Access-FTIM / Batam-Access-FTDS / Batam-Access-FMPL / Batam-Access-FBPI | 10 tiap switch | F0/1–F0/10, access VLAN 95 |
-| Batam-Access-Rektorat-IT (A) | 4 | F0/5, F0/6, F0/10, F0/11 |
+| Batam-Access-Rektorat-IT (Batam) | 4 | F0/5, F0/6, F0/10, F0/11 |
 | Batam-Access-Perpustakaan | 6 | F0/1–F0/6 |
 | Batam-Access-Asrama | 6 | F0/1–F0/6 |
-| Tanjungpinang-Access-FKP / F2-B / F3-B / F4-B | 10 tiap switch | F0/1–F0/10 |
+| Tanjungpinang-Access-FKP / Tanjungpinang-Access-FPP / Tanjungpinang-Access-FAPP / Tanjungpinang-Access-FKBM | 10 tiap switch | F0/1–F0/10 |
 | Tanjungpinang-Access-Rektorat-IT | 10 | F0/5, F0/6, F0/10–F0/17 |
 | Tanjungpinang-Access-Asrama | 20 | F0/1–F0/20 |
 | Tanjungpinang-Access-Stasiun-Laut | 2 | F0/2, F0/3 |
