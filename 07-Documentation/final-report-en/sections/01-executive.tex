@@ -1,0 +1,65 @@
+\section{Executive Summary}
+
+This report documents a two-campus network design for Universitas
+Internasional Batam: Kampus Batam and Kampus Tanjungpinang. The two sites
+differ in geography, student population, and daily traffic pattern, so each
+campus receives its own core, edge router, ISP link, wireless controller, and
+server subnet. Batam is the primary site and also holds the DMZ;
+Tanjungpinang is a second campus reached through the ISP, not a branch of
+Batam. The design serves eight faculties, fifteen security zones, and about
+7,000 registered students, of whom up to 2,200 are online at peak.
+
+The report states the requirements and zones, describes the hardware and
+topology, sets out the VLAN and IPv4 plan, summarizes the implementation,
+records the verification status, notes the limitations, and closes with a
+conclusion and the master VLSM table in Appendix~A. Table~\ref{tab:key-numbers}
+collects the numbers used throughout the report.
+
+\begin{table}[H]
+  \centering
+  \caption{Key numbers for the two-campus design}
+  \label{tab:key-numbers}
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    \textbf{Item} & \textbf{Value} \\
+    \midrule
+    Campuses & 2 \\
+    Faculties & 8 \\
+    Security zones & 15 \\
+    Registered students & 7,000 \\
+    Peak online students & 2,200 \\
+    Design access points & 128 (56 Batam + 72 Tanjungpinang) \\
+    Sample access points in Packet Tracer & 15 (7 Batam + 8 Tanjungpinang) \\
+    Assessed IPv4 segments & 36 \\
+    Verification checks & 80 in 13 areas, all \textit{Not Started} \\
+    Free address space & 52.27\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The design rests on five decisions:
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Collapsed core with HSRP.} Two core switches per campus form
+        the only distribution layer and share HSRP virtual gateways across
+        the routed VLANs.
+  \item \textbf{One VLAN per faculty, service, and zone.} Separation follows
+        the fifteen-zone matrix instead of physical cabling.
+  \item \textbf{A \mbox{/22} student Wi-Fi subnet per building with WLC local
+        mode.} Client traffic is switched at the access layer, and the
+        wireless controller stays outside the data path.
+  \item \textbf{Static routing with a floating default.} The primary default
+        route leaves through the edge router; a second default through VLAN
+        100 at the peer core takes over at a higher administrative distance,
+        and PAT translates client traffic at the edge.
+  \item \textbf{Security zones, ACLs, Layer~2 hardening, and a DMZ.}
+        Default-deny ACLs between zones, port security, DHCP snooping, and
+        native VLAN 999 protect access, while the DMZ reaches the Internet
+        only through explicit static NAT.
+\end{enumerate}
+
+The report documents a design; it does not report verification. All 80 checks
+in the 13 test areas are still marked \textit{Not Started}, no evidence file
+for any check exists in the repository, and no configuration has been read
+back from a running device. Where the text describes device behavior, it
+describes the intended configuration, not an observed result.
