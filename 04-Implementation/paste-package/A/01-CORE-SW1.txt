@@ -2,7 +2,7 @@ enable
 configure terminal
 
 ! ================= BASE =================
-hostname CORE-SW1
+hostname Batam-Core-1
 no ip domain-lookup
 ip domain-name 3tima.test
 service password-encryption
@@ -10,7 +10,7 @@ service timestamps debug datetime msec
 service timestamps log datetime msec
 enable secret class
 username admin privilege 15 secret class
-banner motd # 3TIMA Kampus A - Authorized Access Only #
+banner motd # 3TIMA Kampus Batam - Authorized Access Only #
 vtp mode transparent
 spanning-tree mode rapid-pvst
 ip routing
@@ -37,51 +37,51 @@ exit
 
 ! ================= VLAN =================
 vlan 10
- name FTIM
+ name KABEL-FTIM
 vlan 20
- name FTDS
+ name KABEL-FTDS
 vlan 30
- name FMPL
+ name KABEL-FMPL
 vlan 40
- name FBPI
+ name KABEL-FBPI
 vlan 50
- name ADMIN
+ name KABEL-ADMINISTRASI
 vlan 60
- name LIBRARY
+ name KABEL-PERPUSTAKAAN
 vlan 70
- name SERVER_FARM
+ name SERVER-INTERNAL
 vlan 80
- name GUEST
+ name WIFI-TAMU
 vlan 90
- name WLAN_CORP
+ name WIFI-STAF
 vlan 95
- name AP_MGMT
+ name MANAJEMEN-AP
 vlan 99
- name MANAGEMENT
+ name MANAJEMEN-PERANGKAT
 vlan 11
- name WIFI_MHS_F1
+ name WIFI-MAHASISWA-FTIM
 vlan 21
- name WIFI_MHS_F2
+ name WIFI-MAHASISWA-FTDS
 vlan 31
- name WIFI_MHS_F3
+ name WIFI-MAHASISWA-FMPL
 vlan 41
- name WIFI_MHS_F4
+ name WIFI-MAHASISWA-FBPI
 vlan 61
- name WIFI_PUSTAKA
+ name WIFI-PERPUSTAKAAN
 vlan 71
- name DMZ
+ name SERVER-DMZ
 vlan 110
- name LAB_INDUSTRI
+ name LAB-INDUSTRI
 vlan 120
- name CYBER_LAB
+ name LAB-SIBER
 vlan 150
- name ASRAMA_INTL
+ name WIFI-ASRAMA
 vlan 100
- name CORE_TRANSIT
+ name TRANSIT-INTI
 vlan 998
- name PARKING
+ name TIDAK-DIPAKAI
 vlan 999
- name NATIVE
+ name NATIVE-TRUNK
 exit
 
 ! ================= STP ROOT (GLOBAL) =================
@@ -89,7 +89,7 @@ spanning-tree vlan 10,11,30,31,50,70,71,90,95,110 root primary
 spanning-tree vlan 20,21,40,41,60,61,80,99,120,150 root secondary
 
 ! ================= ACL (GLOBAL) =================
-ip access-list extended ACL_FACULTY_IN
+ip access-list extended ACL-FAKULTAS-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -99,7 +99,7 @@ ip access-list extended ACL_FACULTY_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_ADMIN_IN
+ip access-list extended ACL-ADMINISTRASI-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -109,7 +109,7 @@ ip access-list extended ACL_ADMIN_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_LIBRARY_IN
+ip access-list extended ACL-PERPUSTAKAAN-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -119,7 +119,7 @@ ip access-list extended ACL_LIBRARY_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_GUEST_IN
+ip access-list extended ACL-TAMU-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -127,7 +127,7 @@ ip access-list extended ACL_GUEST_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_CORP_IN
+ip access-list extended ACL-STAF-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -137,10 +137,10 @@ ip access-list extended ACL_CORP_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_MGMT_IN
+ip access-list extended ACL-MANAJEMEN-MASUK
  permit ip any any
 exit
-ip access-list extended ACL_WIFI_MHS_IN
+ip access-list extended ACL-WIFI-MAHASISWA-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -148,7 +148,7 @@ ip access-list extended ACL_WIFI_MHS_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_ASRAMA_IN
+ip access-list extended ACL-ASRAMA-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -156,14 +156,14 @@ ip access-list extended ACL_ASRAMA_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_AP_IN
+ip access-list extended ACL-AP-MASUK
  permit udp any eq 68 any eq 67
  permit udp any host 10.30.99.20 eq 5246
  permit udp any host 10.30.99.20 eq 5247
  permit icmp any any
  deny ip any any
 exit
-ip access-list extended ACL_DMZ_IN
+ip access-list extended ACL-DMZ-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -171,18 +171,18 @@ ip access-list extended ACL_DMZ_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_LAB_INDUSTRI_IN
+ip access-list extended ACL-LAB-INDUSTRI-MASUK
  permit icmp any host 10.30.110.1
  deny ip any any
 exit
-ip access-list extended ACL_CYBER_IN
+ip access-list extended ACL-LAB-SIBER-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list standard ACL_VTY_MGMT
+ip access-list standard ACL-AKSES-REMOTE-ADMIN
  permit host 10.30.99.30
 exit
 
@@ -196,7 +196,7 @@ interface Port-channel1
  switchport nonegotiate
 exit
 interface range GigabitEthernet0/1 - 2
- description LACP member to CORE-SW2
+ description LACP member to Batam-Core-2
  shutdown
  switchport trunk encapsulation dot1q
  switchport mode trunk
@@ -209,7 +209,7 @@ exit
 
 ! ================= UPLINK KE ACCESS (Root Guard) =================
 interface FastEthernet0/1
- description Trunk to ACC-F1 GigabitEthernet0/1
+ description Trunk to Batam-Access-FTIM GigabitEthernet0/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
@@ -219,7 +219,7 @@ interface FastEthernet0/1
  no shutdown
 exit
 interface FastEthernet0/2
- description Trunk to ACC-F2 GigabitEthernet0/1
+ description Trunk to Batam-Access-FTDS GigabitEthernet0/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
@@ -229,7 +229,7 @@ interface FastEthernet0/2
  no shutdown
 exit
 interface FastEthernet0/3
- description Trunk to ACC-F3 GigabitEthernet0/1
+ description Trunk to Batam-Access-FMPL GigabitEthernet0/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
@@ -239,7 +239,7 @@ interface FastEthernet0/3
  no shutdown
 exit
 interface FastEthernet0/4
- description Trunk to ACC-F4 GigabitEthernet0/1
+ description Trunk to Batam-Access-FBPI GigabitEthernet0/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
@@ -249,7 +249,7 @@ interface FastEthernet0/4
  no shutdown
 exit
 interface FastEthernet0/5
- description Trunk to ACC-SHARED GigabitEthernet0/1
+ description Trunk to Batam-Access-Rektorat-IT GigabitEthernet0/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
@@ -259,7 +259,7 @@ interface FastEthernet0/5
  no shutdown
 exit
 interface FastEthernet0/6
- description Trunk to ACC-LIB GigabitEthernet0/1
+ description Trunk to Batam-Access-Perpustakaan GigabitEthernet0/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
@@ -269,7 +269,7 @@ interface FastEthernet0/6
  no shutdown
 exit
 interface FastEthernet0/7
- description Trunk to ACC-ASRAMA GigabitEthernet0/1
+ description Trunk to Batam-Access-Asrama GigabitEthernet0/1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999
@@ -286,7 +286,7 @@ exit
 
 ! ================= ROUTED KE EDGE =================
 interface FastEthernet0/24
- description Routed link to EDGE-R1 GigabitEthernet0/0
+ description Routed link to Batam-Edge GigabitEthernet0/0
  no switchport
  ip address 10.30.100.1 255.255.255.252
  no shutdown
@@ -294,67 +294,67 @@ exit
 
 ! ================= SVI + HSRP + ACL =================
 interface Vlan10
- description FTIM - HSRP active
+ description KABEL-FTIM - HSRP active
  ip address 10.30.10.2 255.255.255.0
  standby 10 ip 10.30.10.1
  standby 10 priority 110
  standby 10 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_FACULTY_IN in
+ ip access-group ACL-FAKULTAS-MASUK in
  no shutdown
 exit
 interface Vlan20
- description FTDS - HSRP standby
+ description KABEL-FTDS - HSRP standby
  ip address 10.30.20.2 255.255.255.0
  standby 20 ip 10.30.20.1
  standby 20 priority 100
  standby 20 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_FACULTY_IN in
+ ip access-group ACL-FAKULTAS-MASUK in
  no shutdown
 exit
 interface Vlan30
- description FMPL - HSRP active
+ description KABEL-FMPL - HSRP active
  ip address 10.30.30.2 255.255.255.0
  standby 30 ip 10.30.30.1
  standby 30 priority 110
  standby 30 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_FACULTY_IN in
+ ip access-group ACL-FAKULTAS-MASUK in
  no shutdown
 exit
 interface Vlan40
- description FBPI - HSRP standby
+ description KABEL-FBPI - HSRP standby
  ip address 10.30.40.2 255.255.255.0
  standby 40 ip 10.30.40.1
  standby 40 priority 100
  standby 40 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_FACULTY_IN in
+ ip access-group ACL-FAKULTAS-MASUK in
  no shutdown
 exit
 interface Vlan50
- description ADMIN - HSRP active
+ description KABEL-ADMINISTRASI - HSRP active
  ip address 10.30.50.2 255.255.255.0
  standby 50 ip 10.30.50.1
  standby 50 priority 110
  standby 50 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_ADMIN_IN in
+ ip access-group ACL-ADMINISTRASI-MASUK in
  no shutdown
 exit
 interface Vlan60
- description LIBRARY - HSRP standby
+ description KABEL-PERPUSTAKAAN - HSRP standby
  ip address 10.30.60.2 255.255.255.0
  standby 60 ip 10.30.60.1
  standby 60 priority 100
  standby 60 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_LIBRARY_IN in
+ ip access-group ACL-PERPUSTAKAAN-MASUK in
  no shutdown
 exit
 interface Vlan70
- description SERVER_FARM - HSRP active
+ description SERVER-INTERNAL - HSRP active
  ip address 10.30.70.2 255.255.255.0
  standby 70 ip 10.30.70.1
  standby 70 priority 110
@@ -362,134 +362,134 @@ interface Vlan70
  no shutdown
 exit
 interface Vlan80
- description GUEST - HSRP standby
+ description WIFI-TAMU - HSRP standby
  ip address 10.30.80.2 255.255.255.0
  standby 80 ip 10.30.80.1
  standby 80 priority 100
  standby 80 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_GUEST_IN in
+ ip access-group ACL-TAMU-MASUK in
  no shutdown
 exit
 interface Vlan90
- description WLAN_CORP - HSRP active
+ description WIFI-STAF - HSRP active
  ip address 10.30.90.2 255.255.254.0
  standby 90 ip 10.30.90.1
  standby 90 priority 110
  standby 90 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_CORP_IN in
+ ip access-group ACL-STAF-MASUK in
  no shutdown
 exit
 interface Vlan95
- description AP_MGMT - HSRP active
+ description MANAJEMEN-AP - HSRP active
  ip address 10.30.95.2 255.255.255.0
  standby 95 ip 10.30.95.1
  standby 95 priority 110
  standby 95 preempt
- ip access-group ACL_AP_IN in
+ ip access-group ACL-AP-MASUK in
  no shutdown
 exit
 interface Vlan99
- description MANAGEMENT - HSRP standby
+ description MANAJEMEN-PERANGKAT - HSRP standby
  ip address 10.30.99.2 255.255.255.0
  standby 99 ip 10.30.99.1
  standby 99 priority 100
  standby 99 preempt
- ip access-group ACL_MGMT_IN in
+ ip access-group ACL-MANAJEMEN-MASUK in
  no shutdown
 exit
 interface Vlan11
- description WIFI_MHS_F1 - HSRP active
+ description WIFI-MAHASISWA-FTIM - HSRP active
  ip address 10.30.128.2 255.255.252.0
  standby 11 ip 10.30.128.1
  standby 11 priority 110
  standby 11 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_WIFI_MHS_IN in
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
  no shutdown
 exit
 interface Vlan21
- description WIFI_MHS_F2 - HSRP standby
+ description WIFI-MAHASISWA-FTDS - HSRP standby
  ip address 10.30.132.2 255.255.252.0
  standby 21 ip 10.30.132.1
  standby 21 priority 100
  standby 21 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_WIFI_MHS_IN in
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
  no shutdown
 exit
 interface Vlan31
- description WIFI_MHS_F3 - HSRP active
+ description WIFI-MAHASISWA-FMPL - HSRP active
  ip address 10.30.136.2 255.255.252.0
  standby 31 ip 10.30.136.1
  standby 31 priority 110
  standby 31 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_WIFI_MHS_IN in
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
  no shutdown
 exit
 interface Vlan41
- description WIFI_MHS_F4 - HSRP standby
+ description WIFI-MAHASISWA-FBPI - HSRP standby
  ip address 10.30.140.2 255.255.252.0
  standby 41 ip 10.30.140.1
  standby 41 priority 100
  standby 41 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_WIFI_MHS_IN in
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
  no shutdown
 exit
 interface Vlan61
- description WIFI_PUSTAKA - HSRP standby
+ description WIFI-PERPUSTAKAAN - HSRP standby
  ip address 10.30.144.2 255.255.252.0
  standby 61 ip 10.30.144.1
  standby 61 priority 100
  standby 61 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_WIFI_MHS_IN in
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
  no shutdown
 exit
 interface Vlan71
- description DMZ - HSRP active
+ description SERVER-DMZ - HSRP active
  ip address 10.30.71.2 255.255.255.0
  standby 71 ip 10.30.71.1
  standby 71 priority 110
  standby 71 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_DMZ_IN in
+ ip access-group ACL-DMZ-MASUK in
  no shutdown
 exit
 interface Vlan110
- description LAB_INDUSTRI - HSRP active
+ description LAB-INDUSTRI - HSRP active
  ip address 10.30.110.2 255.255.255.0
  standby 110 ip 10.30.110.1
  standby 110 priority 110
  standby 110 preempt
- ip access-group ACL_LAB_INDUSTRI_IN in
+ ip access-group ACL-LAB-INDUSTRI-MASUK in
  no shutdown
 exit
 interface Vlan120
- description CYBER_LAB - HSRP standby
+ description LAB-SIBER - HSRP standby
  ip address 10.30.120.2 255.255.255.0
  standby 120 ip 10.30.120.1
  standby 120 priority 100
  standby 120 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_CYBER_IN in
+ ip access-group ACL-LAB-SIBER-MASUK in
  no shutdown
 exit
 interface Vlan150
- description ASRAMA_INTL - HSRP standby
+ description WIFI-ASRAMA - HSRP standby
  ip address 10.30.148.2 255.255.254.0
  standby 150 ip 10.30.148.1
  standby 150 priority 100
  standby 150 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_ASRAMA_IN in
+ ip access-group ACL-ASRAMA-MASUK in
  no shutdown
 exit
 interface Vlan100
- description CORE_TRANSIT - floating default next-hop (Po1 only)
+ description TRANSIT-INTI - floating default next-hop (Po1 only)
  ip address 10.30.100.9 255.255.255.252
  no shutdown
 exit
@@ -500,10 +500,10 @@ ip route 0.0.0.0 0.0.0.0 10.30.100.10 10
 
 ! ================= VTY ACL APPLY =================
 line vty 0 4
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 line vty 5 15
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 
 end
@@ -535,28 +535,28 @@ interface Vlan60
  ipv6 nd ra suppress
 exit
 
-ipv6 access-list V6_CLIENT_IN
+ipv6 access-list ACL-IPV6-KLIEN-MASUK
  permit icmp any any
  permit udp any eq 546 any eq 547
  deny ipv6 any any
 exit
 interface Vlan10
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 exit
 interface Vlan20
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 exit
 interface Vlan30
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 exit
 interface Vlan40
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 exit
 interface Vlan50
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 exit
 interface Vlan60
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 exit
 
 end

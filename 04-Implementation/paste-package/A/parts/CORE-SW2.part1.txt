@@ -2,7 +2,7 @@ enable
 configure terminal
 
 ! ================= BASE =================
-hostname CORE-SW2
+hostname Batam-Core-2
 no ip domain-lookup
 ip domain-name 3tima.test
 service password-encryption
@@ -10,7 +10,7 @@ service timestamps debug datetime msec
 service timestamps log datetime msec
 enable secret class
 username admin privilege 15 secret class
-banner motd # 3TIMA Kampus A - Authorized Access Only #
+banner motd # 3TIMA Kampus Batam - Authorized Access Only #
 vtp mode transparent
 spanning-tree mode rapid-pvst
 ip routing
@@ -37,51 +37,51 @@ exit
 
 ! ================= VLAN =================
 vlan 10
- name FTIM
+ name KABEL-FTIM
 vlan 20
- name FTDS
+ name KABEL-FTDS
 vlan 30
- name FMPL
+ name KABEL-FMPL
 vlan 40
- name FBPI
+ name KABEL-FBPI
 vlan 50
- name ADMIN
+ name KABEL-ADMINISTRASI
 vlan 60
- name LIBRARY
+ name KABEL-PERPUSTAKAAN
 vlan 70
- name SERVER_FARM
+ name SERVER-INTERNAL
 vlan 80
- name GUEST
+ name WIFI-TAMU
 vlan 90
- name WLAN_CORP
+ name WIFI-STAF
 vlan 95
- name AP_MGMT
+ name MANAJEMEN-AP
 vlan 99
- name MANAGEMENT
+ name MANAJEMEN-PERANGKAT
 vlan 11
- name WIFI_MHS_F1
+ name WIFI-MAHASISWA-FTIM
 vlan 21
- name WIFI_MHS_F2
+ name WIFI-MAHASISWA-FTDS
 vlan 31
- name WIFI_MHS_F3
+ name WIFI-MAHASISWA-FMPL
 vlan 41
- name WIFI_MHS_F4
+ name WIFI-MAHASISWA-FBPI
 vlan 61
- name WIFI_PUSTAKA
+ name WIFI-PERPUSTAKAAN
 vlan 71
- name DMZ
+ name SERVER-DMZ
 vlan 110
- name LAB_INDUSTRI
+ name LAB-INDUSTRI
 vlan 120
- name CYBER_LAB
+ name LAB-SIBER
 vlan 150
- name ASRAMA_INTL
+ name WIFI-ASRAMA
 vlan 100
- name CORE_TRANSIT
+ name TRANSIT-INTI
 vlan 998
- name PARKING
+ name TIDAK-DIPAKAI
 vlan 999
- name NATIVE
+ name NATIVE-TRUNK
 exit
 
 ! ================= STP ROOT (GLOBAL) =================
@@ -91,7 +91,7 @@ spanning-tree vlan 10,11,30,31,50,70,71,90,95,110 root secondary
 ! ================= DHCP AP POOL (GLOBAL) =================
 ip dhcp excluded-address 10.30.95.1 10.30.95.9
 ip dhcp excluded-address 10.30.95.251 10.30.95.254
-ip dhcp pool AP_POOL
+ip dhcp pool AP-UTAMA-VLAN95
  network 10.30.95.0 255.255.255.0
  default-router 10.30.95.1
  option 150 ip 10.30.99.20
@@ -99,7 +99,7 @@ ip dhcp pool AP_POOL
 exit
 ip dhcp excluded-address 10.30.99.1 10.30.99.99
 ip dhcp excluded-address 10.30.99.120 10.30.99.254
-ip dhcp pool MGMT_AP
+ip dhcp pool AP-CADANGAN-VLAN99
  network 10.30.99.0 255.255.255.0
  default-router 10.30.99.1
  option 150 ip 10.30.99.20
@@ -107,7 +107,7 @@ ip dhcp pool MGMT_AP
 exit
 
 ! ================= ACL (GLOBAL) =================
-ip access-list extended ACL_FACULTY_IN
+ip access-list extended ACL-FAKULTAS-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53

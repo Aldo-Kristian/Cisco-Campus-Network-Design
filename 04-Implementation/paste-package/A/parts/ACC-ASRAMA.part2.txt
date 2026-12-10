@@ -64,14 +64,14 @@ interface range FastEthernet0/7 - 24
 exit
 
 ! ================= VTY ACL =================
-ip access-list standard ACL_VTY_MGMT
+ip access-list standard ACL-AKSES-REMOTE-ADMIN
  permit host 10.30.99.30
 exit
 line vty 0 4
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 line vty 5 15
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 
 end

@@ -1,6 +1,6 @@
 
 ! ================= BASE =================
-hostname ACC-F3
+hostname Batam-Access-FMPL
 no ip domain-lookup
 ip domain-name 3tima.test
 service password-encryption
@@ -8,7 +8,7 @@ service timestamps debug datetime msec
 service timestamps log datetime msec
 enable secret class
 username admin privilege 15 secret class
-banner motd # 3TIMA Kampus A - Authorized Access Only #
+banner motd # 3TIMA Kampus Batam - Authorized Access Only #
 vtp mode transparent
 spanning-tree mode rapid-pvst
 
@@ -33,15 +33,15 @@ exit
 
 ! ================= VLAN =================
 vlan 30
- name FMPL
+ name KABEL-FMPL
 vlan 95
- name AP_MGMT
+ name MANAJEMEN-AP
 vlan 99
- name MANAGEMENT
+ name MANAJEMEN-PERANGKAT
 vlan 998
- name PARKING
+ name TIDAK-DIPAKAI
 vlan 999
- name NATIVE
+ name NATIVE-TRUNK
 exit
 
 ! ================= GLOBAL L2 SECURITY =================
@@ -51,7 +51,7 @@ no ip dhcp snooping information option
 
 ! ================= MANAGEMENT =================
 interface Vlan99
- description MANAGEMENT
+ description MANAJEMEN-PERANGKAT
  ip address 10.30.99.12 255.255.255.0
  no shutdown
 exit
@@ -59,7 +59,7 @@ ip default-gateway 10.30.99.1
 
 ! ================= UPLINK KE CORE =================
 interface GigabitEthernet0/1
- description Trunk to CORE-SW1
+ description Trunk to Batam-Core-1
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 30,95,99
@@ -68,7 +68,7 @@ interface GigabitEthernet0/1
  no shutdown
 exit
 interface GigabitEthernet0/2
- description Trunk to CORE-SW2
+ description Trunk to Batam-Core-2
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 30,95,99
@@ -319,14 +319,14 @@ interface range FastEthernet0/21 - 24
 exit
 
 ! ================= VTY ACL =================
-ip access-list standard ACL_VTY_MGMT
+ip access-list standard ACL-AKSES-REMOTE-ADMIN
  permit host 10.30.99.30
 exit
 line vty 0 4
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 line vty 5 15
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 
 end

@@ -2,7 +2,7 @@ enable
 configure terminal
 
 ! ================= BASE =================
-hostname ACC-SHARED
+hostname Batam-Access-Rektorat-IT
 no ip domain-lookup
 ip domain-name 3tima.test
 service password-encryption
@@ -10,7 +10,7 @@ service timestamps debug datetime msec
 service timestamps log datetime msec
 enable secret class
 username admin privilege 15 secret class
-banner motd # 3TIMA Kampus A - Authorized Access Only #
+banner motd # 3TIMA Kampus Batam - Authorized Access Only #
 vtp mode transparent
 spanning-tree mode rapid-pvst
 
@@ -36,37 +36,37 @@ exit
 
 ! ================= VLAN =================
 vlan 50
- name ADMIN
+ name KABEL-ADMINISTRASI
 vlan 60
- name LIBRARY
+ name KABEL-PERPUSTAKAAN
 vlan 70
- name SERVER_FARM
+ name SERVER-INTERNAL
 vlan 71
- name DMZ
+ name SERVER-DMZ
 vlan 80
- name GUEST
+ name WIFI-TAMU
 vlan 90
- name WLAN_CORP
+ name WIFI-STAF
 vlan 95
- name AP_MGMT
+ name MANAJEMEN-AP
 vlan 99
- name MANAGEMENT
+ name MANAJEMEN-PERANGKAT
 vlan 11
- name WIFI_MHS_F1
+ name WIFI-MAHASISWA-FTIM
 vlan 21
- name WIFI_MHS_F2
+ name WIFI-MAHASISWA-FTDS
 vlan 31
- name WIFI_MHS_F3
+ name WIFI-MAHASISWA-FMPL
 vlan 41
- name WIFI_MHS_F4
+ name WIFI-MAHASISWA-FBPI
 vlan 61
- name WIFI_PUSTAKA
+ name WIFI-PERPUSTAKAAN
 vlan 150
- name ASRAMA_INTL
+ name WIFI-ASRAMA
 vlan 998
- name PARKING
+ name TIDAK-DIPAKAI
 vlan 999
- name NATIVE
+ name NATIVE-TRUNK
 exit
 
 ! ================= GLOBAL L2 SECURITY =================
@@ -76,7 +76,7 @@ no ip dhcp snooping information option
 
 ! ================= MANAGEMENT =================
 interface Vlan99
- description MANAGEMENT
+ description MANAJEMEN-PERANGKAT
  ip address 10.30.99.14 255.255.255.0
  no shutdown
 exit
@@ -84,7 +84,7 @@ ip default-gateway 10.30.99.1
 
 ! ================= UPLINK KE CORE =================
 interface GigabitEthernet0/1
- description Trunk to CORE-SW1
+ description Trunk to Batam-Core-1
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 50,60,70,71,80,90,95,99,11,21,31,41,61,150
@@ -93,7 +93,7 @@ interface GigabitEthernet0/1
  no shutdown
 exit
 interface GigabitEthernet0/2
- description Trunk to CORE-SW2
+ description Trunk to Batam-Core-2
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 50,60,70,71,80,90,95,99,11,21,31,41,61,150
@@ -104,7 +104,7 @@ exit
 
 ! ================= PORT TRUNK KHUSUS =================
 interface FastEthernet0/2
- description WLC 10.30.99.20 - trunk native 99
+ description Batam-WLC 10.30.99.20 - trunk native 99
  switchport mode trunk
  switchport trunk native vlan 99
  switchport trunk allowed vlan 11,21,31,41,61,80,90,99,150
@@ -153,7 +153,7 @@ exit
 
 ! ================= PORT KHUSUS =================
 interface FastEthernet0/1
- description DHCP-DNS-SRV 10.30.70.10
+ description Batam-Server-DHCP-DNS 10.30.70.10
  switchport mode access
  switchport access vlan 70
  switchport nonegotiate
@@ -163,7 +163,7 @@ interface FastEthernet0/1
  no shutdown
 exit
 interface FastEthernet0/3
- description PC-ADMIN
+ description Batam-PC-Administrasi-Kampus
  switchport mode access
  switchport access vlan 50
  switchport nonegotiate
@@ -177,7 +177,7 @@ interface FastEthernet0/3
  no shutdown
 exit
 interface FastEthernet0/4
- description PC-LIB
+ description Batam-PC-Perpustakaan
  switchport mode access
  switchport access vlan 60
  switchport nonegotiate
@@ -191,7 +191,7 @@ interface FastEthernet0/4
  no shutdown
 exit
 interface FastEthernet0/7
- description WEB-SRV 10.30.70.12
+ description Batam-Server-Web-Portal 10.30.70.12
  switchport mode access
  switchport access vlan 70
  switchport nonegotiate
@@ -200,7 +200,7 @@ interface FastEthernet0/7
  no shutdown
 exit
 interface FastEthernet0/8
- description PC-MGMT 10.30.99.30
+ description Batam-PC-Pengelola-Jaringan 10.30.99.30
  switchport mode access
  switchport access vlan 99
  switchport nonegotiate
@@ -214,7 +214,7 @@ interface FastEthernet0/8
  no shutdown
 exit
 interface FastEthernet0/9
- description DMZ-SRV 10.30.71.10
+ description SERVER-Batam-Server-Portal-Riset-DMZ 10.30.71.10
  switchport mode access
  switchport access vlan 71
  switchport nonegotiate
@@ -231,14 +231,14 @@ interface range FastEthernet0/12 - 24
 exit
 
 ! ================= VTY ACL =================
-ip access-list standard ACL_VTY_MGMT
+ip access-list standard ACL-AKSES-REMOTE-ADMIN
  permit host 10.30.99.30
 exit
 line vty 0 4
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 line vty 5 15
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 
 end

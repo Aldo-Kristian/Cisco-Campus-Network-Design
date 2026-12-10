@@ -1,5 +1,5 @@
 
-hostname ISP-R1
+hostname Batam-ISP
 no ip domain-lookup
 service password-encryption
 service timestamps debug datetime msec
@@ -14,17 +14,17 @@ line con 0
 exit
 
 interface GigabitEthernet0/0
- description To EDGE-R1 G0/2
+ description To Batam-Edge G0/2
  ip address 203.0.113.1 255.255.255.252
  no shutdown
 exit
 interface GigabitEthernet0/1
- description To INET-SRV
+ description To Internet-Simulasi
  ip address 198.51.100.1 255.255.255.0
  no shutdown
 exit
 interface GigabitEthernet0/2
- description To ISP-R1-B G0/1
+ description To Tanjungpinang-ISP G0/1
  ip address 203.0.113.9 255.255.255.252
  no shutdown
 exit

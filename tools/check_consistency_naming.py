@@ -81,15 +81,30 @@ def active_files():
             continue
         if set(p.parts) & SKIP_DIRS:
             continue
-        if p.as_posix() in ("docs/naming-audit.md", "docs/daftar-nama.md"):
+        if p.as_posix() in ("docs/naming-audit.md", "docs/daftar-nama.md", "docs/cli-migration-naming.md"):
             continue
-        if p.name == "naming-audit.md" or p.name == "daftar-nama.md":
+        if p.name in {"naming-audit.md", "daftar-nama.md", "cli-migration-naming.md"}:
             continue
         yield p
 
 
-def main():
+
+def check_cli_objects():
     errors = []
+    for name in ("cli-batam.md", "cli-tanjungpinang.md"):
+        p = ROOT / "04-Implementation" / name
+        if not p.exists():
+            continue
+        t = p.read_text(encoding="utf-8", errors="ignore")
+        defs = set(re.findall(r"^(?:ip access-list (?:extended|standard)|ipv6 access-list) ([A-Za-z0-9-]+)$", t, re.M))
+        defs |= set(re.findall(r"^ip dhcp pool ([A-Za-z0-9-]+)$", t, re.M))
+        refs = set(re.findall(r"(?:ip access-group|access-class|ipv6 traffic-filter) ([A-Za-z0-9-]+)", t))
+        for ref in sorted(refs - defs):
+            errors.append(f"{name}: objek dirujuk tetapi tidak didefinisikan: {ref}")
+    return errors
+
+def main():
+    errors = check_cli_objects()
     text = {}
     for p in active_files():
         text[p] = p.read_text(encoding="utf-8", errors="ignore")

@@ -1,26 +1,26 @@
 configure terminal
 interface Vlan50
- description ADMIN - HSRP standby
+ description KABEL-ADMINISTRASI - HSRP standby
  ip address 10.30.50.3 255.255.255.0
  standby 50 ip 10.30.50.1
  standby 50 priority 100
  standby 50 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_ADMIN_IN in
+ ip access-group ACL-ADMINISTRASI-MASUK in
  no shutdown
 exit
 interface Vlan60
- description LIBRARY - HSRP active
+ description KABEL-PERPUSTAKAAN - HSRP active
  ip address 10.30.60.3 255.255.255.0
  standby 60 ip 10.30.60.1
  standby 60 priority 110
  standby 60 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_LIBRARY_IN in
+ ip access-group ACL-PERPUSTAKAAN-MASUK in
  no shutdown
 exit
 interface Vlan70
- description SERVER_FARM - HSRP standby
+ description SERVER-INTERNAL - HSRP standby
  ip address 10.30.70.3 255.255.255.0
  standby 70 ip 10.30.70.1
  standby 70 priority 100
@@ -28,91 +28,91 @@ interface Vlan70
  no shutdown
 exit
 interface Vlan80
- description GUEST - HSRP active
+ description WIFI-TAMU - HSRP active
  ip address 10.30.80.3 255.255.255.0
  standby 80 ip 10.30.80.1
  standby 80 priority 110
  standby 80 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_GUEST_IN in
+ ip access-group ACL-TAMU-MASUK in
  no shutdown
 exit
 interface Vlan90
- description WLAN_CORP - HSRP standby
+ description WIFI-STAF - HSRP standby
  ip address 10.30.90.3 255.255.254.0
  standby 90 ip 10.30.90.1
  standby 90 priority 100
  standby 90 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_CORP_IN in
+ ip access-group ACL-STAF-MASUK in
  no shutdown
 exit
 interface Vlan95
- description AP_MGMT - HSRP standby
+ description MANAJEMEN-AP - HSRP standby
  ip address 10.30.95.3 255.255.255.0
  standby 95 ip 10.30.95.1
  standby 95 priority 100
  standby 95 preempt
- ip access-group ACL_AP_IN in
+ ip access-group ACL-AP-MASUK in
  no shutdown
 exit
 interface Vlan99
- description MANAGEMENT - HSRP active
+ description MANAJEMEN-PERANGKAT - HSRP active
  ip address 10.30.99.3 255.255.255.0
  standby 99 ip 10.30.99.1
  standby 99 priority 110
  standby 99 preempt
- ip access-group ACL_MGMT_IN in
+ ip access-group ACL-MANAJEMEN-MASUK in
  no shutdown
 exit
 interface Vlan11
- description WIFI_MHS_F1 - HSRP standby
+ description WIFI-MAHASISWA-FTIM - HSRP standby
  ip address 10.30.128.3 255.255.252.0
  standby 11 ip 10.30.128.1
  standby 11 priority 100
  standby 11 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_WIFI_MHS_IN in
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
  no shutdown
 exit
 interface Vlan21
- description WIFI_MHS_F2 - HSRP active
+ description WIFI-MAHASISWA-FTDS - HSRP active
  ip address 10.30.132.3 255.255.252.0
  standby 21 ip 10.30.132.1
  standby 21 priority 110
  standby 21 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_WIFI_MHS_IN in
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
  no shutdown
 exit
 interface Vlan31
- description WIFI_MHS_F3 - HSRP standby
+ description WIFI-MAHASISWA-FMPL - HSRP standby
  ip address 10.30.136.3 255.255.252.0
  standby 31 ip 10.30.136.1
  standby 31 priority 100
  standby 31 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_WIFI_MHS_IN in
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
  no shutdown
 exit
 interface Vlan41
- description WIFI_MHS_F4 - HSRP active
+ description WIFI-MAHASISWA-FBPI - HSRP active
  ip address 10.30.140.3 255.255.252.0
  standby 41 ip 10.30.140.1
  standby 41 priority 110
  standby 41 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_WIFI_MHS_IN in
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
  no shutdown
 exit
 interface Vlan61
- description WIFI_PUSTAKA - HSRP active
+ description WIFI-PERPUSTAKAAN - HSRP active
  ip address 10.30.144.3 255.255.252.0
  standby 61 ip 10.30.144.1
  standby 61 priority 110
  standby 61 preempt
  ip helper-address 10.30.70.10
- ip access-group ACL_WIFI_MHS_IN in
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
  no shutdown
 exit
 end

@@ -1,6 +1,6 @@
 
 ! ================= BASE =================
-hostname EDGE-R1
+hostname Batam-Edge
 no ip domain-lookup
 ip domain-name 3tima.test
 service password-encryption
@@ -8,7 +8,7 @@ service timestamps debug datetime msec
 service timestamps log datetime msec
 enable secret class
 username admin privilege 15 secret class
-banner motd # 3TIMA Kampus A Edge - Authorized Access Only #
+banner motd # 3TIMA Kampus Batam Edge - Authorized Access Only #
 
 ! ================= SSH + LINES =================
 ip ssh version 2
@@ -31,19 +31,19 @@ exit
 
 ! ================= INTERFACE =================
 interface GigabitEthernet0/0
- description To CORE-SW1 F0/24
+ description To Batam-Core-1 F0/24
  ip address 10.30.100.2 255.255.255.252
  ip nat inside
  no shutdown
 exit
 interface GigabitEthernet0/1
- description To CORE-SW2 F0/24
+ description To Batam-Core-2 F0/24
  ip address 10.30.100.6 255.255.255.252
  ip nat inside
  no shutdown
 exit
 interface GigabitEthernet0/2
- description To ISP-R1 G0/0 (PAT outside)
+ description To Batam-ISP G0/0 (PAT outside)
  ip address 203.0.113.2 255.255.255.252
  ip nat outside
  no shutdown
@@ -103,14 +103,14 @@ ip route 10.30.120.0 255.255.255.0 10.30.100.1 5
 ip route 10.30.148.0 255.255.254.0 10.30.100.1 5
 
 ! ================= VTY ACL =================
-ip access-list standard ACL_VTY_MGMT
+ip access-list standard ACL-AKSES-REMOTE-ADMIN
  permit host 10.30.99.30
 exit
 line vty 0 4
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 line vty 5 15
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 
 end

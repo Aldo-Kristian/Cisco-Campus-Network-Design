@@ -29,7 +29,7 @@ exit
 
 ! ================= PORT KHUSUS =================
 interface FastEthernet0/1
- description DHCP-DNS-SRV 10.30.70.10
+ description Batam-Server-DHCP-DNS 10.30.70.10
  switchport mode access
  switchport access vlan 70
  switchport nonegotiate
@@ -39,7 +39,7 @@ interface FastEthernet0/1
  no shutdown
 exit
 interface FastEthernet0/3
- description PC-ADMIN
+ description Batam-PC-Administrasi-Kampus
  switchport mode access
  switchport access vlan 50
  switchport nonegotiate
@@ -53,7 +53,7 @@ interface FastEthernet0/3
  no shutdown
 exit
 interface FastEthernet0/4
- description PC-LIB
+ description Batam-PC-Perpustakaan
  switchport mode access
  switchport access vlan 60
  switchport nonegotiate
@@ -67,7 +67,7 @@ interface FastEthernet0/4
  no shutdown
 exit
 interface FastEthernet0/7
- description WEB-SRV 10.30.70.12
+ description Batam-Server-Web-Portal 10.30.70.12
  switchport mode access
  switchport access vlan 70
  switchport nonegotiate
@@ -76,7 +76,7 @@ interface FastEthernet0/7
  no shutdown
 exit
 interface FastEthernet0/8
- description PC-MGMT 10.30.99.30
+ description Batam-PC-Pengelola-Jaringan 10.30.99.30
  switchport mode access
  switchport access vlan 99
  switchport nonegotiate
@@ -90,7 +90,7 @@ interface FastEthernet0/8
  no shutdown
 exit
 interface FastEthernet0/9
- description DMZ-SRV 10.30.71.10
+ description SERVER-Batam-Server-Portal-Riset-DMZ 10.30.71.10
  switchport mode access
  switchport access vlan 71
  switchport nonegotiate
@@ -107,14 +107,14 @@ interface range FastEthernet0/12 - 24
 exit
 
 ! ================= VTY ACL =================
-ip access-list standard ACL_VTY_MGMT
+ip access-list standard ACL-AKSES-REMOTE-ADMIN
  permit host 10.30.99.30
 exit
 line vty 0 4
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 line vty 5 15
- access-class ACL_VTY_MGMT in
+ access-class ACL-AKSES-REMOTE-ADMIN in
 exit
 
 end

@@ -1,6 +1,6 @@
 configure terminal
 interface GigabitEthernet0/2
- description Trunk to CORE-SW2-B
+ description Trunk to Tanjungpinang-Core-2
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 50,60,70,80,90,95,99,11,21,31,41,61,150,151
@@ -11,7 +11,7 @@ exit
 
 ! ================= PORT TRUNK KHUSUS =================
 interface FastEthernet0/2
- description WLC-B 10.31.99.20 - trunk native 99
+ description Tanjungpinang-WLC 10.31.99.20 - trunk native 99
  switchport mode trunk
  switchport trunk native vlan 99
  switchport trunk allowed vlan 11,21,31,41,61,80,90,99,150,151

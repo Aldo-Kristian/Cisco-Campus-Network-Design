@@ -1,5 +1,5 @@
 configure terminal
-ip access-list extended ACL_ADMIN_IN
+ip access-list extended ACL-ADMINISTRASI-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -9,7 +9,7 @@ ip access-list extended ACL_ADMIN_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_LIBRARY_IN
+ip access-list extended ACL-PERPUSTAKAAN-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -19,7 +19,7 @@ ip access-list extended ACL_LIBRARY_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_GUEST_IN
+ip access-list extended ACL-TAMU-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -27,7 +27,7 @@ ip access-list extended ACL_GUEST_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_CORP_IN
+ip access-list extended ACL-STAF-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -37,10 +37,10 @@ ip access-list extended ACL_CORP_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_MGMT_IN
+ip access-list extended ACL-MANAJEMEN-MASUK
  permit ip any any
 exit
-ip access-list extended ACL_WIFI_MHS_IN
+ip access-list extended ACL-WIFI-MAHASISWA-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -48,7 +48,7 @@ ip access-list extended ACL_WIFI_MHS_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_ASRAMA_IN
+ip access-list extended ACL-ASRAMA-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -56,14 +56,14 @@ ip access-list extended ACL_ASRAMA_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_AP_IN
+ip access-list extended ACL-AP-MASUK
  permit udp any eq 68 any eq 67
  permit udp any host 10.30.99.20 eq 5246
  permit udp any host 10.30.99.20 eq 5247
  permit icmp any any
  deny ip any any
 exit
-ip access-list extended ACL_DMZ_IN
+ip access-list extended ACL-DMZ-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
@@ -71,18 +71,18 @@ ip access-list extended ACL_DMZ_IN
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list extended ACL_LAB_INDUSTRI_IN
+ip access-list extended ACL-LAB-INDUSTRI-MASUK
  permit icmp any host 10.30.110.1
  deny ip any any
 exit
-ip access-list extended ACL_CYBER_IN
+ip access-list extended ACL-LAB-SIBER-MASUK
  permit udp any eq 68 any eq 67
  permit icmp any any echo-reply
  permit udp any host 10.30.70.10 eq 53
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
-ip access-list standard ACL_VTY_MGMT
+ip access-list standard ACL-AKSES-REMOTE-ADMIN
  permit host 10.30.99.30
 exit
 
@@ -96,7 +96,7 @@ interface Port-channel1
  switchport nonegotiate
 exit
 interface range GigabitEthernet0/1 - 2
- description LACP member to CORE-SW1
+ description LACP member to Batam-Core-1
  shutdown
  switchport trunk encapsulation dot1q
  switchport mode trunk
@@ -109,7 +109,7 @@ exit
 
 ! ================= UPLINK KE ACCESS (Root Guard) =================
 interface FastEthernet0/1
- description Trunk to ACC-F1 GigabitEthernet0/2
+ description Trunk to Batam-Access-FTIM GigabitEthernet0/2
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk native vlan 999

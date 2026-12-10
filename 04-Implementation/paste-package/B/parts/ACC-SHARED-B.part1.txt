@@ -2,7 +2,7 @@ enable
 configure terminal
 
 ! ================= BASE =================
-hostname ACC-SHARED-B
+hostname Tanjungpinang-Access-Rektorat-IT
 no ip domain-lookup
 ip domain-name 3tima.test
 service password-encryption
@@ -10,7 +10,7 @@ service timestamps debug datetime msec
 service timestamps log datetime msec
 enable secret class
 username admin privilege 15 secret class
-banner motd # 3TIMA Kampus B - Authorized Access Only #
+banner motd # 3TIMA Kampus Tanjungpinang - Authorized Access Only #
 vtp mode transparent
 spanning-tree mode rapid-pvst
 
@@ -36,37 +36,37 @@ exit
 
 ! ================= VLAN =================
 vlan 50
- name ADMIN
+ name KABEL-ADMINISTRASI
 vlan 60
- name LIBRARY
+ name KABEL-PERPUSTAKAAN
 vlan 70
- name SERVER_FARM
+ name SERVER-INTERNAL
 vlan 80
- name GUEST
+ name WIFI-TAMU
 vlan 90
- name WLAN_CORP
+ name WIFI-STAF
 vlan 95
- name AP_MGMT
+ name MANAJEMEN-AP
 vlan 99
- name MANAGEMENT
+ name MANAJEMEN-PERANGKAT
 vlan 11
- name WIFI_MHS_F1
+ name WIFI-MAHASISWA-FKP
 vlan 21
- name WIFI_MHS_F2
+ name WIFI-MAHASISWA-FPP
 vlan 31
- name WIFI_MHS_F3
+ name WIFI-MAHASISWA-FAPP
 vlan 41
- name WIFI_MHS_F4
+ name WIFI-MAHASISWA-FKBM
 vlan 61
- name WIFI_PUSTAKA
+ name WIFI-PERPUSTAKAAN
 vlan 150
- name ASRAMA_PUTRA
+ name WIFI-ASRAMA-PUTRA
 vlan 151
- name ASRAMA_PUTRI
+ name WIFI-ASRAMA-PUTRI
 vlan 998
- name PARKING
+ name TIDAK-DIPAKAI
 vlan 999
- name NATIVE
+ name NATIVE-TRUNK
 exit
 
 ! ================= GLOBAL L2 SECURITY =================
@@ -76,7 +76,7 @@ no ip dhcp snooping information option
 
 ! ================= MANAGEMENT =================
 interface Vlan99
- description MANAGEMENT
+ description MANAJEMEN-PERANGKAT
  ip address 10.31.99.14 255.255.255.0
  no shutdown
 exit
@@ -84,7 +84,7 @@ ip default-gateway 10.31.99.1
 
 ! ================= UPLINK KE CORE =================
 interface GigabitEthernet0/1
- description Trunk to CORE-SW1-B
+ description Trunk to Tanjungpinang-Core-1
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 50,60,70,80,90,95,99,11,21,31,41,61,150,151
