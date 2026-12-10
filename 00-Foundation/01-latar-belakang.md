@@ -35,7 +35,7 @@ Ketiga, data sensitif. Nilai, data mahasiswa, dan data keuangan tidak boleh dibu
 
 ## Skenario puncak: ujian CBT serentak
 
-Skenario ini dipakai untuk menguji desain. Seribu lebih mahasiswa membuka WEB-SRV (`10.30.70.12` / `10.31.70.12`) di VLAN 70, yang menjadi portal dan host ujian CBT, pada jam yang sama. Jaringan harus tetap memberi alamat IP, jalur ke server, dan akses HTTPS. Kalau satu core mati, gateway harus tetap hidup melalui HSRP. Kalau satu link putus, jalur lain harus mengambil alih.
+Skenario ini dipakai untuk menguji desain. Seribu lebih mahasiswa membuka Batam-Server-Web-Portal (`10.30.70.12` / `10.31.70.12`) di VLAN 70, yang menjadi portal dan host ujian CBT, pada jam yang sama. Jaringan harus tetap memberi alamat IP, jalur ke server, dan akses HTTPS. Kalau satu core mati, gateway harus tetap hidup melalui HSRP. Kalau satu link putus, jalur lain harus mengambil alih.
 
 Yang dibuktikan di Packet Tracer bukan ribuan klien, tetapi logikanya: VLAN, DHCP, routing, ACL, HSRP, dan failover pada beberapa klien contoh. Kapasitas ribuan pengguna dibuktikan dengan perhitungan di `02-kapasitas.md`.
 
@@ -48,7 +48,7 @@ Yang dibuktikan di Packet Tracer bukan ribuan klien, tetapi logikanya: VLAN, DHC
 | Dekan fakultas | Lab fakultas berjalan tanpa terganggu fakultas lain | VLAN per fakultas, lab khusus di VLAN sendiri |
 | Rektorat dan keuangan | Data mahasiswa dan keuangan tidak bisa dibuka dari Wi-Fi umum | VLAN 50 dengan ACL ketat |
 | Tamu dan mitra | Internet saja, tanpa menyentuh jaringan dalam | VLAN 80 guest, ACL guest |
-| Tim IT | Satu tempat kelola, tahu titik lemah, bisa menambah gedung tanpa mengganti IP | VLAN 99, SSH dari PC-MGMT, SPOF register, slot cadangan |
+| Tim IT | Satu tempat kelola, tahu titik lemah, bisa menambah gedung tanpa mengganti IP | VLAN 99, SSH dari Batam-PC-Pengelola-Jaringan, SPOF register, slot cadangan |
 | Penghuni asrama | Wi-Fi malam hari untuk kuliah dan hiburan | VLAN asrama terpisah, lease 2 jam |
 | Lab industri dan siber | Alat berbahaya tidak boleh menyentuh jaringan kampus | VLAN 110 dan 120 terisolasi |
 

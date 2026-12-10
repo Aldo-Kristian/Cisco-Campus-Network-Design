@@ -1,0 +1,138 @@
+enable
+configure terminal
+
+! ================= BASE =================
+hostname Tanjungpinang-Core-1
+no ip domain-lookup
+ip domain-name 3tima.test
+service password-encryption
+service timestamps debug datetime msec
+service timestamps log datetime msec
+enable secret class
+username admin privilege 15 secret class
+banner motd # 3TIMA Kampus Tanjungpinang - Authorized Access Only #
+vtp mode transparent
+spanning-tree mode rapid-pvst
+ip routing
+
+! ================= SSH + LINES =================
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+
+line con 0
+ exec-timeout 0 0
+ logging synchronous
+ login local
+exit
+line vty 0 4
+ exec-timeout 5 0
+ login local
+ transport input ssh
+exit
+line vty 5 15
+ exec-timeout 5 0
+ login local
+ transport input ssh
+exit
+
+! ================= VLAN =================
+vlan 10
+ name KABEL-FKP
+vlan 20
+ name KABEL-FPP
+vlan 30
+ name KABEL-FAPP
+vlan 40
+ name KABEL-FKBM
+vlan 50
+ name KABEL-ADMINISTRASI
+vlan 60
+ name KABEL-PERPUSTAKAAN
+vlan 70
+ name SERVER-INTERNAL
+vlan 80
+ name WIFI-TAMU
+vlan 90
+ name WIFI-STAF
+vlan 95
+ name MANAJEMEN-AP
+vlan 99
+ name MANAJEMEN-PERANGKAT
+vlan 11
+ name WIFI-MAHASISWA-FKP
+vlan 21
+ name WIFI-MAHASISWA-FPP
+vlan 31
+ name WIFI-MAHASISWA-FAPP
+vlan 41
+ name WIFI-MAHASISWA-FKBM
+vlan 61
+ name WIFI-PERPUSTAKAAN
+vlan 115
+ name STASIUN-LAUT
+vlan 150
+ name WIFI-ASRAMA-PUTRA
+vlan 151
+ name WIFI-ASRAMA-PUTRI
+vlan 100
+ name TRANSIT-INTI
+vlan 998
+ name TIDAK-DIPAKAI
+vlan 999
+ name NATIVE-TRUNK
+exit
+
+! ================= STP ROOT (GLOBAL) =================
+spanning-tree vlan 10,11,30,31,50,70,90,95,115,151 root primary
+spanning-tree vlan 20,21,40,41,60,61,80,99,150 root secondary
+
+! ================= ACL (GLOBAL) =================
+ip access-list extended ACL-FAKULTAS-MASUK
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.31.70.10 eq 53
+ permit tcp any 10.31.70.0 0.0.0.255 eq 443
+ deny   ip any 10.31.99.0 0.0.0.255
+ permit icmp any 10.31.0.0 0.0.255.255
+ deny   ip any 10.31.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list extended ACL-ADMINISTRASI-MASUK
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.31.70.10 eq 53
+ permit tcp any 10.31.70.0 0.0.0.255 eq 443
+ deny   ip any 10.31.99.0 0.0.0.255
+ permit icmp any 10.31.0.0 0.0.255.255
+ deny   ip any 10.31.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list extended ACL-PERPUSTAKAAN-MASUK
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.31.70.10 eq 53
+ permit tcp any 10.31.70.0 0.0.0.255 eq 443
+ deny   ip any 10.31.99.0 0.0.0.255
+ permit icmp any 10.31.0.0 0.0.255.255
+ deny   ip any 10.31.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list extended ACL-TAMU-MASUK
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.31.70.10 eq 53
+ permit tcp any host 10.31.70.12 eq 443
+ deny   ip any 10.31.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list extended ACL-STAF-MASUK
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.31.70.10 eq 53
+ permit tcp any 10.31.70.0 0.0.0.255 eq 443
+ deny   ip any 10.31.99.0 0.0.0.255
+ permit icmp any 10.31.0.0 0.0.255.255
+ deny   ip any 10.31.0.0 0.0.255.255
+ permit ip any any
+exit
+end

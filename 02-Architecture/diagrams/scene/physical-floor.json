@@ -127,7 +127,7 @@
   ],
   "devices": [
     {
-      "id": "CORE-SW1",
+      "id": "Batam-Core-1",
       "icon": "l3-switch.svg",
       "room": "mdf",
       "plan": [
@@ -139,7 +139,7 @@
       "label_pref": "left"
     },
     {
-      "id": "CORE-SW2",
+      "id": "Batam-Core-2",
       "icon": "l3-switch.svg",
       "room": "mdf",
       "plan": [
@@ -151,7 +151,7 @@
       "label_pref": "right"
     },
     {
-      "id": "EDGE-R1",
+      "id": "Batam-Edge",
       "icon": "router.svg",
       "room": "mdf",
       "plan": [
@@ -160,11 +160,11 @@
       ],
       "w": 70,
       "h": 70,
-      "label_text": "EDGE-R1 · 2911",
+      "label_text": "Batam-Edge · 2911",
       "label_pref": "below"
     },
     {
-      "id": "ACC-SHARED",
+      "id": "Batam-Access-Rektorat-IT",
       "icon": "l2-switch.svg",
       "room": "shared",
       "plan": [
@@ -176,7 +176,7 @@
       "label_pref": "left"
     },
     {
-      "id": "DHCP-DNS-SRV",
+      "id": "Batam-Server-DHCP-DNS",
       "icon": "server.svg",
       "room": "shared",
       "plan": [
@@ -188,7 +188,7 @@
       "label_pref": "below"
     },
     {
-      "id": "WEB-SRV",
+      "id": "Batam-Server-Web-Portal",
       "icon": "server.svg",
       "room": "shared",
       "plan": [
@@ -200,7 +200,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-MGMT",
+      "id": "Batam-PC-Pengelola-Jaringan",
       "icon": "pc.svg",
       "room": "shared",
       "plan": [
@@ -212,7 +212,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-ADMIN",
+      "id": "Batam-PC-Administrasi-Kampus",
       "icon": "pc.svg",
       "room": "shared",
       "plan": [
@@ -236,7 +236,7 @@
       "label_pref": "below"
     },
     {
-      "id": "AP-1",
+      "id": "Batam-AP-FTIM-1",
       "icon": "ap.svg",
       "room": "shared",
       "plan": [
@@ -248,7 +248,7 @@
       "label_pref": "below"
     },
     {
-      "id": "AP-2",
+      "id": "Batam-AP-FTDS-1",
       "icon": "ap.svg",
       "room": "shared",
       "plan": [
@@ -260,7 +260,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-LIB",
+      "id": "Batam-PC-Perpustakaan",
       "icon": "pc.svg",
       "room": "shared",
       "plan": [
@@ -272,7 +272,7 @@
       "label_pref": "below"
     },
     {
-      "id": "ACC-F1",
+      "id": "Batam-Access-FTIM",
       "icon": "l2-switch.svg",
       "room": "faculty-a",
       "plan": [
@@ -284,7 +284,7 @@
       "label_pref": "left"
     },
     {
-      "id": "PC-F1A",
+      "id": "Batam-PC-FTIM-1",
       "icon": "pc.svg",
       "room": "faculty-a",
       "plan": [
@@ -296,7 +296,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F1B",
+      "id": "Batam-PC-FTIM-2",
       "icon": "pc.svg",
       "room": "faculty-a",
       "plan": [
@@ -308,7 +308,7 @@
       "label_pref": "below"
     },
     {
-      "id": "ACC-F2",
+      "id": "Batam-Access-FTDS",
       "icon": "l2-switch.svg",
       "room": "faculty-b",
       "plan": [
@@ -320,7 +320,7 @@
       "label_pref": "left"
     },
     {
-      "id": "PC-F2A",
+      "id": "Batam-PC-FTDS-1",
       "icon": "pc.svg",
       "room": "faculty-b",
       "plan": [
@@ -332,7 +332,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F2B",
+      "id": "Batam-PC-FTDS-2",
       "icon": "pc.svg",
       "room": "faculty-b",
       "plan": [
@@ -344,7 +344,7 @@
       "label_pref": "below"
     },
     {
-      "id": "ACC-F3",
+      "id": "Batam-Access-FMPL",
       "icon": "l2-switch.svg",
       "room": "faculty-c",
       "plan": [
@@ -356,7 +356,7 @@
       "label_pref": "left"
     },
     {
-      "id": "PC-F3A",
+      "id": "Batam-PC-FMPL-1",
       "icon": "pc.svg",
       "room": "faculty-c",
       "plan": [
@@ -368,7 +368,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F3B",
+      "id": "Batam-PC-FMPL-2",
       "icon": "pc.svg",
       "room": "faculty-c",
       "plan": [
@@ -380,7 +380,7 @@
       "label_pref": "below"
     },
     {
-      "id": "ACC-F4",
+      "id": "Batam-Access-FBPI",
       "icon": "l2-switch.svg",
       "room": "faculty-d",
       "plan": [
@@ -392,7 +392,7 @@
       "label_pref": "left"
     },
     {
-      "id": "PC-F4A",
+      "id": "Batam-PC-FBPI-1",
       "icon": "pc.svg",
       "room": "faculty-d",
       "plan": [
@@ -404,7 +404,7 @@
       "label_pref": "below"
     },
     {
-      "id": "PC-F4B",
+      "id": "Batam-PC-FBPI-2",
       "icon": "pc.svg",
       "room": "faculty-d",
       "plan": [
@@ -428,7 +428,7 @@
       "label_pref": "none"
     },
     {
-      "id": "ISP-R1",
+      "id": "Batam-ISP",
       "icon": "router.svg",
       "room": "isp",
       "w": 64,
@@ -440,7 +440,7 @@
       "label_pref": "below"
     },
     {
-      "id": "INET-SRV",
+      "id": "Internet-Simulasi",
       "icon": "server.svg",
       "room": "isp",
       "w": 54,
@@ -455,8 +455,8 @@
   "links": [
     {
       "id": "po1",
-      "from": "CORE-SW1",
-      "to": "CORE-SW2",
+      "from": "Batam-Core-1",
+      "to": "Batam-Core-2",
       "kind": "trunk",
       "label": "Po1",
       "from_anchor": "right",
@@ -464,8 +464,8 @@
     },
     {
       "id": "core1-edge",
-      "from": "CORE-SW1",
-      "to": "EDGE-R1",
+      "from": "Batam-Core-1",
+      "to": "Batam-Edge",
       "kind": "routed",
       "label": "",
       "from_anchor": "bottom",
@@ -473,8 +473,8 @@
     },
     {
       "id": "core2-edge",
-      "from": "CORE-SW2",
-      "to": "EDGE-R1",
+      "from": "Batam-Core-2",
+      "to": "Batam-Edge",
       "kind": "routed",
       "label": "",
       "from_anchor": "bottom",
@@ -482,8 +482,8 @@
     },
     {
       "id": "edge-isp",
-      "from": "EDGE-R1",
-      "to": "ISP-R1",
+      "from": "Batam-Edge",
+      "to": "Batam-ISP",
       "kind": "wan",
       "label": "",
       "from_anchor": "bottom",
@@ -499,7 +499,7 @@
     {
       "id": "internet-isp",
       "from": "INTERNET",
-      "to": "ISP-R1",
+      "to": "Batam-ISP",
       "kind": "routed",
       "label": "",
       "from_anchor": "bottom",
@@ -507,8 +507,8 @@
     },
     {
       "id": "isp-inet",
-      "from": "ISP-R1",
-      "to": "INET-SRV",
+      "from": "Batam-ISP",
+      "to": "Internet-Simulasi",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -516,8 +516,8 @@
     },
     {
       "id": "bb-f1",
-      "from": "CORE-SW1",
-      "to": "ACC-F1",
+      "from": "Batam-Core-1",
+      "to": "Batam-Access-FTIM",
       "kind": "backbone",
       "label": "",
       "from_anchor": "bottom-left",
@@ -532,8 +532,8 @@
     },
     {
       "id": "bb-f2",
-      "from": "CORE-SW1",
-      "to": "ACC-F2",
+      "from": "Batam-Core-1",
+      "to": "Batam-Access-FTDS",
       "kind": "backbone",
       "label": "",
       "from_anchor": "bottom-left",
@@ -548,8 +548,8 @@
     },
     {
       "id": "bb-f3",
-      "from": "CORE-SW1",
-      "to": "ACC-F3",
+      "from": "Batam-Core-1",
+      "to": "Batam-Access-FMPL",
       "kind": "backbone",
       "label": "",
       "from_anchor": "bottom-left",
@@ -564,8 +564,8 @@
     },
     {
       "id": "bb-f4",
-      "from": "CORE-SW1",
-      "to": "ACC-F4",
+      "from": "Batam-Core-1",
+      "to": "Batam-Access-FBPI",
       "kind": "backbone",
       "label": "",
       "from_anchor": "bottom-left",
@@ -580,8 +580,8 @@
     },
     {
       "id": "bb-shared",
-      "from": "CORE-SW2",
-      "to": "ACC-SHARED",
+      "from": "Batam-Core-2",
+      "to": "Batam-Access-Rektorat-IT",
       "kind": "backbone",
       "label": "",
       "from_anchor": "bottom-right",
@@ -595,8 +595,8 @@
     },
     {
       "id": "cat6-f1a",
-      "from": "ACC-F1",
-      "to": "PC-F1A",
+      "from": "Batam-Access-FTIM",
+      "to": "Batam-PC-FTIM-1",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -610,8 +610,8 @@
     },
     {
       "id": "cat6-f1b",
-      "from": "ACC-F1",
-      "to": "PC-F1B",
+      "from": "Batam-Access-FTIM",
+      "to": "Batam-PC-FTIM-2",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -625,8 +625,8 @@
     },
     {
       "id": "cat6-f2a",
-      "from": "ACC-F2",
-      "to": "PC-F2A",
+      "from": "Batam-Access-FTDS",
+      "to": "Batam-PC-FTDS-1",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -640,8 +640,8 @@
     },
     {
       "id": "cat6-f2b",
-      "from": "ACC-F2",
-      "to": "PC-F2B",
+      "from": "Batam-Access-FTDS",
+      "to": "Batam-PC-FTDS-2",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -655,8 +655,8 @@
     },
     {
       "id": "cat6-f3a",
-      "from": "ACC-F3",
-      "to": "PC-F3A",
+      "from": "Batam-Access-FMPL",
+      "to": "Batam-PC-FMPL-1",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -670,8 +670,8 @@
     },
     {
       "id": "cat6-f3b",
-      "from": "ACC-F3",
-      "to": "PC-F3B",
+      "from": "Batam-Access-FMPL",
+      "to": "Batam-PC-FMPL-2",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -685,8 +685,8 @@
     },
     {
       "id": "cat6-f4a",
-      "from": "ACC-F4",
-      "to": "PC-F4A",
+      "from": "Batam-Access-FBPI",
+      "to": "Batam-PC-FBPI-1",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -700,8 +700,8 @@
     },
     {
       "id": "cat6-f4b",
-      "from": "ACC-F4",
-      "to": "PC-F4B",
+      "from": "Batam-Access-FBPI",
+      "to": "Batam-PC-FBPI-2",
       "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
@@ -715,8 +715,8 @@
     },
     {
       "id": "cat6-dhcp",
-      "from": "ACC-SHARED",
-      "to": "DHCP-DNS-SRV",
+      "from": "Batam-Access-Rektorat-IT",
+      "to": "Batam-Server-DHCP-DNS",
       "kind": "cable",
       "label": "",
       "from_anchor": "top",
@@ -730,7 +730,7 @@
     },
     {
       "id": "cat6-wlc",
-      "from": "ACC-SHARED",
+      "from": "Batam-Access-Rektorat-IT",
       "to": "WLC",
       "kind": "cable",
       "label": "",

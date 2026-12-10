@@ -1,5 +1,7 @@
 # IPv4 Addressing Plan - 3TIMA Campus Network
 
+> **Singkatan:** WLC = Wireless LAN Controller (pengendali Wi-Fi); VLAN = Virtual Local Area Network; ACL = Access Control List (daftar kendali akses); DHCP = Dynamic Host Configuration Protocol; DNS = Domain Name System; HSRP = Hot Standby Router Protocol; DMZ = Demilitarized Zone (zona terisolasi); PoE = Power over Ethernet; PLC = Programmable Logic Controller; SSID = Service Set Identifier (nama Wi-Fi).
+
 | Document Information | Value |
 |---|---|
 | Project | SRWE Final Project - Class A |
@@ -21,9 +23,9 @@ The complete per-device IP register is in `vlan-ip-plan.md`. IPv6 addressing is 
 
 ## 2. Addressing Strategy
 
-### 2.1 Campus Address Space
+### 2.1 Batamddress Space
 
-| Parameter | Campus A | Campus B |
+| Parameter | Batam | Tanjungpinang |
 |---|---|---|
 | Campus Supernet | `10.30.0.0/16` | `10.31.0.0/16` |
 | Address Type | Private IPv4 | Private IPv4 |
@@ -34,8 +36,8 @@ The complete per-device IP register is in `vlan-ip-plan.md`. IPv6 addressing is 
 | Guest subnet | `/24` | `/23` |
 | Staff Wi-Fi subnet | `/23` | `/23` |
 | Default Gateway Convention | `.1` | `.1` |
-| CORE-SW1 SVI Convention | `.2` | `.2` |
-| CORE-SW2 SVI Convention | `.3` | `.3` |
+| Batam-Core-1 SVI Convention | `.2` | `.2` |
+| Batam-Core-2 SVI Convention | `.3` | `.3` |
 | Routed Transit Block | `10.30.100.0/24` (subdivided into `/30`) | `10.31.100.0/24` (subdivided into `/30`) |
 | External Documentation Ranges | `203.0.113.0/24`, `198.51.100.0/24` (RFC 5737) | same |
 
@@ -47,7 +49,7 @@ Each routed VLAN receives a unique subnet. Wi-Fi client VLANs use /22 or /23 to 
 2. The first usable address `.1` is reserved for the HSRP virtual gateway where HSRP is configured.
 3. Core SVI addresses use `.2` and `.3`.
 4. Infrastructure devices and servers use static addresses or documented reservations.
-5. DHCP pools must exclude gateway and infrastructure addresses. Server-PT has no exclusion list, so the pool Start IP is set to `.21` (Start-IP method). IOS pools on CORE-SW2 use real `ip dhcp excluded-address`.
+5. DHCP pools must exclude gateway and infrastructure addresses. Server-PT has no exclusion list, so the pool Start IP is set to `.21` (Start-IP method). IOS pools on Batam-Core-2 use real `ip dhcp excluded-address`.
 6. Routed transit links use separate `/30` subnets. VLAN 100 (`10.30.100.8/30` and `10.31.100.8/30`) is carried only on Po1.
 7. PAT is configured on each edge router so the private supernet does not leak to the simulated ISP.
 8. All final assignments are recorded in `vlan-ip-plan.md`.
@@ -56,58 +58,58 @@ Each routed VLAN receives a unique subnet. Wi-Fi client VLANs use /22 or /23 to 
 
 ## 3. VLAN IPv4 Subnet Allocation
 
-| VLAN | Name | Campus A Network | Campus B Network |
+| VLAN | Name | Batam Network | Tanjungpinang Network |
 |---:|---|---|---|
-| 10 | FTIM / FKP | 10.30.10.0/24 | 10.31.10.0/24 |
-| 20 | FTDS / FPP | 10.30.20.0/24 | 10.31.20.0/24 |
-| 30 | FMPL / FAPP | 10.30.30.0/24 | 10.31.30.0/24 |
-| 40 | FBPI / FKBM | 10.30.40.0/24 | 10.31.40.0/24 |
-| 50 | ADMIN | 10.30.50.0/24 | 10.31.50.0/24 |
-| 60 | LIBRARY | 10.30.60.0/24 | 10.31.60.0/24 |
-| 70 | SERVER_FARM | 10.30.70.0/24 | 10.31.70.0/24 |
-| 80 | GUEST | 10.30.80.0/24 | 10.31.80.0/23 |
-| 90 | WLAN_CORP | 10.30.90.0/23 | 10.31.90.0/23 |
-| 95 | AP_MGMT | 10.30.95.0/24 | 10.31.95.0/24 |
-| 99 | MANAGEMENT | 10.30.99.0/24 | 10.31.99.0/24 |
-| 11 | WIFI_MHS_F1 | 10.30.128.0/22 | 10.31.128.0/22 |
-| 21 | WIFI_MHS_F2 | 10.30.132.0/22 | 10.31.132.0/22 |
-| 31 | WIFI_MHS_F3 | 10.30.136.0/22 | 10.31.136.0/22 |
-| 41 | WIFI_MHS_F4 | 10.30.140.0/22 | 10.31.140.0/22 |
-| 61 | WIFI_PUSTAKA | 10.30.144.0/22 | 10.31.144.0/23 |
-| 71 | DMZ | 10.30.71.0/24 | - |
-| 110 | LAB_INDUSTRI | 10.30.110.0/24 | - |
-| 120 | CYBER_LAB | 10.30.120.0/24 | - |
-| 150 | ASRAMA_INTL / ASRAMA_PUTRA | 10.30.148.0/23 | 10.31.148.0/22 |
-| 151 | ASRAMA_PUTRI | - | 10.31.152.0/22 |
-| 115 | STASIUN_LAUT | - | 10.31.115.0/24 |
+| 10 | KABEL-FTIM / KABEL-FKP | 10.30.10.0/24 | 10.31.10.0/24 |
+| 20 | KABEL-FTDS / KABEL-FPP | 10.30.20.0/24 | 10.31.20.0/24 |
+| 30 | KABEL-FMPL / KABEL-FAPP | 10.30.30.0/24 | 10.31.30.0/24 |
+| 40 | KABEL-FBPI / KABEL-FKBM | 10.30.40.0/24 | 10.31.40.0/24 |
+| 50 | KABEL-ADMINISTRASI | 10.30.50.0/24 | 10.31.50.0/24 |
+| 60 | KABEL-PERPUSTAKAAN | 10.30.60.0/24 | 10.31.60.0/24 |
+| 70 | SERVER-INTERNAL | 10.30.70.0/24 | 10.31.70.0/24 |
+| 80 | WIFI-TAMU | 10.30.80.0/24 | 10.31.80.0/23 |
+| 90 | WIFI-STAF | 10.30.90.0/23 | 10.31.90.0/23 |
+| 95 | MANAJEMEN-AP | 10.30.95.0/24 | 10.31.95.0/24 |
+| 99 | MANAJEMEN-PERANGKAT | 10.30.99.0/24 | 10.31.99.0/24 |
+| 11 | WIFI-MAHASISWA-FTIM / WIFI-MAHASISWA-FKP | 10.30.128.0/22 | 10.31.128.0/22 |
+| 21 | WIFI-MAHASISWA-FTDS / WIFI-MAHASISWA-FPP | 10.30.132.0/22 | 10.31.132.0/22 |
+| 31 | WIFI-MAHASISWA-FMPL / WIFI-MAHASISWA-FAPP | 10.30.136.0/22 | 10.31.136.0/22 |
+| 41 | WIFI-MAHASISWA-FBPI / WIFI-MAHASISWA-FKBM | 10.30.140.0/22 | 10.31.140.0/22 |
+| 61 | WIFI-PERPUSTAKAAN | 10.30.144.0/22 | 10.31.144.0/23 |
+| 71 | SERVER-DMZ | 10.30.71.0/24 | - |
+| 110 | LAB-INDUSTRI | 10.30.110.0/24 | - |
+| 120 | LAB-SIBER | 10.30.120.0/24 | - |
+| 150 | WIFI-ASRAMA / WIFI-ASRAMA-PUTRA | 10.30.148.0/23 | 10.31.148.0/22 |
+| 151 | WIFI-ASRAMA-PUTRI | - | 10.31.152.0/22 |
+| 115 | STASIUN-LAUT | - | 10.31.115.0/24 |
 
-**VLAN 100 (CORE_TRANSIT) is not a `/24` user subnet.** It is a routed `/30` transit (`10.30.100.8/30` and `10.31.100.8/30`) carried only on Po1; see section 7.2. VLAN 998 (`PARKING`) and VLAN 999 (`NATIVE`) have no IPv4 subnet or SVI in the baseline.
+**VLAN 100 (TRANSIT-INTI) is not a `/24` user subnet.** It is a routed `/30` transit (`10.30.100.8/30` and `10.31.100.8/30`) carried only on Po1; see section 7.2. VLAN 998 (`TIDAK-DIPAKAI`) and VLAN 999 (`NATIVE-TRUNK`) have no IPv4 subnet or SVI in the baseline.
 
 ## 4. Default Gateway and HSRP Addressing
 
 ### 4.1 Address Convention
 
-| Address | Campus A | Campus B |
+| Address | Batam | Tanjungpinang |
 |---|---|---|
 | `.1` | HSRP Virtual IP | HSRP Virtual IP |
-| `.2` | CORE-SW1 SVI | CORE-SW1-B SVI |
-| `.3` | CORE-SW2 SVI | CORE-SW2-B SVI |
+| `.2` | Batam-Core-1 SVI | Tanjungpinang-Core-1 SVI |
+| `.3` | Batam-Core-2 SVI | Tanjungpinang-Core-2 SVI |
 
-Example - VLAN 10: HSRP `.1`; CORE-SW1 `.2`; CORE-SW2 `.3`. The same convention applies to every routed VLAN using HSRP on both campuses.
+Example - VLAN 10: HSRP `.1`; Batam-Core-1 `.2`; Batam-Core-2 `.3`. The same convention applies to every routed VLAN using HSRP on both campuses.
 
 ### 4.2 HSRP Roles
 
-| VLAN | Campus A Active | Campus B Active | STP Root |
+| VLAN | Batam Active | Tanjungpinang Active | STP Root |
 |---:|---|---|---|
-| 10, 30, 50, 70, 90, 95 | CORE-SW1 | CORE-SW1-B | Active core |
-| 20, 40, 60, 80, 99 | CORE-SW2 | CORE-SW2-B | Active core |
-| 11, 31 | CORE-SW1 | CORE-SW1-B | Active core |
-| 21, 41, 61 | CORE-SW2 | CORE-SW2-B | Active core |
-| 71, 110 | CORE-SW1 | - | Active core |
-| 120, 150 (A) | CORE-SW2 | - | Active core |
-| 115, 151 | - | CORE-SW1-B | Active core |
-| 150 (B) | - | CORE-SW2-B | Active core |
-| 100 (CORE_TRANSIT) | None | None | None |
+| 10, 30, 50, 70, 90, 95 | Batam-Core-1 | Tanjungpinang-Core-1 | Active core |
+| 20, 40, 60, 80, 99 | Batam-Core-2 | Tanjungpinang-Core-2 | Active core |
+| 11, 31 | Batam-Core-1 | Tanjungpinang-Core-1 | Active core |
+| 21, 41, 61 | Batam-Core-2 | Tanjungpinang-Core-2 | Active core |
+| 71, 110 | Batam-Core-1 | - | Active core |
+| 120, 150 (Batam) | Batam-Core-2 | - | Active core |
+| 115, 151 | - | Tanjungpinang-Core-1 | Active core |
+| 150 (Tanjungpinang) | - | Tanjungpinang-Core-2 | Active core |
+| 100 (TRANSIT-INTI) | None | None | None |
 
 Rules:
 
@@ -116,7 +118,7 @@ Rules:
 - The virtual IP remains `.1` in every VLAN; `.2` is the first core and `.3` is the second core regardless of the Active role.
 - **VLAN 100 has no HSRP virtual IP.** The transit subnet is point-to-point only.
 - The designated IPv6 Router Advertisement sender for each VLAN is the HSRP Active core for that VLAN (see `ipv6-plan.md`). IPv6 does not use HSRP and does not change any IPv4 address.
-- `ACC-LAUT-B` has HSRP on both cores but only one uplink; if the uplink fails, the sea station is isolated. This is a documented SPOF.
+- `Tanjungpinang-Access-Stasiun-Laut` has HSRP on both cores but only one uplink; if the uplink fails, the sea station is isolated. This is a documented SPOF.
 
 HSRP must be verified using active/standby status and a gateway continuity test.
 
@@ -129,47 +131,47 @@ Network: `10.30.70.0/24`.
 | Address | Assignment | Type |
 |---|---|---|
 | 10.30.70.1 | HSRP Virtual Gateway | Virtual |
-| 10.30.70.2 | CORE-SW1 SVI | Static |
-| 10.30.70.3 | CORE-SW2 SVI | Static |
-| 10.30.70.10 | **DHCP-DNS-SRV** — DHCPv4 server + active DNS service | Static |
+| 10.30.70.2 | Batam-Core-1 SVI | Static |
+| 10.30.70.3 | Batam-Core-2 SVI | Static |
+| 10.30.70.10 | **Batam-Server-DHCP-DNS** — DHCPv4 server + active DNS service | Static |
 | 10.30.70.11 | Dedicated DNS server reservation | Reserved (not built) |
-| 10.30.70.12 | **WEB-SRV** — HTTPS campus portal | Static |
-| 10.30.70.13 | **OPS-SRV** — AAA/Syslog/NTP reservation | Reserved |
+| 10.30.70.12 | **Batam-Server-Web-Portal** — HTTPS campus portal | Static |
+| 10.30.70.13 | **Batam-Server-Operasional** — AAA/Syslog/NTP reservation | Reserved |
 | 10.30.70.14–20 | Additional server reservations | Reserved |
 | 10.30.70.21–254 | Remaining usable addresses | DHCP or documented static allocation |
 
 - **DNS is active on `.10`** (co-located with DHCP on a Server-PT). Clients are configured with DNS `10.30.70.10`.
-- **WEB-SRV `.12`** hosts the HTTPS portal (HTTP off).
-- **OPS-SRV `.13`** is a reserved expansion slot (AAA/RADIUS, Syslog, NTP). Not built.
+- **Batam-Server-Web-Portal `.12`** hosts the HTTPS portal (HTTP off).
+- **Batam-Server-Operasional `.13`** is a reserved expansion slot (AAA/RADIUS, Syslog, NTP). Not built.
 - **Dedicated DNS `.11`** remains reserved; address stays allocated for future split.
 - `.14–.20` reserved infrastructure range ends at `.20` per convention.
 
-Campus B mirrors VLAN 70 with `10.31.70.0/24`: DHCP-DNS-SRV-B `.10`, WEB-SRV-B `.12`, and OPS-SRV-B `.13` reserved. Campus A also has a DMZ in VLAN 71: `10.30.71.10` for DMZ-SRV, with `.1` as the HSRP gateway. The DMZ server is reachable from outside through static NAT on EDGE-R1.
+Tanjungpinang mirrors VLAN 70 with `10.31.70.0/24`: Tanjungpinang-Server-DHCP-DNS `.10`, Tanjungpinang-Server-Web-Portal `.12`, and Tanjungpinang-Server-Operasional `.13` reserved. Batam also has a DMZ in VLAN 71: `10.30.71.10` for Batam-Server-Portal-Riset-DMZ, with `.1` as the HSRP gateway. The DMZ server is reachable from outside through static NAT on Batam-Edge using the explicit outside address `203.0.113.2:443`; the `interface` form is rejected by PT 9.0.1.
 
 ### 5.2 Management — VLAN 99
 
-Campus A network: `10.30.99.0/24`. Campus B network: `10.31.99.0/24`.
+Batam network: `10.30.99.0/24`. Tanjungpinang network: `10.31.99.0/24`.
 
-| Address | Campus A Device | Campus B Device | Type |
+| Address | Batam Device | Tanjungpinang Device | Type |
 |---|---|---|---|
 | .1 | HSRP Virtual Gateway | HSRP Virtual Gateway | Virtual |
-| .2 | CORE-SW1 SVI | CORE-SW1-B SVI | Static |
-| .3 | CORE-SW2 SVI | CORE-SW2-B SVI | Static |
-| .10 | ACC-F1 | ACC-F1-B | Static |
-| .11 | ACC-F2 | ACC-F2-B | Static |
-| .12 | ACC-F3 | ACC-F3-B | Static |
-| .13 | ACC-F4 | ACC-F4-B | Static |
-| .14 | ACC-SHARED | ACC-SHARED-B | Static |
-| .15 | ACC-LIB | ACC-ASRAMA-B | Static |
-| .16 | ACC-ASRAMA | ACC-LAUT-B | Static |
-| .20 | WLC | WLC-B | Static |
-| .30 | PC-MGMT | PC-MGMT | Static |
-| .100–.119 | AP fallback `MGMT_AP` | AP fallback `MGMT_AP` | DHCP backup |
+| .2 | Batam-Core-1 SVI | Tanjungpinang-Core-1 SVI | Static |
+| .3 | Batam-Core-2 SVI | Tanjungpinang-Core-2 SVI | Static |
+| .10 | Batam-Access-FTIM | Tanjungpinang-Access-FKP | Static |
+| .11 | Batam-Access-FTDS | Tanjungpinang-Access-FPP | Static |
+| .12 | Batam-Access-FMPL | Tanjungpinang-Access-FAPP | Static |
+| .13 | Batam-Access-FBPI | Tanjungpinang-Access-FKBM | Static |
+| .14 | Batam-Access-Rektorat-IT | Tanjungpinang-Access-Rektorat-IT | Static |
+| .15 | Batam-Access-Perpustakaan | Tanjungpinang-Access-Asrama | Static |
+| .16 | Batam-Access-Asrama | Tanjungpinang-Access-Stasiun-Laut | Static |
+| .20 | WLC | Tanjungpinang-WLC | Static |
+| .30 | Batam-PC-Pengelola-Jaringan | Batam-PC-Pengelola-Jaringan | Static |
+| .100–.119 | AP fallback `AP-CADANGAN-VLAN99` | AP fallback `AP-CADANGAN-VLAN99` | DHCP backup |
 
-- **PC-MGMT `.30`** is the authorized management source on each campus. The policy matrix denies VLAN 99 from all other VLANs; VTY `access-class` permits only the campus PC-MGMT.
-- AP management addresses come from `AP_POOL` in VLAN 95 (`.10–.250`), which advertises the WLC with DHCP **option 150**; the 3702i does not join with option 43 (limitation V20). The `MGMT_AP` pool on VLAN 99 (`.100–.119`) is retained as a fallback.
-- The WLC GUI is reached from PC-MGMT. PC-ADMIN and other VLANs are denied by the policy matrix (by design, not an error).
-- Edge routers are managed through their transit interfaces from PC-MGMT. ISP routers are console-only.
+- **Batam-PC-Pengelola-Jaringan `.30`** is the authorized management source on each campus. The policy matrix denies VLAN 99 from all other VLANs; VTY `access-class` permits only the campus Batam-PC-Pengelola-Jaringan.
+- AP management addresses come from `AP-UTAMA-VLAN95` in VLAN 95 (`.10–.250`), which advertises the WLC with DHCP **option 150**; the 3702i does not join with option 43 (limitasi AP discovery butuh DHCP option 150). The `AP-CADANGAN-VLAN99` pool on VLAN 99 (`.100–.119`) is retained as a fallback.
+- The WLC GUI is reached from Batam-PC-Pengelola-Jaringan. Batam-PC-Administrasi-Kampus and other VLANs are denied by the policy matrix (by design, not an error).
+- Edge routers are managed through their transit interfaces from Batam-PC-Pengelola-Jaringan. ISP routers are console-only.
 
 ### 5.3 Other Client VLANs
 
@@ -185,34 +187,34 @@ VLAN 95 uses `.10–.250` for APs and `.1–.9` / `.251–.254` for network and 
 
 ### 5.4 WLC Dynamic Interfaces
 
-The WLC carries SSID traffic on tagged dynamic interfaces over the `ACC-SHARED` / `ACC-SHARED-B` F0/2 trunk. Their addresses sit inside the reserved `.4–.20` range, below the DHCP Start IP `.21`, so they are never leased to clients.
+The WLC carries SSID traffic on tagged dynamic interfaces over the `Batam-Access-Rektorat-IT` / `Tanjungpinang-Access-Rektorat-IT` F0/2 trunk. Their addresses sit inside the reserved `.4–.20` range, below the DHCP Start IP `.21`, so they are never leased to clients.
 
-| Interface | VLAN | Campus A Address | Campus B Address | SSID |
+| Interface | VLAN | Batam Address | Tanjungpinang Address | SSID |
 |---|---:|---|---|---|
-| `mhs-f1` | 11 | 10.30.128.20/22 | 10.31.128.20/22 | Kampus-Mahasiswa |
-| `mhs-f2` | 21 | 10.30.132.20/22 | 10.31.132.20/22 | Kampus-Mahasiswa |
-| `mhs-f3` | 31 | 10.30.136.20/22 | 10.31.136.20/22 | Kampus-Mahasiswa |
-| `mhs-f4` | 41 | 10.30.140.20/22 | 10.31.140.20/22 | Kampus-Mahasiswa |
-| `pustaka` | 61 | 10.30.144.20/22 | 10.31.144.20/23 | Kampus-Mahasiswa |
-| `corp-int` | 90 | 10.30.90.20/23 | 10.31.90.20/23 | Kampus-Staf |
-| `guest-int` | 80 | 10.30.80.20/24 | 10.31.80.20/23 | Kampus-Tamu |
-| `asrama-int` | 150 | 10.30.148.20/23 | 10.31.148.20/22 | Kampus-Asrama |
-| `asrama-putri` | 151 | - | 10.31.152.20/22 | Kampus-Asrama |
+| `wifi-mahasiswa-ftim / wifi-mahasiswa-fkp` | 11 | 10.30.128.20/22 | 10.31.128.20/22 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
+| `wifi-mahasiswa-ftds / wifi-mahasiswa-fpp` | 21 | 10.30.132.20/22 | 10.31.132.20/22 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
+| `wifi-mahasiswa-fmpl / wifi-mahasiswa-fapp` | 31 | 10.30.136.20/22 | 10.31.136.20/22 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
+| `wifi-mahasiswa-fbpi / wifi-mahasiswa-fkbm` | 41 | 10.30.140.20/22 | 10.31.140.20/22 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
+| `wifi-perpustakaan` | 61 | 10.30.144.20/22 | 10.31.144.20/23 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
+| `wifi-staf` | 90 | 10.30.90.20/23 | 10.31.90.20/23 | Batam-Staf / Tanjungpinang-Staf |
+| `wifi-tamu` | 80 | 10.30.80.20/24 | 10.31.80.20/23 | Batam-Tamu / Tanjungpinang-Tamu |
+| `wifi-asrama / wifi-asrama-putra` | 150 | 10.30.148.20/23 | 10.31.148.20/22 | Batam-Asrama / Tanjungpinang-Asrama |
+| `wifi-asrama-putri` | 151 | - | 10.31.152.20/22 | Batam-Asrama / Tanjungpinang-Asrama |
 
 ## 6. DHCPv4 Design
 
 ### 6.1 DHCP Server
 
-| Parameter | Campus A | Campus B |
+| Parameter | Batam | Tanjungpinang |
 |---|---|---|
-| Server device | DHCP-DNS-SRV (`10.30.70.10`) | DHCP-DNS-SRV-B (`10.31.70.10`) |
-| Server VLAN | 70 - SERVER_FARM | 70 - SERVER_FARM |
+| Server device | Batam-Server-DHCP-DNS (`10.30.70.10`) | Tanjungpinang-Server-DHCP-DNS (`10.31.70.10`) |
+| Server VLAN | 70 - SERVER-INTERNAL | 70 - SERVER-INTERNAL |
 | Subnet Mask | `255.255.255.0` | `255.255.255.0` |
 | Default Gateway | `10.30.70.1` | `10.31.70.1` |
 | Service | DHCPv4 + DNS | DHCPv4 + DNS |
 | Pool method | Server-PT: Start IP `.21` | Server-PT: Start IP `.21` |
-| IOS AP pool | CORE-SW2 `AP_POOL` | CORE-SW2-B `AP_POOL` |
-| IOS backup pool | CORE-SW2 `MGMT_AP` | CORE-SW2-B `MGMT_AP` |
+| IOS AP pool | Batam-Core-2 `AP-UTAMA-VLAN95` | Tanjungpinang-Core-2 `AP-UTAMA-VLAN95` |
+| IOS backup pool | Batam-Core-2 `AP-CADANGAN-VLAN99` | Tanjungpinang-Core-2 `AP-CADANGAN-VLAN99` |
 
 ### 6.2 Server-PT DHCP Pool Plan (Start-IP method)
 
@@ -232,50 +234,50 @@ Server-PT has no exclusion list. Set the pool Start IP to `.21` so gateway, SVI 
 | 21 | 10.30.132.0/22 | 10.31.132.0/22 | .21 | /22 | 1002 |
 | 31 | 10.30.136.0/22 | 10.31.136.0/22 | .21 | /22 | 1002 |
 | 41 | 10.30.140.0/22 | 10.31.140.0/22 | .21 | /22 | 1002 |
-| 61 | 10.30.144.0/22 | 10.31.144.0/23 | .21 | 255.255.252.0 (A), 255.255.254.0 (B) | 1002, 490 |
+| 61 | 10.30.144.0/22 | 10.31.144.0/23 | .21 | 255.255.252.0 (Batam), 255.255.254.0 (Tanjungpinang) | 1002, 490 |
 | 71 | 10.30.71.0/24 | - | .21 | /24 | 234 |
 | 120 | 10.30.120.0/24 | - | .21 | /24 | 234 |
 | 150 | 10.30.148.0/23 | 10.31.148.0/22 | .21 | /23, /22 | 490, 1002 |
 | 151 | - | 10.31.152.0/22 | .21 | /22 | 1002 |
 | 115 | - | 10.31.115.0/24 | .21 | /24 | 234 |
 
-VLAN 61 Kampus B memakai pool `10.31.144.0` dengan mask `255.255.254.0`, gateway `10.31.144.1`, Start IP `.21`, maksimum 490 pengguna.
+VLAN 61 Kampus Tanjungpinang memakai pool `10.31.144.0` dengan mask `255.255.254.0`, gateway `10.31.144.1`, Start IP `.21`, maksimum 490 pengguna.
 
 Leave the default `serverPool` unused. If PT matches pools by relay address (`giaddr`), the pool whose network matches the SVI is chosen; confirm in validation item V10.
 
 VLAN 70 and VLAN 99 use static addressing for servers and infrastructure in the baseline. VLAN 110 uses static addresses and has no pool.
 
-### 6.3 IOS DHCP Pools on CORE-SW2 - `AP_POOL` and `MGMT_AP`
+### 6.3 IOS DHCP Pools on Batam-Core-2 - `AP-UTAMA-VLAN95` and `AP-CADANGAN-VLAN99`
 
-`AP_POOL` serves APs in VLAN 95 and advertises the WLC with option 150 (Cisco 3702i):
+`AP-UTAMA-VLAN95` serves APs in VLAN 95 and advertises the WLC with option 150 (Cisco 3702i):
 
 ```text
 ip dhcp excluded-address 10.30.95.1 10.30.95.9
 ip dhcp excluded-address 10.30.95.251 10.30.95.254
-ip dhcp pool AP_POOL
+ip dhcp pool AP-UTAMA-VLAN95
  network 10.30.95.0 255.255.255.0
  default-router 10.30.95.1
  option 150 ip 10.30.99.20
  lease 0 8
 ```
 
-On Campus B, replace `10.30.95` with `10.31.95` and the WLC address with `10.31.99.20`.
+On Tanjungpinang, replace `10.30.95` with `10.31.95` and the WLC address with `10.31.99.20`.
 
-`MGMT_AP` is retained as a backup pool in VLAN 99:
+`AP-CADANGAN-VLAN99` is retained as a backup pool in VLAN 99:
 
 ```text
 ip dhcp excluded-address 10.30.99.1 10.30.99.99
 ip dhcp excluded-address 10.30.99.120 10.30.99.254
-ip dhcp pool MGMT_AP
+ip dhcp pool AP-CADANGAN-VLAN99
  network 10.30.99.0 255.255.255.0
  default-router 10.30.99.1
  option 150 ip 10.30.99.20
  lease 0 8
 ```
 
-On Campus B, use `10.31.99.0`, `10.31.99.1`, and `10.31.99.20`.
+On Tanjungpinang, use `10.31.99.0`, `10.31.99.1`, and `10.31.99.20`.
 
-The AP pool is local to VLAN 95 on CORE-SW2. **No `ip helper-address` on the VLAN 95 SVI.** The backup pool is local to VLAN 99.
+The AP pool is local to VLAN 95 on Batam-Core-2. **No `ip helper-address` on the VLAN 95 SVI.** The backup pool is local to VLAN 99.
 
 Evidence: `show ip dhcp binding`, `show running-config | include excluded`, `show running-config | section dhcp pool`.
 
@@ -290,7 +292,7 @@ interface vlan 10
  ip helper-address 10.30.70.10
 ```
 
-On Campus B, use `ip helper-address 10.31.70.10`.
+On Tanjungpinang, use `ip helper-address 10.31.70.10`.
 
 Apply to VLAN 10, 20, 30, 40, 50, 60, 80, 90, 11, 21, 31, 41, 61, 71, 120, 150 and 151. **Do not** apply to VLAN 95 (local AP pool), VLAN 110 (static), VLAN 99 (backup pool), or VLAN 70 (server subnet).
 
@@ -311,7 +313,7 @@ ping <default-gateway>
 ping 10.30.70.10
 ```
 
-Acceptance: correct subnet, mask, gateway (HSRP VIP), DNS; reserved addresses not leased; relay works from every client VLAN; `AP_POOL` leases only `.10–.250`; `MGMT_AP` leases only `.100–.119` when used as fallback.
+Acceptance: correct subnet, mask, gateway (HSRP VIP), DNS; reserved addresses not leased; relay works from every client VLAN; `AP-UTAMA-VLAN95` leases only `.10–.250`; `AP-CADANGAN-VLAN99` leases only `.100–.119` when used as fallback.
 
 ## 7. Routed Links, External Network and Routing
 
@@ -323,39 +325,39 @@ Acceptance: correct subnet, mask, gateway (HSRP VIP), DNS; reserved addresses no
 
 | Link | Network | Endpoint A | Endpoint B |
 |---|---|---|---|
-| CORE-SW1 F0/24 ↔ EDGE-R1 G0/0 | 10.30.100.0/30 | CORE-SW1: 10.30.100.1 | EDGE-R1: 10.30.100.2 |
-| CORE-SW2 F0/24 ↔ EDGE-R1 G0/1 | 10.30.100.4/30 | CORE-SW2: 10.30.100.5 | EDGE-R1: 10.30.100.6 |
-| CORE-SW1 SVI VLAN 100 ↔ CORE-SW2 SVI VLAN 100 (Po1) | 10.30.100.8/30 | CORE-SW1: 10.30.100.9 | CORE-SW2: 10.30.100.10 |
-| EDGE-R1 G0/2 ↔ ISP-R1 G0/0 | 203.0.113.0/30 | ISP-R1: 203.0.113.1 | EDGE-R1: 203.0.113.2 |
-| ISP-R1 G0/1 ↔ INET-SRV | 198.51.100.0/24 | ISP-R1: 198.51.100.1 | INET-SRV: 198.51.100.10 |
-| CORE-SW1-B F0/24 ↔ EDGE-R1-B G0/0 | 10.31.100.0/30 | CORE-SW1-B: 10.31.100.1 | EDGE-R1-B: 10.31.100.2 |
-| CORE-SW2-B F0/24 ↔ EDGE-R1-B G0/1 | 10.31.100.4/30 | CORE-SW2-B: 10.31.100.5 | EDGE-R1-B: 10.31.100.6 |
-| CORE-SW1-B SVI VLAN 100 ↔ CORE-SW2-B SVI VLAN 100 (Po1) | 10.31.100.8/30 | CORE-SW1-B: 10.31.100.9 | CORE-SW2-B: 10.31.100.10 |
-| EDGE-R1-B G0/2 ↔ ISP-R1-B G0/0 | 203.0.113.4/30 | ISP-R1-B: 203.0.113.5 | EDGE-R1-B: 203.0.113.6 |
-| ISP-R1 G0/2 ↔ ISP-R1-B G0/1 | 203.0.113.8/30 | ISP-R1: 203.0.113.9 | ISP-R1-B: 203.0.113.10 |
+| Batam-Core-1 F0/24 ↔ Batam-Edge G0/0 | 10.30.100.0/30 | Batam-Core-1: 10.30.100.1 | Batam-Edge: 10.30.100.2 |
+| Batam-Core-2 F0/24 ↔ Batam-Edge G0/1 | 10.30.100.4/30 | Batam-Core-2: 10.30.100.5 | Batam-Edge: 10.30.100.6 |
+| Batam-Core-1 SVI VLAN 100 ↔ Batam-Core-2 SVI VLAN 100 (Po1) | 10.30.100.8/30 | Batam-Core-1: 10.30.100.9 | Batam-Core-2: 10.30.100.10 |
+| Batam-Edge G0/2 ↔ Batam-ISP G0/0 | 203.0.113.0/30 | Batam-ISP: 203.0.113.1 | Batam-Edge: 203.0.113.2 |
+| Batam-ISP G0/1 ↔ Internet-Simulasi | 198.51.100.0/24 | Batam-ISP: 198.51.100.1 | Internet-Simulasi: 198.51.100.10 |
+| Tanjungpinang-Core-1 F0/24 ↔ Tanjungpinang-Edge G0/0 | 10.31.100.0/30 | Tanjungpinang-Core-1: 10.31.100.1 | Tanjungpinang-Edge: 10.31.100.2 |
+| Tanjungpinang-Core-2 F0/24 ↔ Tanjungpinang-Edge G0/1 | 10.31.100.4/30 | Tanjungpinang-Core-2: 10.31.100.5 | Tanjungpinang-Edge: 10.31.100.6 |
+| Tanjungpinang-Core-1 SVI VLAN 100 ↔ Tanjungpinang-Core-2 SVI VLAN 100 (Po1) | 10.31.100.8/30 | Tanjungpinang-Core-1: 10.31.100.9 | Tanjungpinang-Core-2: 10.31.100.10 |
+| Tanjungpinang-Edge G0/2 ↔ Tanjungpinang-ISP G0/0 | 203.0.113.4/30 | Tanjungpinang-ISP: 203.0.113.5 | Tanjungpinang-Edge: 203.0.113.6 |
+| Batam-ISP G0/2 ↔ Tanjungpinang-ISP G0/1 | 203.0.113.8/30 | Batam-ISP: 203.0.113.9 | Tanjungpinang-ISP: 203.0.113.10 |
 
 - **VLAN 100** is carried only on Po1 and is not allowed on any access trunk. No hosts.
 - `203.0.113.0/24` and `198.51.100.0/24` are RFC 5737 documentation ranges outside the campus supernets.
-- **INET-SRV** is the external test destination (HTTP + HTTPS on, `index.html` "Simulated Internet").
+- **Internet-Simulasi** is the external test destination (HTTP + HTTPS on, `index.html` "Simulated Internet").
 
 ### 7.3 Routing Requirements
 
-- **Core default routes, Campus A:**
-  - CORE-SW1: primary via EDGE-R1 G0/0 (`10.30.100.2`, AD 1); floating via CORE-SW2 SVI VLAN 100 (`10.30.100.10`, AD 10).
-  - CORE-SW2: primary via EDGE-R1 G0/1 (`10.30.100.6`, AD 1); floating via CORE-SW1 SVI VLAN 100 (`10.30.100.9`, AD 10).
-- **Core default routes, Campus B:**
-  - CORE-SW1-B: primary via EDGE-R1-B G0/0 (`10.31.100.2`, AD 1); floating via CORE-SW2-B SVI VLAN 100 (`10.31.100.10`, AD 10).
-  - CORE-SW2-B: primary via EDGE-R1-B G0/1 (`10.31.100.6`, AD 1); floating via CORE-SW1-B SVI VLAN 100 (`10.31.100.9`, AD 10).
-- **EDGE-R1 return routes per HSRP group** (primary AD 1, floating backup AD 5):
-  - CORE-SW1 group: VLAN 10/24, 11/22, 30/24, 31/22, 50/24, 70/24, 71/24, 90/23, 95/24, 110/24 via `10.30.100.1`; backup via `10.30.100.5`.
-  - CORE-SW2 group: VLAN 20/24, 21/22, 40/24, 41/22, 60/24, 61/22, 80/24, 99/24, 120/24, 150/23 via `10.30.100.5`; backup via `10.30.100.1`.
-- **EDGE-R1-B return routes per HSRP group** (primary AD 1, floating backup AD 5):
-  - CORE-SW1-B group: VLAN 10/24, 11/22, 30/24, 31/22, 50/24, 70/24, 90/23, 95/24, 115/24, 151/22 via `10.31.100.1`; backup via `10.31.100.5`.
-  - CORE-SW2-B group: VLAN 20/24, 21/22, 40/24, 41/22, 60/24, 61/23, 80/23, 99/24, 150/22 via `10.31.100.5`; backup via `10.31.100.1`.
-- **PAT on EDGE-R1:** inside G0/0 and G0/1; outside G0/2; `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.30.0.0 0.0.255.255`.
-- **PAT on EDGE-R1-B:** inside G0/0 and G0/1; outside G0/2; `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.31.0.0 0.0.255.255`.
-- **DMZ static NAT:** EDGE-R1 forwards HTTPS from its outside interface to `10.30.71.10`. The DMZ cannot initiate connections to client VLANs.
-- **Default route to ISP:** EDGE-R1 via `203.0.113.1`; EDGE-R1-B via `203.0.113.5`.
+- **Core default routes, Batam:**
+  - Batam-Core-1: primary via Batam-Edge G0/0 (`10.30.100.2`, AD 1); floating via Batam-Core-2 SVI VLAN 100 (`10.30.100.10`, AD 10).
+  - Batam-Core-2: primary via Batam-Edge G0/1 (`10.30.100.6`, AD 1); floating via Batam-Core-1 SVI VLAN 100 (`10.30.100.9`, AD 10).
+- **Core default routes, Tanjungpinang:**
+  - Tanjungpinang-Core-1: primary via Tanjungpinang-Edge G0/0 (`10.31.100.2`, AD 1); floating via Tanjungpinang-Core-2 SVI VLAN 100 (`10.31.100.10`, AD 10).
+  - Tanjungpinang-Core-2: primary via Tanjungpinang-Edge G0/1 (`10.31.100.6`, AD 1); floating via Tanjungpinang-Core-1 SVI VLAN 100 (`10.31.100.9`, AD 10).
+- **Batam-Edge return routes per HSRP group** (primary AD 1, floating backup AD 5):
+  - Batam-Core-1 group: VLAN 10/24, 11/22, 30/24, 31/22, 50/24, 70/24, 71/24, 90/23, 95/24, 110/24 via `10.30.100.1`; backup via `10.30.100.5`.
+  - Batam-Core-2 group: VLAN 20/24, 21/22, 40/24, 41/22, 60/24, 61/22, 80/24, 99/24, 120/24, 150/23 via `10.30.100.5`; backup via `10.30.100.1`.
+- **Tanjungpinang-Edge return routes per HSRP group** (primary AD 1, floating backup AD 5):
+  - Tanjungpinang-Core-1 group: VLAN 10/24, 11/22, 30/24, 31/22, 50/24, 70/24, 90/23, 95/24, 115/24, 151/22 via `10.31.100.1`; backup via `10.31.100.5`.
+  - Tanjungpinang-Core-2 group: VLAN 20/24, 21/22, 40/24, 41/22, 60/24, 61/23, 80/23, 99/24, 150/22 via `10.31.100.5`; backup via `10.31.100.1`.
+- **PAT on Batam-Edge:** inside G0/0 and G0/1; outside G0/2; `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.30.0.0 0.0.255.255`.
+- **PAT on Tanjungpinang-Edge:** inside G0/0 and G0/1; outside G0/2; `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.31.0.0 0.0.255.255`.
+- **DMZ static NAT:** Batam-Edge forwards HTTPS from `203.0.113.2:443` to `10.30.71.10:443` with `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443`. PT 9.0.1 rejects the port-forwarding form; the explicit form is accepted. The DMZ cannot initiate connections to client VLANs.
+- **Default route to ISP:** Batam-Edge via `203.0.113.1`; Tanjungpinang-Edge via `203.0.113.5`.
 - ISP routers need no route to the campus supernets because PAT replies go to the edge public addresses. Fallback if PT NAT is unsupported: a static return route on the ISP router, with the limitation recorded.
 - **Known behaviour:** if both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry. Documented; not an edge failure recovery.
 
@@ -366,11 +368,11 @@ Documented and protected from unintended DHCP allocation:
 - HSRP virtual addresses.
 - Core SVI addresses.
 - Router transit addresses (including VLAN 100).
-- Server static addresses (DHCP-DNS-SRV `.10`, WEB-SRV `.12`, DMZ-SRV `10.30.71.10`).
-- Reserved server slots (DNS `.11`, OPS-SRV `.13`).
-- Management addresses (switches `.10–.16`, WLC `.20`, PC-MGMT `.30`, AP pool `.10–.250`, AP fallback `.100–.119`).
+- Server static addresses (Batam-Server-DHCP-DNS `.10`, Batam-Server-Web-Portal `.12`, Batam-Server-Portal-Riset-DMZ `10.30.71.10`).
+- Reserved server slots (DNS `.11`, Batam-Server-Operasional `.13`).
+- Management addresses (switches `.10–.16`, WLC `.20`, Batam-PC-Pengelola-Jaringan `.30`, AP pool `.10–.250`, AP fallback `.100–.119`).
 - WLC dynamic interfaces for VLAN 11, 21, 31, 41, 61, 80, 90, 150 and 151.
-- External addresses (ISP LAN, INET-SRV).
+- External addresses (ISP LAN, Internet-Simulasi).
 
 Every static assignment is recorded in `vlan-ip-plan.md`.
 
@@ -378,24 +380,24 @@ Every static assignment is recorded in `vlan-ip-plan.md`.
 
 | Test ID | Verification | Expected Result |
 |---|---|---|
-| IP-001 | VLAN subnet allocation | Correct subnet per VLAN on both campuses |
-| IP-002 | HSRP gateway | Virtual IP uses `.1` |
-| IP-003 | Core SVI addresses | First core `.2`, second core `.3` |
-| IP-004 | DHCP allocation | Correct subnet and options (gateway, DNS) |
-| IP-005 | DHCP exclusions | Infrastructure addresses not leased; AP pool leases only `.10–.250` |
-| IP-006 | DHCP relay | Remote VLAN client obtains an address |
-| IP-007 | Inter-VLAN connectivity | Authorized traffic succeeds; policy matrix enforced |
-| IP-008 | Static/default routing | Core defaults (AD 1 + AD 10) and edge per-group return routes present |
-| IP-009 | External reachability | INET-SRV `198.51.100.10` reachable through PAT (ping + browser) |
-| IP-010 | Gateway failover | Client retains gateway reachability |
-| IP-011 | PAT translations | `show ip nat translations` shows the campus private address translated to the edge public address |
-| IP-012 | DNS by name | Portal and external names resolve from both campuses |
-| IP-013 | VLAN 100 transit | Po1 carries VLAN 100; SVI `.9`/`.10` reachable; not on any access trunk |
-| IP-014 | AP pool | APs receive `.10–.250` from `AP_POOL` in VLAN 95; option 150 points to the WLC |
-| IP-015 | WLC dynamic interfaces | All WLC client interfaces reachable; wireless clients lease `.21+` in their VLAN |
-| IP-016 | New switches | `ACC-LIB`, `ACC-ASRAMA`, `ACC-ASRAMA-B`, `ACC-LAUT-B` have management addresses and correct trunks |
-| IP-017 | Special VLANs | VLAN 71, 110, 120, 115 work as specified |
-| IP-018 | Capacity | Student and dormitory Wi-Fi subnets at or below 70% utilization |
+| tes alokasi subnet VLAN | VLAN subnet allocation | Correct subnet per VLAN on both campuses |
+| tes gateway HSRP | HSRP gateway | Virtual IP uses `.1` |
+| tes alamat SVI core | Core SVI addresses | First core `.2`, second core `.3` |
+| tes alokasi DHCP | DHCP allocation | Correct subnet and options (gateway, DNS) |
+| tes exclusion DHCP | DHCP exclusions | Infrastructure addresses not leased; AP pool leases only `.10–.250` |
+| tes relay DHCP | DHCP relay | Remote VLAN client obtains an address |
+| tes konektivitas antar-VLAN | Inter-VLAN connectivity | Authorized traffic succeeds; policy matrix enforced |
+| tes static/default routing | Static/default routing | Core defaults (AD 1 + AD 10) and edge per-group return routes present |
+| tes keterjangkauan eksternal | External reachability | Internet-Simulasi `198.51.100.10` reachable through PAT (ping + browser) |
+| tes failover gateway | Gateway failover | Client retains gateway reachability |
+| tes translasi PAT | PAT translations | `show ip nat translations` shows the campus private address translated to the edge public address |
+| tes DNS berdasarkan nama | DNS by name | Portal and external names resolve from both campuses |
+| tes transit VLAN 100 | VLAN 100 transit | Po1 carries VLAN 100; SVI `.9`/`.10` reachable; not on any access trunk |
+| tes pool AP | AP pool | APs receive `.10–.250` from `AP-UTAMA-VLAN95` in VLAN 95; option 150 points to the WLC |
+| tes interface dinamis WLC | WLC dynamic interfaces | All WLC client interfaces reachable; wireless clients lease `.21+` in their VLAN |
+| tes switch baru | New switches | `Batam-Access-Perpustakaan`, `Batam-Access-Asrama`, `Tanjungpinang-Access-Asrama`, `Tanjungpinang-Access-Stasiun-Laut` have management addresses and correct trunks |
+| tes VLAN khusus | Special VLANs | VLAN 71, 110, 120, 115 work as specified |
+| tes kapasitas | Capacity | Student and dormitory Wi-Fi subnets at or below 70% utilization |
 
 Useful device commands:
 
@@ -411,22 +413,22 @@ show running-config | include excluded
 
 ## 10. Assumptions and Constraints
 
-1. Campus A uses `10.30.0.0/16`; Campus B uses `10.31.0.0/16`.
+1. Batam uses `10.30.0.0/16`; Tanjungpinang uses `10.31.0.0/16`.
 2. Wired and service VLANs use `/24`; student Wi-Fi uses `/22`; dormitory and staff Wi-Fi use `/22` or `/23`; routed transit links use `/30`.
 3. HSRP uses `.1` as the virtual gateway where implemented. VLAN 100 has no HSRP.
 4. Core SVI convention is `.2` and `.3`. VLAN 100 uses `.9` and `.10`.
 5. DHCPv4 + DNS servers are `10.30.70.10` and `10.31.70.10`; web servers are `10.30.70.12` and `10.31.70.12`.
-6. Management devices use documented static addresses; PC-MGMT is `10.30.99.30` or `10.31.99.30`.
+6. Management devices use documented static addresses; Batam-PC-Pengelola-Jaringan is `10.30.99.30` or `10.31.99.30`.
 7. Core-to-edge transit uses `/30` subnets; VLAN 100 is carried only on Po1.
 8. External ranges are RFC 5737 documentation ranges; PAT is configured on each edge router.
 9. VLAN 998 and VLAN 999 have no user SVI; VLAN 100 has no hosts.
 10. Final interface assignments depend on the selected Packet Tracer devices.
 11. All addresses must be checked against the final Packet Tracer topology before implementation.
 12. IPv6 SLAAC on VLAN 10-60 uses the same VLAN IDs and does not change any IPv4 subnet or gateway. New VLANs are IPv4 only.
-13. Wireless uses Cisco WLC 3504 and AP 3702i (limitation V18); AP discovery uses DHCP option 150 (limitation V20); the WLC trunk uses native VLAN 99 (limitation V19).
+13. Wireless uses Cisco WLC 3504 and AP 3702i (limitasi platform WLC 3504 dan AP 3702i); AP discovery uses DHCP option 150 (limitasi AP discovery butuh DHCP option 150); the WLC trunk uses native VLAN 99 (limitasi WLC mengirim management untagged (native VLAN 99)).
 14. VLAN 110 uses static addresses and no DHCP pool.
 15. APs are in VLAN 95; Wi-Fi client VLANs are not on ordinary access trunks.
-16. The sea station has one uplink (limitation V27). Campus A is near the WLC client limit (limitation V26).
+16. The sea station has one uplink (limitasi Stasiun Laut hanya satu uplink). Batam is near the WLC client limit (limitasi Batam dekat batas klien WLC).
 
 ## 11. Related Documents
 
@@ -438,8 +440,8 @@ show running-config | include excluded
 - `vlan-ip-plan.md`
 - `00-Foundation/02-kapasitas.md`
 - `00-Foundation/04-wireless.md`
-- `campus-network-device-playbook.md`
-- `campus-cli-per-device.md`
+- `playbook-batam.md`
+- `cli-batam.md`
 - `traceability-matrix.xlsx`
 - `test-matrix.xlsx`
 

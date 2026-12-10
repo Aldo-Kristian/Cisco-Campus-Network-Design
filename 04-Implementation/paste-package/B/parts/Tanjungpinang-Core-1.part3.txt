@@ -1,0 +1,138 @@
+configure terminal
+
+! ================= ROUTED KE EDGE =================
+interface FastEthernet0/24
+ description Routed link to Tanjungpinang-Edge GigabitEthernet0/0
+ no switchport
+ ip address 10.31.100.1 255.255.255.252
+ no shutdown
+exit
+
+! ================= SVI + HSRP + ACL =================
+interface Vlan10
+ description KABEL-FKP - HSRP active
+ ip address 10.31.10.2 255.255.255.0
+ standby 10 ip 10.31.10.1
+ standby 10 priority 110
+ standby 10 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-FAKULTAS-MASUK in
+ no shutdown
+exit
+interface Vlan20
+ description KABEL-FPP - HSRP standby
+ ip address 10.31.20.2 255.255.255.0
+ standby 20 ip 10.31.20.1
+ standby 20 priority 100
+ standby 20 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-FAKULTAS-MASUK in
+ no shutdown
+exit
+interface Vlan30
+ description KABEL-FAPP - HSRP active
+ ip address 10.31.30.2 255.255.255.0
+ standby 30 ip 10.31.30.1
+ standby 30 priority 110
+ standby 30 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-FAKULTAS-MASUK in
+ no shutdown
+exit
+interface Vlan40
+ description KABEL-FKBM - HSRP standby
+ ip address 10.31.40.2 255.255.255.0
+ standby 40 ip 10.31.40.1
+ standby 40 priority 100
+ standby 40 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-FAKULTAS-MASUK in
+ no shutdown
+exit
+interface Vlan50
+ description KABEL-ADMINISTRASI - HSRP active
+ ip address 10.31.50.2 255.255.255.0
+ standby 50 ip 10.31.50.1
+ standby 50 priority 110
+ standby 50 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-ADMINISTRASI-MASUK in
+ no shutdown
+exit
+interface Vlan60
+ description KABEL-PERPUSTAKAAN - HSRP standby
+ ip address 10.31.60.2 255.255.255.0
+ standby 60 ip 10.31.60.1
+ standby 60 priority 100
+ standby 60 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-PERPUSTAKAAN-MASUK in
+ no shutdown
+exit
+interface Vlan70
+ description SERVER-INTERNAL - HSRP active
+ ip address 10.31.70.2 255.255.255.0
+ standby 70 ip 10.31.70.1
+ standby 70 priority 110
+ standby 70 preempt
+ no shutdown
+exit
+interface Vlan80
+ description WIFI-TAMU - HSRP standby
+ ip address 10.31.80.2 255.255.254.0
+ standby 80 ip 10.31.80.1
+ standby 80 priority 100
+ standby 80 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-TAMU-MASUK in
+ no shutdown
+exit
+interface Vlan90
+ description WIFI-STAF - HSRP active
+ ip address 10.31.90.2 255.255.254.0
+ standby 90 ip 10.31.90.1
+ standby 90 priority 110
+ standby 90 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-STAF-MASUK in
+ no shutdown
+exit
+interface Vlan95
+ description MANAJEMEN-AP - HSRP active
+ ip address 10.31.95.2 255.255.255.0
+ standby 95 ip 10.31.95.1
+ standby 95 priority 110
+ standby 95 preempt
+ ip access-group ACL-AP-MASUK in
+ no shutdown
+exit
+interface Vlan99
+ description MANAJEMEN-PERANGKAT - HSRP standby
+ ip address 10.31.99.2 255.255.255.0
+ standby 99 ip 10.31.99.1
+ standby 99 priority 100
+ standby 99 preempt
+ ip access-group ACL-MANAJEMEN-MASUK in
+ no shutdown
+exit
+interface Vlan11
+ description WIFI-MAHASISWA-FKP - HSRP active
+ ip address 10.31.128.2 255.255.252.0
+ standby 11 ip 10.31.128.1
+ standby 11 priority 110
+ standby 11 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
+ no shutdown
+exit
+interface Vlan21
+ description WIFI-MAHASISWA-FPP - HSRP standby
+ ip address 10.31.132.2 255.255.252.0
+ standby 21 ip 10.31.132.1
+ standby 21 priority 100
+ standby 21 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
+ no shutdown
+exit
+end

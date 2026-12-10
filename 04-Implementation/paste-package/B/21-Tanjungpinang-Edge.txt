@@ -1,0 +1,116 @@
+enable
+configure terminal
+
+! ================= BASE =================
+hostname Tanjungpinang-Edge
+no ip domain-lookup
+ip domain-name 3tima.test
+service password-encryption
+service timestamps debug datetime msec
+service timestamps log datetime msec
+enable secret class
+username admin privilege 15 secret class
+banner motd # 3TIMA Kampus Tanjungpinang Edge - Authorized Access Only #
+
+! ================= SSH + LINES =================
+crypto key generate rsa general-keys modulus 1024
+ip ssh version 2
+
+line con 0
+ exec-timeout 0 0
+ logging synchronous
+ login local
+exit
+line vty 0 4
+ exec-timeout 5 0
+ login local
+ transport input ssh
+exit
+line vty 5 15
+ exec-timeout 5 0
+ login local
+ transport input ssh
+exit
+
+! ================= INTERFACE =================
+interface GigabitEthernet0/0
+ description To Tanjungpinang-Core-1 F0/24
+ ip address 10.31.100.2 255.255.255.252
+ ip nat inside
+ no shutdown
+exit
+interface GigabitEthernet0/1
+ description To Tanjungpinang-Core-2 F0/24
+ ip address 10.31.100.6 255.255.255.252
+ ip nat inside
+ no shutdown
+exit
+interface GigabitEthernet0/2
+ description To Tanjungpinang-ISP G0/0 (PAT outside)
+ ip address 203.0.113.6 255.255.255.252
+ ip nat outside
+ no shutdown
+exit
+
+! ================= NAT / PAT =================
+access-list 1 permit 10.31.0.0 0.0.255.255
+ip nat inside source list 1 interface GigabitEthernet0/2 overload
+
+! ================= DEFAULT ROUTE KE ISP =================
+ip route 0.0.0.0 0.0.0.0 203.0.113.5
+
+! ================= RETURN ROUTE UTAMA (AD 1) =================
+ip route 10.31.10.0 255.255.255.0 10.31.100.1
+ip route 10.31.128.0 255.255.252.0 10.31.100.1
+ip route 10.31.30.0 255.255.255.0 10.31.100.1
+ip route 10.31.136.0 255.255.252.0 10.31.100.1
+ip route 10.31.50.0 255.255.255.0 10.31.100.1
+ip route 10.31.70.0 255.255.255.0 10.31.100.1
+ip route 10.31.90.0 255.255.254.0 10.31.100.1
+ip route 10.31.95.0 255.255.255.0 10.31.100.1
+ip route 10.31.115.0 255.255.255.0 10.31.100.1
+ip route 10.31.152.0 255.255.252.0 10.31.100.1
+ip route 10.31.20.0 255.255.255.0 10.31.100.5
+ip route 10.31.132.0 255.255.252.0 10.31.100.5
+ip route 10.31.40.0 255.255.255.0 10.31.100.5
+ip route 10.31.140.0 255.255.252.0 10.31.100.5
+ip route 10.31.60.0 255.255.255.0 10.31.100.5
+ip route 10.31.144.0 255.255.254.0 10.31.100.5
+ip route 10.31.80.0 255.255.254.0 10.31.100.5
+ip route 10.31.99.0 255.255.255.0 10.31.100.5
+ip route 10.31.148.0 255.255.252.0 10.31.100.5
+
+! ================= RETURN ROUTE FLOATING (AD 5) =================
+ip route 10.31.10.0 255.255.255.0 10.31.100.5 5
+ip route 10.31.128.0 255.255.252.0 10.31.100.5 5
+ip route 10.31.30.0 255.255.255.0 10.31.100.5 5
+ip route 10.31.136.0 255.255.252.0 10.31.100.5 5
+ip route 10.31.50.0 255.255.255.0 10.31.100.5 5
+ip route 10.31.70.0 255.255.255.0 10.31.100.5 5
+ip route 10.31.90.0 255.255.254.0 10.31.100.5 5
+ip route 10.31.95.0 255.255.255.0 10.31.100.5 5
+ip route 10.31.115.0 255.255.255.0 10.31.100.5 5
+ip route 10.31.152.0 255.255.252.0 10.31.100.5 5
+ip route 10.31.20.0 255.255.255.0 10.31.100.1 5
+ip route 10.31.132.0 255.255.252.0 10.31.100.1 5
+ip route 10.31.40.0 255.255.255.0 10.31.100.1 5
+ip route 10.31.140.0 255.255.252.0 10.31.100.1 5
+ip route 10.31.60.0 255.255.255.0 10.31.100.1 5
+ip route 10.31.144.0 255.255.254.0 10.31.100.1 5
+ip route 10.31.80.0 255.255.254.0 10.31.100.1 5
+ip route 10.31.99.0 255.255.255.0 10.31.100.1 5
+ip route 10.31.148.0 255.255.252.0 10.31.100.1 5
+
+! ================= VTY ACL =================
+ip access-list standard ACL-AKSES-REMOTE-ADMIN
+ permit host 10.31.99.30
+exit
+line vty 0 4
+ access-class ACL-AKSES-REMOTE-ADMIN in
+exit
+line vty 5 15
+ access-class ACL-AKSES-REMOTE-ADMIN in
+exit
+
+end
+write memory

@@ -1,5 +1,7 @@
 # Network Architecture - 3TIMA Campus Network
 
+> **Singkatan:** WLC = Wireless LAN Controller (pengendali Wi-Fi); VLAN = Virtual Local Area Network; ACL = Access Control List (daftar kendali akses); DHCP = Dynamic Host Configuration Protocol; DNS = Domain Name System; HSRP = Hot Standby Router Protocol; DMZ = Demilitarized Zone (zona terisolasi); PoE = Power over Ethernet; PLC = Programmable Logic Controller; SSID = Service Set Identifier (nama Wi-Fi).
+
 | Document Information | Value |
 |---|---|
 | Project | SRWE Final Project - Class A |
@@ -16,7 +18,7 @@
 
 This document defines the logical network architecture, device roles, VLAN segmentation, Layer 2 and Layer 3 design, redundancy, routing, wireless infrastructure, capacity, and security boundaries for both 3TIMA campuses.
 
-It is the architecture reference for Packet Tracer topology, interface allocation, configuration, and verification. Campus A is Batam (`10.30.0.0/16`); Campus B is Tanjungpinang (`10.31.0.0/16`).
+It is the architecture reference for Packet Tracer topology, interface allocation, configuration, and verification. Batam is Batam (`10.30.0.0/16`); Tanjungpinang is Tanjungpinang (`10.31.0.0/16`).
 
 ## 2. Architecture Principles
 
@@ -29,7 +31,7 @@ It is the architecture reference for Packet Tracer topology, interface allocatio
 - LACP EtherChannel between Core switches.
 - HSRP gateway redundancy.
 - Centralized DHCPv4 with DNS service.
-- IPv6 client addressing by SLAAC on VLAN 10-60 (VLAN 30-60 planned); DHCPv6 recorded as limitation V5.
+- IPv6 client addressing by SLAAC on VLAN 10-60 (VLAN 30-60 planned); DHCPv6 recorded as limitasi DHCPv6 tidak didukung.
 - Segmented student, staff, guest, and dormitory WLAN, with APs in every building and AP management on VLAN 95.
 - Capacity proven by calculation for more than 1,000 concurrent users per campus.
 - Security controls based on supported Packet Tracer features.
@@ -51,34 +53,34 @@ The collapsed-core model combines core and distribution functions. A separate di
 
 The full logical diagrams for both campuses are in `logical-topology.md`. This table summarizes the architecture.
 
-| Layer | Campus A | Campus B |
+| Layer | Batam | Tanjungpinang |
 |---|---|---|
-| Core | CORE-SW1, CORE-SW2 | CORE-SW1-B, CORE-SW2-B |
-| Edge | EDGE-R1 | EDGE-R1-B |
-| ISP simulation | ISP-R1 | ISP-R1-B |
-| Faculty access | ACC-F1 to ACC-F4 | ACC-F1-B to ACC-F4-B |
-| Shared access | ACC-SHARED | ACC-SHARED-B |
-| Library access | ACC-LIB | Library is inside ACC-SHARED-B |
-| Dormitory access | ACC-ASRAMA | ACC-ASRAMA-B |
-| Sea station | none | ACC-LAUT-B |
-| Wireless | WLC + 56 APs | WLC-B + 72 APs |
-| Server farm | DHCP-DNS-SRV, WEB-SRV, DMZ-SRV | DHCP-DNS-SRV-B, WEB-SRV-B |
+| Core | Batam-Core-1, Batam-Core-2 | Tanjungpinang-Core-1, Tanjungpinang-Core-2 |
+| Edge | Batam-Edge | Tanjungpinang-Edge |
+| ISP simulation | Batam-ISP | Tanjungpinang-ISP |
+| Faculty access | Batam-Access-FTIM to Batam-Access-FBPI | Tanjungpinang-Access-FKP to Tanjungpinang-Access-FKBM |
+| Shared access | Batam-Access-Rektorat-IT | Tanjungpinang-Access-Rektorat-IT |
+| Library access | Batam-Access-Perpustakaan | Library is inside Tanjungpinang-Access-Rektorat-IT |
+| Dormitory access | Batam-Access-Asrama | Tanjungpinang-Access-Asrama |
+| Sea station | none | Tanjungpinang-Access-Stasiun-Laut |
+| Wireless | Batam-WLC + 56 APs | Tanjungpinang-WLC + 72 APs |
+| Server farm | Batam-Server-DHCP-DNS, Batam-Server-Web-Portal, Batam-Server-Portal-Riset-DMZ | Tanjungpinang-Server-DHCP-DNS, Tanjungpinang-Server-Web-Portal |
 
 **Topology rules:**
 
 - Each campus has seven Access switches.
 - Guest clients use VLAN 80 through shared access and wireless infrastructure.
 - Student and dormitory clients use Wi-Fi client VLANs that appear only on the WLC-to-core path.
-- Each Access switch has independent trunk uplinks to both Core switches, except `ACC-LAUT-B`, which has one uplink.
+- Each Access switch has independent trunk uplinks to both Core switches, except `Tanjungpinang-Access-Stasiun-Laut`, which has one uplink.
 - The two Core switches in each campus have an LACP EtherChannel carrying VLAN 100.
-- Each campus has its own edge router and ISP simulation; INET-SRV is the shared external test destination.
+- Each campus has its own edge router and ISP simulation; Internet-Simulasi is the shared external test destination.
 - **VLAN 100 is carried only on Po1 and is not allowed on any access trunk.**
 - APs connect to access ports in VLAN 95. Wi-Fi client VLANs are not allowed on ordinary access trunks.
-- Campus B is an independent campus, not a branch of Campus A. Private campus addresses are not routed between them.
+- Tanjungpinang is an independent campus, not a branch of Batam. Private campus addresses are not routed between them.
 
 ## 4. Device Roles
 
-### 4.1 CORE-SW1
+### 4.1 Batam-Core-1
 
 - Layer 3 switching.
 - SDM template `dual-ipv4-and-ipv6 default` (reload required) for IPv6.
@@ -86,13 +88,13 @@ The full logical diagrams for both campuses are in `logical-topology.md`. This t
 - SVI configuration for routed VLANs.
 - HSRP Active for VLAN 10, 11, 30, 31, 50, 70, 71, 90, 95 and 110; HSRP Standby for the other routed VLANs.
 - Primary STP root for the same VLANs; secondary root for the other VLANs.
-- LACP EtherChannel member toward CORE-SW2; Po1 carries VLAN 100.
+- LACP EtherChannel member toward Batam-Core-2; Po1 carries VLAN 100.
 - SVI VLAN 100 `10.30.100.9/30` for floating-default next-hop.
-- Primary default route via EDGE-R1 G0/0 (`10.30.100.2`); floating backup via CORE-SW2 SVI VLAN 100 (`10.30.100.10`, AD 10).
-- Routed F0/24 toward EDGE-R1 G0/0 (`10.30.100.0/30`).
+- Primary default route via Batam-Edge G0/0 (`10.30.100.2`); floating backup via Batam-Core-2 SVI VLAN 100 (`10.30.100.10`, AD 10).
+- Routed F0/24 toward Batam-Edge G0/0 (`10.30.100.0/30`).
 - `spanning-tree guard root` on F0/1-F0/7.
 
-### 4.2 CORE-SW2
+### 4.2 Batam-Core-2
 
 - Layer 3 switching.
 - SDM template `dual-ipv4-and-ipv6 default` (reload required) for IPv6.
@@ -100,30 +102,30 @@ The full logical diagrams for both campuses are in `logical-topology.md`. This t
 - Redundant SVI and gateway services.
 - HSRP Active for VLAN 20, 21, 40, 41, 60, 61, 80, 99, 120 and 150; HSRP Standby for the other routed VLANs.
 - Primary STP root for the same VLANs; secondary root for the other VLANs.
-- LACP EtherChannel member toward CORE-SW1; Po1 carries VLAN 100.
+- LACP EtherChannel member toward Batam-Core-1; Po1 carries VLAN 100.
 - SVI VLAN 100 `10.30.100.10/30` for floating-default next-hop.
-- Primary default route via EDGE-R1 G0/1 (`10.30.100.6`); floating backup via CORE-SW1 SVI VLAN 100 (`10.30.100.9`, AD 10).
-- Routed F0/24 toward EDGE-R1 G0/1 (`10.30.100.4/30`).
-- Local IOS DHCP pool `AP_POOL` for APs in VLAN 95 (`.10-.250`) with `ip dhcp excluded-address`; `MGMT_AP` is retained as a backup.
+- Primary default route via Batam-Edge G0/1 (`10.30.100.6`); floating backup via Batam-Core-1 SVI VLAN 100 (`10.30.100.9`, AD 10).
+- Routed F0/24 toward Batam-Edge G0/1 (`10.30.100.4/30`).
+- Local IOS DHCP pool `AP-UTAMA-VLAN95` for APs in VLAN 95 (`.10-.250`) with `ip dhcp excluded-address`; `AP-CADANGAN-VLAN99` is retained as a backup.
 - `spanning-tree guard root` on F0/1-F0/7.
 
-Campus B mirrors these roles with `-B` device names, `10.31.x.x` addresses, and the B-specific VLANs 115, 150 and 151.
+Tanjungpinang mirrors these roles with `-B` device names, `10.31.x.x` addresses, and the B-specific VLANs 115, 150 and 151.
 
 ### 4.3 Access Switches
 
 | Device | Campus | Responsibility |
 |---|---|---|
-| ACC-F1 | A | FTIM endpoints (VLAN 10), lab 110, 10 APs |
-| ACC-F2 | A | FTDS endpoints (VLAN 20), cyber lab 120, 10 APs |
-| ACC-F3 | A | FMPL endpoints (VLAN 30), 10 APs |
-| ACC-F4 | A | FBPI endpoints (VLAN 40), 10 APs |
-| ACC-SHARED | A | Administration, server farm, DMZ, WLC, APs, PC-MGMT |
-| ACC-LIB | A | Library PCs (VLAN 60), 6 APs |
-| ACC-ASRAMA | A | Dormitory APs (6) |
-| ACC-F1-B to ACC-F4-B | B | Four faculty buildings, 10 APs each |
-| ACC-SHARED-B | B | Administration, library, server farm, WLC, APs, PC-MGMT |
-| ACC-ASRAMA-B | B | Dormitory APs (20) |
-| ACC-LAUT-B | B | Sea station sensor (VLAN 115), 2 APs |
+| Batam-Access-FTIM | Batam | FTIM endpoints (VLAN 10), lab 110, 10 APs |
+| Batam-Access-FTDS | Batam | FTDS endpoints (VLAN 20), cyber lab 120, 10 APs |
+| Batam-Access-FMPL | Batam | FMPL endpoints (VLAN 30), 10 APs |
+| Batam-Access-FBPI | Batam | FBPI endpoints (VLAN 40), 10 APs |
+| Batam-Access-Rektorat-IT | Batam | Administration, server farm, DMZ, WLC, APs, Batam-PC-Pengelola-Jaringan |
+| Batam-Access-Perpustakaan | Batam | Library PCs (VLAN 60), 6 APs |
+| Batam-Access-Asrama | Batam | Dormitory APs (6) |
+| Tanjungpinang-Access-FKP to Tanjungpinang-Access-FKBM | Tanjungpinang | Four faculty buildings, 10 APs each |
+| Tanjungpinang-Access-Rektorat-IT | Tanjungpinang | Administration, library, server farm, WLC, APs, Batam-PC-Pengelola-Jaringan |
+| Tanjungpinang-Access-Asrama | Tanjungpinang | Dormitory APs (20) |
+| Tanjungpinang-Access-Stasiun-Laut | Tanjungpinang | Sea station sensor (VLAN 115), 2 APs |
 
 Access switch functions:
 
@@ -138,85 +140,85 @@ Access switch functions:
 - Management through VLAN 99 (`interface vlan 99`, `ip default-gateway` = campus VLAN 99 virtual IP).
 - `switchport nonegotiate` on all access and trunk ports (DTP off).
 - AP ports are access VLAN 95, not VLAN 99.
-- Ordinary access trunks carry only the local wired VLAN, VLAN 95, and VLAN 99; on Campus A, ACC-F1 also carries VLAN 110 and ACC-F2 carries VLAN 120. They never carry student or dormitory Wi-Fi VLANs.
+- Ordinary access trunks carry only the local wired VLAN, VLAN 95, and VLAN 99; on Batam, Batam-Access-FTIM also carries VLAN 110 and Batam-Access-FTDS carries VLAN 120. They never carry student or dormitory Wi-Fi VLANs.
 
 ### 4.4 Edge and ISP Devices
 
-**EDGE-R1 (Campus A)**
+**Batam-Edge (Batam)**
 - Campus-to-external routing.
 - Static/default route handling.
 - **PAT configuration:** inside G0/0 (`10.30.100.2`), inside G0/1 (`10.30.100.6`), outside G0/2 (`203.0.113.2`); `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.30.0.0 0.0.255.255`.
-- **Return routes toward campus:** per HSRP group with primary (AD 1) and floating backup (AD 5). The CORE-SW1 group includes VLAN 10, 11, 30, 31, 50, 70, 71, 90, 95 and 110. The CORE-SW2 group includes VLAN 20, 21, 40, 41, 60, 61, 80, 99, 120 and 150.
-- **DMZ static NAT:** HTTPS from outside is forwarded to `10.30.71.10`.
-- Default route toward ISP-R1 G0/0 (`203.0.113.1`).
+- **Return routes toward campus:** per HSRP group with primary (AD 1) and floating backup (AD 5). The Batam-Core-1 group includes VLAN 10, 11, 30, 31, 50, 70, 71, 90, 95 and 110. The Batam-Core-2 group includes VLAN 20, 21, 40, 41, 60, 61, 80, 99, 120 and 150.
+- **DMZ static NAT:** HTTPS from outside is forwarded to `10.30.71.10` through `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443`. PT 9.0.1 rejects the port-forwarding form; the explicit global address is accepted and appears in `show ip nat translations` as `tcp 203.0.113.2:443 10.30.71.10:443`.
+- Default route toward Batam-ISP G0/0 (`203.0.113.1`).
 - **Single point of failure** - documented in section 12.
 
-**EDGE-R1-B (Campus B)**
-- Campus B external routing with the same pattern.
+**Tanjungpinang-Edge (Tanjungpinang)**
+- Tanjungpinang external routing with the same pattern.
 - Inside G0/0 (`10.31.100.2`) and G0/1 (`10.31.100.6`); outside G0/2 (`203.0.113.6`).
-- Return routes per HSRP group: CORE-SW1-B group includes VLAN 10, 11, 30, 31, 50, 70, 90, 95, 115 and 151. CORE-SW2-B group includes VLAN 20, 21, 40, 41, 60, 61, 80, 99 and 150.
-- Default route toward ISP-R1-B G0/0 (`203.0.113.5`).
+- Return routes per HSRP group: Tanjungpinang-Core-1 group includes VLAN 10, 11, 30, 31, 50, 70, 90, 95, 115 and 151. Tanjungpinang-Core-2 group includes VLAN 20, 21, 40, 41, 60, 61, 80, 99 and 150.
+- Default route toward Tanjungpinang-ISP G0/0 (`203.0.113.5`).
 
-**ISP-R1 and ISP-R1-B**
+**Batam-ISP and Tanjungpinang-ISP**
 - Simulated external networks.
-- ISP-R1 G0/0 `203.0.113.1/30` toward EDGE-R1 G0/2; G0/1 `198.51.100.1/24` toward INET-SRV; G0/2 `203.0.113.9/30` toward ISP-R1-B.
-- ISP-R1-B G0/0 `203.0.113.5/30` toward EDGE-R1-B G0/2; G0/1 `203.0.113.10/30` toward ISP-R1.
+- Batam-ISP G0/0 `203.0.113.1/30` toward Batam-Edge G0/2; G0/1 `198.51.100.1/24` toward Internet-Simulasi; G0/2 `203.0.113.9/30` toward Tanjungpinang-ISP.
+- Tanjungpinang-ISP G0/0 `203.0.113.5/30` toward Tanjungpinang-Edge G0/2; G0/1 `203.0.113.10/30` toward Batam-ISP.
 - No route to the campus supernets is needed because PAT replies go to the edge public addresses.
 
-**INET-SRV**
+**Internet-Simulasi**
 - External web server (`198.51.100.10/24`, gateway `198.51.100.1`).
 - HTTP and HTTPS on; `index.html` titled "Simulated Internet".
-- Connected to ISP-R1 G0/1 via copper cross-over cable.
+- Connected to Batam-ISP G0/1 via copper cross-over cable.
 
 ### 4.5 Servers, Management Host and Wireless Devices
 
 | Device | Address | VLAN | Role |
 |---|---|---|---|
-| DHCP-DNS-SRV / DHCP-DNS-SRV-B | `10.30.70.10` / `10.31.70.10` | 70 | DHCPv4 server + DNS |
-| WEB-SRV / WEB-SRV-B | `10.30.70.12` / `10.31.70.12` | 70 | HTTPS campus portal |
-| DMZ-SRV | `10.30.71.10` | 71 | Research and partner portal |
-| PC-MGMT | `10.30.99.30` / `10.31.99.30` | 99 | Authorized SSH source |
-| WLC / WLC-B | `10.30.99.20` / `10.31.99.20` | 99 | Wireless controllers |
-| APs | `10.30.95.10-250` / `10.31.95.10-250` | 95 | Cisco 3702i APs, `AP_POOL` |
+| Batam-Server-DHCP-DNS / Tanjungpinang-Server-DHCP-DNS | `10.30.70.10` / `10.31.70.10` | 70 | DHCPv4 server + DNS |
+| Batam-Server-Web-Portal / Tanjungpinang-Server-Web-Portal | `10.30.70.12` / `10.31.70.12` | 70 | HTTPS campus portal |
+| Batam-Server-Portal-Riset-DMZ | `10.30.71.10` | 71 | Research and partner portal |
+| Batam-PC-Pengelola-Jaringan | `10.30.99.30` / `10.31.99.30` | 99 | Authorized SSH source |
+| Batam-WLC / Tanjungpinang-WLC | `10.30.99.20` / `10.31.99.20` | 99 | Wireless controllers |
+| APs | `10.30.95.10-250` / `10.31.95.10-250` | 95 | Cisco 3702i APs, `AP-UTAMA-VLAN95` |
 | DNS (dedicated) | `10.30.70.11` / `10.31.70.11` | 70 | Reserved |
-| OPS-SRV | `10.30.70.13` / `10.31.70.13` | 70 | Reserved for AAA/Syslog/NTP |
+| Batam-Server-Operasional | `10.30.70.13` / `10.31.70.13` | 70 | Reserved for AAA/Syslog/NTP |
 
-- DHCP service: one pool per client VLAN on each DHCP server (Server-PT Start-IP method; Start IP `.21`). IOS pool `AP_POOL` on CORE-SW2 serves APs in VLAN 95; `MGMT_AP` is a backup.
+- DHCP service: one pool per client VLAN on each DHCP server (Server-PT Start-IP method; Start IP `.21`). IOS pool `AP-UTAMA-VLAN95` on Batam-Core-2 serves APs in VLAN 95; `AP-CADANGAN-VLAN99` is a backup.
 - DNS service: per campus portal and external test records.
-- WLC / WLC-B manage the 3702i APs. SSIDs are `Kampus-Mahasiswa` (VLAN 11/21/31/41/61 by building), `Kampus-Staf` (VLAN 90), `Kampus-Tamu` (VLAN 80), and `Kampus-Asrama` (VLAN 150; B also 151). WPA2-PSK is the baseline; WPA2-Enterprise is the production recommendation.
+- Batam-WLC / Tanjungpinang-WLC manage the 3702i APs. SSIDs are `Batam-Mahasiswa / Tanjungpinang-Mahasiswa` (VLAN 11/21/31/41/61 by building), `Batam-Staf / Tanjungpinang-Staf` (VLAN 90), `Batam-Tamu / Tanjungpinang-Tamu` (VLAN 80), and `Batam-Asrama / Tanjungpinang-Asrama` (VLAN 150; B also 151). WPA2-PSK is the baseline; WPA2-Enterprise is the production recommendation.
 - WLC management is in VLAN 99; AP management is in VLAN 95. The WLC trunk uses native 99 and carries 80, 90, 99 and all campus Wi-Fi client VLANs.
-- The WLC GUI is reached from PC-MGMT. PC-ADMIN is denied by the policy matrix; this is by design, not an error.
+- The WLC GUI is reached from Batam-PC-Pengelola-Jaringan. Batam-PC-Administrasi-Kampus is denied by the policy matrix; this is by design, not an error.
 - Packet Tracer limitation: HTTPS is simulated without certificates/cipher negotiation; do not claim TLS security.
 
 ## 5. VLAN Architecture
 
-| VLAN | Name A / B | Subnet A | Subnet B | Function |
+| VLAN | Name Batam / Tanjungpinang | Subnet Batam | Subnet Tanjungpinang | Function |
 |---:|---|---|---|---|
-| 10 | FTIM / FKP | 10.30.10.0/24 | 10.31.10.0/24 | Wired faculty 1 |
-| 20 | FTDS / FPP | 10.30.20.0/24 | 10.31.20.0/24 | Wired faculty 2 |
-| 30 | FMPL / FAPP | 10.30.30.0/24 | 10.31.30.0/24 | Wired faculty 3 |
-| 40 | FBPI / FKBM | 10.30.40.0/24 | 10.31.40.0/24 | Wired faculty 4 |
-| 50 | ADMIN | 10.30.50.0/24 | 10.31.50.0/24 | Administration |
-| 60 | LIBRARY | 10.30.60.0/24 | 10.31.60.0/24 | Library |
-| 70 | SERVER_FARM | 10.30.70.0/24 | 10.31.70.0/24 | Campus servers |
-| 80 | GUEST | 10.30.80.0/24 | 10.31.80.0/23 | Guest wireless |
-| 90 | WLAN_CORP | 10.30.90.0/23 | 10.31.90.0/23 | Staff wireless |
-| 95 | AP_MGMT | 10.30.95.0/24 | 10.31.95.0/24 | AP management |
-| 99 | MANAGEMENT | 10.30.99.0/24 | 10.31.99.0/24 | Network and WLAN management |
-| 11 | WIFI_MHS_F1 | 10.30.128.0/22 | 10.31.128.0/22 | Student Wi-Fi, faculty 1 |
-| 21 | WIFI_MHS_F2 | 10.30.132.0/22 | 10.31.132.0/22 | Student Wi-Fi, faculty 2 |
-| 31 | WIFI_MHS_F3 | 10.30.136.0/22 | 10.31.136.0/22 | Student Wi-Fi, faculty 3 |
-| 41 | WIFI_MHS_F4 | 10.30.140.0/22 | 10.31.140.0/22 | Student Wi-Fi, faculty 4 |
-| 61 | WIFI_PUSTAKA | 10.30.144.0/22 | 10.31.144.0/23 | Library Wi-Fi |
-| 71 | DMZ | 10.30.71.0/24 | - | DMZ |
-| 110 | LAB_INDUSTRI | 10.30.110.0/24 | - | Industrial lab |
-| 120 | CYBER_LAB | 10.30.120.0/24 | - | Cyber lab |
-| 150 | ASRAMA_INTL / ASRAMA_PUTRA | 10.30.148.0/23 | 10.31.148.0/22 | Dormitory |
-| 151 | ASRAMA_PUTRI | - | 10.31.152.0/22 | Dormitory |
-| 115 | STASIUN_LAUT | - | 10.31.115.0/24 | Sea station |
-| 100 | CORE_TRANSIT | 10.30.100.8/30 | 10.31.100.8/30 | Core-to-core transit |
-| 998 | PARKING | No SVI | No SVI | Unused ports |
-| 999 | NATIVE | No SVI | No SVI | Trunk native VLAN |
+| 10 | KABEL-FTIM / KABEL-FKP | 10.30.10.0/24 | 10.31.10.0/24 | Wired faculty 1 |
+| 20 | KABEL-FTDS / KABEL-FPP | 10.30.20.0/24 | 10.31.20.0/24 | Wired faculty 2 |
+| 30 | KABEL-FMPL / KABEL-FAPP | 10.30.30.0/24 | 10.31.30.0/24 | Wired faculty 3 |
+| 40 | KABEL-FBPI / KABEL-FKBM | 10.30.40.0/24 | 10.31.40.0/24 | Wired faculty 4 |
+| 50 | KABEL-ADMINISTRASI | 10.30.50.0/24 | 10.31.50.0/24 | Administration |
+| 60 | KABEL-PERPUSTAKAAN | 10.30.60.0/24 | 10.31.60.0/24 | Library |
+| 70 | SERVER-INTERNAL | 10.30.70.0/24 | 10.31.70.0/24 | Campus servers |
+| 80 | WIFI-TAMU | 10.30.80.0/24 | 10.31.80.0/23 | Guest wireless |
+| 90 | WIFI-STAF | 10.30.90.0/23 | 10.31.90.0/23 | Staff wireless |
+| 95 | MANAJEMEN-AP | 10.30.95.0/24 | 10.31.95.0/24 | AP management |
+| 99 | MANAJEMEN-PERANGKAT | 10.30.99.0/24 | 10.31.99.0/24 | Network and WLAN management |
+| 11 | WIFI-MAHASISWA-FTIM / WIFI-MAHASISWA-FKP | 10.30.128.0/22 | 10.31.128.0/22 | Student Wi-Fi, faculty 1 |
+| 21 | WIFI-MAHASISWA-FTDS / WIFI-MAHASISWA-FPP | 10.30.132.0/22 | 10.31.132.0/22 | Student Wi-Fi, faculty 2 |
+| 31 | WIFI-MAHASISWA-FMPL / WIFI-MAHASISWA-FAPP | 10.30.136.0/22 | 10.31.136.0/22 | Student Wi-Fi, faculty 3 |
+| 41 | WIFI-MAHASISWA-FBPI / WIFI-MAHASISWA-FKBM | 10.30.140.0/22 | 10.31.140.0/22 | Student Wi-Fi, faculty 4 |
+| 61 | WIFI-PERPUSTAKAAN | 10.30.144.0/22 | 10.31.144.0/23 | Library Wi-Fi |
+| 71 | SERVER-DMZ | 10.30.71.0/24 | - | DMZ |
+| 110 | LAB-INDUSTRI | 10.30.110.0/24 | - | Industrial lab |
+| 120 | LAB-SIBER | 10.30.120.0/24 | - | Cyber lab |
+| 150 | WIFI-ASRAMA / WIFI-ASRAMA-PUTRA | 10.30.148.0/23 | 10.31.148.0/22 | Dormitory |
+| 151 | WIFI-ASRAMA-PUTRI | - | 10.31.152.0/22 | Dormitory |
+| 115 | STASIUN-LAUT | - | 10.31.115.0/24 | Sea station |
+| 100 | TRANSIT-INTI | 10.30.100.8/30 | 10.31.100.8/30 | Core-to-core transit |
+| 998 | TIDAK-DIPAKAI | No SVI | No SVI | Unused ports |
+| 999 | NATIVE-TRUNK | No SVI | No SVI | Trunk native VLAN |
 
 VLAN naming must remain identical across requirements, architecture, addressing plans, and Packet Tracer configurations.
 
@@ -230,8 +232,8 @@ VLAN 1 is not used for user access or management. Wi-Fi client VLANs (11, 21, 31
 
 Each Access switch has two separate trunk uplinks:
 
-- One toward CORE-SW1.
-- One toward CORE-SW2.
+- One toward Batam-Core-1.
+- One toward Batam-Core-2.
 
 The links carry only the VLANs required by that Access switch. Native VLAN 999 is used consistently on the Core-to-Access and Core-to-Core trunks (the WLC trunk is the documented exception, section 10). VLAN 998 is reserved for unused ports. VLAN 100 is **not** allowed on access trunks.
 
@@ -245,21 +247,21 @@ Planned root placement:
 
 | Device | Intended Role |
 |---|---|
-| CORE-SW1 | Primary root for VLAN 10, 11, 30, 31, 50, 70, 71, 90, 95, 110; secondary root for the other VLANs |
-| CORE-SW2 | Primary root for VLAN 20, 21, 40, 41, 60, 61, 80, 99, 120, 150; secondary root for the other VLANs |
+| Batam-Core-1 | Primary root for VLAN 10, 11, 30, 31, 50, 70, 71, 90, 95, 110; secondary root for the other VLANs |
+| Batam-Core-2 | Primary root for VLAN 20, 21, 40, 41, 60, 61, 80, 99, 120, 150; secondary root for the other VLANs |
 | Access switches | Non-root bridges |
 
-`spanning-tree guard root` is configured on CORE-SW1/SW2 F0/1-F0/7 (toward access). Campus B uses the same pattern on F0/1-F0/7, with F0/7 on CORE-SW1-B going to `ACC-LAUT-B`.
+`spanning-tree guard root` is configured on Batam-Core-1/SW2 F0/1-F0/7 (toward access). Tanjungpinang uses the same pattern on F0/1-F0/7, with F0/7 on Tanjungpinang-Core-1 going to `Tanjungpinang-Access-Stasiun-Laut`.
 
 STP must be verified by examining root bridge identity, port roles, forwarding/blocking states, and behavior after link failure.
 
 ### 6.3 EtherChannel
 
-CORE-SW1 and CORE-SW2 are connected using an LACP EtherChannel (Po1, G0/1-G0/2).
+Batam-Core-1 and Batam-Core-2 are connected using an LACP EtherChannel (Po1, G0/1-G0/2).
 
-The Core-to-Core Port-Channel is a Layer 2 trunk. Its allowed VLAN list includes VLAN 100 and all campus VLANs: `10-99,100,110,120,150` on Campus A and `10-99,100,115,150,151` on Campus B. Native VLAN 999.
+The Core-to-Core Port-Channel is a Layer 2 trunk. Its allowed VLAN list includes VLAN 100 and all campus VLANs: `10-99,100,110,120,150` on Batam and `10-99,100,115,150,151` on Tanjungpinang. Native VLAN 999.
 
-EtherChannel member links must have matching parameters and be verified using `show etherchannel summary`.
+EtherChannel member links must have matching parameters and be verified using `show etherchannel summary` and `show etherchannel port-channel`.
 
 Do not bundle ordinary uplinks from one Access switch to two independent Core switches into one EtherChannel.
 
@@ -285,14 +287,14 @@ Addressing convention:
 
 HSRP uses per-VLAN load-sharing between the two Core switches on each campus:
 
-| VLAN | Campus A Active | Campus B Active | STP Root |
+| VLAN | Batam Active | Tanjungpinang Active | STP Root |
 |---:|---|---|---|
-| 10, 11, 30, 31, 50, 70, 90, 95 | CORE-SW1 | CORE-SW1-B | Active core |
-| 20, 21, 40, 41, 60, 61, 80, 99 | CORE-SW2 | CORE-SW2-B | Active core |
-| 71, 110 | CORE-SW1 | - | CORE-SW1 |
-| 120, 150 (A) | CORE-SW2 | - | CORE-SW2 |
-| 115, 151 | - | CORE-SW1-B | CORE-SW1-B |
-| 150 (B) | - | CORE-SW2-B | CORE-SW2-B |
+| 10, 11, 30, 31, 50, 70, 90, 95 | Batam-Core-1 | Tanjungpinang-Core-1 | Active core |
+| 20, 21, 40, 41, 60, 61, 80, 99 | Batam-Core-2 | Tanjungpinang-Core-2 | Active core |
+| 71, 110 | Batam-Core-1 | - | Batam-Core-1 |
+| 120, 150 (Batam) | Batam-Core-2 | - | Batam-Core-2 |
+| 115, 151 | - | Tanjungpinang-Core-1 | Tanjungpinang-Core-1 |
+| 150 (Tanjungpinang) | - | Tanjungpinang-Core-2 | Tanjungpinang-Core-2 |
 
 Rules:
 
@@ -300,7 +302,7 @@ Rules:
 - The STP root for each VLAN is the same switch as the HSRP Active router, so Layer 2 and Layer 3 forwarding paths coincide.
 - The virtual IP remains `.1` in every VLAN; `.2` is the first core and `.3` is the second core regardless of the Active role.
 - Failure of one Core switch affects only its active VLANs. Failover tests are run per VLAN group.
-- `ACC-LAUT-B` has HSRP on both cores but only one uplink. If the uplink fails, the sea station is isolated. This is a documented SPOF.
+- `Tanjungpinang-Access-Stasiun-Laut` has HSRP on both cores but only one uplink. If the uplink fails, the sea station is isolated. This is a documented SPOF.
 - **VLAN 100 has no HSRP role.**
 
 HSRP must be verified using active/standby status and an actual gateway continuity test.
@@ -312,15 +314,15 @@ IPv6 gateway behavior must be designed and verified separately. IPv4 HSRP does n
 The baseline uses IPv4 static routing:
 
 - **Campus routes:** Inter-VLAN via SVIs.
-- **Core default routes, Campus A:**
-  - CORE-SW1: primary via EDGE-R1 G0/0 (`10.30.100.2`, AD 1); floating via CORE-SW2 SVI VLAN 100 (`10.30.100.10`, AD 10).
-  - CORE-SW2: primary via EDGE-R1 G0/1 (`10.30.100.6`, AD 1); floating via CORE-SW1 SVI VLAN 100 (`10.30.100.9`, AD 10).
-- **Core default routes, Campus B:** the same pattern with `10.31.100.x` and `-B` devices.
+- **Core default routes, Batam:**
+  - Batam-Core-1: primary via Batam-Edge G0/0 (`10.30.100.2`, AD 1); floating via Batam-Core-2 SVI VLAN 100 (`10.30.100.10`, AD 10).
+  - Batam-Core-2: primary via Batam-Edge G0/1 (`10.30.100.6`, AD 1); floating via Batam-Core-1 SVI VLAN 100 (`10.30.100.9`, AD 10).
+- **Core default routes, Tanjungpinang:** the same pattern with `10.31.100.x` and `-B` devices.
 - **Transit VLAN 100** (`10.30.100.8/30` and `10.31.100.8/30` over Po1) carries the floating-default next-hop between cores.
-- **EDGE-R1 return routes** per HSRP group with primary (AD 1) and floating backup (AD 5). The CORE-SW1 group includes VLAN 10, 11, 30, 31, 50, 70, 71, 90, 95 and 110; the CORE-SW2 group includes VLAN 20, 21, 40, 41, 60, 61, 80, 99, 120 and 150.
-- **EDGE-R1-B return routes** mirror the pattern with VLAN 115 and 151 in the CORE-SW1-B group and 150 in the CORE-SW2-B group.
+- **Batam-Edge return routes** per HSRP group with primary (AD 1) and floating backup (AD 5). The Batam-Core-1 group includes VLAN 10, 11, 30, 31, 50, 70, 71, 90, 95 and 110; the Batam-Core-2 group includes VLAN 20, 21, 40, 41, 60, 61, 80, 99, 120 and 150.
+- **Tanjungpinang-Edge return routes** mirror the pattern with VLAN 115 and 151 in the Tanjungpinang-Core-1 group and 150 in the Tanjungpinang-Core-2 group.
 - **PAT** on each edge router (inside toward the cores; outside toward the ISP).
-- **DMZ static NAT** on EDGE-R1 forwards HTTPS to `10.30.71.10`.
+- **DMZ static NAT** on Batam-Edge forwards HTTPS to `10.30.71.10` using the explicit outside address `203.0.113.2` (the `interface` form is rejected by PT 9.0.1).
 - **Known behaviour:** if both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry. Documented; not an edge failure recovery.
 
 OSPF and BGP are not part of the baseline.
@@ -331,52 +333,52 @@ IPv6 addressing and routing are mandatory for the SLAAC demonstration on VLAN 10
 
 Both campuses use SDM template `dual-ipv4-and-ipv6 default` (reload required) and `ipv6 unicast-routing`.
 
-IPv6 ACLs mirror the IPv4 policy intent on VLAN 10-60 (ICMPv6 + DHCPv6 only; everything else denied). `ipv6 access-list` and `ipv6 traffic-filter` are accepted on 3560-24PS once the SDM template `dual-ipv4-and-ipv6` is active (validation item V13 passed for VLAN 10 and 20). If any new SVI rejects it, record a limitation.
+IPv6 ACLs mirror the IPv4 policy intent on VLAN 10-60 (ICMPv6 + DHCPv6 only; everything else denied). `ipv6 access-list` and `ipv6 traffic-filter` are accepted on 3560-24PS once the SDM template `dual-ipv4-and-ipv6` is active (validation item limitasi IPv6 ACL awalnya ditolak template desktop default passed for VLAN 10 and 20; `ipv6 traffic-filter` is verified live on PT 9.0.1). If any new SVI rejects it, record a limitation.
 
 IPv6 routing and gateway behavior must be verified separately from IPv4.
 
 ## 8. DHCP and DNS Architecture
 
-Each campus has a centralized DHCPv4 server and DNS service on `DHCP-DNS-SRV` in VLAN 70: `10.30.70.10` on Campus A, `10.31.70.10` on Campus B. The default gateway is the VLAN 70 virtual IP `.1`.
+Each campus has a centralized DHCPv4 server and DNS service on `Batam-Server-DHCP-DNS` in VLAN 70: `10.30.70.10` on Batam, `10.31.70.10` on Tanjungpinang. The default gateway is the VLAN 70 virtual IP `.1`.
 
 Remote client VLANs use DHCP relay through `ip helper-address` on the SVI (both cores). No helper is configured on VLAN 70, 95, 99, or 110.
 
 **Server-PT DHCP pools** (one per client VLAN, Start IP `.21` because Server-PT has no exclusion list). The full pool table is in `vlan-ip-plan.md` section 3.3. Pools cover wired VLANs 10-60, guest 80, staff 90, student Wi-Fi 11-61, dormitory 150/151, and the campus-specific VLANs 71, 120, and 115. VLAN 110 is static.
 
-**IOS DHCP pool on CORE-SW2** (`AP_POOL`) serves APs in VLAN 95 and demonstrates real `ip dhcp excluded-address`:
+**IOS DHCP pool on Batam-Core-2** (`AP-UTAMA-VLAN95`) serves APs in VLAN 95 and demonstrates real `ip dhcp excluded-address`:
 
 ```text
 ip dhcp excluded-address 10.30.95.1 10.30.95.9
 ip dhcp excluded-address 10.30.95.251 10.30.95.254
-ip dhcp pool AP_POOL
+ip dhcp pool AP-UTAMA-VLAN95
  network 10.30.95.0 255.255.255.0
  default-router 10.30.95.1
  option 150 ip 10.30.99.20
  lease 0 8
 ```
 
-The `MGMT_AP` pool on VLAN 99 (`.100-.119`) is retained as a backup. Campus B uses `10.31.95.x` and `10.31.99.20`.
+The `AP-CADANGAN-VLAN99` pool on VLAN 99 (`.100-.119`) is retained as a backup. Tanjungpinang uses `10.31.95.x` and `10.31.99.20`.
 
 Option 150 is used because the Cisco 3702i does not join the WLC 3504 with option 43. No `ip helper-address` is needed on VLAN 95 or VLAN 99 because the pools are local.
 
 **DNS service:** each campus DNS server provides portal and external test records. The exact names and values are documented in the playbook. Domain `.test` is reserved (RFC 2606).
 
-IPv6 client addressing is SLAAC on VLAN 10-60. DHCPv6 is not used (limitation V5, section 9). Router Advertisement configuration is specified in `ipv6-plan.md`.
+IPv6 client addressing is SLAAC on VLAN 10-60. DHCPv6 is not used (limitasi DHCPv6 tidak didukung, section 9). Router Advertisement configuration is specified in `ipv6-plan.md`.
 
 ## 9. IPv6 Architecture
 
 IPv6 is a mandatory project requirement.
 
-Campus A prefix: `2001:db8:3000::/48`. Campus B prefix: `2001:db8:3001::/48`.
+Batam prefix: `2001:db8:3000::/48`. Tanjungpinang prefix: `2001:db8:3001::/48`.
 
 Each routed IPv6 VLAN uses `/64`. Only VLAN 10-60 have IPv6. New VLANs are IPv4 only.
 
 Client addressing:
 
-| VLAN | Prefix A | Prefix B | Method |
+| VLAN | Prefix Batam | Prefix Tanjungpinang | Method |
 |---:|---|---|---|
 | 10 | `2001:db8:3000:10::/64` | `2001:db8:3001:10::/64` | SLAAC |
-| 20 | `2001:db8:3000:20::/64` | `2001:db8:3001:20::/64` | SLAAC (V5) |
+| 20 | `2001:db8:3000:20::/64` | `2001:db8:3001:20::/64` | SLAAC (limitasi DHCPv6 tidak didukung) |
 | 30 | `2001:db8:3000:30::/64` | `2001:db8:3001:30::/64` | SLAAC (planned) |
 | 40 | `2001:db8:3000:40::/64` | `2001:db8:3001:40::/64` | SLAAC (planned) |
 | 50 | `2001:db8:3000:50::/64` | `2001:db8:3001:50::/64` | SLAAC (planned) |
@@ -384,7 +386,7 @@ Client addressing:
 
 IPv6 gateway and Router Advertisement behavior must be documented. Do not claim IPv6 HSRP or first-hop redundancy unless it is actually supported and tested.
 
-The designated IPv6 router for each VLAN is the HSRP Active core for that VLAN; the other core keeps its address but suppresses Router Advertisements (`ipv6 nd ra suppress`). Every IPv6 VLAN uses SLAAC: `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` and `ipv6 dhcp relay destination` are not accepted on the cores (limitation V5), so no DHCPv6 pool or managed-config flag is configured.
+The designated IPv6 router for each VLAN is the HSRP Active core for that VLAN; the other core keeps its address but suppresses Router Advertisements (`ipv6 nd ra suppress`, verified live on PT 9.0.1). Every IPv6 VLAN uses SLAAC: `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` and `ipv6 dhcp relay destination` are not accepted on the cores (limitasi DHCPv6 tidak didukung), so no DHCPv6 pool or managed-config flag is configured.
 
 IPv6 does not use HSRP. If the designated core fails, IPv6 on those VLANs has no failover, while IPv4 stays available through HSRP. This is recorded in the SPOF register.
 
@@ -396,26 +398,26 @@ VLAN 100 and all new VLANs have no IPv6 configuration.
 
 | SSID | Client VLAN | Purpose |
 |---|---|---|
-| Kampus-Mahasiswa | 11, 21, 31, 41, 61 by building | Student Wi-Fi |
-| Kampus-Staf | 90 | Staff Wi-Fi |
-| Kampus-Tamu | 80 | Guest Wi-Fi |
-| Kampus-Asrama | A: 150. B: 150 and 151 | Dormitory Wi-Fi |
+| Batam-Mahasiswa / Tanjungpinang-Mahasiswa | 11, 21, 31, 41, 61 by building | Student Wi-Fi |
+| Batam-Staf / Tanjungpinang-Staf | 90 | Staff Wi-Fi |
+| Batam-Tamu / Tanjungpinang-Tamu | 80 | Guest Wi-Fi |
+| Batam-Asrama / Tanjungpinang-Asrama | A: 150. B: 150 and 151 | Dormitory Wi-Fi |
 
-Each campus has a Cisco WLC 3504: `10.30.99.20` on Campus A and `10.31.99.20` on Campus B. APs are Cisco 3702i lightweight APs. Each AP connects directly to a port on its building switch; the port is an access port in VLAN 95.
+Each campus has a Cisco WLC 3504: `10.30.99.20` on Batam and `10.31.99.20` on Tanjungpinang. APs are Cisco 3702i lightweight APs. Each AP connects directly to a port on its building switch; the port is an access port in VLAN 95.
 
-The WLC port on `ACC-SHARED` / `ACC-SHARED-B` is a trunk with native VLAN 99. It carries VLAN 80, 90, 99 and every Wi-Fi client VLAN for that campus. The WLC sends management untagged, so VLAN 99 rides the native VLAN; on physical hardware management may be tagged (limitation V19).
+The WLC port on `Batam-Access-Rektorat-IT` / `Tanjungpinang-Access-Rektorat-IT` is a trunk with native VLAN 99. It carries VLAN 80, 90, 99 and every Wi-Fi client VLAN for that campus. The WLC sends management untagged, so VLAN 99 rides the native VLAN; on physical hardware management may be tagged (limitasi WLC mengirim management untagged (native VLAN 99)).
 
-AP addressing: DHCP from `AP_POOL` on CORE-SW2 in VLAN 95 (`.10-.250`). The `MGMT_AP` pool in VLAN 99 (`.100-.119`) is a fallback. WLC discovery uses option 150; the 3702i does not join with option 43 (limitation V20).
+AP addressing: DHCP from `AP-UTAMA-VLAN95` on Batam-Core-2 in VLAN 95 (`.10-.250`). The `AP-CADANGAN-VLAN99` pool in VLAN 99 (`.100-.119`) is a fallback. WLC discovery uses option 150; the 3702i does not join with option 43 (limitasi AP discovery butuh DHCP option 150).
 
-AP counts: 56 on Campus A, 72 on Campus B. Details are in `00-Foundation/04-wireless.md`. Campus A is at about 95% of the WLC 3504 client capacity; a second WLC or a larger model is a production recommendation.
+AP counts: 56 on Batam, 72 on Tanjungpinang. Details are in `00-Foundation/04-wireless.md`. Batam is at about 95% of the WLC 3504 client capacity; a second WLC or a larger model is a production recommendation.
 
-Mode: local (central switching) is the baseline. In local mode, client traffic is tunneled to the WLC and then placed on the client VLAN. Wi-Fi client VLANs therefore do not exist on ordinary access switches. FlexConnect is a production recommendation for busy buildings and the Campus B sea station; it is not simulated.
+Mode: local (central switching) is the baseline. In local mode, client traffic is tunneled to the WLC and then placed on the client VLAN. Wi-Fi client VLANs therefore do not exist on ordinary access switches. FlexConnect is a production recommendation for busy buildings and the Tanjungpinang sea station; it is not simulated.
 
 WPA2-PSK is the baseline target. WPA2-Enterprise with WLC/RADIUS is the production recommendation. Channel planning should consider non-overlapping 2.4 GHz channels 1, 6, and 11 where applicable.
 
 Guest traffic is restricted from unauthorized internal campus resources by the policy matrix (section 11.2). Student and dormitory traffic is restricted in the same way.
 
-**Packet Tracer limitation:** if WLC 3504 cannot manage AP 3702i or tag VLANs in the selected PT version, fall back to standalone AccessPoint-PT with WPA2-PSK and record the limitation. If AP join from VLAN 95 to the WLC in VLAN 99 fails, return APs to VLAN 99, expand `MGMT_AP` to `.100-.199`, and record the limitation.
+**Packet Tracer limitation:** if WLC 3504 cannot manage AP 3702i or tag VLANs in the selected PT version, fall back to standalone AccessPoint-PT with WPA2-PSK and record the limitation. If AP join from VLAN 95 to the WLC in VLAN 99 fails, return APs to VLAN 99, expand `AP-CADANGAN-VLAN99` to `.100-.199`, and record the limitation.
 
 ## 11. Security Architecture
 
@@ -426,16 +428,16 @@ Guest traffic is restricted from unauthorized internal campus resources by the p
 | Port security | End-user ports only; servers, WLC trunk and AP ports excluded. AP ports use VLAN 95 and no port security | Sticky, max 1, violation shutdown |
 | PortFast | Endpoint access ports and AP ports; never on trunks | `spanning-tree portfast` (per interface) |
 | BPDU Guard | Same endpoint and AP ports; never on trunks | `spanning-tree bpduguard enable` |
-| errdisable recovery (demo) | ACC switches | `errdisable recovery cause bpduguard` / `psecure-violation`, `errdisable recovery interval 300` |
+| errdisable recovery | ACC switches | Not supported on the 2960-24TT in PT 9.0.1 (limitasi errdisable recovery ditolak). Recover a port manually with `shutdown` then `no shutdown`; `show errdisable recovery` gives no usable output. |
 | Root Guard | CORE F0/1-F0/7 | `spanning-tree guard root` |
 | DTP off | All access and trunk ports | `switchport nonegotiate` |
 | Allowed VLAN lists | Trunks | Explicit, same at both ends (Po1 adds 100) |
 | Unused ports | All switches | VLAN 998, shutdown |
-| Native VLAN | Trunks | 999 (exception: WLC trunk F0/2 uses 99; limitation V19) |
+| Native VLAN | Trunks | 999 (exception: WLC trunk F0/2 uses 99; limitasi WLC mengirim management untagged (native VLAN 99)) |
 | DHCP snooping | ACC switches | `ip dhcp snooping`, VLAN list includes local wired VLANs, 95, and campus-specific VLANs; trust on uplinks, DHCP server port, and WLC trunk |
 | DAI / IPSG | - | Record as limitation if PT lacks it; do not claim |
 
-`no ip dhcp snooping information option` is needed because the core relay does not accept packets carrying option 82 inserted at the access switch.
+`ip dhcp snooping`, `no ip dhcp snooping information option`, and `show ip dhcp snooping` are verified live on PT 9.0.1. `no ip dhcp snooping information option` is needed because the core relay does not accept packets carrying option 82 inserted at the access switch.
 
 The snooping VLAN list excludes VLANs 100, 998 and 999. The WLC trunk must be trusted because wireless client DHCP Offers return through it.
 
@@ -447,9 +449,9 @@ ACLs enforce segmentation and guest/student/dormitory restrictions. Identical AC
 |---|---|---|---|---|---|
 | Faculty wired (10-40) | Yes | Yes | Limited | ICMP only | Yes |
 | Admin / Library (50, 60) | Yes | Yes | Limited | ICMP only | Yes |
-| Student Wi-Fi (11-61) | Yes | Yes - WEB-SRV | No | No | Yes |
-| Dormitory (150, 151) | Yes | Yes - WEB-SRV | No | No | Yes |
-| Guest (80) | Yes | Yes - WEB-SRV (documented exception) | No | No | Yes |
+| Student Wi-Fi (11-61) | Yes | Yes - Batam-Server-Web-Portal | No | No | Yes |
+| Dormitory (150, 151) | Yes | Yes - Batam-Server-Web-Portal | No | No | Yes |
+| Guest (80) | Yes | Yes - Batam-Server-Web-Portal (documented exception) | No | No | Yes |
 | Staff Wi-Fi (90) | Yes | Yes | Limited | ICMP only | Yes |
 | AP management (95) | DHCP only | No | No | CAPWAP to WLC + ICMP | No |
 | Industrial lab (110) | No (static) | No | No | No | No |
@@ -458,49 +460,49 @@ ACLs enforce segmentation and guest/student/dormitory restrictions. Identical AC
 | Sea station (115) | Yes | Yes | HTTPS to VLAN 70 only | No | Yes - only after campus deny |
 | Management (99) | Yes | Yes | Yes | Permit all | Yes |
 
-`Limited` means DNS (UDP 53) and HTTPS (TCP 443) to the server farm `10.x.70.0/24` (reserved for OPS-SRV expansion) plus diagnostic ICMP. WEB-SRV (`10.30.70.12` / `10.31.70.12`) is the portal and CBT exam host; student and dormitory ACLs permit HTTPS only to that host. Guest is a documented exception: DHCP/DNS plus HTTPS to WEB-SRV only. For the sea station, Internet is allowed only after campus prefixes are denied.
+`Limited` means DNS (UDP 53) and HTTPS (TCP 443) to the server farm `10.x.70.0/24` (reserved for Batam-Server-Operasional expansion) plus diagnostic ICMP. Batam-Server-Web-Portal (`10.30.70.12` / `10.31.70.12`) is the portal and CBT exam host; student and dormitory ACLs permit HTTPS only to that host. Guest is a documented exception: DHCP/DNS plus HTTPS to Batam-Server-Web-Portal only. For the sea station, Internet is allowed only after campus prefixes are denied.
 
-Echo replies must pass back, so every client ACL, including `ACL_GUEST_IN`, has `permit icmp any any echo-reply` immediately after the DHCP permit and before any deny. DHCP discovery (`udp bootpc -> bootps`) is permitted first. The Guest ACL has no `established` line because PT ACLs are not stateful.
+Echo replies must pass back, so every client ACL, including `ACL-TAMU-MASUK`, has `permit icmp any any echo-reply` immediately after the DHCP permit and before any deny. DHCP discovery (`udp bootpc -> bootps`) is permitted first. The Guest ACL has no `established` line because PT ACLs are not stateful.
 
-Campus A VLAN 110 allows only ICMP to its gateway. VLAN 120 allows Internet but denies campus VLANs. VLAN 71 is reachable from outside through static NAT but cannot initiate to client VLANs. Campus B VLAN 115 allows DHCP, DNS, portal, HTTPS to VLAN 70, and Internet only after the campus prefixes are denied, but no other campus VLAN.
+Batam VLAN 110 allows only ICMP to its gateway. VLAN 120 allows Internet but denies campus VLANs. VLAN 71 is reachable from outside through static NAT but cannot initiate to client VLANs. Tanjungpinang VLAN 115 allows DHCP, DNS, portal, HTTPS to VLAN 70, and Internet only after the campus prefixes are denied, but no other campus VLAN.
 
 ### 11.3 IPv6 Security Parity
 
 VLAN 10-60 have IPv6; VLAN 30-60 are planned. Policy: ICMPv6 and DHCPv6 only; everything else denied. Applied inbound on both cores with the same ACL name and content. The DHCPv6 permit is kept for parity although every IPv6 VLAN uses SLAAC.
 
 ```text
-ipv6 access-list V6_CLIENT_IN
+ipv6 access-list ACL-IPV6-KLIEN-MASUK
  permit icmp any any
  permit udp any eq 546 any eq 547
  deny ipv6 any any
 interface vlan 10
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 interface vlan 20
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 interface vlan 30
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 interface vlan 40
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 interface vlan 50
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 interface vlan 60
- ipv6 traffic-filter V6_CLIENT_IN in
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 ```
 
-V13 passed for VLAN 10 and VLAN 20: `ipv6 traffic-filter` is accepted on 3560-24PS (both cores) after SDM `dual-ipv4-and-ipv6`. For VLAN 30-60 (planned), collect new evidence after applying; if any SVI rejects it, record a limitation and do not claim IPv6 filtering as enforced on that VLAN. New VLANs are IPv4 only and get no IPv6 ACL.
+limitasi IPv6 ACL awalnya ditolak template desktop default passed for VLAN 10 and VLAN 20 and is verified live on PT 9.0.1: `ipv6 traffic-filter` is accepted on 3560-24PS (both cores) after SDM `dual-ipv4-and-ipv6`. For VLAN 30-60 (planned), collect new evidence after applying; if any SVI rejects it, record a limitation and do not claim IPv6 filtering as enforced on that VLAN. New VLANs are IPv4 only and get no IPv6 ACL.
 
 ### 11.4 Management Security
 
-Network management uses VLAN 99. **PC-MGMT** is the authorized management source on each campus: `10.30.99.30` on Campus A, `10.31.99.30` on Campus B. VTY access is restricted by one standard ACL, `ACL_VTY_MGMT`, applied with `access-class`. No extended ACL with the same name exists. The ACL is:
+Network management uses VLAN 99. **Batam-PC-Pengelola-Jaringan** is the authorized management source on each campus: `10.30.99.30` on Batam, `10.31.99.30` on Tanjungpinang. VTY access is restricted by one standard ACL, `ACL-AKSES-REMOTE-ADMIN`, applied with `access-class`. No extended ACL with the same name exists. The ACL is:
 
 ```text
-ip access-list standard ACL_VTY_MGMT
+ip access-list standard ACL-AKSES-REMOTE-ADMIN
  permit host 10.30.99.30
 ```
 
-On Campus B, permit `10.31.99.30`.
+On Tanjungpinang, permit `10.31.99.30`.
 
-SSH v2 only on VTY; console with local login. The return path for PC-MGMT to the edge router is the VLAN 99 route via the active core.
+SSH v2 only on VTY; console with local login. The return path for Batam-PC-Pengelola-Jaringan to the edge router is the VLAN 99 route via the active core.
 
 Baseline lines on every device (where supported). The final design value for `line console 0` is `exec-timeout 5 0`. During the build it is temporarily set to `exec-timeout 0 0` and restored to `5 0` as the last step (CLI doc section 15). VTY lines keep `exec-timeout 5 0`.
 
@@ -515,7 +517,7 @@ vtp mode transparent        ! switches only
 spanning-tree mode rapid-pvst   ! switches only
 ```
 
-RSA keys use `crypto key generate rsa general-keys modulus 1024` in Packet Tracer. Production should use at least 2048-bit RSA or ECDSA. The policy matrix denies VLAN 99 from every other VLAN, providing network-level control in addition to device-level `access-class`. Edge routers are managed through their transit addresses from PC-MGMT. ISP routers are console-only. The WLC GUI follows the same rule: reachable from PC-MGMT, denied from other VLANs.
+RSA keys use `crypto key generate rsa general-keys modulus 1024` in Packet Tracer. Production should use at least 2048-bit RSA or ECDSA. The policy matrix denies VLAN 99 from every other VLAN, providing network-level control in addition to device-level `access-class`. Edge routers are managed through their transit addresses from Batam-PC-Pengelola-Jaringan. ISP routers are console-only. The WLC GUI follows the same rule: reachable from Batam-PC-Pengelola-Jaringan, denied from other VLANs.
 
 ## 12. Redundancy and Failover
 
@@ -524,7 +526,7 @@ RSA keys use `crypto key generate rsa general-keys modulus 1024` in Packet Trace
 | Core | Two Layer 3 Core switches per campus | Core device failure scenario |
 | Core interconnection | LACP EtherChannel Po1 | Member-link failure |
 | Core floating default | VLAN 100 over Po1 (AD 10 backup) | Core-to-Edge link failure |
-| Access uplinks | Dual uplinks and STP | Uplink failure; ACC-LAUT-B is the exception |
+| Access uplinks | Dual uplinks and STP | Uplink failure; Tanjungpinang-Access-Stasiun-Laut is the exception |
 | IPv4 gateway | HSRP | Active/standby and gateway continuity |
 | IPv6 first hop | RA sender per VLAN, no FHRP | No failover; documented SPOF |
 | External forward path | Static default via the edge router | Route and end-to-end test |
@@ -536,20 +538,20 @@ RSA keys use `crypto key generate rsa general-keys modulus 1024` in Packet Trace
 | Weak point | Production mitigation | Project status |
 |---|---|---|
 | One access switch per building | Stack of two members or two switches | Accepted; PT uses one switch per building |
-| ACC-LAUT-B single uplink | Backup LTE or second radio link | Accepted risk; station is isolated if the link fails |
+| Tanjungpinang-Access-Stasiun-Laut single uplink | Backup LTE or second radio link | Accepted risk; station is isolated if the link fails |
 | One edge router per campus | Two edge routers with HSRP/GLBP | Documented; not built |
 | Single DHCP/DNS server per campus | Two servers with DHCP failover | Documented; important for CBT |
 | Single WLC per campus | WLC HA (SSO) | Documented; urgent for Batam |
 | One ISP per campus | Two different ISPs | Production recommendation; outside the build |
-| Single DMZ server (A) | Two servers behind a load balancer | Documented |
+| Single DMZ server (Batam) | Two servers behind a load balancer | Documented |
 | Two cores in one room (A, tight land) | Separate fire-rated rooms or floors | Documented |
 | IPv6 first hop per VLAN | No IPv6 FHRP | Documented; no failover |
-| WLC 3504 near client limit (A) | Second WLC or larger model | Documented; 2,850 of 3,000 clients |
-| AP PoE | PoE switch in production | 2960-24TT is not PoE; limitation V25 |
+| WLC 3504 near client limit (Batam) | Second WLC or larger model | Documented; 2,850 of 3,000 clients |
+| AP PoE | PoE switch in production | 2960-24TT is not PoE; limitasi switch 2960-24TT tidak punya PoE |
 
 **Scope of external return-path redundancy:** recovers from the loss of one Core-to-Edge link or one Core switch. It does not recover from edge router or ISP failure (single device). Do not claim otherwise.
 
-Wireless service depends on the single WLC per campus: if it fails, all wireless access on that campus is lost (FR-23).
+Wireless service depends on the single WLC per campus: if it fails, all wireless access on that campus is lost (register SPOF dan slot ekspansi).
 
 Redundancy must be demonstrated. A second cable or route is not sufficient evidence unless traffic actually recovers through it.
 
@@ -561,14 +563,14 @@ Redundancy must be demonstrated. A second cable or route is not sufficient evide
 | ARC-02 | Trunks | `show interfaces trunk` (VLAN 100 on Po1, WLC trunk, no Wi-Fi VLANs on access trunks) |
 | ARC-03 | MAC learning | `show mac address-table` |
 | ARC-04 | STP | `show spanning-tree` |
-| ARC-05 | EtherChannel | `show etherchannel summary` |
+| ARC-05 | EtherChannel | `show etherchannel summary` + `show etherchannel port-channel` |
 | ARC-06 | Inter-VLAN routing | Authorized cross-VLAN tests per matrix |
 | ARC-07 | HSRP | `show standby brief` and failover on both campuses |
 | ARC-08 | DHCPv4 | DHCP binding and client configuration |
 | ARC-09 | SLAAC | IPv6 client address and gateway on sample clients in VLAN 10-60 |
-| ARC-10 | DHCPv6 | Not demonstrated (limitation V5); IPv6 client addressing is verified under ARC-09 |
+| ARC-10 | DHCPv6 | Not demonstrated (limitasi DHCPv6 tidak didukung); IPv6 client addressing is verified under ARC-09 |
 | ARC-11 | IPv6 routing | `show ipv6 route` and connectivity |
-| ARC-12 | WLAN | Client association and IP configuration; APs joined in the WLC GUI; WLC trunk native 99; `AP_POOL` option 150 |
+| ARC-12 | WLAN | Client association and IP configuration; APs joined in the WLC GUI; WLC trunk native 99; `AP-UTAMA-VLAN95` option 150 |
 | ARC-13 | Guest isolation | Permitted and denied traffic tests |
 | ARC-14 | Security | Port-security, hardening, policy matrix evidence |
 | ARC-15 | External routing | Route table and end-to-end connectivity |
@@ -576,13 +578,13 @@ Redundancy must be demonstrated. A second cable or route is not sufficient evide
 | ARC-17 | HTTPS portal | HTTPS by name and IP; HTTP fails |
 | ARC-18 | PAT | `show ip nat translations` during external ping |
 | ARC-19 | External destination | External test site loads through PAT |
-| ARC-20 | SSH management | SSH from PC-MGMT succeeds; SSH from non-MGMT VLAN fails |
+| ARC-20 | SSH management | SSH from Batam-PC-Pengelola-Jaringan succeeds; SSH from non-MGMT VLAN fails |
 | ARC-21 | DHCP exclusion | `show ip dhcp binding` and `show running-config \| include excluded` |
 | ARC-22 | IPv6 ACL | `show ipv6 access-list` and `show ipv6 interface vlan XX`; or limitation recorded |
 | ARC-23 | Edge return path | Failover from primary to backup core route |
 | ARC-24 | HTTPS-only policy | HTTP request fails; HTTPS succeeds |
-| ARC-25 | AP management | VLAN 95 SVI, HSRP, `AP_POOL`, option 150, and `ACL_AP_IN` verified |
-| ARC-26 | New access switches | `ACC-LIB`, `ACC-ASRAMA`, `ACC-ASRAMA-B`, `ACC-LAUT-B` management and trunks verified |
+| ARC-25 | AP management | VLAN 95 SVI, HSRP, `AP-UTAMA-VLAN95`, option 150, and `ACL-AP-MASUK` verified |
+| ARC-26 | New access switches | `Batam-Access-Perpustakaan`, `Batam-Access-Asrama`, `Tanjungpinang-Access-Asrama`, `Tanjungpinang-Access-Stasiun-Laut` management and trunks verified |
 | ARC-27 | Campus-specific VLANs | VLAN 71, 110, 120, 115 behave per policy |
 | ARC-28 | Capacity | Student and dormitory Wi-Fi subnets at or below 70% |
 | ARC-29 | DMZ | External HTTPS reaches the DMZ server; DMZ cannot initiate to clients |
@@ -621,7 +623,7 @@ Each report uses the eight-element project format:
 - Shared services (Admin, Library, Server Farm, WLAN, Management).
 - Seven Access switches per campus.
 - Two Layer 3 Core switches per campus.
-- Edge router and ISP simulation per campus; INET-SRV is the external test destination.
+- Edge router and ISP simulation per campus; Internet-Simulasi is the external test destination.
 - VLAN segmentation including VLAN 100 transit and VLAN 95 AP management.
 - IPv4 and IPv6 (VLAN 10-60).
 - DHCPv4, DNS, and SLAAC.
@@ -635,7 +637,7 @@ Each report uses the eight-element project format:
 - Inter-VLAN policy matrix on both cores.
 - IPv6 ACL parity (VLAN 10-60).
 - Layer 2 hardening (PortFast, BPDU Guard, Root Guard, DTP off, DHCP snooping).
-- Authorized management host (PC-MGMT) with SSH-only VTY.
+- Authorized management host (Batam-PC-Pengelola-Jaringan) with SSH-only VTY.
 - Five troubleshooting scenarios (plus optional FLT-06).
 - SPOF register and expansion slots.
 - Capacity calculations and the real-vs-PT table.
@@ -655,7 +657,7 @@ Each report uses the eight-element project format:
 
 Feature support depends on selected models and simulator behavior. Unsupported features must be recorded as limitations. A production-design description is not evidence of Packet Tracer implementation.
 
-Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are not stateful; DAI may be absent; WLC 3504 and AP 3702i features differ from real controllers (V18); the WLC sends management untagged, so the F0/2 trunk uses native VLAN 99 (V19); AP discovery needs DHCP option 150, not option 43 (V20); Server-PT has no DHCP exclusion list; `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` and `ipv6 dhcp relay destination` are not accepted on the cores (V5), so every IPv6 VLAN uses SLAAC; IPv6 requires SDM template `dual-ipv4-and-ipv6`. Additional limits: static NAT for the DMZ may be rejected (V21); AP join from VLAN 95 to the WLC in VLAN 99 may fail (V22); AP groups may not be supported (V23); FlexConnect is design only (V24); the 2960-24TT has no PoE (V25); Campus A is near the WLC client limit (V26); ACC-LAUT-B has one uplink (V27); one switch represents one building (V28); rate limiting is design only (V29); WLC HA is not simulated (V30); new VLANs are IPv4 only (V31); outdoor APs and fiber are documentation only (V32); capacity is proven by calculation, not thousands of PT clients (V33).
+Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are not stateful; DAI may be absent; WLC 3504 and AP 3702i features differ from real controllers (limitasi platform WLC 3504 dan AP 3702i); the WLC sends management untagged, so the F0/2 trunk uses native VLAN 99 (limitasi WLC mengirim management untagged (native VLAN 99)); AP discovery needs DHCP option 150, not option 43 (limitasi AP discovery butuh DHCP option 150); Server-PT has no DHCP exclusion list; `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` and `ipv6 dhcp relay destination` are not accepted on the cores (limitasi DHCPv6 tidak didukung), so every IPv6 VLAN uses SLAAC; IPv6 requires SDM template `dual-ipv4-and-ipv6`. Additional limits: PT 9.0.1 rejects the static NAT interface form, while the explicit global-address form is accepted and appears in translations (limitasi static NAT bentuk interface ditolak PT); AP join from VLAN 95 to the WLC in VLAN 99 may fail (limitasi AP join VLAN 95 ke WLC VLAN 99); AP groups may not be supported (limitasi AP group mungkin tidak didukung); FlexConnect is design only (limitasi FlexConnect hanya desain); the 2960-24TT has no PoE (limitasi switch 2960-24TT tidak punya PoE); Batam is near the WLC client limit (limitasi Batam dekat batas klien WLC); Tanjungpinang-Access-Stasiun-Laut has one uplink (limitasi Stasiun Laut hanya satu uplink); one switch represents one building (limitasi satu switch mewakili satu gedung); rate limiting is design only (limitasi rate limit hanya desain); WLC HA is not simulated (limitasi WLC HA tidak disimulasikan); new VLANs are IPv4 only (limitasi VLAN baru IPv4 saja); outdoor APs and fiber are documentation only (limitasi AP outdoor dan fiber hanya dokumentasi); capacity is proven by calculation, not thousands of PT clients (limitasi kapasitas dibuktikan lewat perhitungan); `errdisable recovery` is rejected on the 2960-24TT and port recovery is manual (limitasi errdisable recovery ditolak); Po1 LACP remains `SD` with members `I` in the live baseline despite identical configuration, so the LACP/baseline gate is open (limitasi Po1 LACP tetap SD).
 
 ## 16. Related Documents
 
@@ -666,8 +668,8 @@ Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are 
 - `ipv6-plan.md`
 - `vlan-ip-plan.md`
 - `packet-tracer-build-map.md`
-- `campus-network-device-playbook.md`
-- `campus-cli-per-device.md`
+- `playbook-batam.md`
+- `cli-batam.md`
 - `traceability-matrix.xlsx`
 - `test-matrix.xlsx`
 - `00-Foundation/01-latar-belakang.md`

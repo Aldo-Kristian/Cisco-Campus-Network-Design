@@ -26,10 +26,10 @@ FlexConnect hanya desain. Di Packet Tracer, VLAN klien tidak perlu ditambahkan k
 
 ## Jumlah AP per gedung
 
-| Gedung | Kampus A | Kampus B | Catatan |
+| Gedung | Kampus Batam | Kampus Tanjungpinang | Catatan |
 |---|---:|---:|---|
 | Tiap gedung fakultas (4 gedung) | 10 | 10 | A: 2 per lantai x 5. B: 3–4 per lantai x 3 |
-| Perpustakaan | 6 | digabung di rektorat | A punya ACC-LIB sendiri |
+| Perpustakaan | 6 | digabung di rektorat | A punya Batam-Access-Perpustakaan sendiri |
 | Rektorat dan IT | 4 | 6 | Di B termasuk perpustakaan |
 | Asrama | 6 | 20 | A: 150 penghuni. B: dua gedung, 10 per gedung |
 | Stasiun Laut | tidak ada | 2 | |
@@ -42,14 +42,14 @@ Port AP di tiap switch sama dengan jumlah AP di gedung itu, dan semuanya butuh P
 
 | Switch | Jumlah AP | Port AP |
 |---|---:|---|
-| ACC-F1 / F2 / F3 / F4 | 10 tiap switch | F0/1–F0/10, access VLAN 95 |
-| ACC-SHARED (A) | 4 | F0/5, F0/6, F0/10, F0/11 |
-| ACC-LIB | 6 | F0/1–F0/6 |
-| ACC-ASRAMA | 6 | F0/1–F0/6 |
-| ACC-F1-B / F2-B / F3-B / F4-B | 10 tiap switch | F0/1–F0/10 |
-| ACC-SHARED-B | 10 | F0/5, F0/6, F0/10–F0/17 |
-| ACC-ASRAMA-B | 20 | F0/1–F0/20 |
-| ACC-LAUT-B | 2 | F0/2, F0/3 |
+| Batam-Access-FTIM / Batam-Access-FTDS / Batam-Access-FMPL / Batam-Access-FBPI | 10 tiap switch | F0/1–F0/10, access VLAN 95 |
+| Batam-Access-Rektorat-IT (Batam) | 4 | F0/5, F0/6, F0/10, F0/11 |
+| Batam-Access-Perpustakaan | 6 | F0/1–F0/6 |
+| Batam-Access-Asrama | 6 | F0/1–F0/6 |
+| Tanjungpinang-Access-FKP / Tanjungpinang-Access-FPP / Tanjungpinang-Access-FAPP / Tanjungpinang-Access-FKBM | 10 tiap switch | F0/1–F0/10 |
+| Tanjungpinang-Access-Rektorat-IT | 10 | F0/5, F0/6, F0/10–F0/17 |
+| Tanjungpinang-Access-Asrama | 20 | F0/1–F0/20 |
+| Tanjungpinang-Access-Stasiun-Laut | 2 | F0/2, F0/3 |
 
 Jumlah port AP di tabel ini harus sama dengan tabel jumlah AP. Kalau port kurang di dunia nyata, yang ditambah adalah anggota stack di gedung itu, bukan switch anak di bawah switch access.
 
@@ -57,47 +57,47 @@ Jumlah port AP di tabel ini harus sama dengan tabel jumlah AP. Kalau port kurang
 
 | SSID | Pengguna | VLAN klien | Catatan |
 |---|---|---|---|
-| Kampus-Mahasiswa | Mahasiswa | 11, 21, 31, 41, atau 61 sesuai gedung | Satu nama, VLAN mengikuti gedung (AP group) |
-| Kampus-Staf | Dosen dan staf | 90 | |
-| Kampus-Tamu | Tamu | 80 | |
-| Kampus-Asrama | Penghuni asrama | A: 150. B: 150 dan 151 | |
+| Batam-Mahasiswa / Tanjungpinang-Mahasiswa | Mahasiswa | 11, 21, 31, 41, atau 61 sesuai gedung | Satu nama, VLAN mengikuti gedung (AP group) |
+| Batam-Staf / Tanjungpinang-Staf | Dosen dan staf | 90 | |
+| Batam-Tamu / Tanjungpinang-Tamu | Tamu | 80 | |
+| Batam-Asrama / Tanjungpinang-Asrama | Penghuni asrama | A: 150. B: 150 dan 151 | |
 
 Kalau Packet Tracer tidak mendukung AP group, buat SSID terpisah per gedung hanya untuk demo dan catat sebagai limitasi. Berpindah gedung berarti mendapat IP baru. Itu diterima karena mahasiswa jarang berpindah gedung saat sesi panjang.
 
 ## VLAN 95: manajemen AP
 
-- Kampus A: `10.30.95.0/24`. Kampus B: `10.31.95.0/24`.
-- HSRP Active: CORE-SW1. Alamat virtual `.1`, CORE-SW1 `.2`, CORE-SW2 `.3`.
-- Pool DHCP `AP_POOL` di CORE-SW2 membagikan `.10` sampai `.250`, dengan option 150 yang menunjuk WLC (`10.X.99.20`). Dengan paling banyak 72 AP, /24 cukup.
-- Pool lama `MGMT_AP` di VLAN 99 hanya 20 alamat (`.100`–`.119`). Pool ini dipertahankan sebagai cadangan.
+- Kampus Batam: `10.30.95.0/24`. Kampus Tanjungpinang: `10.31.95.0/24`.
+- HSRP Active: Batam-Core-1. Alamat virtual `.1`, Batam-Core-1 `.2`, Batam-Core-2 `.3`.
+- Pool DHCP `AP-UTAMA-VLAN95` di Batam-Core-2 membagikan `.10` sampai `.250`, dengan option 150 yang menunjuk WLC (`10.X.99.20`). Dengan paling banyak 72 AP, /24 cukup.
+- Pool lama `AP-CADANGAN-VLAN99` di VLAN 99 hanya 20 alamat (`.100`–`.119`). Pool ini dipertahankan sebagai cadangan.
 - ACL VLAN 95 hanya mengizinkan DHCP, CAPWAP UDP 5246 dan 5247 ke WLC, dan ICMP diagnostik. Tolak yang lain.
-- VLAN 95 tidak butuh Internet, jadi tidak masuk ACL PAT dan tidak perlu route balik di EDGE-R1.
+- VLAN 95 tidak butuh Internet, jadi tidak masuk ACL PAT dan tidak perlu route balik di Batam-Edge.
 - Kalau VLAN 99 punya ACL, balasan ke VLAN 95 harus diizinkan.
 
 ## WLC dan trunk
 
-WLC berada di gedung IT, terhubung ke ACC-SHARED lewat trunk dengan native VLAN 99. Trunk ini membawa VLAN 80, 90, 99, dan semua VLAN Wi-Fi klien kampus itu.
+WLC berada di gedung IT, terhubung ke Batam-Access-Rektorat-IT lewat trunk dengan native VLAN 99. Trunk ini membawa VLAN 80, 90, 99, dan semua VLAN Wi-Fi klien kampus itu.
 
 | Kampus | VLAN di trunk WLC |
 |---|---|
-| A | 11, 21, 31, 41, 61, 80, 90, 99, 150 |
-| B | 11, 21, 31, 41, 61, 80, 90, 99, 150, 151 |
+| Batam | 11, 21, 31, 41, 61, 80, 90, 99, 150 |
+| Tanjungpinang | 11, 21, 31, 41, 61, 80, 90, 99, 150, 151 |
 
-Trunk dari ACC-SHARED ke core juga harus membawa VLAN yang sama. Trunk access biasa (ACC-F1 dan seterusnya) tidak membawa VLAN Wi-Fi klien.
+Trunk dari Batam-Access-Rektorat-IT ke core juga harus membawa VLAN yang sama. Trunk access biasa (Batam-Access-FTIM dan seterusnya) tidak membawa VLAN Wi-Fi klien.
 
 ## Kapasitas WLC
 
 | Kampus | Klien puncak | Batas WLC 3504 | Pemakaian | Keputusan |
 |---|---:|---:|---:|---|
-| A | 2.850 | 3.000 | 95% | Butuh WLC kedua (HA) atau model lebih besar |
-| B | 2.490 | 3.000 | 83% | Satu WLC cukup |
+| Batam | 2.850 | 3.000 | 95% | Butuh WLC kedua (HA) atau model lebih besar |
+| Tanjungpinang | 2.490 | 3.000 | 83% | Satu WLC cukup |
 
 WLC HA tidak disimulasikan. Kalau WLC gagal, seluruh Wi-Fi di kampus itu hilang. Ini dicatat di SPOF register.
 
 ## Risiko yang harus diuji paling awal
 
 1. **AP join lintas VLAN.** AP di VLAN 95 harus bergabung ke WLC di VLAN 99 lewat jalur Layer 3 dengan option 150. Ini belum tentu berjalan di Packet Tracer. Uji paling awal. Kalau gagal, AP dikembalikan ke VLAN 99, pool diperluas menjadi `.100`–`.199`, dan dicatat sebagai limitasi.
-2. **Static NAT DMZ.** EDGE-R1 harus meneruskan HTTPS dari luar ke server DMZ. Packet Tracer bisa menolak static NAT dengan interface. Uji lebih awal. Kalau ditolak, catat sebagai limitasi dan gunakan port forwarding yang didukung.
+2. **Static NAT DMZ.** Batam-Edge harus meneruskan HTTPS dari luar ke server DMZ. PT 9.0.1 menolak bentuk `interface`; bentuk alamat global eksplisit `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` diterima dan tampil di `show ip nat translations`. Uji HTTPS end-to-end dari Internet-Simulasi masih Pending (limitasi static NAT bentuk interface ditolak PT).
 
 ## Keputusan desain
 
@@ -106,9 +106,9 @@ WLC HA tidak disimulasikan. Kalau WLC gagal, seluruh Wi-Fi di kampus itu hilang.
 **Risikonya:** jumlah port switch gedung harus cukup; kalau kurang, tambah anggota stack.
 
 **Apa:** AP punya VLAN sendiri, yaitu VLAN 95.
-**Kenapa:** AP banyak dan tersebar di area publik; jangan dicampur dengan switch dan PC-MGMT di VLAN 99.
+**Kenapa:** AP banyak dan tersebar di area publik; jangan dicampur dengan switch dan Batam-PC-Pengelola-Jaringan di VLAN 99.
 **Risikonya:** AP harus bergabung lintas VLAN ke WLC; ini risiko utama di Packet Tracer.
 
 **Apa:** VLAN Wi-Fi klien tidak ditulis di switch access.
 **Kenapa:** di mode local, trafik klien baru keluar dari WLC menuju core.
-**Risikonya:** trunk WLC dan trunk ACC-SHARED harus membawa semua VLAN klien; kalau ada yang lupa, klien tidak dapat IP.
+**Risikonya:** trunk WLC dan trunk Batam-Access-Rektorat-IT harus membawa semua VLAN klien; kalau ada yang lupa, klien tidak dapat IP.

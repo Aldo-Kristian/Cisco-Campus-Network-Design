@@ -9,14 +9,15 @@
       "packet-tracer": {
         "type": "local",
         "command": [
-          "C:/3TIMA-SRWE-FINAL/tools/packet-tracer-mcp-enhanced/.venv/Scripts/python.exe",
+          "C:/Users/User/AppData/Local/packet-tracer-mcp/venv/Scripts/python.exe",
           "-m",
-          "packet_tracer_mcp.server"
+          "packet_tracer_mcp",
+          "--stdio"
         ],
-        "cwd": "C:/3TIMA-SRWE-FINAL/tools/packet-tracer-mcp-enhanced",
         "environment": {
           "PYTHONUTF8": "1",
-          "PYTHONUNBUFFERED": "1"
+          "PYTHONUNBUFFERED": "1",
+          "PT_MCP_WORKDIR": "C:/3TIMA-SRWE-FINAL"
         },
         "protocol": "legacy",
         "codemode": true

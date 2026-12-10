@@ -1,0 +1,140 @@
+configure terminal
+ip access-list extended ACL-WIFI-MAHASISWA-MASUK
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.30.70.10 eq 53
+ permit tcp any host 10.30.70.12 eq 443
+ deny   ip any 10.30.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list extended ACL-ASRAMA-MASUK
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.30.70.10 eq 53
+ permit tcp any host 10.30.70.12 eq 443
+ deny   ip any 10.30.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list extended ACL-AP-MASUK
+ permit udp any eq 68 any eq 67
+ permit udp any host 10.30.99.20 eq 5246
+ permit udp any host 10.30.99.20 eq 5247
+ permit icmp any any
+ deny ip any any
+exit
+ip access-list extended ACL-DMZ-MASUK
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.30.70.10 eq 53
+ permit tcp any host 10.30.70.12 eq 443
+ deny   ip any 10.30.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list extended ACL-LAB-INDUSTRI-MASUK
+ permit icmp any host 10.30.110.1
+ deny ip any any
+exit
+ip access-list extended ACL-LAB-SIBER-MASUK
+ permit udp any eq 68 any eq 67
+ permit icmp any any echo-reply
+ permit udp any host 10.30.70.10 eq 53
+ deny   ip any 10.30.0.0 0.0.255.255
+ permit ip any any
+exit
+ip access-list standard ACL-AKSES-REMOTE-ADMIN
+ permit host 10.30.99.30
+exit
+
+! ================= LACP ETHERCHANNEL (Po1 dulu, lalu member) =================
+interface Port-channel1
+ description Core-to-Core EtherChannel (carries VLAN 100)
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100,110,120,150
+ switchport nonegotiate
+exit
+interface range GigabitEthernet0/1 - 2
+ description LACP member to Batam-Core-2
+ shutdown
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10-99,100,110,120,150
+ switchport nonegotiate
+ channel-group 1 mode active
+ no shutdown
+exit
+
+! ================= UPLINK KE ACCESS (Root Guard) =================
+interface FastEthernet0/1
+ description Trunk to Batam-Access-FTIM GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,95,99,110
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/2
+ description Trunk to Batam-Access-FTDS GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 20,95,99,120
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/3
+ description Trunk to Batam-Access-FMPL GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 30,95,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/4
+ description Trunk to Batam-Access-FBPI GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 40,95,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/5
+ description Trunk to Batam-Access-Rektorat-IT GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 50,60,70,71,80,90,95,99,11,21,31,41,61,150
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/6
+ description Trunk to Batam-Access-Perpustakaan GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 60,95,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+interface FastEthernet0/7
+ description Trunk to Batam-Access-Asrama GigabitEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 95,99
+ switchport nonegotiate
+ spanning-tree guard root
+ no shutdown
+exit
+end

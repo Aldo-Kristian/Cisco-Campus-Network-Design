@@ -1,0 +1,134 @@
+configure terminal
+interface Vlan31
+ description WIFI-MAHASISWA-FAPP - HSRP active
+ ip address 10.31.136.2 255.255.252.0
+ standby 31 ip 10.31.136.1
+ standby 31 priority 110
+ standby 31 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
+ no shutdown
+exit
+interface Vlan41
+ description WIFI-MAHASISWA-FKBM - HSRP standby
+ ip address 10.31.140.2 255.255.252.0
+ standby 41 ip 10.31.140.1
+ standby 41 priority 100
+ standby 41 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
+ no shutdown
+exit
+interface Vlan61
+ description WIFI-PERPUSTAKAAN - HSRP standby
+ ip address 10.31.144.2 255.255.254.0
+ standby 61 ip 10.31.144.1
+ standby 61 priority 100
+ standby 61 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-WIFI-MAHASISWA-MASUK in
+ no shutdown
+exit
+interface Vlan115
+ description STASIUN-LAUT - HSRP active
+ ip address 10.31.115.2 255.255.255.0
+ standby 115 ip 10.31.115.1
+ standby 115 priority 110
+ standby 115 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-STASIUN-LAUT-MASUK in
+ no shutdown
+exit
+interface Vlan150
+ description WIFI-ASRAMA-PUTRA - HSRP standby
+ ip address 10.31.148.2 255.255.252.0
+ standby 150 ip 10.31.148.1
+ standby 150 priority 100
+ standby 150 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-ASRAMA-MASUK in
+ no shutdown
+exit
+interface Vlan151
+ description WIFI-ASRAMA-PUTRI - HSRP active
+ ip address 10.31.152.2 255.255.252.0
+ standby 151 ip 10.31.152.1
+ standby 151 priority 110
+ standby 151 preempt
+ ip helper-address 10.31.70.10
+ ip access-group ACL-ASRAMA-MASUK in
+ no shutdown
+exit
+interface Vlan100
+ description TRANSIT-INTI - floating default next-hop (Po1 only)
+ ip address 10.31.100.9 255.255.255.252
+ no shutdown
+exit
+
+! ================= ROUTES =================
+ip route 0.0.0.0 0.0.0.0 10.31.100.2
+ip route 0.0.0.0 0.0.0.0 10.31.100.10 10
+
+! ================= VTY ACL APPLY =================
+line vty 0 4
+ access-class ACL-AKSES-REMOTE-ADMIN in
+exit
+line vty 5 15
+ access-class ACL-AKSES-REMOTE-ADMIN in
+exit
+
+end
+write memory
+enable
+configure terminal
+
+ipv6 unicast-routing
+
+interface Vlan10
+ ipv6 address 2001:DB8:3001:10::1/64
+exit
+interface Vlan20
+ ipv6 address 2001:DB8:3001:20::1/64
+ ipv6 nd ra suppress
+exit
+interface Vlan30
+ ipv6 address 2001:DB8:3001:30::1/64
+exit
+interface Vlan40
+ ipv6 address 2001:DB8:3001:40::1/64
+ ipv6 nd ra suppress
+exit
+interface Vlan50
+ ipv6 address 2001:DB8:3001:50::1/64
+exit
+interface Vlan60
+ ipv6 address 2001:DB8:3001:60::1/64
+ ipv6 nd ra suppress
+exit
+
+ipv6 access-list ACL-IPV6-KLIEN-MASUK
+ permit icmp any any
+ permit udp any eq 546 any eq 547
+ deny ipv6 any any
+exit
+interface Vlan10
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
+exit
+interface Vlan20
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
+exit
+interface Vlan30
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
+exit
+interface Vlan40
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
+exit
+interface Vlan50
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
+exit
+interface Vlan60
+ ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
+exit
+
+end
+write memory

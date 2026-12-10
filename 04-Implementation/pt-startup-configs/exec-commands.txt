@@ -3,69 +3,69 @@
 ! Each startup file already contains ip domain-name 3tima.test where the source had it.
 ! ISP routers have no crypto-key command in the source.
 
-! CORE-SW1
+! Batam-Core-1
 crypto key generate rsa general-keys modulus 1024
 
-! CORE-SW2
+! Batam-Core-2
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-F1
+! Batam-Access-FTIM
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-F2
+! Batam-Access-FTDS
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-F3
+! Batam-Access-FMPL
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-F4
+! Batam-Access-FBPI
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-SHARED
+! Batam-Access-Rektorat-IT
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-LIB
+! Batam-Access-Perpustakaan
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-ASRAMA
+! Batam-Access-Asrama
 crypto key generate rsa general-keys modulus 1024
 
-! EDGE-R1
+! Batam-Edge
 crypto key generate rsa general-keys modulus 1024
 
-! ISP-R1
+! Batam-ISP
 ! (none)
 
-! CORE-SW1-B
+! Tanjungpinang-Core-1
 crypto key generate rsa general-keys modulus 1024
 
-! CORE-SW2-B
+! Tanjungpinang-Core-2
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-F1-B
+! Tanjungpinang-Access-FKP
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-F2-B
+! Tanjungpinang-Access-FPP
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-F3-B
+! Tanjungpinang-Access-FAPP
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-F4-B
+! Tanjungpinang-Access-FKBM
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-SHARED-B
+! Tanjungpinang-Access-Rektorat-IT
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-ASRAMA-B
+! Tanjungpinang-Access-Asrama
 crypto key generate rsa general-keys modulus 1024
 
-! ACC-LAUT-B
+! Tanjungpinang-Access-Stasiun-Laut
 crypto key generate rsa general-keys modulus 1024
 
-! EDGE-R1-B
+! Tanjungpinang-Edge
 crypto key generate rsa general-keys modulus 1024
 
-! ISP-R1-B
+! Tanjungpinang-ISP
 ! (none)
 

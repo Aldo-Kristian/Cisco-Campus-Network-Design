@@ -1,10 +1,12 @@
 # Jaringan Kampus 3TIMA (SRWE)
 
+> **Singkatan:** WLC = Wireless LAN Controller (pengendali Wi-Fi); VLAN = Virtual Local Area Network; ACL = Access Control List (daftar kendali akses); DHCP = Dynamic Host Configuration Protocol; DNS = Domain Name System; HSRP = Hot Standby Router Protocol; DMZ = Demilitarized Zone (zona terisolasi); PoE = Power over Ethernet; PLC = Programmable Logic Controller; SSID = Service Set Identifier (nama Wi-Fi).
+
 Dokumentasi dan implementasi jaringan dua kampus untuk tugas Switching,
 Routing, and Wireless Essentials (SRWE) v7.0.
 
-- Kampus A — Batam: `10.30.0.0/16`
-- Kampus B — Tanjungpinang: `10.31.0.0/16`
+- Kampus Batam — Batam: `10.30.0.0/16`
+- Kampus Tanjungpinang — Tanjungpinang: `10.31.0.0/16`
 - Baseline desain 1.5 · 5 Desember 2026
 
 ## Struktur folder
@@ -17,7 +19,7 @@ Routing, and Wireless Essentials (SRWE) v7.0.
 | `03-Addressing/` | Rencana IPv4, IPv6, dan VLAN/IP |
 | `04-Implementation/` | Konfigurasi CLI per device, playbook, dan build map Packet Tracer |
 | `05-Verification/` | Test matrix |
-| `06-Troubleshooting/` | Laporan lima skenario gangguan |
+| [`06-Troubleshooting/`](06-Troubleshooting/README.md) | Laporan lima skenario wajib, satu skenario opsional, dan tutorial troubleshooting |
 | `07-Documentation/` | Laporan akhir Quarto (`final-report/`, build DOCX/PDF) |
 | `08-Packet-Tracer/` | File simulasi Packet Tracer dan backup-nya |
 
@@ -58,6 +60,4 @@ Folder berikut dipakai untuk kerja lokal dan sudah diabaikan Git:
 
 ## Status Packet Tracer
 
-File utama ada di `08-Packet-Tracer/`. Saat ini
-`3TIMA-Campus-Network-Complete.pkt` dan `3TIMA-Campus-Network-Ongoing.pkt`
-berukuran sama dan isinya identik. `backups/` menyimpan snapshot lama.
+File utama ada di `08-Packet-Tracer/`: `3TIMA-REWORK.pkt` (di-gitignore; distribusi terpisah) dan checkpoint `checkpoints/01-pemasangan-kabel.pkt`. `backups/` menyimpan snapshot lama.

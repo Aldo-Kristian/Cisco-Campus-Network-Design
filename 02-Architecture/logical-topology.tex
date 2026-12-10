@@ -37,10 +37,10 @@ Owner & 3TIMA Network Team \\
 \textbf{Version} & \textbf{Date} & \textbf{Change}\\
 \midrule
 1.0 & 18 Nov 2026 & Initial logical topology and VLAN baseline.\\
-1.1 & 19 Nov 2026 & Design Improvement Pack v1.1: VLAN 100, WEB-SRV, INET-SRV, PC-MGMT, LAP-PT, WLC trunk, PAT, per-group return routes.\\
+1.1 & 19 Nov 2026 & Design Improvement Pack v1.1: VLAN 100, Batam-Server-Web-Portal, Internet-Simulasi, Batam-PC-Pengelola-Jaringan, LAP-PT, WLC trunk, PAT, per-group return routes.\\
 1.2 & 19 Nov 2026 & Double-check review corrections; authoritative HSRP/STP split; Guest ACL echo-reply and WLC DHCP-snooping trust.\\
 1.3 & 22 Nov 2026 & LaTeX document edition and D2-generated logical figure; no change to the v1.2 design baseline.\\
-1.4 & 24 Nov 2026 & Architecture v1.4 alignment: IPv6 SLAAC on VLAN 10 and VLAN 20, expanded to VLAN 30--60 (planned); RA sender per VLAN follows the HSRP Active core; IPv6 ACL parity planned for VLAN 30--60; DHCPv6 limitation V5; SDM dual-stack; IPv6 no-failover note. Hardware alignment: WLC 3504 + AP 3702i replace WLC-PT/LAP-PT; WLC trunk native 99; AP discovery via DHCP option 150.\\
+1.4 & 24 Nov 2026 & Architecture v1.4 alignment: IPv6 SLAAC on VLAN 10 and VLAN 20, expanded to VLAN 30--60 (planned); RA sender per VLAN follows the HSRP Active core; IPv6 ACL parity planned for VLAN 30--60; DHCPv6 limitasi DHCPv6 tidak didukung; SDM dual-stack; IPv6 no-failover note. Hardware alignment: WLC 3504 + AP 3702i replace WLC-PT/LAP-PT; WLC trunk native 99; AP discovery via DHCP option 150.\\
 \bottomrule
 \end{tabularx}
 
@@ -94,7 +94,7 @@ Figure~\ref{fig:logical}, use \path{logical-topology-a3.pdf}.
 \begin{designnote}
 \textbf{Device tiers.} The external test server and simulated ISP sit above the
 Edge router. The two Core switches form the collapsed Core/Distribution layer.
-The five Access switches connect endpoints and shared services. ACC-SHARED also
+The five Access switches connect endpoints and shared services. Batam-Access-Rektorat-IT also
 hosts the WLC 3504 and the two 3702i access points.
 
 \textbf{Links.} Blue = 802.1Q trunk; orange = routed link or external LAN; gray =
@@ -102,7 +102,7 @@ access link; purple dotted = wireless SSID; dashed gray = CAPWAP or management
 relationship. Po1 is the two-member LACP EtherChannel between the cores.
 
 \textbf{Roles.} Each Core card states its HSRP Active VLANs and STP root role.
-The HSRP virtual IP is \code{10.30.X.1}; CORE-SW1 is \code{.2} and CORE-SW2 is
+The HSRP virtual IP is \code{10.30.X.1}; Batam-Core-1 is \code{.2} and Batam-Core-2 is
 \code{.3} in every routed VLAN.
 \end{designnote}
 
@@ -111,21 +111,22 @@ The HSRP virtual IP is \code{10.30.X.1}; CORE-SW1 is \code{.2} and CORE-SW2 is
 The figure and the tables below carry the following design facts:
 
 \begin{itemize}
-  \item CORE-SW1 is HSRP Active and STP root primary for VLAN 10, 30, 50, 70, 90.
-  \item CORE-SW2 is HSRP Active and STP root primary for VLAN 20, 40, 60, 80, 99.
+  \item Batam-Core-1 is HSRP Active and STP root primary for VLAN 10, 11, 30, 31, 50, 70, 71, 90, 95, 110.
+  \item Batam-Core-2 is HSRP Active and STP root primary for VLAN 20, 21, 40, 41, 60, 61, 80, 99, 120, 150.
   \item Po1 is LACP, 2$\times$1~Gbit/s, a Layer~2 trunk with native VLAN 999 and
-        allowed VLANs 10--99 and 100.
-  \item VLAN~100 is \code{10.30.100.8/30}; CORE-SW1 is \code{.9}, CORE-SW2 is
+        allowed VLANs 10--99, 100, 110, 120, 150.
+  \item VLAN~100 is \code{10.30.100.8/30}; Batam-Core-1 is \code{.9}, Batam-Core-2 is
         \code{.10}; it is carried only on Po1 and has no hosts, HSRP, or STP role.
   \item The Edge router performs PAT on G0/2 and uses per-HSRP-group return
         routes with a floating backup.
   \item DHCP relay is \code{ip helper-address 10.30.70.10} on client SVIs, not on
         VLAN~70 or VLAN~99.
-  \item The WLC 3504 F0/2 is a trunk (native 99, allowed 80, 90, 99) because
-        management is untagged; AP-1 and AP-2 are 3702i on ACC-SHARED F0/5 and
-        F0/6, access VLAN~99.
-  \item SSIDs are \texttt{3TIMA-Corporate} (VLAN~90) and \texttt{3TIMA-Guest}
-        (VLAN~80).
+  \item The WLC 3504 F0/2 is a trunk (native 99) carrying VLAN 11, 21, 31, 41, 61,
+        80, 90, 99, and 150 (151 on Tanjungpinang) because management is untagged. APs are
+        3702i on access ports in VLAN~95 across the access switches, not in VLAN~99.
+  \item SSIDs are \texttt{Batam-Mahasiswa / Tanjungpinang-Mahasiswa} (VLAN 11/21/31/41/61 by building),
+        \texttt{Batam-Staf / Tanjungpinang-Staf} (VLAN~90), \texttt{Batam-Tamu / Tanjungpinang-Tamu} (VLAN~80), and
+        \texttt{Batam-Asrama / Tanjungpinang-Asrama} (VLAN~150; Tanjungpinang also VLAN~151).
 \end{itemize}
 
 \subsection{Design Overview}
@@ -155,20 +156,20 @@ the requirements document and are not implied by this topology.
 \endhead
 \bottomrule
 \endlastfoot
-CORE-SW1 & Layer~3 Core & SVIs, HSRP Active (10,30,50,70,90), STP root primary, Po1\\
-CORE-SW2 & Layer~3 Core & SVIs, HSRP Active (20,40,60,80,99), STP root primary, Po1\\
-ACC-F1 & Layer~2 Access & Faculty~A VLAN~10; dual trunk uplinks\\
-ACC-F2 & Layer~2 Access & Faculty~B VLAN~20; dual trunk uplinks\\
-ACC-F3 & Layer~2 Access & Faculty~C VLAN~30; dual trunk uplinks\\
-ACC-F4 & Layer~2 Access & Faculty~D VLAN~40; dual trunk uplinks\\
-ACC-SHARED & Layer~2 Access & Admin, Library, Server Farm, WLAN, management\\
-EDGE-R1 & Edge router & Campus-to-ISP routing, PAT, floating static backup\\
-ISP-R1 & Simulated ISP & External test path, ISP-side LAN \code{198.51.100.0/24}\\
-DHCP-DNS-SRV & Server (VLAN~70) & DHCPv4 and DNS at \code{10.30.70.10}\\
-WEB-SRV & Server (VLAN~70) & HTTPS portal at \code{10.30.70.12}\\
-PC-MGMT & Management (VLAN~99) & Authorized SSH source at \code{10.30.99.30}\\
+Batam-Core-1 & Layer~3 Core & SVIs, HSRP Active (10,30,50,70,90), STP root primary, Po1\\
+Batam-Core-2 & Layer~3 Core & SVIs, HSRP Active (20,40,60,80,99), STP root primary, Po1\\
+Batam-Access-FTIM & Layer~2 Access & Faculty~A VLAN~10; dual trunk uplinks\\
+Batam-Access-FTDS & Layer~2 Access & Faculty~B VLAN~20; dual trunk uplinks\\
+Batam-Access-FMPL & Layer~2 Access & Faculty~C VLAN~30; dual trunk uplinks\\
+Batam-Access-FBPI & Layer~2 Access & Faculty~D VLAN~40; dual trunk uplinks\\
+Batam-Access-Rektorat-IT & Layer~2 Access & Admin, Library, Server Farm, WLAN, management\\
+Batam-Edge & Edge router & Campus-to-ISP routing, PAT, floating static backup\\
+Batam-ISP & Simulated ISP & External test path, ISP-side LAN \code{198.51.100.0/24}\\
+Batam-Server-DHCP-DNS & Server (VLAN~70) & DHCPv4 and DNS at \code{10.30.70.10}\\
+Batam-Server-Web-Portal & Server (VLAN~70) & HTTPS portal at \code{10.30.70.12}\\
+Batam-PC-Pengelola-Jaringan & Management (VLAN~99) & Authorized SSH source at \code{10.30.99.30}\\
 WLC 3504 & WLAN controller (VLAN~99) & CAPWAP control, SSID-to-VLAN mapping\\
-AP-1, AP-2 & 3702i (VLAN~99) & Wireless client access; ACC-SHARED F0/5/F0/6\\
+APs & 3702i (VLAN~95) & Wireless client access; AP ports on the access switches\\
 \end{longtable}
 
 \topologysidewaysfigure
@@ -197,9 +198,9 @@ Other documents reference this section by number.
 \endhead
 \bottomrule
 \endlastfoot
-10, 30, 50, 70, 90 & CORE-SW1 & CORE-SW2 & CORE-SW1 & CORE-SW2\\
-20, 40, 60, 80, 99 & CORE-SW2 & CORE-SW1 & CORE-SW2 & CORE-SW1\\
-\makecell[l]{100\\CORE\_TRANSIT} & None & None & None & None\\
+10, 30, 50, 70, 90 & Batam-Core-1 & Batam-Core-2 & Batam-Core-1 & Batam-Core-2\\
+20, 40, 60, 80, 99 & Batam-Core-2 & Batam-Core-1 & Batam-Core-2 & Batam-Core-1\\
+\makecell[l]{100\\TRANSIT-INTI} & None & None & None & None\\
 \end{longtable}
 
 \subsection{Rules}
@@ -209,8 +210,8 @@ Other documents reference this section by number.
         Core switches.
   \item The STP root for each VLAN is the same switch as the HSRP Active router,
         so Layer~2 and Layer~3 forwarding paths coincide.
-  \item The virtual IP is \code{.1} in every VLAN; CORE-SW1 is \code{.2} and
-        CORE-SW2 is \code{.3}, regardless of the Active role.
+  \item The virtual IP is \code{.1} in every VLAN; Batam-Core-1 is \code{.2} and
+        Batam-Core-2 is \code{.3}, regardless of the Active role.
   \item A single Core failure affects the gateway role of only its five Active
         VLANs. Failover tests are run per VLAN group.
   \item VLAN~100 is a routed transit subnet (\code{10.30.100.8/30}) with no
@@ -227,24 +228,24 @@ HSRP Active core of the same VLAN. All IPv6-enabled VLANs use SLAAC.
 \toprule
 \textbf{VLAN} & \textbf{Method} & \textbf{Designated IPv6 router} & \textbf{DHCPv6 server} & \textbf{Status}\\
 \midrule
-10 & SLAAC & CORE-SW1 & Not applicable & Implemented\\
-20 & SLAAC & CORE-SW2 & Not applicable & Implemented\\
-30 & SLAAC & CORE-SW1 & Not applicable & Planned\\
-40 & SLAAC & CORE-SW2 & Not applicable & Planned\\
-50 & SLAAC & CORE-SW1 & Not applicable & Planned\\
-60 & SLAAC & CORE-SW2 & Not applicable & Planned\\
+10 & SLAAC & Batam-Core-1 & Not applicable & Implemented\\
+20 & SLAAC & Batam-Core-2 & Not applicable & Implemented\\
+30 & SLAAC & Batam-Core-1 & Not applicable & Planned\\
+40 & SLAAC & Batam-Core-2 & Not applicable & Planned\\
+50 & SLAAC & Batam-Core-1 & Not applicable & Planned\\
+60 & SLAAC & Batam-Core-2 & Not applicable & Planned\\
 100 & None & --- & --- & ---\\
 \bottomrule
 \end{tabularx}
 
-CORE-SW1 and CORE-SW2 require SDM template
+Batam-Core-1 and Batam-Core-2 require SDM template
 \code{dual-ipv4-and-ipv6 default} before IPv6 configuration. The
 non-designated core suppresses Router Advertisements on the VLAN. IPv6 does not
-use HSRP: VLAN~10, 30 and 50 depend on CORE-SW1, and VLAN~20, 40 and 60 depend
-on CORE-SW2, so a designated-core failure leaves those VLANs with no IPv6
+use HSRP: VLAN~10, 30 and 50 depend on Batam-Core-1, and VLAN~20, 40 and 60 depend
+on Batam-Core-2, so a designated-core failure leaves those VLANs with no IPv6
 failover while IPv4 remains protected by HSRP. VLAN~30--60 count as implemented
 only after a client obtains a SLAAC address (\texttt{ipv6-plan.md} v1.4,
-V6-013 to V6-016). DHCPv6 is not used (limitation V5). VLAN~100 has no IPv6
+V6-013 to V6-016). DHCPv6 is not used (limitasi DHCPv6 tidak didukung). VLAN~100 has no IPv6
 configuration.
 
 \needspace{10\baselineskip}
@@ -262,10 +263,10 @@ configuration.
 \endhead
 \bottomrule
 \endlastfoot
-Campus to ISP forward path & CORE-SW1/SW2 default routes $\rightarrow$ EDGE-R1 G0/0 or G0/1 $\rightarrow$ EDGE-R1 G0/2 $\rightarrow$ ISP-R1 G0/0\\
-EDGE-R1 return path (per HSRP group) & VLAN 10, 30, 50, 70, 90: primary via \code{10.30.100.1} (AD~1), backup via \code{10.30.100.5} (AD~5). VLAN 20, 40, 60, 80, 99: primary via \code{10.30.100.5} (AD~1), backup via \code{10.30.100.1} (AD~5).\\
-PAT & EDGE-R1 inside G0/0 and G0/1; outside G0/2; \code{ip nat inside source list 1 interface g0/2 overload}\\
-External test destination & INET-SRV \code{198.51.100.10/24}; gateway \code{198.51.100.1} (ISP-R1 G0/1)\\
+Campus to ISP forward path & Batam-Core-1/SW2 default routes $\rightarrow$ Batam-Edge G0/0 or G0/1 $\rightarrow$ Batam-Edge G0/2 $\rightarrow$ Batam-ISP G0/0\\
+Batam-Edge return path (per HSRP group) & VLAN 10, 30, 50, 70, 90: primary via \code{10.30.100.1} (AD~1), backup via \code{10.30.100.5} (AD~5). VLAN 20, 40, 60, 80, 99: primary via \code{10.30.100.5} (AD~1), backup via \code{10.30.100.1} (AD~5).\\
+PAT & Batam-Edge inside G0/0 and G0/1; outside G0/2; \code{ip nat inside source list 1 interface g0/2 overload}\\
+External test destination & Internet-Simulasi \code{198.51.100.10/24}; gateway \code{198.51.100.1} (Batam-ISP G0/1)\\
 Known behaviour & If both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry. This is documented; it is not an Edge-router failure recovery.\\
 \end{longtable}
 
@@ -283,19 +284,29 @@ Known behaviour & If both Core-to-Edge links fail, the two floating defaults poi
 \endhead
 \bottomrule
 \endlastfoot
-10 & FACULTY\_A & \code{10.30.10.0/24} & .1 (HSRP) & Client\\
-20 & FACULTY\_B & \code{10.30.20.0/24} & .1 (HSRP) & Client\\
-30 & FACULTY\_C & \code{10.30.30.0/24} & .1 (HSRP) & Client\\
-40 & FACULTY\_D & \code{10.30.40.0/24} & .1 (HSRP) & Client\\
-50 & ADMIN & \code{10.30.50.0/24} & .1 (HSRP) & Client\\
-60 & LIBRARY & \code{10.30.60.0/24} & .1 (HSRP) & Client\\
-70 & SERVER\_FARM & \code{10.30.70.0/24} & .1 (HSRP) & Servers: DHCP+DNS \code{.10}, WEB \code{.12}\\
-80 & GUEST & \code{10.30.80.0/24} & .1 (HSRP) & Guest wireless\\
-90 & WLAN\_CORP & \code{10.30.90.0/24} & .1 (HSRP) & Corporate wireless\\
-99 & MANAGEMENT & \code{10.30.99.0/24} & .1 (HSRP) & WLC .20, PC-MGMT .30, APs .100--.119\\
-100 & CORE\_TRANSIT & \code{10.30.100.8/30} & None & Routed transit on Po1 only\\
-998 & PARKING & None & --- & Unused ports\\
-999 & NATIVE & None & --- & Trunk native\\
+10 & KABEL-FTIM & \code{10.30.10.0/24} & .1 (HSRP) & Client\\
+20 & KABEL-FTDS & \code{10.30.20.0/24} & .1 (HSRP) & Client\\
+30 & KABEL-FMPL & \code{10.30.30.0/24} & .1 (HSRP) & Client\\
+40 & KABEL-FBPI & \code{10.30.40.0/24} & .1 (HSRP) & Client\\
+50 & KABEL-ADMINISTRASI & \code{10.30.50.0/24} & .1 (HSRP) & Client\\
+60 & KABEL-PERPUSTAKAAN & \code{10.30.60.0/24} & .1 (HSRP) & Client\\
+70 & SERVER-INTERNAL & \code{10.30.70.0/24} & .1 (HSRP) & Servers: DHCP+DNS \code{.10}, WEB \code{.12}\\
+80 & WIFI-TAMU & \code{10.30.80.0/24} & .1 (HSRP) & Guest wireless\\
+90 & WIFI-STAF & \code{10.30.90.0/23} & .1 (HSRP) & Staff wireless\\
+95 & MANAJEMEN-AP & \code{10.30.95.0/24} & .1 (HSRP) & AP management, \code{AP-UTAMA-VLAN95}\\
+99 & MANAJEMEN-PERANGKAT & \code{10.30.99.0/24} & .1 (HSRP) & WLC .20, Batam-PC-Pengelola-Jaringan .30\\
+11 & WIFI-MAHASISWA-FTIM / WIFI-MAHASISWA-FKP & \code{10.30.128.0/22} & .1 (HSRP) & Student Wi-Fi, faculty 1\\
+21 & WIFI-MAHASISWA-FTDS / WIFI-MAHASISWA-FPP & \code{10.30.132.0/22} & .1 (HSRP) & Student Wi-Fi, faculty 2\\
+31 & WIFI-MAHASISWA-FMPL / WIFI-MAHASISWA-FAPP & \code{10.30.136.0/22} & .1 (HSRP) & Student Wi-Fi, faculty 3\\
+41 & WIFI-MAHASISWA-FBPI / WIFI-MAHASISWA-FKBM & \code{10.30.140.0/22} & .1 (HSRP) & Student Wi-Fi, faculty 4\\
+61 & WIFI-PERPUSTAKAAN & \code{10.30.144.0/22} & .1 (HSRP) & Library Wi-Fi\\
+71 & SERVER-DMZ & \code{10.30.71.0/24} & .1 (HSRP) & Research/partner portal\\
+110 & LAB-INDUSTRI & \code{10.30.110.0/24} & .1 (HSRP) & PLC/robotics, static\\
+120 & LAB-SIBER & \code{10.30.120.0/24} & .1 (HSRP) & Cyber range, DHCP\\
+150 & WIFI-ASRAMA & \code{10.30.148.0/23} & .1 (HSRP) & Dormitory Wi-Fi\\
+100 & TRANSIT-INTI & \code{10.30.100.8/30} & None & Routed transit on Po1 only\\
+998 & TIDAK-DIPAKAI & None & --- & Unused ports\\
+999 & NATIVE-TRUNK & None & --- & Trunk native\\
 \end{longtable}
 
 \needspace{12\baselineskip}
@@ -308,11 +319,11 @@ repeated here for the logical figure.
 \toprule
 \textbf{Access switch} & \textbf{Trunk allowed VLANs}\\
 \midrule
-ACC-F1 & 10, 99\\
-ACC-F2 & 20, 99\\
-ACC-F3 & 30, 99\\
-ACC-F4 & 40, 99\\
-ACC-SHARED & 50, 60, 70, 80, 90, 99\\
+Batam-Access-FTIM & 10, 99\\
+Batam-Access-FTDS & 20, 99\\
+Batam-Access-FMPL & 30, 99\\
+Batam-Access-FBPI & 40, 99\\
+Batam-Access-Rektorat-IT & 50, 60, 70, 80, 90, 99\\
 Po1 (core--core) & 10--99, 100\\
 \bottomrule
 \end{tabularx}
@@ -323,7 +334,7 @@ and VLAN~999 do not receive user subnets or SVIs.
 \section{Policy Matrix Reference}
 
 The inter-VLAN policy matrix (see the design improvement pack, section~8, and
-\texttt{project-requirements.md} FR-20) is enforced by identical
+\texttt{project-requirements.md} matriks kebijakan akses antar-VLAN) is enforced by identical
 ACLs applied \textbf{inbound on each client SVI on both cores}. Key properties:
 
 \begin{itemize}
@@ -334,7 +345,7 @@ ACLs applied \textbf{inbound on each client SVI on both cores}. Key properties:
         Internet access.
   \item MGMT (VLAN~99) may reach all VLANs; all other VLANs are denied to
         VLAN~99.
-  \item IPv6 ACLs mirror the IPv4 intent on VLAN~10 and VLAN~20 (V13 passed) and are planned for VLAN~30--60.
+  \item IPv6 ACLs mirror the IPv4 intent on VLAN~10 and VLAN~20 (limitasi IPv6 ACL awalnya ditolak template desktop default passed) and are planned for VLAN~30--60.
   \item Every client ACL, including Guest, permits \code{icmp any any echo-reply}
         so MGMT-initiated pings complete.
 \end{itemize}
@@ -355,14 +366,14 @@ The following items are validated against this topology.
 \endhead
 \bottomrule
 \endlastfoot
-V5 & PC-F1 (VLAN~10) and PC-F2 (VLAN~20) obtain IPv6 addresses by SLAAC; PC-F2 pings \code{2001:DB8:3000:20::2}. Planned: PC-F3, PC-F4, PC-ADMIN, PC-LIB (VLAN~30--60). DHCPv6 is not demonstrated.\\
-V7 & AP 3702i joins the WLC 3504 via DHCP option 150 and obtains an address in VLAN~99.\\
-V8 & WLC 3504 sends management untagged on native VLAN~99 and tags VLAN~80/90 on trunk F0/2; F0/2 is DHCP-snooping trusted and DHCP Offers reach AP-1 / AP-2.\\
-V9 & WEB-SRV HTTPS On, HTTP Off.\\
+limitasi DHCPv6 tidak didukung & Expected: Batam-PC-FTIM (VLAN~10) and Batam-PC-FTDS (VLAN~20) obtain IPv6 addresses by SLAAC; Batam-PC-FTDS pings \code{2001:DB8:3000:20::2}. Planned: Batam-PC-FMPL, Batam-PC-FBPI, Batam-PC-Administrasi-Kampus, Batam-PC-Perpustakaan (VLAN~30--60). DHCPv6 is not demonstrated. Evidence pending.\\
+V7 & Expected: AP 3702i joins the WLC 3504 via DHCP option 150 and obtains an address in VLAN~95; evidence pending.\\
+V8 & Expected: WLC 3504 sends management untagged on native VLAN~99 and tags the Wi-Fi client VLANs on trunk F0/2; F0/2 is DHCP-snooping trusted and DHCP Offers reach the APs; evidence pending.\\
+V9 & Batam-Server-Web-Portal HTTPS On, HTTP Off.\\
 V10 & Server-PT DHCP chooses the pool by relay address.\\
 V11 & Server-PT DNS answers A and CNAME records.\\
 V12 & The 2911 supports NAT overload.\\
-V13 & The 3560 supports named extended ACLs and \code{ipv6 traffic-filter} (passed for VLAN~10/20 after SDM \code{dual-ipv4-and-ipv6}; VLAN~30--60 planned).\\
+limitasi IPv6 ACL awalnya ditolak template desktop default & The 3560 supports named extended ACLs and \code{ipv6 traffic-filter} (passed for VLAN~10/20 after SDM \code{dual-ipv4-and-ipv6}; VLAN~30--60 planned).\\
 V14 & The 2960/3560 support the hardening features in section~10 of the improvement pack.\\
 V15 & SSH with \code{access-class}.\\
 V16 & SVI VLAN~100 over Po1; floating statics AD~5/10.\\
@@ -395,16 +406,16 @@ summary:
 \toprule
 \textbf{Link} & \textbf{Type} & \textbf{Key ports / notes}\\
 \midrule
-CORE-SW1--CORE-SW2 & LACP Po1 & G0/1--G0/2; native 999; allowed 10--99,100\\
-CORE-SW1--EDGE-R1 & Routed /30 & F0/24--G0/0; \code{10.30.100.0/30}\\
-CORE-SW2--EDGE-R1 & Routed /30 & F0/24--G0/1; \code{10.30.100.4/30}\\
-EDGE-R1--ISP-R1 & Routed /30 & G0/2--G0/0; \code{203.0.113.0/30}\\
-ISP-R1--INET-SRV & External LAN & G0/1--NIC; \code{198.51.100.0/24}\\
+Batam-Core-1--Batam-Core-2 & LACP Po1 & G0/1--G0/2; native 999; allowed 10--99,100\\
+Batam-Core-1--Batam-Edge & Routed /30 & F0/24--G0/0; \code{10.30.100.0/30}\\
+Batam-Core-2--Batam-Edge & Routed /30 & F0/24--G0/1; \code{10.30.100.4/30}\\
+Batam-Edge--Batam-ISP & Routed /30 & G0/2--G0/0; \code{203.0.113.0/30}\\
+Batam-ISP--Internet-Simulasi & External LAN & G0/1--NIC; \code{198.51.100.0/24}\\
 CORE--Access & Trunk & native 999; allowed lists per Access switch\\
 Access--endpoints & Access & VLAN 10/20/30/40; port security\\
-ACC-SHARED--servers & Access & VLAN 70; F0/1, F0/7\\
-ACC-SHARED--WLC & Trunk & F0/2; native 99; allowed 80, 90, 99\\
-ACC-SHARED--APs & Access & F0/5, F0/6; VLAN 99\\
+Batam-Access-Rektorat-IT--servers & Access & VLAN 70; F0/1, F0/7\\
+Batam-Access-Rektorat-IT--WLC & Trunk & F0/2; native 99; allowed 80, 90, 99\\
+Batam-Access-Rektorat-IT--APs & Access & F0/5, F0/6, F0/10, F0/11; VLAN 95\\
 \bottomrule
 \end{tabularx}
 

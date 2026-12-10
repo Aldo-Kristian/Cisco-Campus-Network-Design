@@ -1,0 +1,121 @@
+configure terminal
+interface FastEthernet0/6
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/10
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/11
+ description AP - access VLAN 95
+ switchport mode access
+ switchport access vlan 95
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+
+! ================= PORT KHUSUS =================
+interface FastEthernet0/1
+ description Batam-Server-DHCP-DNS 10.30.70.10
+ switchport mode access
+ switchport access vlan 70
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ ip dhcp snooping trust
+ no shutdown
+exit
+interface FastEthernet0/3
+ description Batam-PC-Administrasi-Kampus
+ switchport mode access
+ switchport access vlan 50
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+interface FastEthernet0/4
+ description Batam-PC-Perpustakaan
+ switchport mode access
+ switchport access vlan 60
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+interface FastEthernet0/7
+ description Batam-Server-Web-Portal 10.30.70.12
+ switchport mode access
+ switchport access vlan 70
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+interface FastEthernet0/8
+ description Batam-PC-Pengelola-Jaringan 10.30.99.30
+ switchport mode access
+ switchport access vlan 99
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ switchport port-security
+ switchport port-security maximum 1
+ switchport port-security mac-address sticky
+ switchport port-security violation shutdown
+ ip dhcp snooping limit rate 15
+ no shutdown
+exit
+interface FastEthernet0/9
+ description SERVER-Batam-Server-Portal-Riset-DMZ 10.30.71.10
+ switchport mode access
+ switchport access vlan 71
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+exit
+
+! ================= UNUSED =================
+interface range FastEthernet0/12 - 24
+ switchport mode access
+ switchport access vlan 998
+ shutdown
+exit
+
+! ================= VTY ACL =================
+ip access-list standard ACL-AKSES-REMOTE-ADMIN
+ permit host 10.30.99.30
+exit
+line vty 0 4
+ access-class ACL-AKSES-REMOTE-ADMIN in
+exit
+line vty 5 15
+ access-class ACL-AKSES-REMOTE-ADMIN in
+exit
+
+end
+write memory
