@@ -186,7 +186,7 @@ The designated IPv6 router (the core that sends Router Advertisements) is the HS
 | EDGE-R1 return path | CORE-SW1 group via `10.30.100.1` (AD 1), backup `10.30.100.5` (AD 5); CORE-SW2 group via `10.30.100.5` (AD 1), backup `10.30.100.1` (AD 5) |
 | EDGE-R1-B return path | CORE-SW1-B group via `10.31.100.1` (AD 1), backup `10.31.100.5` (AD 5); CORE-SW2-B group via `10.31.100.5` (AD 1), backup `10.31.100.1` (AD 5) |
 | PAT | Each edge router translates its campus supernet to its outside interface |
-| DMZ | Campus A static NAT forwards HTTPS to `10.30.71.10`; the DMZ cannot initiate to client VLANs |
+| DMZ | Campus A static NAT forwards HTTPS from `203.0.113.2:443` to `10.30.71.10:443` (explicit address; PT 9.0.1 rejects the interface form); the DMZ cannot initiate to client VLANs |
 | External test destination | INET-SRV `198.51.100.10/24` at ISP-R1 G0/1 |
 | Inter-campus | Private `10.30.x.x` and `10.31.x.x` are not routed between campuses; each campus uses PAT |
 | Known behaviour | If both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry. Documented; not an edge failure recovery |

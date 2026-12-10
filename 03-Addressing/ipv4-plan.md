@@ -144,7 +144,7 @@ Network: `10.30.70.0/24`.
 - **Dedicated DNS `.11`** remains reserved; address stays allocated for future split.
 - `.14–.20` reserved infrastructure range ends at `.20` per convention.
 
-Campus B mirrors VLAN 70 with `10.31.70.0/24`: DHCP-DNS-SRV-B `.10`, WEB-SRV-B `.12`, and OPS-SRV-B `.13` reserved. Campus A also has a DMZ in VLAN 71: `10.30.71.10` for DMZ-SRV, with `.1` as the HSRP gateway. The DMZ server is reachable from outside through static NAT on EDGE-R1.
+Campus B mirrors VLAN 70 with `10.31.70.0/24`: DHCP-DNS-SRV-B `.10`, WEB-SRV-B `.12`, and OPS-SRV-B `.13` reserved. Campus A also has a DMZ in VLAN 71: `10.30.71.10` for DMZ-SRV, with `.1` as the HSRP gateway. The DMZ server is reachable from outside through static NAT on EDGE-R1 using the explicit outside address `203.0.113.2:443`; the `interface` form is rejected by PT 9.0.1.
 
 ### 5.2 Management — VLAN 99
 
@@ -354,7 +354,7 @@ Acceptance: correct subnet, mask, gateway (HSRP VIP), DNS; reserved addresses no
   - CORE-SW2-B group: VLAN 20/24, 21/22, 40/24, 41/22, 60/24, 61/23, 80/23, 99/24, 150/22 via `10.31.100.5`; backup via `10.31.100.1`.
 - **PAT on EDGE-R1:** inside G0/0 and G0/1; outside G0/2; `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.30.0.0 0.0.255.255`.
 - **PAT on EDGE-R1-B:** inside G0/0 and G0/1; outside G0/2; `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.31.0.0 0.0.255.255`.
-- **DMZ static NAT:** EDGE-R1 forwards HTTPS from its outside interface to `10.30.71.10`. The DMZ cannot initiate connections to client VLANs.
+- **DMZ static NAT:** EDGE-R1 forwards HTTPS from `203.0.113.2:443` to `10.30.71.10:443` with `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443`. PT 9.0.1 rejects the port-forwarding form; the explicit form is accepted. The DMZ cannot initiate connections to client VLANs.
 - **Default route to ISP:** EDGE-R1 via `203.0.113.1`; EDGE-R1-B via `203.0.113.5`.
 - ISP routers need no route to the campus supernets because PAT replies go to the edge public addresses. Fallback if PT NAT is unsupported: a static return route on the ISP router, with the limitation recorded.
 - **Known behaviour:** if both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry. Documented; not an edge failure recovery.

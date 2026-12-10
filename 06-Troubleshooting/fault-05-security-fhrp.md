@@ -160,7 +160,7 @@ clear port-security sticky interface FastEthernet0/11
   - Command diterima tanpa `% Invalid input`.
   - `show port-security interface FastEthernet0/11` menampilkan `Port Status` **`Secure-up`** (bukan `Secure-shutdown`).
   - `show interfaces status` menampilkan F0/11 `connected` VLAN 10.
-  - Jika port tetap `err-disabled`, gunakan `shutdown` + `no shutdown` sekali lagi; `errdisable recovery cause psecure-violation` sudah ada di baseline dengan interval 300 detik.
+  - Jika port tetap `err-disabled`, gunakan `shutdown` + `no shutdown` sekali lagi. PT 9.0.1 menolak `errdisable recovery`, jadi tidak ada auto-recovery (V34).
 - **Kriteria lulus:** F0/11 tidak lagi `Secure-shutdown`; port kembali `connected`; tidak ada static MAC `dead.beef.0001`.
 - **Jika output berbeda:** Jika static MAC tidak bisa dihapus, ulangi dengan urutan `no switchport port-security mac-address dead.beef.0001` lalu `clear port-security sticky`; catat command yang gagal sebagai `[VERIFY-PT]`.
 - **Evidence wajib:**

@@ -209,7 +209,7 @@ Campus A, VLAN 71 DMZ:
 - `.11` remains reserved for a future dedicated DNS server.
 - `.13` is the OPS-SRV expansion slot.
 - The dedicated DNS address must not be configured as a working DNS service until an actual DNS server is deployed and tested.
-- The DMZ server is reachable from outside through a static NAT port forward on EDGE-R1. It cannot initiate connections to client VLANs.
+- The DMZ server is reachable from outside through a static NAT port forward on EDGE-R1 using the explicit outside address `203.0.113.2:443` (PT 9.0.1 rejects the `interface` form). It cannot initiate connections to client VLANs.
 
 ### 3.3 DHCPv4 Allocation
 
@@ -345,7 +345,7 @@ Campus A transit block: `10.30.100.0/24`. Campus B transit block: `10.31.100.0/2
 - `203.0.113.0/24` and `198.51.100.0/24` are RFC 5737 documentation ranges outside the campus supernets.
 - **PAT on EDGE-R1:** inside G0/0 and G0/1, outside G0/2, `ip nat inside source list 1 interface g0/2 overload`, with `permit 10.30.0.0 0.0.255.255`.
 - **PAT on EDGE-R1-B:** inside G0/0 and G0/1, outside G0/2, `ip nat inside source list 1 interface g0/2 overload`, with `permit 10.31.0.0 0.0.255.255`.
-- **DMZ static NAT on EDGE-R1:** HTTPS on the outside interface is forwarded to `10.30.71.10`. Packet Tracer may reject this; the fallback is documented in section 10.
+- **DMZ static NAT on EDGE-R1:** HTTPS on `203.0.113.2:443` is forwarded to `10.30.71.10:443` with the explicit global-address form. PT 9.0.1 rejects the `interface` form; the explicit form is accepted and appears in `show ip nat translations`. End-to-end HTTPS testing remains Pending (V21, EXP-08).
 - **EDGE-R1 return routes, Campus A:**
   - CORE-SW1 group: VLAN 10/24, 11/22, 30/24, 31/22, 50/24, 70/24, 71/24, 90/23, 95/24, 110/24 via `10.30.100.1`; backup via `10.30.100.5` (AD 5).
   - CORE-SW2 group: VLAN 20/24, 21/22, 40/24, 41/22, 60/24, 61/22, 80/24, 99/24, 120/24, 150/23 via `10.30.100.5`; backup via `10.30.100.1` (AD 5).
@@ -607,7 +607,7 @@ All Campus A IPv4 addresses follow `10.30.<VLAN>.x`; all Campus B addresses foll
 - Server-PT has no exclusion list; Start-IP `.21` is used. IOS `AP_POOL` and `MGMT_AP` demonstrate `ip dhcp excluded-address`.
 - PT HTTPS is simulated without certificates; do not claim TLS security.
 - PT ACLs are not stateful; the Guest ACL deliberately has no `established` line.
-- Static NAT for the DMZ may be rejected by PT (limitation V21). If rejected, record the limitation and use the supported fallback. [VERIFY]
+- Static NAT for the DMZ uses the explicit global-address form because PT 9.0.1 rejects the `interface` form (limitation V21). The explicit form is accepted and appears in `show ip nat translations`; end-to-end HTTPS testing remains Pending (EXP-08).
 - AP join from VLAN 95 to the WLC in VLAN 99 may not work in PT (limitation V22). If it fails, APs return to VLAN 99 and `MGMT_AP` is expanded to `.100`-`.199`. [VERIFY]
 - The 2960-24TT does not provide PoE (limitation V25). APs need a separate power source in PT.
 - The transit links to the edge router do not eliminate the edge router as a single point of failure. If both Core-to-Edge links fail, the floating defaults loop to TTL expiry (documented).

@@ -382,6 +382,8 @@ The source for the routed links is `03-Addressing/vlan-ip-plan.md:331-342`; the 
 
 **Evidence boundary.** The only current read-back evidence is for ACC-F1: `A-ACC-F1-verify-20261206-show-running-config.txt`, `...show-vlan-brief.txt`, `...show-interfaces-trunk.txt`, `...show-port-security.txt`, and `...show-ip-dhcp-snooping.txt` (`_opencode-build/evidence/INDEX.md:77-86`). The CORE-SW1 files are superseded and are not current proof (`_opencode-build/evidence/INDEX.md:51-66`). Every other operational-proof cell says "not yet tested."
 
+**Live syntax findings (PT 9.0.1).** The DMZ static NAT must use the explicit global address `203.0.113.2`; the `interface` form is rejected. The explicit form is accepted and appears in `show ip nat translations`, but end-to-end HTTPS remains Pending (V21, EXP-08). `errdisable recovery` is rejected on the 2960-24TT, so err-disabled ports are recovered manually (V34). The live baseline still shows Po1(SD) with members `I` on both cores despite functionally identical configuration; LACP formation is tracked as V35 and is not claimed as verified.
+
 **CBT host.** WEB-SRV (`10.30.70.12` / `10.31.70.12`) is the portal and CBT exam host. No separate CBT server exists in the documents.
 
 **Open items.** Known deviations and documented exceptions, the VLAN 70 server-farm finding, the FR-16 plan, and the evidence gap are tracked in `_opencode-build/DRAFT-OPEN-ITEMS.md`. The default decisions are recorded in `_opencode-build/DECISIONS-DEFAULTED.md`.

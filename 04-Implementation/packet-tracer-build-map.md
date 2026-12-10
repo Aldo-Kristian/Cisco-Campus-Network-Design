@@ -55,7 +55,9 @@ Before building the full topology, validate the following in your Packet Tracer 
 
 If a feature is unsupported, record it as a limitation and document the production-design alternative. Do not claim a feature is implemented unless it is verified.
 
-**Validation items V1-V17** are the Packet Tracer feature checks. Results are recorded in the test matrix. New items for the expanded design (VLAN 95, AP join, DMZ static NAT, new switches) are tracked as EXP tests in the test matrix and as limitations V21-V33 in the playbook.
+**Validation items V1-V17** are the Packet Tracer feature checks. Results are recorded in the test matrix. New items for the expanded design (VLAN 95, AP join, DMZ static NAT, new switches) are tracked as EXP tests in the test matrix and as limitations V21-V35 in the playbook.
+
+Live PT 9.0.1 syntax findings (2026-12-10): the DMZ static NAT `interface` form is rejected, while `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` is accepted (V21); `errdisable recovery` is rejected on the 2960-24TT (V34); Po1 LACP remains `SD` with members `I` in the live baseline despite identical configuration (V35). These are syntax/baseline findings, not end-to-end test evidence.
 
 ## 3. Device Inventory — Packet Tracer Models
 

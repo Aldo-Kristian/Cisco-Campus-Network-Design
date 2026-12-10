@@ -147,7 +147,7 @@ Access switch functions:
 - Static/default route handling.
 - **PAT configuration:** inside G0/0 (`10.30.100.2`), inside G0/1 (`10.30.100.6`), outside G0/2 (`203.0.113.2`); `ip nat inside source list 1 interface g0/2 overload` with ACL `permit 10.30.0.0 0.0.255.255`.
 - **Return routes toward campus:** per HSRP group with primary (AD 1) and floating backup (AD 5). The CORE-SW1 group includes VLAN 10, 11, 30, 31, 50, 70, 71, 90, 95 and 110. The CORE-SW2 group includes VLAN 20, 21, 40, 41, 60, 61, 80, 99, 120 and 150.
-- **DMZ static NAT:** HTTPS from outside is forwarded to `10.30.71.10`.
+- **DMZ static NAT:** HTTPS from outside is forwarded to `10.30.71.10` through `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443`. PT 9.0.1 rejects the port-forwarding form; the explicit global address is accepted and appears in `show ip nat translations` as `tcp 203.0.113.2:443 10.30.71.10:443`.
 - Default route toward ISP-R1 G0/0 (`203.0.113.1`).
 - **Single point of failure** - documented in section 12.
 
@@ -259,7 +259,7 @@ CORE-SW1 and CORE-SW2 are connected using an LACP EtherChannel (Po1, G0/1-G0/2).
 
 The Core-to-Core Port-Channel is a Layer 2 trunk. Its allowed VLAN list includes VLAN 100 and all campus VLANs: `10-99,100,110,120,150` on Campus A and `10-99,100,115,150,151` on Campus B. Native VLAN 999.
 
-EtherChannel member links must have matching parameters and be verified using `show etherchannel summary`.
+EtherChannel member links must have matching parameters and be verified using `show etherchannel summary` and `show etherchannel port-channel`.
 
 Do not bundle ordinary uplinks from one Access switch to two independent Core switches into one EtherChannel.
 
@@ -320,7 +320,7 @@ The baseline uses IPv4 static routing:
 - **EDGE-R1 return routes** per HSRP group with primary (AD 1) and floating backup (AD 5). The CORE-SW1 group includes VLAN 10, 11, 30, 31, 50, 70, 71, 90, 95 and 110; the CORE-SW2 group includes VLAN 20, 21, 40, 41, 60, 61, 80, 99, 120 and 150.
 - **EDGE-R1-B return routes** mirror the pattern with VLAN 115 and 151 in the CORE-SW1-B group and 150 in the CORE-SW2-B group.
 - **PAT** on each edge router (inside toward the cores; outside toward the ISP).
-- **DMZ static NAT** on EDGE-R1 forwards HTTPS to `10.30.71.10`.
+- **DMZ static NAT** on EDGE-R1 forwards HTTPS to `10.30.71.10` using the explicit outside address `203.0.113.2` (the `interface` form is rejected by PT 9.0.1).
 - **Known behaviour:** if both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry. Documented; not an edge failure recovery.
 
 OSPF and BGP are not part of the baseline.
@@ -331,7 +331,7 @@ IPv6 addressing and routing are mandatory for the SLAAC demonstration on VLAN 10
 
 Both campuses use SDM template `dual-ipv4-and-ipv6 default` (reload required) and `ipv6 unicast-routing`.
 
-IPv6 ACLs mirror the IPv4 policy intent on VLAN 10-60 (ICMPv6 + DHCPv6 only; everything else denied). `ipv6 access-list` and `ipv6 traffic-filter` are accepted on 3560-24PS once the SDM template `dual-ipv4-and-ipv6` is active (validation item V13 passed for VLAN 10 and 20). If any new SVI rejects it, record a limitation.
+IPv6 ACLs mirror the IPv4 policy intent on VLAN 10-60 (ICMPv6 + DHCPv6 only; everything else denied). `ipv6 access-list` and `ipv6 traffic-filter` are accepted on 3560-24PS once the SDM template `dual-ipv4-and-ipv6` is active (validation item V13 passed for VLAN 10 and 20; `ipv6 traffic-filter` is verified live on PT 9.0.1). If any new SVI rejects it, record a limitation.
 
 IPv6 routing and gateway behavior must be verified separately from IPv4.
 
@@ -384,7 +384,7 @@ Client addressing:
 
 IPv6 gateway and Router Advertisement behavior must be documented. Do not claim IPv6 HSRP or first-hop redundancy unless it is actually supported and tested.
 
-The designated IPv6 router for each VLAN is the HSRP Active core for that VLAN; the other core keeps its address but suppresses Router Advertisements (`ipv6 nd ra suppress`). Every IPv6 VLAN uses SLAAC: `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` and `ipv6 dhcp relay destination` are not accepted on the cores (limitation V5), so no DHCPv6 pool or managed-config flag is configured.
+The designated IPv6 router for each VLAN is the HSRP Active core for that VLAN; the other core keeps its address but suppresses Router Advertisements (`ipv6 nd ra suppress`, verified live on PT 9.0.1). Every IPv6 VLAN uses SLAAC: `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` and `ipv6 dhcp relay destination` are not accepted on the cores (limitation V5), so no DHCPv6 pool or managed-config flag is configured.
 
 IPv6 does not use HSRP. If the designated core fails, IPv6 on those VLANs has no failover, while IPv4 stays available through HSRP. This is recorded in the SPOF register.
 
@@ -426,7 +426,7 @@ Guest traffic is restricted from unauthorized internal campus resources by the p
 | Port security | End-user ports only; servers, WLC trunk and AP ports excluded. AP ports use VLAN 95 and no port security | Sticky, max 1, violation shutdown |
 | PortFast | Endpoint access ports and AP ports; never on trunks | `spanning-tree portfast` (per interface) |
 | BPDU Guard | Same endpoint and AP ports; never on trunks | `spanning-tree bpduguard enable` |
-| errdisable recovery (demo) | ACC switches | `errdisable recovery cause bpduguard` / `psecure-violation`, `errdisable recovery interval 300` |
+| errdisable recovery | ACC switches | Not supported on the 2960-24TT in PT 9.0.1 (V34). Recover a port manually with `shutdown` then `no shutdown`; `show errdisable recovery` gives no usable output. |
 | Root Guard | CORE F0/1-F0/7 | `spanning-tree guard root` |
 | DTP off | All access and trunk ports | `switchport nonegotiate` |
 | Allowed VLAN lists | Trunks | Explicit, same at both ends (Po1 adds 100) |
@@ -435,7 +435,7 @@ Guest traffic is restricted from unauthorized internal campus resources by the p
 | DHCP snooping | ACC switches | `ip dhcp snooping`, VLAN list includes local wired VLANs, 95, and campus-specific VLANs; trust on uplinks, DHCP server port, and WLC trunk |
 | DAI / IPSG | - | Record as limitation if PT lacks it; do not claim |
 
-`no ip dhcp snooping information option` is needed because the core relay does not accept packets carrying option 82 inserted at the access switch.
+`ip dhcp snooping`, `no ip dhcp snooping information option`, and `show ip dhcp snooping` are verified live on PT 9.0.1. `no ip dhcp snooping information option` is needed because the core relay does not accept packets carrying option 82 inserted at the access switch.
 
 The snooping VLAN list excludes VLANs 100, 998 and 999. The WLC trunk must be trusted because wireless client DHCP Offers return through it.
 
@@ -487,7 +487,7 @@ interface vlan 60
  ipv6 traffic-filter V6_CLIENT_IN in
 ```
 
-V13 passed for VLAN 10 and VLAN 20: `ipv6 traffic-filter` is accepted on 3560-24PS (both cores) after SDM `dual-ipv4-and-ipv6`. For VLAN 30-60 (planned), collect new evidence after applying; if any SVI rejects it, record a limitation and do not claim IPv6 filtering as enforced on that VLAN. New VLANs are IPv4 only and get no IPv6 ACL.
+V13 passed for VLAN 10 and VLAN 20 and is verified live on PT 9.0.1: `ipv6 traffic-filter` is accepted on 3560-24PS (both cores) after SDM `dual-ipv4-and-ipv6`. For VLAN 30-60 (planned), collect new evidence after applying; if any SVI rejects it, record a limitation and do not claim IPv6 filtering as enforced on that VLAN. New VLANs are IPv4 only and get no IPv6 ACL.
 
 ### 11.4 Management Security
 
@@ -561,7 +561,7 @@ Redundancy must be demonstrated. A second cable or route is not sufficient evide
 | ARC-02 | Trunks | `show interfaces trunk` (VLAN 100 on Po1, WLC trunk, no Wi-Fi VLANs on access trunks) |
 | ARC-03 | MAC learning | `show mac address-table` |
 | ARC-04 | STP | `show spanning-tree` |
-| ARC-05 | EtherChannel | `show etherchannel summary` |
+| ARC-05 | EtherChannel | `show etherchannel summary` + `show etherchannel port-channel` |
 | ARC-06 | Inter-VLAN routing | Authorized cross-VLAN tests per matrix |
 | ARC-07 | HSRP | `show standby brief` and failover on both campuses |
 | ARC-08 | DHCPv4 | DHCP binding and client configuration |
@@ -655,7 +655,7 @@ Each report uses the eight-element project format:
 
 Feature support depends on selected models and simulator behavior. Unsupported features must be recorded as limitations. A production-design description is not evidence of Packet Tracer implementation.
 
-Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are not stateful; DAI may be absent; WLC 3504 and AP 3702i features differ from real controllers (V18); the WLC sends management untagged, so the F0/2 trunk uses native VLAN 99 (V19); AP discovery needs DHCP option 150, not option 43 (V20); Server-PT has no DHCP exclusion list; `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` and `ipv6 dhcp relay destination` are not accepted on the cores (V5), so every IPv6 VLAN uses SLAAC; IPv6 requires SDM template `dual-ipv4-and-ipv6`. Additional limits: static NAT for the DMZ may be rejected (V21); AP join from VLAN 95 to the WLC in VLAN 99 may fail (V22); AP groups may not be supported (V23); FlexConnect is design only (V24); the 2960-24TT has no PoE (V25); Campus A is near the WLC client limit (V26); ACC-LAUT-B has one uplink (V27); one switch represents one building (V28); rate limiting is design only (V29); WLC HA is not simulated (V30); new VLANs are IPv4 only (V31); outdoor APs and fiber are documentation only (V32); capacity is proven by calculation, not thousands of PT clients (V33).
+Recorded simulator limits: HTTPS is simulated without certificates; PT ACLs are not stateful; DAI may be absent; WLC 3504 and AP 3702i features differ from real controllers (V18); the WLC sends management untagged, so the F0/2 trunk uses native VLAN 99 (V19); AP discovery needs DHCP option 150, not option 43 (V20); Server-PT has no DHCP exclusion list; `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` and `ipv6 dhcp relay destination` are not accepted on the cores (V5), so every IPv6 VLAN uses SLAAC; IPv6 requires SDM template `dual-ipv4-and-ipv6`. Additional limits: PT 9.0.1 rejects the static NAT interface form, while the explicit global-address form is accepted and appears in translations (V21); AP join from VLAN 95 to the WLC in VLAN 99 may fail (V22); AP groups may not be supported (V23); FlexConnect is design only (V24); the 2960-24TT has no PoE (V25); Campus A is near the WLC client limit (V26); ACC-LAUT-B has one uplink (V27); one switch represents one building (V28); rate limiting is design only (V29); WLC HA is not simulated (V30); new VLANs are IPv4 only (V31); outdoor APs and fiber are documentation only (V32); capacity is proven by calculation, not thousands of PT clients (V33); `errdisable recovery` is rejected on the 2960-24TT and port recovery is manual (V34); Po1 LACP remains `SD` with members `I` in the live baseline despite identical configuration, so the LACP/baseline gate is open (V35).
 
 ## 16. Related Documents
 

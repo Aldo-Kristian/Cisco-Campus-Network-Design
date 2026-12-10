@@ -203,6 +203,8 @@ B & 10, 11, 30, 31, 50, 70, 90, 95, 115, 151 & 20, 21, 40, 41, 60, 61, 80, 99, 1
   \item VLAN~100 is carried only on Po1 and provides the floating-default next hop.
 \end{itemize}
 
+The live PT~9.0.1 baseline on 2026-12-10 still shows \texttt{Po1(SD)} with members in state \texttt{I} on both cores. LACP formation is tracked as V35 and is not claimed as verified.
+
 \subsection{Security and WLAN}
 
 \begin{itemize}
@@ -243,7 +245,7 @@ only when the actual result matches the expected result and an evidence file exi
 3 & VLANs, access/trunk/native & Documented & \pending{show vlan/trunk}\\
 4 & Inter-VLAN routing & Documented & \pending{ping/route}\\
 5 & STP / Rapid PVST+ & Documented & \pending{show spanning-tree}\\
-6 & EtherChannel / LACP & Documented & \pending{show etherchannel}\\
+6 & EtherChannel / LACP & Documented & \pending{show etherchannel summary / port-channel}\\
 7 & DHCPv4 and relay & Documented & \pending{ipconfig/binding}\\
 8 & SLAAC and DHCPv6 & Documented --- V5 limitation & \pending{V5 evidence}\\
 9 & FHRP / HSRP & Documented & \pending{show standby/failover}\\
@@ -309,7 +311,7 @@ ARC-01 & SRWE-03 & \texttt{show vlan brief} screenshot & \pending{evidence}\\
 ARC-02 & SRWE-03 & \texttt{show interfaces trunk} screenshot & \pending{evidence}\\
 ARC-03 & SRWE-02 & \texttt{show mac address-table} + same-VLAN ping & \pending{evidence}\\
 ARC-04 & SRWE-05 & \texttt{show spanning-tree} + root/alternate roles & \pending{evidence}\\
-ARC-05 & SRWE-06 & \texttt{show etherchannel summary} + member failure & \pending{evidence}\\
+ARC-05 & SRWE-06 & \texttt{show etherchannel summary} + \texttt{show etherchannel port-channel} + member failure & \pending{evidence}\\
 ARC-06 & SRWE-04 & permitted/denied inter-VLAN ping & \pending{evidence}\\
 ARC-07 & SRWE-09 & \texttt{show standby brief} + failover & \pending{evidence}\\
 ARC-08 & SRWE-07 & \texttt{ipconfig /all} + DHCP binding & \pending{evidence}\\
@@ -328,9 +330,9 @@ ARC-14 & SRWE-11 & port security / DHCP snooping & \pending{evidence}\\
 
 Each fault follows the eight-element standard: Initial Condition, Symptom, Evidence Collected,
 Diagnostic Procedure, Diagnostic Hypothesis, Root Cause, Corrective Action and Verification,
-Lesson Learned. Evidence is pending for all five faults; the step-by-step tutorials are in
-\texttt{06-Troubleshooting/fault-01..05}. Command-support notes marked \texttt{[VERIFY-PT]}
-remain in those tutorials.
+Lesson Learned. Evidence is pending for all six faults (five required plus optional FLT-06);
+the step-by-step tutorials are in \texttt{06-Troubleshooting/fault-01..06}. Command-support notes
+marked \texttt{[VERIFY-PT]} remain in those tutorials.
 
 \subsection{FLT-01 --- Layer~2 Fault}
 \faultfield{Initial Condition}{PC-F1 is on ACC-F1 F0/11 (VLAN~10); AP-F1 is on VLAN~95. ACC-F1 Gi0/1--Gi0/2 are trunks with allowed VLAN 10,95,99,110. HSRP and STP are normal.}
@@ -396,6 +398,9 @@ V5 & DHCPv6 pools/relay are rejected on the 3560; VLAN~10--60 use SLAAC, with cl
 V18 & WLC 3504 / AP 3702i behavior differs from real controllers. & Use a production WLC with CAPWAP, a management VLAN, and a trusted trunk; verify AP join and client VLAN mapping.\\
 V19 & The WLC 3504 sends management untagged, so the F0/2 trunk uses native VLAN~99. & On hardware that supports tagged management, use native VLAN~999 and tag VLAN~99; document the controller's management mode.\\
 V20 & The 3702i needs DHCP option~150, not option~43. & Configure option~150 in the AP management pool; provide a static controller address as fallback.\\
+V21 & PT~9.0.1 rejects the \texttt{interface} form of static NAT for the DMZ; the explicit address form \texttt{ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443} is accepted and appears in \texttt{show ip nat translations}. External HTTPS reachability is still Pending. & Keep the explicit outside address; verify end-to-end HTTPS from INET-SRV (EXP-08).\\
+V34 & \texttt{errdisable recovery} is rejected on the 2960-24TT and \texttt{show errdisable recovery} gives no usable output. & Recover err-disabled ports manually with \texttt{shutdown} then \texttt{no shutdown}; do not claim auto-recovery.\\
+V35 & Po1 LACP remains \texttt{SD} with members \texttt{I} in the live baseline on both cores despite functionally identical configuration; the baseline gate is not passed. & Re-seat Gi0/1--Gi0/2, reset T1, and reload both cores; use \texttt{mode on} only as a documented last resort and do not claim LACP success.\\
 --- & DAI/IPSG may be absent or partial in Packet Tracer. & Enable DAI/IPSG on production access switches after validating the platform; keep DHCP snooping trust boundaries.\\
 --- & Packet Tracer ACLs are not stateful. & Use reflexive/stateful firewalls or production ACL design; do not rely on PT ACL state.\\
 \bottomrule

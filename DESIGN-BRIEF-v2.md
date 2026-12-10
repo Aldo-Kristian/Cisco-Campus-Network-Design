@@ -272,7 +272,7 @@ Yang wajib ikut diperbarui untuk setiap VLAN baru: SVI dan HSRP di kedua core, `
 |---|---|---|---|---|
 | R-A1 | VLAN 110 Lab Industri/IoT, terisolasi total | FTIM mengajarkan PLC dan robotika. Perangkat otomasi jarang di-patch, tidak boleh terjangkau dari jaringan lain maupun Internet | 1 VLAN baru di ACC-F1, ACL deny semua keluar | PC di VLAN 110 hanya bisa ping gateway. Ping ke VLAN lain dan Internet gagal |
 | R-A2 | VLAN 120 Cyber Lab, Internet saja | FTDS melatih serangan dan pertahanan. Alat serangan tidak boleh mengenai jaringan kampus sungguhan | 1 VLAN baru di ACC-F2, ACL boleh Internet, deny VLAN kampus | Internet berhasil, ping ke VLAN 10–99 gagal |
-| R-A3 | VLAN 71 DMZ dengan static NAT | Portal riset dan mitra industri harus bisa dibuka dari luar, tapi tidak boleh berada di jaringan dalam | VLAN baru di ACC-SHARED, static NAT di EDGE-R1 | INET-SRV membuka portal DMZ. DMZ tidak bisa memulai koneksi ke VLAN klien. **Risiko:** PT bisa menolak static NAT dengan interface. Uji lebih awal, kalau ditolak catat sebagai limitasi baru |
+| R-A3 | VLAN 71 DMZ dengan static NAT | Portal riset dan mitra industri harus bisa dibuka dari luar, tapi tidak boleh berada di jaringan dalam | VLAN baru di ACC-SHARED, static NAT di EDGE-R1 | INET-SRV membuka portal DMZ. DMZ tidak bisa memulai koneksi ke VLAN klien. **Hasil uji:** PT 9.0.1 menolak bentuk `interface`; bentuk alamat global eksplisit `203.0.113.2` diterima dan tampil di `show ip nat translations`. Uji HTTPS end-to-end masih Pending (V21) |
 | R-A4 | ACC-LIB terpisah | Perpustakaan adalah gedung sendiri dengan ratusan pengguna bersamaan | 1 switch baru, pakai slot cadangan. ACC-LIB membawa VLAN 60 dan 95. VLAN 61 hanya lewat WLC | Ping dan DHCP VLAN 60 dari PC kabel di ACC-LIB, dan VLAN 61 dari klien Wi-Fi lewat AP di ACC-LIB |
 | R-A5 | WLC dan Internet berlapis (hanya desain) | Hampir di batas 3.000 klien. Industri dan riset butuh uptime tinggi | Tidak diubah di PT, dicatat sebagai rekomendasi produksi dan SPOF | Dokumen saja |
 | R-A6 | VLAN 150 Asrama internasional + ACC-ASRAMA | Mahasiswa internasional dan penerima beasiswa tinggal di asrama kecil di kampus | 1 switch baru dan VLAN /23 | Klien asrama dapat Internet dan portal, ditolak ke VLAN 50, 99, dan server selain portal |
@@ -335,7 +335,7 @@ Jalur ujian CBT (HTTPS dari VLAN Wi-Fi mahasiswa ke server ujian di VLAN 70) waj
 
 - PT tidak mensimulasikan ribuan klien. Kapasitas dibuktikan dengan perhitungan, tabel, dan klien contoh.
 - WLC HA, dual-ISP, rate limit, dan wireless bridge tidak disimulasikan.
-- Static NAT untuk DMZ belum tentu diterima PT.
+- Static NAT untuk DMZ memakai alamat global eksplisit karena PT 9.0.1 menolak bentuk `interface`; uji HTTPS end-to-end masih Pending (V21).
 - Lantai, ruang IDF, jenis fiber, dan AP outdoor tidak ada di PT. Hanya dokumentasi.
 - Di PT belum tentu didukung: AP join lintas VLAN (VLAN 95 ke WLC di VLAN 99), AP group, FlexConnect, dan PoE pada 2960-24TT. Uji yang pertama lebih awal, catat sisanya sebagai limitasi.
 - Semua hal baru berstatus Planned sampai ada screenshot atau output perintah.

@@ -142,13 +142,14 @@ ping 198.51.100.10
 ! ===== EDGE-R1 =====
 show ip nat translations
 show ip nat statistics
-[VERIFY-PT] Jika `show ip nat statistics` tidak didukung, gunakan `show ip nat translations`.
 ```
+
+Terverifikasi live PT 9.0.1: `show ip nat statistics` diterima; gunakan `show ip nat translations` untuk bukti translasi.
 
 - **Expected output:**
   - Ping Internet tetap gagal.
   - `show ip nat translations` **tidak menampilkan translasi PAT** untuk `10.30.10.x` ke `203.0.113.2`.
-  - `show ip nat statistics` (jika didukung) menunjukkan tidak ada translasi aktif atau hit NAT yang sesuai.
+  - `show ip nat statistics` menunjukkan tidak ada translasi aktif atau hit NAT yang sesuai.
   - Route, interface, dan ACL tetap normal; ini menunjukkan masalah pada pernyataan NAT overload, bukan ACL.
 - **Jika output berbeda:** Jika translasi muncul tetapi ping gagal, masalahnya di luar NAT (route ISP/return path). Jika translasi tidak muncul, lanjutkan ke Langkah 7.
 - **Evidence wajib:**
@@ -178,7 +179,7 @@ show ip nat translations
   - ACL 1 dan interface outside tidak berubah.
 - **Kriteria lulus:**
   - Pernyataan PAT overload kembali ada.
-  - Tidak ada perubahan pada static NAT DMZ.
+  - Tidak ada perubahan pada static NAT DMZ bentuk eksplisit `tcp 10.30.71.10 443 203.0.113.2 443`.
 - **Jika output berbeda:** Jika command ditolak, periksa `access-list 1` dan nama interface `GigabitEthernet0/2`. Jika sudah ada pernyataan serupa, jangan menambahkan duplikat; periksa dengan `show ip nat translations` setelah ping.
 - **Evidence wajib:**
   > **EV-FLT-06-07-fix-EDGE-R1-show-ip-nat-translations.png** - simpan di `evidence/FLT-06/03-fix/`. Harus terlihat: command fix yang Anda ketik dan output `show ip nat translations` setelah ping.
@@ -199,7 +200,7 @@ show ip nat translations
 - **Expected output:**
   - Ping `198.51.100.10` dan WEB-SRV `10.30.70.12` berhasil.
   - `show ip nat translations` menampilkan translasi ICMP dari `10.30.10.x` ke `203.0.113.2`.
-  - Pernyataan static NAT DMZ `10.30.71.10:443` tidak diubah (bukan bagian tutorial ini).
+  - Pernyataan static NAT DMZ `tcp 10.30.71.10 443 203.0.113.2 443` tidak diubah (bukan bagian tutorial ini; bentuk eksplisit terverifikasi live PT 9.0.1).
 - **Kriteria lulus:** Ping Internet/internal berhasil dan translasi PAT terlihat.
 - **Jika output berbeda:** Jika ping berhasil tetapi translasi kosong, ulangi ping tepat sebelum `show ip nat translations`. Jika translasi muncul tetapi ping gagal, periksa route kembali ISP.
 - **Evidence wajib:**
@@ -265,7 +266,7 @@ VERIFIKASI
 
 ### 6.1 Initial Condition
 
-Sebelum fault, PC-F1 dapat mengakses WEB-SRV `10.30.70.12` dan INET-SRV `198.51.100.10`. EDGE-R1 memiliki default route ke ISP `203.0.113.1`, route kembali ke VLAN 10 `10.30.10.0/24` dan VLAN 70 `10.30.70.0/24`, serta PAT overload untuk `10.30.0.0/16` melalui `GigabitEthernet0/2`. Interface G0/2 `203.0.113.2` terhubung ke ISP-R1 `203.0.113.1`. Static NAT DMZ `10.30.71.10:443` adalah fitur terpisah dan tidak diuji.
+Sebelum fault, PC-F1 dapat mengakses WEB-SRV `10.30.70.12` dan INET-SRV `198.51.100.10`. EDGE-R1 memiliki default route ke ISP `203.0.113.1`, route kembali ke VLAN 10 `10.30.10.0/24` dan VLAN 70 `10.30.70.0/24`, serta PAT overload untuk `10.30.0.0/16` melalui `GigabitEthernet0/2`. Interface G0/2 `203.0.113.2` terhubung ke ISP-R1 `203.0.113.1`. Static NAT DMZ memakai `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443`; sintaks ini terverifikasi live PT 9.0.1, tetapi HTTPS end-to-end adalah fitur terpisah dan tidak diuji di FLT-06.
 
 ### 6.2 Symptom
 
@@ -349,7 +350,7 @@ Verifikasi:
 1. Ping `198.51.100.10` dari PC-F1 harus berhasil.
 2. Ping WEB-SRV `10.30.70.12` harus tetap berhasil.
 3. `show ip nat translations` harus menampilkan translasi `10.30.10.x` ke `203.0.113.2`.
-4. Static NAT DMZ `10.30.71.10:443` tidak boleh berubah.
+4. Static NAT DMZ `tcp 10.30.71.10 443 203.0.113.2 443` tidak boleh berubah.
 5. ACL 1 dan interface G0/2 tetap seperti semula.
 
 Kriteria lulus: ping Internet/internal berhasil dan translasi PAT terlihat. Jika translasi kosong, ulangi ping tepat sebelum `show ip nat translations`.

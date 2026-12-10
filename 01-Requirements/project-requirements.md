@@ -378,7 +378,7 @@ The `2001:db8::/32` prefix is reserved for documentation and simulation, not pub
 8. Static and default routing must provide the intended campus-to-external path.
 9. A floating static route must have a higher administrative distance than the preferred route.
 10. PAT is configured on each edge router: inside interfaces toward the cores, outside interface toward the ISP, `ip nat inside source list 1 interface <outside> overload`.
-11. Campus A adds a static NAT port forward for the DMZ portal: HTTPS on the outside interface is forwarded to the DMZ server in VLAN 71. The DMZ cannot initiate connections to client VLANs.
+11. Campus A adds a static NAT port forward for the DMZ portal: HTTPS on the explicit outside address `203.0.113.2:443` is forwarded to the DMZ server `10.30.71.10:443` in VLAN 71. The DMZ cannot initiate connections to client VLANs.
 12. The ISP-side LAN `198.51.100.0/24` and INET-SRV provide the external test destination for both campuses.
 13. The design must identify behavior when the primary external path fails. Document that if both Core-to-Edge links fail, the two floating defaults point at each other and packets loop to TTL expiry.
 14. The active route and end-to-end reachability must be verified during failover.
@@ -418,7 +418,7 @@ Wireless service depends on the WLC. If the WLC fails, all wireless access on th
 Two risks must be tested first:
 
 1. AP join across VLANs: APs in VLAN 95 must reach the WLC in VLAN 99 through option 150. If Packet Tracer cannot do this, APs fall back to VLAN 99, the pool is expanded to `.100–.199`, and the limitation is recorded.
-2. Static NAT for the Campus A DMZ: Packet Tracer may reject a static NAT port forward on the edge router. If rejected, record the limitation and use the supported fallback.
+2. Static NAT for the Campus A DMZ: PT 9.0.1 rejects the `interface` form of the static NAT command; the explicit global-address form `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` is accepted and appears in `show ip nat translations`. End-to-end HTTPS reachability from INET-SRV remains Pending (EXP-08, V21).
 
 ## 10. Security Requirements
 
@@ -485,7 +485,7 @@ The project must collect evidence appropriate to the implemented features, inclu
 - `show interfaces trunk`.
 - `show mac address-table`.
 - `show spanning-tree` and root bridge evidence.
-- `show etherchannel summary`.
+- `show etherchannel summary` and `show etherchannel port-channel`.
 - `show ip interface brief`.
 - `show ip route`.
 - DHCP binding and client addressing evidence.
