@@ -53,9 +53,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 20,95,120
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99

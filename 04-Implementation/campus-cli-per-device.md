@@ -26,7 +26,7 @@ Semua perintah global (ACL, route, DHCP pool, `spanning-tree vlan`) ada di globa
 - **SDM:** 3560-24PS memakai `desktop default` secara bawaan. Ganti ke `dual-ipv4-and-ipv6 default` lalu reload sebelum konfigurasi IPv6.
 - **VLAN 95:** AP masuk ke access VLAN 95. VLAN Wi-Fi klien tidak ada di switch access biasa; VLAN itu hanya lewat trunk WLC ke core.
 - **AP join:** AP di VLAN 95 harus bergabung ke WLC di VLAN 99 lewat option 150. Ini risiko utama di PT; uji paling awal.
-- **Static NAT DMZ:** EDGE-R1 memakai port forward HTTPS ke DMZ. PT bisa menolak; catat sebagai limitasi bila terjadi.
+- **Static NAT DMZ:** EDGE-R1 memakai `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443`. PT 9.0.1 menolak bentuk port-forwarding; bentuk alamat global eksplisit diterima dan tampil di `show ip nat translations`. Uji HTTPS end-to-end tetap Pending.
 
 ### Tabel kabel (wajib cocok)
 
@@ -57,7 +57,7 @@ Semua perintah global (ACL, route, DHCP pool, `spanning-tree vlan`) ada di globa
 | `AP_POOL` dan AP join VLAN 95 | Planned; uji paling awal |
 | ACL VLAN tambahan dan ACL VLAN 95 | Planned; belum diuji |
 | ACC-LIB dan ACC-ASRAMA | Planned; belum diuji |
-| Static NAT DMZ | Planned; uji paling awal |
+| Static NAT DMZ | Sintaks terverifikasi live PT 9.0.1 (translasi tampil); HTTPS end-to-end Pending |
 
 ---
 
@@ -1325,9 +1325,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 10,95,110
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -1672,9 +1669,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 20,95,120
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -2017,9 +2011,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 30,95
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -2365,9 +2356,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 40,95
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -2735,9 +2723,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 50,60,70,71,80,90,95,99,11,21,31,41,61,150
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -2970,9 +2955,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 60,95
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -3336,9 +3318,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 95
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -3510,8 +3489,8 @@ exit
 ! ================= NAT / PAT =================
 access-list 1 permit 10.30.0.0 0.0.255.255
 ip nat inside source list 1 interface GigabitEthernet0/2 overload
-! Static NAT for DMZ HTTPS (may be rejected by PT; see limitations)
-ip nat inside source static tcp 10.30.71.10 443 interface GigabitEthernet0/2 443
+! Static NAT for DMZ HTTPS (PT 9.0.1 rejects interface form; explicit global address accepted)
+ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443
 
 ! ================= DEFAULT ROUTE KE ISP =================
 ip route 0.0.0.0 0.0.0.0 203.0.113.1
@@ -3629,6 +3608,7 @@ write memory
 
 ```text
 show etherchannel summary
+show etherchannel port-channel
 show cdp neighbors
 show standby brief
 show ip interface brief
@@ -3642,7 +3622,7 @@ show ip dhcp binding
 show sdm prefer
 ```
 
-Yang diharapkan: Po1 `SU` dengan Gi0/1 dan Gi0/2 `P`; native VLAN 999 di Po1, F0/1-F0/7 core, dan Gi0/1-Gi0/2 access switch. `show cdp neighbors` menampilkan uplink di port Gig access switch. `show spanning-tree inconsistentports` kosong. HSRP Active/Standby sesuai tabel: CORE-SW1 aktif untuk 10, 11, 30, 31, 50, 70, 71, 90, 95, 110; CORE-SW2 aktif untuk 20, 21, 40, 41, 60, 61, 80, 99, 120, 150. Default route AD 1 via EDGE dan AD 10 via peer core.
+Yang diharapkan: Po1 `SU` dengan Gi0/1 dan Gi0/2 `P`; native VLAN 999 di Po1, F0/1-F0/7 core, dan Gi0/1-Gi0/2 access switch. `show etherchannel port-channel` harus menampilkan Po1 dan member yang sama. Status live 2026-12-10: Po1 masih `SD` (member `I`); selesaikan V35 sebelum klaim baseline lulus. `show cdp neighbors` menampilkan uplink di port Gig access switch. `show spanning-tree inconsistentports` kosong. HSRP Active/Standby sesuai tabel: CORE-SW1 aktif untuk 10, 11, 30, 31, 50, 70, 71, 90, 95, 110; CORE-SW2 aktif untuk 20, 21, 40, 41, 60, 61, 80, 99, 120, 150. Default route AD 1 via EDGE dan AD 10 via peer core.
 
 **IPv6 (setelah SDM dual dan reload)**
 
@@ -3653,7 +3633,7 @@ show ipv6 interface vlan 20
 show ipv6 access-list
 ```
 
-VLAN 10 dan 20 sudah punya bukti lama. VLAN 30-60 berstatus Planned; uji setelah diterapkan. Kalau klien tidak dapat alamat otomatis, catat limitasi V5. Jangan klaim IPv6 VLAN 30-60 aktif tanpa bukti klien.
+VLAN 10 dan 20 sudah punya bukti lama. VLAN 30-60 berstatus Planned; uji setelah diterapkan. Kalau klien tidak dapat alamat otomatis, catat limitasi V5. Jangan klaim IPv6 VLAN 30-60 aktif tanpa bukti klien. `ipv6 nd ra suppress` dan `ipv6 traffic-filter` terverifikasi live PT 9.0.1 pada CORE-SW1/CORE-SW2.
 
 **Access switch (semua switch Kampus A)**
 
@@ -3664,7 +3644,6 @@ show cdp neighbors
 show ip dhcp snooping
 show ip dhcp snooping binding
 show port-security
-show errdisable recovery
 show spanning-tree summary
 ```
 
@@ -3672,6 +3651,8 @@ Periksa khusus:
 - Port AP harus access VLAN 95 dan tidak punya port-security.
 - Trunk access biasa tidak boleh membawa VLAN 11, 21, 31, 41, 61, 150.
 - ACC-LIB dan ACC-ASRAMA harus reachable di `10.30.99.15` dan `10.30.99.16`.
+- `ip dhcp snooping`, `no ip dhcp snooping information option`, dan `show ip dhcp snooping` terverifikasi live PT 9.0.1.
+- PT 9.0.1 tidak mendukung `errdisable recovery` maupun `show errdisable recovery`; pulihkan port dengan `shutdown` lalu `no shutdown` (V34).
 
 **WLC dan AP**
 
@@ -3690,7 +3671,7 @@ show ip nat translations
 show ip nat statistics
 ```
 
-Jalankan `show ip nat translations` sambil ping `198.51.100.10` dari klien kampus. Untuk DMZ, uji HTTPS dari luar ke `203.0.113.2`; jika static NAT ditolak, catat V21.
+Jalankan `show ip nat translations` sambil ping `198.51.100.10` dari klien kampus. `show ip nat statistics` terverifikasi live PT 9.0.1. Untuk DMZ, bentuk eksplisit `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` diterima dan tampil sebagai `tcp 203.0.113.2:443 10.30.71.10:443`; uji HTTPS end-to-end dari INET-SRV masih Pending (EXP-08).
 
 **Tes SSH**
 
@@ -3717,16 +3698,16 @@ Kalau tes dari PC-F1 masih berhasil, `access-class` VTY belum aktif.
 | Fitur | Kondisi | Fallback |
 |---|---|---|
 | `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` | Ditolak di core walau SDM dual | VLAN IPv6 memakai SLAAC. Catat V5 |
-| `ipv6 access-list` dan `ipv6 traffic-filter` | Diterima setelah SDM `dual-ipv4-and-ipv6`; bukti lama VLAN 10/20 dipertahankan | Untuk VLAN 30-60, uji ulang. Kalau ditolak, catat limitasi |
+| `ipv6 access-list` dan `ipv6 traffic-filter` | Diterima setelah SDM `dual-ipv4-and-ipv6`; terverifikasi live PT 9.0.1 untuk VLAN 10/20 | Untuk VLAN 30-60, uji ulang. Kalau ditolak, catat limitasi |
 | `ipv6 unicast-routing` setelah reload | Image PT tidak mendukung | Lewati baris IPv6 dan catat limitasi |
-| `channel-group 1 mode active` | LACP tidak didukung atau Po1 tetap `SD` | `mode on` di kedua sisi; catat bahwa itu bukan LACP |
-| `ip dhcp snooping ...` | Tidak didukung sebagian 2960 PT | Hapus baris snooping dan catat limitasi |
+| `channel-group 1 mode active` | Live 2026-12-10: Po1 tetap `SD` dengan member `I` walau config kedua core identik; dicurigai bug LACP PT 9.0.1 atau kabel/port | Re-seat Gi0/1-2, reset T1, reload kedua core. Jika tetap `SD`, `mode on` hanya fallback terakhir (bukan LACP); catat V35 |
+| `ip dhcp snooping ...` | Terverifikasi live PT 9.0.1 pada ACC-F1 (2960-24TT) | Jangan hapus; jika model lain menolak, catat limitasi |
 | `spanning-tree guard root` | Tidak tersedia di beberapa model | Hapus dan catat |
-| `errdisable recovery ...` | Tidak tersedia di image 2960 tertentu | Pulihkan port manual dengan `shutdown` lalu `no shutdown` |
+| `errdisable recovery ...` | Ditolak PT 9.0.1 pada 2960-24TT; `show errdisable recovery` tidak memberi output | Pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat V34 |
 | `ip nat inside source list 1 ... overload` | NAT tidak didukung | Route statis di ISP-R1 dan catat |
 | `option 150 ip 10.30.99.20` | Tidak didukung | IP statis AP dan controller address manual |
 | `crypto key generate ...` | Meminta ukuran modulus | Ketik `1024` lalu Enter |
-| Static NAT DMZ | PT bisa menolak port forward | Catat V21; gunakan portal internal atau fallback yang didukung |
+| Static NAT DMZ | Bentuk `interface` ditolak PT 9.0.1; bentuk alamat global `203.0.113.2` diterima | Pertahankan bentuk eksplisit; uji HTTPS end-to-end; catat V21 |
 | AP join VLAN 95 ke WLC VLAN 99 | PT bisa menolak lintas VLAN | Kembalikan AP ke VLAN 99, perluas `MGMT_AP` ke `.100-.199`, catat V22 |
 | AP group | PT bisa tidak mendukung | SSID per gedung hanya untuk demo; catat V23 |
 | FlexConnect | Hanya desain | Tidak disimulasikan; catat V24 |
@@ -3833,7 +3814,7 @@ Tiga gejala ini biasanya muncul bersamaan. Perbaiki berurutan: T1, T2, T3.
 
 ### T1. `Po1(SD)` dan Gi0/1-2 berstatus `s`
 
-`show etherchannel summary` harus menampilkan `Po1(SU)` dengan Gi0/1 dan Gi0/2 `(P)`. `SD` berarti Po1 down dan member di-suspend.
+`show etherchannel summary` harus menampilkan `Po1(SU)` dengan Gi0/1 dan Gi0/2 `(P)`; `show etherchannel port-channel` harus menampilkan Po1 dan member yang sama. `SD` berarti Po1 down dan member di-suspend.
 
 1. Pastikan kedua core sudah dipaste dan kabel cocok (Gi0/1 ke Gi0/1, Gi0/2 ke Gi0/2).
 2. Pastikan konfigurasi Po1 dan member identik: encapsulation, mode, native VLAN 999, allowed VLAN `10-99,100,110,120,150`.

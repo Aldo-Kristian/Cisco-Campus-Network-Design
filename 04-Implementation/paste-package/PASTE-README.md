@@ -80,15 +80,15 @@ corresponding full-config row from `_opencode-build/configs/IMPORT-ORDER.md`.
 
 | Done | # | Device | Full-set file | Lines | Parts | IMPORT-ORDER |
 |---|---|---|---|---|---|---|
-| [ ] | 01 | CORE-SW1 | `A/01-CORE-SW1.txt` + `A/01-CORE-SW1.0-sdm.txt` | 564 | 4 | 1–2 |
-| [ ] | 02 | CORE-SW2 | `A/02-CORE-SW2.txt` + `A/02-CORE-SW2.0-sdm.txt` | 582 | 5 | 3–4 |
-| [ ] | 03 | ACC-F1 | `A/03-ACC-F1.txt` | 338 | 3 | 5 |
-| [ ] | 04 | ACC-F2 | `A/04-ACC-F2.txt` | 338 | 3 | 6 |
-| [ ] | 05 | ACC-F3 | `A/05-ACC-F3.txt` | 339 | 3 | 7 |
-| [ ] | 06 | ACC-F4 | `A/06-ACC-F4.txt` | 339 | 3 | 8 |
-| [ ] | 07 | ACC-SHARED | `A/07-ACC-SHARED.txt` | 247 | 2 | 9 |
-| [ ] | 08 | ACC-LIB | `A/08-ACC-LIB.txt` | 359 | 3 | 10 |
-| [ ] | 09 | ACC-ASRAMA | `A/09-ACC-ASRAMA.txt` | 159 | 2 | 11 |
+| [ ] | 01 | CORE-SW1 | `A/01-CORE-SW1.txt` + `A/01-CORE-SW1.0-sdm.txt` | 563 | 4 | 1–2 |
+| [ ] | 02 | CORE-SW2 | `A/02-CORE-SW2.txt` + `A/02-CORE-SW2.0-sdm.txt` | 581 | 5 | 3–4 |
+| [ ] | 03 | ACC-F1 | `A/03-ACC-F1.txt` | 335 | 3 | 5 |
+| [ ] | 04 | ACC-F2 | `A/04-ACC-F2.txt` | 335 | 3 | 6 |
+| [ ] | 05 | ACC-F3 | `A/05-ACC-F3.txt` | 336 | 3 | 7 |
+| [ ] | 06 | ACC-F4 | `A/06-ACC-F4.txt` | 336 | 3 | 8 |
+| [ ] | 07 | ACC-SHARED | `A/07-ACC-SHARED.txt` | 245 | 2 | 9 |
+| [ ] | 08 | ACC-LIB | `A/08-ACC-LIB.txt` | 356 | 3 | 10 |
+| [ ] | 09 | ACC-ASRAMA | `A/09-ACC-ASRAMA.txt` | 156 | 2 | 11 |
 | [ ] | 10 | EDGE-R1 | `A/10-EDGE-R1.txt` | 120 | — | 12 |
 | [ ] | 11 | ISP-R1 | `A/11-ISP-R1.txt` | 37 | — | 13 |
 
@@ -98,13 +98,13 @@ corresponding full-config row from `_opencode-build/configs/IMPORT-ORDER.md`.
 |---|---|---|---|---|---|---|
 | [ ] | 12 | CORE-SW1-B | `B/12-CORE-SW1-B.txt` + `B/12-CORE-SW1-B.0-sdm.txt` | 541 | 4 | 14–15 |
 | [ ] | 13 | CORE-SW2-B | `B/13-CORE-SW2-B.txt` + `B/13-CORE-SW2-B.0-sdm.txt` | 554 | 4 | 16–17 |
-| [ ] | 14 | ACC-F1-B | `B/14-ACC-F1-B.txt` | 339 | 3 | 18 |
-| [ ] | 15 | ACC-F2-B | `B/15-ACC-F2-B.txt` | 339 | 3 | 19 |
-| [ ] | 16 | ACC-F3-B | `B/16-ACC-F3-B.txt` | 339 | 3 | 20 |
-| [ ] | 17 | ACC-F4-B | `B/17-ACC-F4-B.txt` | 339 | 3 | 21 |
-| [ ] | 18 | ACC-SHARED-B | `B/18-ACC-SHARED-B.txt` | 301 | 3 | 22 |
-| [ ] | 19 | ACC-ASRAMA-B | `B/19-ACC-ASRAMA-B.txt` | 285 | 2 | 23 |
-| [ ] | 20 | ACC-LAUT-B | `B/20-ACC-LAUT-B.txt` | 131 | — | 24 |
+| [ ] | 14 | ACC-F1-B | `B/14-ACC-F1-B.txt` | 336 | 3 | 18 |
+| [ ] | 15 | ACC-F2-B | `B/15-ACC-F2-B.txt` | 336 | 3 | 19 |
+| [ ] | 16 | ACC-F3-B | `B/16-ACC-F3-B.txt` | 336 | 3 | 20 |
+| [ ] | 17 | ACC-F4-B | `B/17-ACC-F4-B.txt` | 336 | 3 | 21 |
+| [ ] | 18 | ACC-SHARED-B | `B/18-ACC-SHARED-B.txt` | 299 | 3 | 22 |
+| [ ] | 19 | ACC-ASRAMA-B | `B/19-ACC-ASRAMA-B.txt` | 282 | 2 | 23 |
+| [ ] | 20 | ACC-LAUT-B | `B/20-ACC-LAUT-B.txt` | 128 | — | 24 |
 | [ ] | 21 | EDGE-R1-B | `B/21-EDGE-R1-B.txt` | 116 | — | 25 |
 | [ ] | 22 | ISP-R1-B | `B/22-ISP-R1-B.txt` | 32 | — | 26 |
 
@@ -146,15 +146,7 @@ This applies to the clean-device `reload` and to the core SDM `reload`.
 
 These are expected and are **not** reasons to stop:
 
-- **2960 access switches only:** PT rejects the three `errdisable recovery`
-  lines. You will see an error for each of these:
-  - `errdisable recovery cause bpduguard`
-  - `errdisable recovery cause psecure-violation`
-  - `errdisable recovery interval 300`
-
-  The three errors are expected. Continue pasting. The package keeps these lines
-  because the source document contains them. The cores (3560) and the
-  edge/ISP routers (2911) do not have these three lines.
+- **2960 access switches only:** Packet Tracer 9.0.1 rejects the `errdisable recovery` commands, so these lines have been removed from this package. If a port becomes err-disabled, recover it manually with `shutdown` then `no shutdown` (limitation V34).
 - **`banner motd`** is accepted when pasted. PT may store or display the
   delimiter as `^C`; the banner text is still correct.
 - **`crypto key generate rsa general-keys modulus 1024`** is accepted when
@@ -167,8 +159,7 @@ These are expected and are **not** reasons to stop:
 - Secrets may appear as `[REDACTED]` or `****` in show output. That is normal
   masking.
 
-If you see an error other than the three `errdisable recovery` lines above, stop
-and record it. Do not improvise a fix on the device.
+If you see an unexpected error, stop and record it. Do not improvise a fix on the device.
 
 ## 8. Final step: restore the console timeout (all 22 devices)
 

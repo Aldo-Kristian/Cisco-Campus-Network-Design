@@ -1272,9 +1272,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 10,95
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -1620,9 +1617,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 20,95
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -1968,9 +1962,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 30,95
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -2316,9 +2307,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 40,95
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -2686,9 +2674,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 50,60,70,80,90,95,99,11,21,31,41,61,150,151
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -2973,9 +2958,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 95
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -3269,9 +3251,6 @@ exit
 ip dhcp snooping
 ip dhcp snooping vlan 115,95
 no ip dhcp snooping information option
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 
 ! ================= MANAGEMENT =================
 interface Vlan99
@@ -3523,6 +3502,7 @@ write memory
 
 ```text
 show etherchannel summary
+show etherchannel port-channel
 show cdp neighbors
 show standby brief
 show ip interface brief
@@ -3536,7 +3516,7 @@ show ip dhcp binding
 show sdm prefer
 ```
 
-Yang diharapkan: Po1 `SU`; native VLAN 999; HSRP Active/Standby sesuai tabel: CORE-SW1-B aktif untuk 10, 11, 30, 31, 50, 70, 90, 95, 115, 151; CORE-SW2-B aktif untuk 20, 21, 40, 41, 60, 61, 80, 99, 150. Default route AD 1 via EDGE-R1-B dan AD 10 via peer core.
+Yang diharapkan: Po1 `SU` dengan Gi0/1 dan Gi0/2 `P`; `show etherchannel port-channel` harus menampilkan Po1 dan member yang sama; native VLAN 999; HSRP Active/Standby sesuai tabel: CORE-SW1-B aktif untuk 10, 11, 30, 31, 50, 70, 90, 95, 115, 151; CORE-SW2-B aktif untuk 20, 21, 40, 41, 60, 61, 80, 99, 150. Default route AD 1 via EDGE-R1-B dan AD 10 via peer core. Status live 2026-12-10: Po1 masih `SD` (member `I`); selesaikan V35 sebelum klaim baseline lulus.
 
 **IPv6 (setelah SDM dual dan reload)**
 
@@ -3558,7 +3538,6 @@ show cdp neighbors
 show ip dhcp snooping
 show ip dhcp snooping binding
 show port-security
-show errdisable recovery
 show spanning-tree summary
 ```
 
@@ -3567,6 +3546,8 @@ Periksa khusus:
 - Trunk access biasa tidak boleh membawa VLAN 11, 21, 31, 41, 61, 150, 151.
 - ACC-ASRAMA-B dan ACC-LAUT-B harus reachable di `10.31.99.15` dan `10.31.99.16`.
 - ACC-LAUT-B hanya punya Gi0/1; Gi0/2 harus shutdown.
+- `ip dhcp snooping` dan `show ip dhcp snooping` terverifikasi live PT 9.0.1 pada platform 2960-24TT (ACC-F1); terapkan di Kampus B.
+- PT 9.0.1 tidak mendukung `errdisable recovery` maupun `show errdisable recovery`; pulihkan port dengan `shutdown` lalu `no shutdown` (V34).
 
 **WLC dan AP**
 
@@ -3612,12 +3593,12 @@ Kalau tes dari PC-F1-B masih berhasil, `access-class` VTY belum aktif.
 | Fitur | Kondisi | Fallback |
 |---|---|---|
 | `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` | Ditolak di core walau SDM dual | VLAN IPv6 memakai SLAAC. Catat V5 |
-| `ipv6 access-list` dan `ipv6 traffic-filter` | Diterima setelah SDM `dual-ipv4-and-ipv6`; bukti lama VLAN 10/20 dipertahankan | Untuk VLAN 30-60, uji ulang. Kalau ditolak, catat limitasi |
+| `ipv6 access-list` dan `ipv6 traffic-filter` | Diterima setelah SDM `dual-ipv4-and-ipv6`; terverifikasi live PT 9.0.1 untuk VLAN 10/20 | Untuk VLAN 30-60, uji ulang. Kalau ditolak, catat limitasi |
 | `ipv6 unicast-routing` setelah reload | Image PT tidak mendukung | Lewati baris IPv6 dan catat limitasi |
-| `channel-group 1 mode active` | LACP tidak didukung atau Po1 tetap `SD` | `mode on` di kedua sisi; catat bahwa itu bukan LACP |
-| `ip dhcp snooping ...` | Tidak didukung sebagian 2960 PT | Hapus baris snooping dan catat limitasi |
+| `channel-group 1 mode active` | Live 2026-12-10: Po1 tetap `SD` dengan member `I` walau config kedua core identik; dicurigai bug LACP PT 9.0.1 atau kabel/port | Re-seat Gi0/1-2, reset T1, reload kedua core. Jika tetap `SD`, `mode on` hanya fallback terakhir (bukan LACP); catat V35 |
+| `ip dhcp snooping ...` | Terverifikasi live PT 9.0.1 pada ACC-F1 (2960-24TT) | Jangan hapus; jika model lain menolak, catat limitasi |
 | `spanning-tree guard root` | Tidak tersedia di beberapa model | Hapus dan catat |
-| `errdisable recovery ...` | Tidak tersedia di image 2960 tertentu | Pulihkan port manual dengan `shutdown` lalu `no shutdown` |
+| `errdisable recovery ...` | Ditolak PT 9.0.1 pada 2960-24TT; `show errdisable recovery` tidak memberi output | Pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat V34 |
 | `ip nat inside source list 1 ... overload` | NAT tidak didukung | Route statis di ISP-R1-B dan catat |
 | `option 150 ip 10.31.99.20` | Tidak didukung | IP statis AP dan controller address manual |
 | `crypto key generate ...` | Meminta ukuran modulus | Ketik `1024` lalu Enter |
@@ -3632,6 +3613,7 @@ Kalau tes dari PC-F1-B masih berhasil, `access-class` VTY belum aktif.
 | VLAN IPv6 di luar 10-60 | IPv4 only | Catat V31 |
 | AP outdoor dan fiber | Dokumentasi saja | Catat V32 |
 | Kapasitas 1.000+ pengguna | Dihitung, bukan ribuan klien PT | Catat V33 |
+| Po1 LACP | Live 2026-12-10: `Po1(SD)`, member `I`; re-seat, reset T1, reload; `mode on` hanya fallback terakhir | Catat V35 |
 
 ---
 
@@ -3723,7 +3705,7 @@ Tiga gejala ini biasanya muncul bersamaan. Perbaiki berurutan: T1, T2, T3.
 
 ### T1. `Po1(SD)` dan Gi0/1-2 berstatus `s`
 
-`show etherchannel summary` harus menampilkan `Po1(SU)` dengan Gi0/1 dan Gi0/2 `(P)`. `SD` berarti Po1 down dan member di-suspend.
+`show etherchannel summary` harus menampilkan `Po1(SU)` dengan Gi0/1 dan Gi0/2 `(P)`; `show etherchannel port-channel` harus menampilkan Po1 dan member yang sama. `SD` berarti Po1 down dan member di-suspend. Live 2026-12-10: kedua core `Po1(SD)` dengan member `I` walau config identik; dicurigai bug LACP PT 9.0.1 atau kabel/port (V35).
 
 1. Pastikan kedua core sudah dipaste dan kabel cocok.
 2. Pastikan konfigurasi Po1 dan member identik: native VLAN 999, allowed VLAN `10-99,100,115,150,151`.
@@ -3757,7 +3739,7 @@ exit
 end
 ```
 
-Kalau `no interface Port-channel1` ditolak, lewati. Kalau masih `SD`, gunakan `channel-group 1 mode on` di kedua core dan catat bahwa itu bukan LACP.
+Kalau `no interface Port-channel1` ditolak, lewati. Sebelum mengubah mode, re-seat kabel Gi0/1-2 di kedua ujung, jalankan reset T1 di atas, lalu reload kedua core. Jika masih `SD`, `channel-group 1 mode on` hanya fallback terakhir di kedua core; catat bahwa itu bukan LACP dan jangan klaim LACP berhasil (V35).
 
 ### T2. `%CDP-4-NATIVE_VLAN_MISMATCH` pada F0/1 sampai F0/7
 

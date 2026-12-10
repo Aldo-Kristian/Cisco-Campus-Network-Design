@@ -52,8 +52,8 @@ exit
 ! ================= NAT / PAT =================
 access-list 1 permit 10.30.0.0 0.0.255.255
 ip nat inside source list 1 interface GigabitEthernet0/2 overload
-! Static NAT for DMZ HTTPS (may be rejected by PT; see limitations)
-ip nat inside source static tcp 10.30.71.10 443 interface GigabitEthernet0/2 443
+! Static NAT for DMZ HTTPS (PT 9.0.1 rejects interface form; explicit global address accepted)
+ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443
 
 ! ================= DEFAULT ROUTE KE ISP =================
 ip route 0.0.0.0 0.0.0.0 203.0.113.1

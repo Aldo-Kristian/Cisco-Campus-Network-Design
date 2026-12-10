@@ -523,7 +523,7 @@ spanning-tree vlan 10,30,50,70,90 root primary
 spanning-tree vlan 20,40,60,80,99 root secondary
 ```
 
-> Setelah ini jalankan `show etherchannel summary`. Po1 harus berstatus **SU** dengan Gi0/1 dan Gi0/2 berstatus **P**. Kalau LACP tidak jalan di versi PT-mu, catat sebagai limitasi.
+> Setelah ini jalankan `show etherchannel summary` dan `show etherchannel port-channel`. Po1 harus berstatus **SU** dengan Gi0/1 dan Gi0/2 berstatus **P**. Status live 2026-12-10: Po1 masih **SD** dengan member **I** walau config identik; lihat V35 dan urutan pemulihan T1 di CLI. Jangan langsung memakai `mode on`.
 
 ### 5.2 Layer 3: SVI, HSRP, routed port, routing (Fase D dan E)
 
@@ -1238,11 +1238,6 @@ interface range FastEthernet0/21 - 24
  switchport mode access
  switchport access vlan 998
  shutdown
-
-! ---- Auto-recovery err-disable (mendukung FLT-05) ----
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 ```
 
 > Switch 2960 tidak punya `switchport trunk encapsulation` karena hanya mendukung 802.1Q. Itu normal.
@@ -1261,7 +1256,7 @@ Pakai template 7.1, ubah hanya item berikut:
 | `switchport access vlan` di F0/11?20 | `20` | `30` | `40` |
 | `description` range F0/11?20 | `Faculty B endpoints` | `Faculty C endpoints` | `Faculty D endpoints` |
 
-F0/1-10 tetap port AP VLAN 95 tanpa port-security untuk semua switch. Sisanya identik: port-security endpoint, PortFast + BPDU Guard, DTP off, DHCP snooping, errdisable recovery, dan VTY.
+F0/1-10 tetap port AP VLAN 95 tanpa port-security untuk semua switch. Sisanya identik: port-security endpoint, PortFast + BPDU Guard, DTP off, DHCP snooping, dan VTY. Pemulihan port err-disabled dilakukan manual karena PT 9.0.1 menolak `errdisable recovery` (V34).
 
 ---
 
@@ -1425,9 +1420,6 @@ interface range FastEthernet0/13 - 24
  switchport access vlan 998
  shutdown
 
-errdisable recovery cause bpduguard
-errdisable recovery cause psecure-violation
-errdisable recovery interval 300
 ```
 
 > **Kenapa F0/2 harus trusted dan tanpa PortFast/BPDU Guard?**
@@ -1758,6 +1750,7 @@ show sdm prefer
 show vlan brief
 show interfaces trunk
 show etherchannel summary
+show etherchannel port-channel
 show spanning-tree root
 show spanning-tree vlan 10
 show standby brief
@@ -1850,10 +1843,10 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | Item | Lokasi | Yang dicatat |
 |---|---|---|
 | SDM template `dual-ipv4-and-ipv6` | CORE-SW1-B/CORE-SW2-B | Wajib untuk IPv6. `desktop default` menolak perintah IPv6 |
-| `ipv6 access-list`, `ipv6 traffic-filter` | CORE-SW1-B/CORE-SW2-B VLAN 10/20 (30-60 Planned) | Diterima setelah SDM dual; bukti lama Kampus A dipertahankan. Untuk B, uji ulang |
-| `ipv6 unicast-routing`, alamat SVI, RA suppress | CORE-SW1-B/CORE-SW2-B | Diterima setelah SDM dual. Alamat SVI VLAN 10/20 perlu bukti B |
+| `ipv6 access-list`, `ipv6 traffic-filter` | CORE-SW1-B/CORE-SW2-B VLAN 10/20 (30-60 Planned) | Diterima setelah SDM dual; terverifikasi live PT 9.0.1 di Kampus A. Untuk B, uji ulang |
+| `ipv6 unicast-routing`, alamat SVI, RA suppress | CORE-SW1-B/CORE-SW2-B | Diterima setelah SDM dual; `ipv6 nd ra suppress` terverifikasi live PT 9.0.1 di Kampus A. Alamat SVI VLAN 10/20 perlu bukti B |
 | `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`, `ipv6 dhcp relay destination` | CORE-SW1-B/CORE-SW2-B VLAN 10-60 | Ditolak walau SDM dual. Semua VLAN IPv6 memakai SLAAC. Catat V5 |
-| `ip dhcp snooping`, `no ip dhcp snooping information option` | ACC-* | Jika tidak didukung, FR-11 jadi limitasi |
+| `ip dhcp snooping`, `no ip dhcp snooping information option` | ACC-* | Terverifikasi live PT 9.0.1 di ACC-F1; terapkan di Kampus B. Jika model lain menolak, FR-11 jadi limitasi |
 | DAI / IP Source Guard | ACC-* | Bukan baseline; catat jika PT tidak punya |
 | LACP / HSRP / routed port di 3560 | CORE-SW1-B/CORE-SW2-B | Catat hasil V1, V2 |
 | NAT overload | EDGE-R1-B | Jika gagal, pakai route fallback di ISP-R1-B dan catat (V12) |
@@ -1871,10 +1864,14 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | IPv6 VLAN tambahan | Semua | IPv4 only; catat V31 |
 | AP outdoor dan fiber | Dokumentasi | Tidak ada di PT; catat V32 |
 | Kapasitas 1.000+ pengguna | Dokumen | Dihitung, bukan ribuan klien PT; catat V33 |
+| `errdisable recovery` | ACC-* | Ditolak PT 9.0.1; pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat V34 |
+| Po1 LACP | CORE-SW1-B/CORE-SW2-B | Live 2026-12-10: `Po1(SD)`, member `I`; re-seat, reset T1, reload; `mode on` hanya fallback terakhir; catat V35 |
 | `standby` group number | CORE-SW1-B/CORE-SW2-B | HSRP v1 (grup 0-255), VLAN ID dipakai sebagai nomor grup |
 | `switchport trunk encapsulation` di 2960 | ACC-* | Tidak tersedia, hanya 802.1Q. Ini normal |
 | IPv6 antar-kampus | ISP-R1 dan ISP-R1-B | Tidak dirutekan: link `203.0.113.8/30` hanya IPv4 |
 | Akses privat antar-kampus | EDGE dan ISP | Tidak ada, disengaja: alamat `10.x` kena PAT dan tidak dirutekan di ISP |
+
+Terverifikasi live PT 9.0.1 (2026-12-10): `ipv6 nd ra suppress`, `ipv6 traffic-filter`, dan `ip dhcp snooping` diterima. `errdisable recovery` dan `show errdisable recovery` tidak didukung (V34).
 
 ---
 
