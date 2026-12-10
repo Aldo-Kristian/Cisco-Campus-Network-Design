@@ -5,7 +5,7 @@ flowchart TB
 
     subgraph BATAM["Kampus Batam"]
       direction TB
-      BMDF["Main Building — MDF / Server Room<br/>Batam-Core-1 · Batam-Core-2<br/>Batam-Edge · Batam-ISP<br/>Internet-Simulasi (external)<br/>one fiber run per building"]
+      BMDF["Main Building — MDF / Server Room<br/>Batam-Core-1 · Batam-Core-2<br/>Batam-Edge · Batam-ISP<br/>Internet-Simulasi (external)<br/>backbone to each IDF<br/>(one uplink per core)"]
       B1["FTIM — IDF<br/>Batam-Access-FTIM"]
       B2["FTDS — IDF<br/>Batam-Access-FTDS"]
       B3["FMPL — IDF<br/>Batam-Access-FMPL"]
@@ -27,7 +27,7 @@ flowchart TB
 
     subgraph TANJUNGPINANG["Kampus Tanjungpinang"]
       direction TB
-      TMDF["Main Building — MDF / Server Room<br/>Tanjungpinang-Core-1<br/>Tanjungpinang-Core-2<br/>Tanjungpinang-Edge<br/>Tanjungpinang-ISP<br/>one fiber run per building"]
+      TMDF["Main Building — MDF / Server Room<br/>Tanjungpinang-Core-1<br/>Tanjungpinang-Core-2<br/>Tanjungpinang-Edge<br/>Tanjungpinang-ISP<br/>backbone to each IDF<br/>(one uplink per core)"]
       T1["FKP — IDF<br/>Tanjungpinang-<br/>Access-FKP"]
       T2["FPP — IDF<br/>Tanjungpinang-<br/>Access-FPP"]
       T3["FAPP — IDF<br/>Tanjungpinang-<br/>Access-FAPP"]
