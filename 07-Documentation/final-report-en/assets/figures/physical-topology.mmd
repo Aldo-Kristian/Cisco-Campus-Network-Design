@@ -1,0 +1,28 @@
+%%{init: {"flowchart": {"wrappingWidth": 320, "nodeSpacing": 25, "rankSpacing": 35}}}%%
+flowchart TB
+  subgraph BOTH["3TIMA — physical building and IDF view"]
+    direction LR
+
+    subgraph BATAM["Kampus Batam"]
+      direction TB
+      BMDF["Main Building — MDF / Server Room<br/>Batam-Core-1 · Batam-Core-2<br/>Batam-Edge · Batam-ISP"]
+      BFAC["Faculty buildings — IDF<br/>FTIM · Batam-Access-FTIM · 10 APs<br/>FTDS · Batam-Access-FTDS · 10 APs<br/>FMPL · Batam-Access-FMPL · 10 APs<br/>FBPI · Batam-Access-FBPI · 10 APs"]
+      BSHR["Shared buildings — IDF<br/>Rektorat & IT · Batam-Access-Rektorat-IT · WLC<br/>Library · Batam-Access-Perpustakaan<br/>Dormitory · Batam-Access-Asrama"]
+      BMDF ---|"fiber backbone"| BFAC
+      BMDF ---|"fiber backbone"| BSHR
+    end
+
+    subgraph TANJUNGPINANG["Kampus Tanjungpinang"]
+      direction TB
+      TMDF["Main Building — MDF / Server Room<br/>Tanjungpinang-Core-1 · Tanjungpinang-Core-2<br/>Tanjungpinang-Edge · Tanjungpinang-ISP"]
+      TFAC["Faculty buildings — IDF<br/>FKP · Tanjungpinang-Access-FKP · 10 APs<br/>FPP · Tanjungpinang-Access-FPP · 10 APs<br/>FAPP · Tanjungpinang-Access-FAPP · 10 APs<br/>FKBM · Tanjungpinang-Access-FKBM · 10 APs"]
+      TSHR["Shared buildings — IDF<br/>Rektorat, IT & Library<br/>Tanjungpinang-Access-Rektorat-IT · WLC<br/>Dormitory<br/>Tanjungpinang-Access-Asrama"]
+      TSEA["Stasiun Laut — IDF<br/>Tanjungpinang-Access-Stasiun-Laut<br/>2 APs"]
+      TMDF ---|"single-mode fiber"| TFAC
+      TMDF ---|"single-mode fiber"| TSHR
+      TMDF ---|"single uplink — no redundant path"| TSEA
+    end
+  end
+
+  classDef spof fill:#fde8e8,stroke:#b91c1c,stroke-width:2px,color:#7f1d1d
+  class TSEA spof
