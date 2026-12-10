@@ -1,0 +1,89 @@
+# English Final Report
+
+The 10–12 page English final report for the 3TIMA two-campus network
+design. It replaces the removed Indonesian UIB/skripsi report with a
+formal article built from LaTeX.
+
+## Build
+
+```bash
+make pdf
+```
+
+The command runs LuaLaTeX through `latexmk` and writes `final-report.pdf`.
+The shared style comes from `02-Architecture/topology-common.sty`, which
+the `pdf` target exposes through `TEXINPUTS`.
+
+Remove intermediate files:
+
+```bash
+make clean
+```
+
+## Check
+
+```bash
+python3 check_report_en.py
+```
+
+Build the PDF first, because the page-count check reads `final-report.pdf`.
+The checker reads `final-report.tex` and every `sections/*.tex`. It fails
+when a required section is missing, a legacy name or internal code is
+present, an unnegated positive verification claim appears, the report does
+not contain exactly two figures, or the built PDF is outside the 10–12
+page range. Negated claims and table headers are reported as manual-review
+notes instead of failures. Until every section exists, a failing result is
+expected.
+
+Required sections: `Executive Summary`, `Business and End-User
+Requirements`, `Hardware and Topology`, `VLAN and IPv4 Addressing`,
+`Implementation Summary`, `Verification Status`, `Limitations and
+Recommendations`, `Conclusion`, and `Appendix A`.
+
+## Layout
+
+| Path | Purpose |
+|---|---|
+| `final-report.tex` | Document class, metadata, and section inputs |
+| `sections/00-front.tex` | Title page and document control |
+| `sections/` | Body sections and Appendix A |
+| `assets/figures/` | Mermaid sources and rendered PNG figures |
+| `data/id-source/` | Preserved Indonesian report tables, reference only |
+
+Section inputs are added in report order, with the appendix last:
+
+```text
+00-front, 01-executive, 02-requirements, 03-hardware-topology,
+04-addressing, 05-implementation, 06-verification, 07-limitations,
+08-conclusion, \appendix, appendix-a-vlsm
+```
+
+## Figures
+
+The report uses two design diagrams rendered from Mermaid with the current
+Batam/Tanjungpinang names: a logical topology and a physical topology. They
+are design diagrams, not Packet Tracer screenshots. Regenerate them from
+`assets/figures/` with:
+
+```bash
+mmdc -i logical-topology.mmd -o logical-topology.png -w 1600 -H 900 -b white
+mmdc -i physical-topology.mmd -o physical-topology.png -w 1600 -H 900 -b white
+```
+
+## Data sources
+
+- `07-Documentation/project-master-blueprint.md` — report structure and
+  Chapter 1–2 content.
+- `docs/daftar-nama.md` — current campus, device, VLAN, and SSID names.
+- `03-Addressing/vlan-ip-plan.md` — VLAN and IPv4 plan.
+- `07-Documentation/final-report-en/data/id-source/` — reviewed
+  device-based VLSM, zone, and capacity tables from the removed report.
+- `05-Verification/test-matrix.xlsx` — 80 checks in 13 areas.
+
+## Evidence boundary
+
+The network design is documented; verification has not started. All 80
+checks in the test matrix are `Not Started`, no screenshots or command logs
+are included, and the read-back files cited in the blueprint do not exist in
+the repository. The report must not state or imply that a check was
+verified, passed, or proven.
