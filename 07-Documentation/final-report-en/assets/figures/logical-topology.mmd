@@ -1,4 +1,4 @@
-%%{init: {"flowchart": {"wrappingWidth": 300, "nodeSpacing": 25, "rankSpacing": 35}}}%%
+%%{init: {"flowchart": {"wrappingWidth": 900, "nodeSpacing": 22, "rankSpacing": 32}, "themeVariables": {"fontSize": "32px"}}}%%
 flowchart TB
   subgraph BOTH["3TIMA — two-campus design"]
     direction LR
@@ -20,9 +20,9 @@ flowchart TB
       BISP --- BEDGE
       BEDGE --- BC1
       BEDGE --- BC2
-      BC1 ---|"trunk native 999"| BACC
-      BC2 ---|"trunk native 999"| BACC
-      BACC ---|"trunk native 99<br/>CAPWAP · AP VLAN 95"| BWLC
+      BC1 ---|"native 999"| BACC
+      BC2 ---|"native 999"| BACC
+      BACC ---|"native 99<br/>CAPWAP<br/>AP VLAN 95"| BWLC
     end
 
     subgraph TANJUNGPINANG["Kampus Tanjungpinang"]
@@ -41,13 +41,13 @@ flowchart TB
       TISP --- TEDGE
       TEDGE --- TC1
       TEDGE --- TC2
-      TC1 ---|"trunk native 999"| TACC
-      TC2 ---|"trunk native 999"| TACC
-      TC1 ---|"single uplink"| TSEA
-      TACC ---|"trunk native 99<br/>CAPWAP · AP VLAN 95"| TWLC
+      TC1 ---|"native 999"| TACC
+      TC2 ---|"native 999"| TACC
+      TC1 ---|"single<br/>uplink"| TSEA
+      TACC ---|"native 99<br/>CAPWAP<br/>AP VLAN 95"| TWLC
     end
 
-    BATAM <-->|"Inter-campus link<br/>203.0.113.8/30"| TANJUNGPINANG
+    BATAM <-->|"Batam-ISP G0/2 ↔<br/>Tanjungpinang-ISP G0/1 ·<br/>203.0.113.8/30"| TANJUNGPINANG
   end
 
   classDef spof fill:#fde8e8,stroke:#b91c1c,stroke-width:2px,color:#7f1d1d
