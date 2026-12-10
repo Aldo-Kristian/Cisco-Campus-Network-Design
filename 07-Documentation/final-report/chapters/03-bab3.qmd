@@ -26,7 +26,7 @@ Dua belas fase build, checkpoint, dan berkas cadangan dirangkum pada Tabel 3.1. 
 |---|---|---|---|
 | A. Fisik | Po1 core, tautan routed core ke edge, edge ke ISP, ISP ke INET-SRV, uplink akses, trunk WLC, port AP | Lampu tautan aktif; tidak ada port err-disabled | `A-physical.pkt` |
 | B. Dasar | SDM dual dan reload, hostname, SSH, VTY, IP manajemen, SVI VLAN 99 | `show sdm prefer`, `show ip ssh`, `show crypto key mypubkey rsa` | `B-base.pkt` |
-| C. Layer 2 | VLAN, trunk, Po1, Rapid PVST+, root, pengerasan, DHCP snooping, port security, port AP VLAN 95 | `show vlan brief`, `show interfaces trunk`, `show etherchannel summary`, `show spanning-tree` | `C-l2.pkt` |
+| C. Layer 2 | VLAN, trunk, Po1, Rapid PVST+, root, pengerasan, DHCP snooping, port security, port AP VLAN 95 | `show vlan brief`, `show interfaces trunk`, `show etherchannel summary`, `show etherchannel port-channel`, `show spanning-tree` | `C-l2.pkt` |
 | D. Layer 3 | SVI, HSRP, helper DHCP, F0/24 routed, VLAN 100 | `show standby brief`, `show ip route`, SSH dari PC-MGMT | `D-l3.pkt` |
 | E. Eksternal | Default core, return route edge, PAT, static NAT DMZ, tautan ISP, INET-SRV | Ping INET-SRV; `show ip nat translations` | `E-external.pkt` |
 | F. Layanan | DHCP semua VLAN klien, DNS, WEB-SRV, DMZ-SRV, AP_POOL, MGMT_AP | `ipconfig` klien; `show ip dhcp binding` | `F-services.pkt` |
@@ -41,7 +41,7 @@ Sumber: Dokumen Implementasi Proyek, 2026.
 
 Fase B berlaku untuk kedua core; perangkat lain menerima baseline yang sama di dalam bloknya pada fase terkait.
 
-Tiga keadaan berhenti perlu ditegaskan. Pertama, ACL pada fase I tidak boleh dipasang sebelum konektivitas dan layanan pada fase D sampai H lolos, karena ACL yang aktif lebih awal menutupi penyebab kegagalan. Kedua, join access point pada fase H harus diuji paling awal di antara fitur wireless; AP 3702i di VLAN 95 harus bergabung ke WLC di VLAN 99 melalui option 150, dan kegagalan langkah ini memaksa fallback AP mandiri. Ketiga, static NAT DMZ pada fase E dicoba lebih awal; bila Packet Tracer menolak, keadaan dicatat sebagai limitasi dan portal DMZ tidak diklaim terbuka dari luar.
+Tiga keadaan berhenti perlu ditegaskan. Pertama, ACL pada fase I tidak boleh dipasang sebelum konektivitas dan layanan pada fase D sampai H lolos, karena ACL yang aktif lebih awal menutupi penyebab kegagalan. Kedua, join access point pada fase H harus diuji paling awal di antara fitur wireless; AP 3702i di VLAN 95 harus bergabung ke WLC di VLAN 99 melalui option 150, dan kegagalan langkah ini memaksa fallback AP mandiri. Ketiga, static NAT DMZ pada fase E diuji lebih awal dengan alamat global eksplisit `203.0.113.2:443`; bila uji HTTPS end-to-end gagal, keadaan dicatat sebagai limitasi dan portal DMZ tidak diklaim terbuka dari luar.
 
 Sebelum topologi penuh dibangun, kemampuan model divalidasi melalui tujuh belas butir V1 sampai V17. Setiap butir dicatat sebagai didukung, tidak didukung dengan fallback, atau limitasi. Fitur yang tidak didukung tidak dihapus dari desain produksi, tetapi tidak boleh diklaim sebagai terpasang pada simulasi. Tidak ada fase pada Tabel 3.1 yang dinyatakan selesai di sini.
 
@@ -90,7 +90,7 @@ Analisis gangguan direncanakan setelah baseline terverifikasi, pada salinan berk
 
 Metode mengikuti enam tahap: gejala, hipotesis, diagnosis, akar masalah, koreksi, dan pemulihan. Gejala dicatat apa adanya, hipotesis disusun sebagai dugaan yang dapat diuji, diagnosis mengumpulkan bukti dari perintah yang relevan, dan akar masalah ditetapkan hanya setelah bukti mendukungnya. Koreksi dilakukan pada satu variabel; pemulihan mengembalikan baseline lalu menjalankan ulang butir uji yang sama seperti sebelum gangguan. Laporan gangguan memakai delapan unsur: kondisi awal, gejala, bukti, prosedur diagnosis, hipotesis, akar masalah, tindakan koreksi beserta verifikasi, dan pelajaran.
 
-Tabel 3.3 merinci lima skenario wajib dan satu skenario opsional beserta gejala dan bukti diagnosis. Pembagiannya mengikuti lapisan: Layer 2, routing IPv4, DHCP, IPv6 dan WLAN, serta redundansi dan keamanan.
+Tabel 3.3 merinci lima skenario wajib dan satu skenario opsional beserta gejala dan bukti diagnosis. Pembagiannya mengikuti lapisan: Layer 2, routing IPv4, DHCP, IPv6, keamanan, serta layanan/NAT opsional.
 
 : Tabel 3.3 Skenario Gangguan, Gejala, dan Bukti Diagnosis {tbl-colwidths="[15,16,27,21,21]"}
 
@@ -99,13 +99,13 @@ Tabel 3.3 merinci lima skenario wajib dan satu skenario opsional beserta gejala 
 | FLT-01 | Layer 2 | Native VLAN salah atau daftar VLAN diizinkan tidak cocok | Komunikasi VLAN gagal | `show interfaces trunk`, `show spanning-tree` |
 | FLT-02 | Routing | Next hop salah atau rute statis hilang | Tujuan tidak tercapai | `show ip route`, `traceroute` |
 | FLT-03 | DHCPv4 | Pool salah atau relay DHCP hilang | Klien tidak memperoleh alamat IPv4 | `show ip dhcp binding`, `show ip interface` |
-| FLT-04 | IPv6 dan WLAN | Prefiks RA atau SLAAC salah, atau pemetaan VLAN SSID salah | Klien IPv6 atau Wi-Fi gagal terhubung | `show ipv6 interface`, konfigurasi WLAN |
-| FLT-05 | Redundansi dan keamanan | HSRP salah atau kebijakan port security salah | Failover gateway atau perilaku akses gagal | `show standby brief`, `show port-security` |
-| FLT-06 (opsional) | Layanan dan ACL | HTTPS mati, DNS salah, atau ACL memblokir portal | Portal tidak terbuka menurut nama atau alamat | `nslookup`, `show access-lists` |
+| FLT-04 | IPv6 | Alamat IPv6 SVI dihapus atau RA/SLAAC hilang | PC-F1 mendapat IPv4 tetapi tidak mendapat alamat IPv6 | `show ipv6 interface`, `ipconfig /all` |
+| FLT-05 | Keamanan | Secure MAC statis tidak cocok pada port endpoint | Port err-disabled; PC-F1 gagal ping gateway; AP VLAN 95 normal | `show port-security`, `show port-security interface`, `show interfaces status` |
+| FLT-06 (opsional) | Layanan/NAT | PAT overload dihapus pada EDGE-R1 | Ping internal terjawab; ping internet gagal; tidak ada translasi NAT | `show ip nat translations`, `show ip route` |
 
 Sumber: Matriks Ketertelusuran Proyek, 2026; Dokumen Arsitektur Proyek, 2026.
 
-Seluruh skenario berstatus rencana. Berkas laporan gangguan proyek belum memuat laporan, sehingga tidak ada gangguan yang telah disuntikkan dan tidak ada pemulihan yang dapat diklaim. Pemulihan HSRP direncanakan diperiksa melalui ARC-07; kegagalan core melalui RED-03 dan RED-04, floating static melalui RED-05, dan jalur kembali edge melalui RED-06. Pelajaran dari setiap gangguan dicatat untuk memperbaiki urutan build atau kriteria uji.
+Seluruh skenario berstatus rencana. Berkas laporan gangguan proyek belum memuat laporan, sehingga tidak ada gangguan yang telah disuntikkan dan tidak ada pemulihan yang dapat diklaim. Pemulihan FLT-05 diperiksa melalui ARC-14, sedangkan FHRP hanya diobservasi melalui ARC-07 dan IP-010. Kegagalan core direncanakan melalui RED-03 dan RED-04, floating static melalui RED-05, dan jalur kembali edge melalui RED-06. Pelajaran dari setiap gangguan dicatat untuk memperbaiki urutan build atau kriteria uji.
 
 ## 3.6 Alat dan Lingkungan
 

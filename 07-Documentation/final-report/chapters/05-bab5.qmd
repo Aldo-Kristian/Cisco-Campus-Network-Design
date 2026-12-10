@@ -28,7 +28,7 @@ Keterbatasan keenam adalah kapasitas WAN. Pasokan A 2 Gbps ditambah 1 Gbps cadan
 
 Keterbatasan ketujuh adalah edge. Jika kedua tautan core ke edge gagal, dua default mengambang saling menunjuk melalui VLAN 100 dan paket berputar sampai TTL habis. Path tracking dan edge redundan tidak dimodelkan; keadaan itu belum menjadi pemulihan yang tersedia.
 
-Keterbatasan kedelapan adalah dua risiko. AP di VLAN 95 harus bergabung ke WLC di VLAN 99 melalui option 150; join lintas VLAN itu belum tentu berjalan pada Packet Tracer. Portal DMZ memakai NAT statis pada EDGE-R1; bentuk NAT itu dapat ditolak model simulasi.
+Keterbatasan kedelapan adalah dua risiko. AP di VLAN 95 harus bergabung ke WLC di VLAN 99 melalui option 150; join lintas VLAN itu belum tentu berjalan pada Packet Tracer. Portal DMZ memakai NAT statis pada EDGE-R1 dengan alamat global eksplisit `203.0.113.2:443`; HTTPS end-to-end belum diuji.
 
 ## 5.3 Rekomendasi
 

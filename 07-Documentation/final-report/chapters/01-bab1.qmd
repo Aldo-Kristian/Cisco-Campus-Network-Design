@@ -170,7 +170,7 @@ Total puncak siang menjumlahkan perangkat Wi-Fi mahasiswa, perangkat dosen dan s
 
 ## 1.4 Pemilihan Perangkat dan Rasional Arsitektur
 
-Perangkat dipilih menurut peran arsitektur. Arsitektur yang dipakai adalah collapsed core: dua switch Layer 3 per kampus memikul SVI, HSRP, dan kebijakan antarvlan, sehingga tidak ada chassis distribusi terpisah. Peran, model, jumlah desain dan build, serta alasan pemilihan disajikan pada Tabel 1.6. Jumlah build lebih kecil karena build hanya menunjukkan logika dengan dua AP contoh per kampus.
+Perangkat dipilih menurut peran arsitektur. Arsitektur yang dipakai adalah collapsed core: dua switch Layer 3 per kampus memikul SVI, HSRP, dan kebijakan antarvlan, sehingga tidak ada chassis distribusi terpisah. Peran, model, jumlah desain dan build, serta alasan pemilihan disajikan pada Tabel 1.6. Jumlah build lebih kecil karena build hanya menunjukkan logika dengan 15 AP sampel: satu per gedung dan dua di asrama Kampus B.
 
 : Tabel 1.6 Peran Perangkat, Jumlah Desain dan Build, serta Alasan Pemilihan {tbl-colwidths="[17,13,10,11,49]"}
 
@@ -181,7 +181,7 @@ Perangkat dipilih menurut peran arsitektur. Arsitektur yang dipakai adalah colla
 | Router ISP tiruan | Cisco 2911 | 2 | 2 | Menyediakan LAN ISP, tautan antarkampus, dan tujuan uji eksternal |
 | Access switch | Cisco 2960-24TT | 14 (7 per kampus) | 14 | 24 port FastEthernet dan 2 uplink Gigabit sesuai jumlah port AP dan endpoint per gedung |
 | Pengendali WLAN | Cisco WLC 3504 | 2 (satu per kampus) | 2 | Mengelola AP 3702i dan pemetaan SSID ke VLAN |
-| Access point | Cisco 3702i | 128 (56 A + 72 B) | 4 (2 per kampus) | Cakupan gedung fakultas, perpustakaan, gedung bersama, asrama, stasiun laut, dan AP luar ruang; build memakai dua AP contoh per kampus untuk menunjukkan logika |
+| Access point | Cisco 3702i | 128 (56 A + 72 B) | 15 (sampel) | Cakupan gedung fakultas, perpustakaan, gedung bersama, asrama, stasiun laut, dan AP luar ruang; build memakai 15 AP sampel, satu per gedung dan dua di asrama Kampus B, untuk menunjukkan logika |
 
 Sumber: Project Master Blueprint, 2026; Dokumen Kebutuhan Proyek 1.4, 2026; Dokumen Fondasi Proyek, 2026; Dokumen Implementasi Proyek, 2026.
 
@@ -220,7 +220,7 @@ Batasan kedua menyangkut bukti. Packet Tracer tidak dapat menjalankan ribuan kli
 | Hal | Dunia nyata | Packet Tracer |
 |---|---|---|
 | Jumlah klien | Ribuan per kampus | Satu sampai dua klien contoh per VLAN |
-| Jumlah access point | 56 di Kampus A, 72 di Kampus B | 2 AP contoh per kampus (4 total) |
+| Jumlah access point | 56 di Kampus A, 72 di Kampus B | 15 AP sampel (1 per gedung; 2 di asrama B) |
 | Switch per gedung | Beberapa switch bertumpuk | Satu switch mewakili satu gedung |
 | PoE | Switch PoE memberi daya AP | 2960-24TT tanpa PoE; AP diberi daya terpisah |
 | Kapasitas WLC | Model lebih besar atau dua pengendali aktif yang membagi klien | Satu WLC; kapasitas dan HA tidak disimulasikan |

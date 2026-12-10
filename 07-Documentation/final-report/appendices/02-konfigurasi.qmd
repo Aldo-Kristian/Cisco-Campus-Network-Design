@@ -1,8 +1,8 @@
 # Lampiran 2: Ringkasan Konfigurasi Perangkat
 
-Lampiran ini merangkum peran, alamat/akses, dan protokol utama setiap perangkat. Tabel L2.1 memuat dua puluh dua perangkat IOS, yaitu sebelas perangkat di setiap kampus, ditambah server, WLC, access point, dan PC-MGMT. Ringkasan ini bukan salinan blok perintah. Konfigurasi lengkap berada pada dokumentasi implementasi proyek, sedangkan paket konfigurasi proyek memuat blok perangkat lengkap.
+Lampiran ini merangkum peran, alamat/akses, dan protokol utama setiap perangkat. Tabel L2.1 memuat dua puluh dua perangkat IOS, yaitu sebelas perangkat di setiap kampus, ditambah server, WLC, access point, PC-MGMT, dan PC laboratorium. Ringkasan ini bukan salinan blok perintah. Konfigurasi lengkap berada pada dokumentasi implementasi proyek, sedangkan paket konfigurasi proyek memuat blok perangkat lengkap.
 
-Alamat manajemen perangkat IOS berada pada VLAN 99, kecuali edge router yang dijangkau melalui alamat transit dan router ISP yang hanya memakai konsol. Core memakai `.2` dan `.3`, switch akses memakai `.10` sampai `.16`, WLC memakai `.20`, dan PC-MGMT memakai `.30`. Server memakai alamat statis pada VLAN 70 atau 71. Access point memperoleh alamat dari `AP_POOL` VLAN 95. Build Packet Tracer memakai empat access point contoh, dua per kampus, sedangkan jumlah desain adalah 56 di Kampus A dan 72 di Kampus B. Model 3702i telah retired; akhir penjualan ditetapkan 30 April 2019 dan akhir dukungan 30 April 2024.[^eol3702] Pemakaiannya dalam laporan mengikuti model yang tersedia pada Packet Tracer, bukan rekomendasi pengadaan.
+Alamat manajemen perangkat IOS berada pada VLAN 99, kecuali edge router yang dijangkau melalui alamat transit dan router ISP yang hanya memakai konsol. Core memakai `.2` dan `.3`, switch akses memakai `.10` sampai `.16`, WLC memakai `.20`, dan PC-MGMT memakai `.30`. Server memakai alamat statis pada VLAN 70 atau 71. Access point memperoleh alamat dari `AP_POOL` VLAN 95. Build Packet Tracer memakai 15 AP sampel, satu per gedung dan dua di asrama Kampus B, sedangkan jumlah desain adalah 56 di Kampus A dan 72 di Kampus B. Model 3702i telah retired; akhir penjualan ditetapkan 30 April 2019 dan akhir dukungan 30 April 2024.[^eol3702] Pemakaiannya dalam laporan mengikuti model yang tersedia pada Packet Tracer, bukan rekomendasi pengadaan.
 
 : Tabel L2.1 Ringkasan Perangkat, Peran, Alamat/Akses, dan Protokol Utama {tbl-colwidths="[16,23,11,15,35]"}
 
@@ -17,7 +17,7 @@ Alamat manajemen perangkat IOS berada pada VLAN 99, kecuali edge router yang dij
 | ACC-SHARED | Switch layanan bersama dan WLC | A | `10.30.99.14` | VLAN 50, 60, 70, 71, 80, 90, 95, 99, VLAN Wi-Fi; trunk WLC native 99 |
 | ACC-LIB | Switch akses perpustakaan | A | `10.30.99.15` | VLAN 60, 95, 99; trunk; port security; DHCP snooping |
 | ACC-ASRAMA | Switch akses asrama | A | `10.30.99.16` | VLAN 95, 99; trunk; port security; DHCP snooping |
-| EDGE-R1 | Edge router dan NAT | A | `10.30.100.2` (G0/0) | Rute statis, NAT/PAT, NAT statis DMZ, ACL VTY, SSH |
+| EDGE-R1 | Edge router dan NAT | A | `10.30.100.2` (G0/0) | Rute statis, NAT/PAT, NAT statis DMZ `203.0.113.2:443`, ACL VTY, SSH |
 | ISP-R1 | Router ISP tiruan | A | Konsol | Rute statis antarkampus; INET-SRV terhubung langsung; tanpa SSH |
 | CORE-SW1-B | Core dan distribusi Layer 3 | B | `10.31.99.2` | 802.1Q, SVI, HSRP, Rapid PVST+, LACP, rute statis, ACL, DHCP relay, SSH |
 | CORE-SW2-B | Core dan distribusi Layer 3 | B | `10.31.99.3` | 802.1Q, SVI, HSRP, Rapid PVST+, LACP, rute statis, ACL, DHCP relay, `AP_POOL`, SSH |
@@ -32,16 +32,22 @@ Alamat manajemen perangkat IOS berada pada VLAN 99, kecuali edge router yang dij
 | ISP-R1-B | Router ISP tiruan | B | Konsol | Rute statis ke INET-SRV melalui ISP-R1; tanpa SSH |
 | DHCP-DNS-SRV | Server DHCP dan DNS | A | `10.30.70.10` | Pool per VLAN, relay, DNS, alamat statis |
 | WEB-SRV | Portal kampus dan server ujian | A | `10.30.70.12` | HTTPS, alamat statis |
-| DMZ-SRV | Portal DMZ | A | `10.30.71.10` | HTTPS, NAT statis pada EDGE-R1 |
+| DMZ-SRV | Portal DMZ | A | `10.30.71.10` | HTTPS, NAT statis `203.0.113.2:443` pada EDGE-R1 |
 | WLC-A | Pengendali WLAN | A | `10.30.99.20` | CAPWAP, antarmuka dinamis, SSID, GUI HTTPS |
-| AP-A1 dan AP-A2 | Dua access point contoh 3702i | A | `AP_POOL` VLAN 95 `.10-.250` | CAPWAP, option 150, VLAN 95 |
+| AP-A1–AP-A7 | Tujuh AP sampel 3702i | A | `AP_POOL` VLAN 95 `.10-.250` | CAPWAP, option 150, VLAN 95 |
 | DHCP-DNS-SRV-B | Server DHCP dan DNS | B | `10.31.70.10` | Pool per VLAN, relay, DNS, alamat statis |
 | WEB-SRV-B | Portal kampus dan server ujian | B | `10.31.70.12` | HTTPS, alamat statis |
 | WLC-B | Pengendali WLAN | B | `10.31.99.20` | CAPWAP, antarmuka dinamis, SSID, GUI HTTPS |
-| AP-B1 dan AP-B2 | Dua access point contoh 3702i | B | `AP_POOL` VLAN 95 `.10-.250` | CAPWAP, option 150, VLAN 95 |
+| AP-B1–AP-B8 | Delapan AP sampel 3702i | B | `AP_POOL` VLAN 95 `.10-.250` | CAPWAP, option 150, VLAN 95 |
 | INET-SRV | Tujuan uji internet | A | `198.51.100.10` | Alamat statis, HTTP/ICMP untuk uji konektivitas |
 | PC-MGMT-A | Klien manajemen | A | `10.30.99.30` | SSH versi 2 ke perangkat VLAN 99 |
 | PC-MGMT-B | Klien manajemen | B | `10.31.99.30` | SSH versi 2 ke perangkat VLAN 99 |
+| PC-PLC | Klien laboratorium industri | A | `10.30.110.10` | Alamat statis; ICMP hanya ke gateway |
+| PC-CYBER | Klien laboratorium siber | A | DHCP `10.30.120.21+` | DHCP; internet; tanpa akses VLAN kampus |
+
+::: {custom-style="Compact"}
+Baris AP-A1–AP-A7 dan AP-B1–AP-B8 merangkum 15 AP sampel; jumlah ini bukan jumlah AP desain.
+:::
 
 Sumber: Dokumen Implementasi Proyek, 2026; Dokumen Pengalamatan Proyek, 2026; Dokumen Arsitektur Proyek, 2026.
 
