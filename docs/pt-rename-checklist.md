@@ -1,6 +1,6 @@
 # Checklist Rename Packet Tracer — 3TIMA
 
-**Status:** nama perangkat PT sudah di-rename dan hostname IOS sudah diubah untuk 70 dari 71 perangkat. `PC0` sengaja belum di-rename karena fungsinya belum diketahui. Kunci RSA sudah dibuat ulang di 22 perangkat IOS. GUI WLC, Services Server-PT, VLAN name, ACL name, dan pool DHCP di PT masih menunggu langkah manual di bawah. File `.pkt` harus disimpan manual dari Packet Tracer (`Ctrl+S`) karena MCP tidak menyediakan simpan file.
+**Status:** rename perangkat PT dan hostname IOS selesai untuk 70 dari 71 perangkat; `PC0` diabaikan sesuai keputusan pemilik. Kunci RSA selesai di 22 perangkat IOS. File `3TIMA-REWORK.pkt` sudah disimpan lewat `pt_save_project`. Layout kanvas dan 24 note selesai; rectangle digambar manual. Pool DHCP Server-PT sudah diganti ke nama baru (10 pool). VLAN name, ACL name, pool AP di core, SSID/AP Group/WLC interface **tidak diubah** sesuai keputusan pemilik untuk tidak memakai CLI atau migrasi GUI WLC.
 
 **Prinsip:** satu perangkat, satu nama. Hostname IOS harus sama dengan nama perangkat di kanvas.
 
@@ -109,36 +109,64 @@ ip ssh version 2
 
 **Catatan:** `default-group` tetap. `management` dan `virtual` tetap.
 
-## 5. Server-PT (manual, GUI)
+## 5. Server-PT (pool DHCP)
 
-| Objek | Lama | Baru |
+| Objek | Lama | Baru | Status |
+|---|---|---|---|
+| Pool DHCP Server-PT Batam | `FTIM`, `FTDS`, `FMPL`, `FBPI`, `ADMIN`, `LIBRARY`, `GUEST`, `WLAN_CORP`, `CYBER_LAB` | `KABEL-FTIM`, `KABEL-FTDS`, `KABEL-FMPL`, `KABEL-FBPI`, `KABEL-ADMINISTRASI`, `KABEL-PERPUSTAKAAN`, `WIFI-TAMU`, `WIFI-STAF`, `LAB-SIBER` | **Selesai** (9 pool) |
+| Pool DHCP Server-PT Tanjungpinang | `FKP` | `KABEL-FKP` | **Selesai** (1 pool) |
+| Pool bawaan | `serverPool` | `serverPool` | Tidak dipakai |
+| Pool DHCP AP utama | `AP_POOL` | `AP-UTAMA-VLAN95` (di core) | Tidak diubah; butuh CLI |
+| Pool DHCP AP cadangan | `MGMT_AP` | `AP-CADANGAN-VLAN99` (di core) | Tidak diubah; butuh CLI |
+| Pool Wi-Fi WLC | `guest-int`, `corp-int`, `mhs-f1`..`f4`, `pustaka`, `asrama-int`, `asrama-putra`, `asrama-putri` | `wifi-tamu`, `wifi-staf`, `wifi-mahasiswa-*`, `wifi-perpustakaan`, `wifi-asrama*` | Tidak diubah; GUI WLC |
+| DNS record | `portal.3tima.test`, `www.3tima.test`, `dns.3tima.test`, `www.internet.test` | **tidak berubah** | Sesuai aturan |
+
+**Verifikasi pool:** `network`, `start`, `gateway`, `dns`, dan `max_users` kesepuluh pool di atas identik dengan nilai sebelum rename. Perubahan hanya pada nama pool.
+
+## 6. Status Pekerjaan
+
+| Langkah | Status | Catatan |
 |---|---|---|
-| Pool DHCP AP utama | `AP_POOL` | `AP-UTAMA-VLAN95` (di core, bukan Server-PT) |
-| Pool DHCP AP cadangan | `MGMT_AP` | `AP-CADANGAN-VLAN99` (di core, bukan Server-PT) |
-| Pool kabel fakultas | `FTIM`, `FTDS`, `FMPL`, `FBPI`, `FKP`, `FPP`, `FAPP`, `FKBM` | `KABEL-FTIM`, `KABEL-FTDS`, `KABEL-FMPL`, `KABEL-FBPI`, `KABEL-FKP`, `KABEL-FPP`, `KABEL-FAPP`, `KABEL-FKBM` |
-| Pool administrasi/perpustakaan/siber | `ADMIN`, `LIBRARY`, `CYBER_LAB` | `KABEL-ADMINISTRASI`, `KABEL-PERPUSTAKAAN`, `LAB-SIBER` |
-| Pool Wi-Fi | `guest-int`, `corp-int`, `mhs-f1`..`f4`, `pustaka`, `asrama-int`, `asrama-putra`, `asrama-putri` | `wifi-tamu`, `wifi-staf`, `wifi-mahasiswa-*`, `wifi-perpustakaan`, `wifi-asrama*` |
-| DNS record | `portal.3tima.test`, `www.3tima.test`, `dns.3tima.test`, `www.internet.test` | **tidak berubah** |
+| Rename perangkat di kanvas | **Selesai 70/71** | `PC0` diabaikan sesuai keputusan pemilik |
+| `hostname` IOS | **Selesai 22/22** | Sama dengan nama perangkat |
+| RSA key | **Selesai 22/22** | `crypto key generate rsa general-keys modulus 1024` |
+| `description` interface | Tidak dijalankan | Membutuhkan CLI |
+| VLAN name | Tidak dijalankan | Membutuhkan CLI; keputusan pemilik |
+| ACL name + binding | Tidak dijalankan | Butuh buat ACL baru, pasang, hapus lama; keputusan pemilik |
+| Pool DHCP Server-PT | **Selesai 10 pool** | Lihat bagian 5 |
+| Pool DHCP AP di core | Tidak dijalankan | Butuh CLI |
+| WLC: system name, interface, AP Group, SSID | Tidak dijalankan | GUI WLC; keputusan pemilik |
+| Simpan file kerja | **Selesai** | `08-Packet-Tracer/3TIMA-REWORK.pkt` lewat `pt_save_project` |
+| Layout kanvas + note | **Selesai** | Lihat `docs/pt-layout-map.md` |
+| Rectangle gedung/kampus | **Manual** | Spesifikasi di `docs/pt-layout-map.md` |
+| Uji DHCP/ping/SSH/WLC | Belum | Dijalankan setelah rectangle selesai |
 
-## 6. Urutan Kerja Manual
+**Backup:** `3TIMA-REWORK.pkt.bak-20261210` (sebelum rename) dan `3TIMA-REWORK.pkt.bak-20261210-1605` (sebelum layout) berada di luar repo.
 
-1. Buka backup `3TIMA-REWORK.pkt.bak-20261210` (atau backup bertanggal).
-2. Rename perangkat di kanvas sesuai tabel.
-3. Buka CLI tiap perangkat IOS; jalankan `hostname`, lalu buat ulang RSA.
-4. Ganti `description` interface agar memuat kepanjangan (lihat `docs/daftar-nama.md`).
-5. Migrasi ACL dan pool sesuai `docs/cli-migration-naming.md`.
-6. Ubah WLC: system name, interface, AP Group, SSID.
-7. Ubah Server-PT: nama pool, record DNS tetap.
-8. Simpan sebagai `3TIMA-REWORK.pkt` (file kerja) dan checkpoint `01-pemasangan-kabel.pkt` tetap.
-9. Uji: DHCP client, ping gateway, ping Internet, SSH dari PC pengelola, SSH dari PC fakultas (ditolak), WLC GUI.
-10. Catat hasil di `06-Troubleshooting/evidence` atau dokumen bukti.
+## 7. Kapabilitas dan Batas MCP
 
-## 7. Yang Tidak Bisa Diotomatisasi
-
-| Bagian | Alasan |
+| Bagian | Status |
 |---|---|
-| Simpan `.pkt` | MCP tidak menyediakan simpan file |
-| GUI WLC | Tidak ada API GUI WLC di MCP |
-| Server-PT DHCP/DNS | Tidak ada CLI Server-PT |
-| Label kanvas/notes | Tidak diekspos MCP |
-| Verifikasi end-to-end | Harus dijalankan manual setelah rename |
+| Rename perangkat | Bisa; selesai 70/71 |
+| `hostname` IOS + RSA | Bisa via `pt_cli`; selesai 22/22 |
+| Posisi perangkat | Bisa via `pt_move_device`; selesai 71 |
+| Note kanvas | Bisa via `pt_add_note`; selesai 24 note |
+| Simpan `.pkt` | Bisa via `pt_save_project`; selesai |
+| Pool DHCP Server-PT | Bisa via `pt_server_dhcp`; selesai 10 pool |
+| Rectangle | **Tidak bisa**; API PT tidak menyediakan drawing tool yang andal |
+| GUI WLC (SSID/AP Group/interface) | **Tidak bisa** via MCP; manual |
+| VLAN/ACL | Bisa via `pt_cli`, tetapi **tidak dijalankan** sesuai keputusan pemilik |
+| Uji end-to-end | Belum; butuh GUI dan verifikasi manual |
+
+## 8. Layout Kanvas
+
+Posisi 71 perangkat, daftar 24 note, dan spesifikasi 23 rectangle ada di `docs/pt-layout-map.md`.
+
+| Item | Hasil |
+|---|---|
+| Dua blok kampus | Batam kiri, Tanjungpinang kanan |
+| Alur vertikal | WAN → ISP → Edge → Core → Access → AP/PC → layanan |
+| Gedung per kolom | 7 kolom per kampus |
+| Note gedung + VLAN | Terpasang |
+| Device label | Disembunyikan agar tidak bertumpuk |
+| Rectangle | Menunggu digambar manual |

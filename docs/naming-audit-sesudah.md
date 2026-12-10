@@ -1,6 +1,6 @@
 # Audit Naming Sesudah Refactor — 3TIMA
 
-**Status:** verifikasi setelah Tahap 1–3. Branch `refactor/naming`. Tidak push.
+**Status:** verifikasi setelah Tahap 1–4 dan penerapan live di Packet Tracer. Branch `refactor/naming`. Tidak push.
 
 **Dasar sebelum:** `docs/naming-audit.md` (172 entri; 19 Lulus, 64 Sebagian, 89 Gagal).
 **Sesudah:** nama baru di `docs/daftar-nama.md`; CLI di `cli-batam.md` dan `cli-tanjungpinang.md`; PT manual di `docs/pt-rename-checklist.md`.
@@ -38,7 +38,7 @@
 
 | Nama | Status | Alasan | Tindakan |
 |---|---|---|---|
-| `PC0` | Gagal | Tidak ada dokumen; terhubung ke `WLC GigabitEthernet2` | Perlu konfirmasi pemilik; jangan rename sebelum fungsi jelas |
+| `PC0` | Diabaikan | Tidak ada dokumen; terhubung ke `WLC GigabitEthernet2` | Tidak diubah sesuai keputusan pemilik |
 | `Batam-Server-Operasional` / `Tanjungpinang-Server-Operasional` | Sebagian | Fungsi operasional belum dirinci | Perlu konfirmasi pemilik |
 | `Batam-Server-DNS-Khusus` / `Tanjungpinang-Server-DNS-Khusus` | Sebagian | Server DNS khusus belum dibangun | Perlu konfirmasi pemilik |
 | `admin` | Sebagian | Akun generik; tidak menandai peran/perangkat | Kebijakan akun belum diputuskan |
@@ -59,12 +59,15 @@
 | Access Batam | `Batam-Access-*` | `Batam-Access-*` | `Batam-Access-*` | **Selesai** |
 | Access Tanjungpinang | `Tanjungpinang-Access-*` | `Tanjungpinang-Access-*` | `Tanjungpinang-Access-*` | **Selesai** |
 | WLC | `Batam-WLC` / `Tanjungpinang-WLC` | hostname WLC | `Batam-WLC` / `Tanjungpinang-WLC` | **Selesai (label + hostname)** |
-| VLAN | nama baru di dokumen & CLI | nama baru | VLAN name di PT belum diubah | **Pending manual** |
-| ACL | nama baru | nama baru | ACL name di PT belum diubah | **Pending manual** |
-| Pool DHCP | nama baru | `AP-UTAMA-VLAN95`, `AP-CADANGAN-VLAN99` | pool di Server-PT belum diubah | **Pending manual** |
-| SSID/AP Group/WLC interface | nama baru | tidak di CLI | GUI WLC belum diubah | **Pending manual** |
+| VLAN | nama baru di dokumen & CLI | nama baru | VLAN name di PT belum diubah | **Tidak dijalankan** (butuh CLI; keputusan pemilik) |
+| ACL | nama baru | nama baru | ACL name di PT belum diubah | **Tidak dijalankan** (butuh CLI; keputusan pemilik) |
+| Pool DHCP | nama baru | `AP-UTAMA-VLAN95`, `AP-CADANGAN-VLAN99` | 10 pool Server-PT sudah nama baru; pool AP di core belum | **Sebagian** |
+| SSID/AP Group/WLC interface | nama baru | tidak di CLI | GUI WLC belum diubah | **Tidak dijalankan** (GUI WLC) |
+| Hostname IOS + RSA | sama | sama | 22 perangkat selesai | **Selesai** |
+| Layout kanvas + note | `docs/pt-layout-map.md` | — | 71 posisi + 24 note | **Selesai (kecuali rectangle)** |
+| File `.pkt` | — | — | disimpan via `pt_save_project` | **Selesai** |
 
-**Kesimpulan:** nama perangkat dan hostname IOS di Packet Tracer sudah di-rename untuk 70 dari 71 perangkat; `PC0` belum karena fungsinya belum diketahui. Kunci RSA sudah dibuat ulang di 22 perangkat IOS. VLAN name, ACL name, pool DHCP, dan GUI WLC/Server-PT masih menunggu langkah manual di `docs/pt-rename-checklist.md`; file `.pkt` harus disimpan manual dari Packet Tracer.
+**Kesimpulan:** nama perangkat dan hostname IOS di Packet Tracer sudah di-rename untuk 70 dari 71 perangkat; `PC0` diabaikan sesuai keputusan pemilik. Kunci RSA selesai di 22 perangkat IOS. File `3TIMA-REWORK.pkt` sudah disimpan lewat `pt_save_project`, layout dan 24 note sudah diterapkan, dan 10 pool DHCP Server-PT sudah memakai nama baru dengan parameter identik. VLAN name, ACL name, pool AP di core, serta SSID/AP Group/WLC interface tidak dijalankan sesuai keputusan pemilik; rectangle masih manual.
 
 ---
 
@@ -129,7 +132,14 @@
 | Perubahan nomor VLAN di CLI | 0 |
 | Perubahan baris `permit`/`deny` ACL | 0 |
 | Perubahan password/secret/passphrase di CLI | 0 |
-| File `.pkt` live | nama perangkat + hostname diubah di memori; file belum disimpan (Ctrl+S manual) |
+| Nama perangkat PT | 70/71 di-rename; `PC0` diabaikan |
+| Hostname IOS | 22/22 sama dengan nama perangkat |
+| RSA key | 22/22 dibuat ulang |
+| Layout kanvas | 71 perangkat; 0 pasangan bertumpuk (< 50 px) |
+| Note kanvas | 24 note terpasang |
+| Pool DHCP Server-PT | 10 pool nama baru; `network`, `start`, `gateway`, `dns`, `max_users` identik |
+| File `.pkt` live | **tersimpan** via `pt_save_project` (`08-Packet-Tracer/3TIMA-REWORK.pkt`) |
+| Rectangle | belum; spesifikasi di `docs/pt-layout-map.md` |
 | XLSX/PDF/PNG | tidak diubah |
 
 **Catatan:** perbandingan dilakukan antara `pre-naming-refactor` dan `refactor/naming` pada `cli-batam.md` dan `cli-tanjungpinang.md`: himpunan alamat IP, VLAN ID, baris ACL, dan baris password identik.
@@ -138,7 +148,7 @@
 
 ## 7. Perlu Konfirmasi Pemilik
 
-1. `PC0` — fungsi belum diketahui; terhubung ke `WLC GigabitEthernet2`.
+1. `PC0` — fungsi belum diketahui; terhubung ke `WLC GigabitEthernet2`. Diabaikan sesuai keputusan pemilik.
 2. `Batam-Server-Operasional` / `Tanjungpinang-Server-Operasional` — isi AAA/RADIUS, Syslog, NTP belum dipastikan.
 3. `Batam-Server-DNS-Khusus` / `Tanjungpinang-Server-DNS-Khusus` — apakah DNS benar-benar dipisah.
 4. `3TIMA` — kepanjangan belum diisi.
