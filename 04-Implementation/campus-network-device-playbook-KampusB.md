@@ -1610,7 +1610,7 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 >
 > `guest-int` memakai mask `/23` (`255.255.254.0`) agar `10.31.81.0/24` ikut terlayani. Nilai Max Users `490` perlu diverifikasi di PT 9.0.1.
 >
-> Nama pool mengikuti nama interface WLC di 12.1.5. Setiap interface WLC yang memakai DHCP server `10.31.70.10` punya pool padanan; pool wired (`FKP`, `FPP`, `FAPP`, `FKBM`, `ADMIN`, `LIBRARY`) tetap terpisah.
+> Nama pool mengikuti nama interface WLC di 12.2. Setiap interface WLC yang memakai DHCP server `10.31.70.10` punya pool padanan; pool wired (`FKP`, `FPP`, `FAPP`, `FKBM`, `ADMIN`, `LIBRARY`) tetap terpisah.
 
 **Services → DNS → Service: On.** Tambahkan record:
 
@@ -1650,11 +1650,47 @@ Kampus B memakai INET-SRV Kampus A (`198.51.100.10`) lewat ISP-R1-B dan ISP-R1. 
 
 WLC-PT dan LAP-PT tidak dipakai. Wireless Kampus B memakai Cisco WLC 3504 dan Cisco 3702i. Nama menu bisa sedikit berbeda antar versi PT; prinsipnya sama.
 
-### 12.1 WLC 3504
+### 12.0 Konsep dan Urutan Kerja
 
 **Koneksi:** port WLC-B ke **ACC-SHARED-B F0/2** (trunk, native VLAN 99). Trunk ini membawa VLAN 11, 21, 31, 41, 61, 80, 90, 99, 150, dan 151. Management WLC masuk **untagged** lewat native VLAN 99.
 
 **Akses GUI:** dari **PC-MGMT** (`10.31.99.30`) buka Desktop -> Web Browser -> `https://10.31.99.20`, lalu login. Akses dari PC-ADMIN terblokir oleh `ACL_ADMIN_IN`. Itu sesuai desain, bukan error.
+
+| Komponen | Peran | Dibuat di |
+|---|---|---|
+| AP fisik | Pemancar Wi-Fi di gedung; tidak punya aturan sendiri, semua diatur WLC | Topologi PT; join di 12.4 |
+| WLAN (SSID) | Nama Wi-Fi + keamanan yang dilihat klien | WLANs -> Create New (12.3) |
+| Interface | Jalur WLC ke satu VLAN: IP, gateway, DHCP; menentukan klien dapat IP dari mana | Controller -> Interfaces (12.2) |
+| AP Group | Kelompok AP yang diberi aturan "WLAN ini pakai interface itu" | WLANs -> Advanced -> AP Groups (12.5) |
+
+**Alur satu klien:**
+
+```text
+Klien pilih "Kampus-Mahasiswa" -> dipancarkan AP fisik (mis. AP-F1-B) -> AP anggota
+AP Group AG-F1 -> aturan AG-F1: Kampus-Mahasiswa -> interface mhs-f1 -> mhs-f1 = VLAN 11,
+10.31.128.x, DHCP 10.31.70.10 -> klien dapat IP 10.31.128.21+.
+```
+
+**Aturan pegangan:**
+
+- Satu WLAN hanya menunjuk satu interface.
+- Interface harus dibuat SEBELUM WLAN (dropdown hanya menampilkan interface yang sudah ada).
+- AP di grup khusus hanya memancarkan WLAN yang ada di grup itu; karena itu setiap grup harus ditambahi `Kampus-Staf` dan `Kampus-Tamu` juga.
+- Tiap gedung punya grupnya sendiri; `default-group` dikosongkan.
+
+**Urutan kerja:**
+
+- [ ] 12.1 Wizard WLC
+- [ ] 12.2 Buat 11 interface (B), Port Number 1
+- [ ] 12.3 Perbaiki Kampus-Staf; buat Kampus-Tamu, Kampus-Mahasiswa, Kampus-Asrama
+- [ ] 12.4 Pastikan semua AP joined (B: 8)
+- [ ] 12.5 Buat AP Group, isi WLAN-nya, lalu pindahkan AP
+- [ ] 12.6 Verifikasi akhir
+
+### 12.1 Wizard WLC
+
+**Tujuan:** menyelesaikan wizard awal WLC dan menetapkan management IP, gateway, admin, serta satu WLAN awal.
+**Prasyarat:** WLC-B terpasang dan dapat dibuka dari PC-MGMT.
 
 #### 12.1.1 Wizard langkah 1 - "Set Up Your Controller"
 
@@ -1679,7 +1715,7 @@ Password ini hanya untuk lab. Jangan dipakai di jaringan sungguhan.
 
 #### 12.1.2 Wizard langkah 2 - "Create Your Wireless Networks"
 
-Wizard hanya menyediakan dua jaringan: **Employee** dan **Guest**. Pada PT 9.0.1, WLAN yang benar-benar terbentuk setelah wizard adalah `Kampus-Staf`; WLAN Guest dan SSID lain dibuat manual di 12.1.6.
+Wizard hanya menyediakan dua jaringan: **Employee** dan **Guest**. Pada PT 9.0.1, WLAN yang benar-benar terbentuk setelah wizard adalah `Kampus-Staf`; WLAN Guest dan SSID lain dibuat manual setelah wizard.
 
 **Employee Network (toggle ON)**
 
@@ -1713,7 +1749,7 @@ Wizard hanya menyediakan dua jaringan: **Employee** dan **Guest**. Pada PT 9.0.1
 
 > **Peringatan:** jangan memilih **Management VLAN** untuk klien Wi-Fi. VLAN klien ditentukan oleh interface yang dipetakan ke WLAN, bukan oleh nama SSID.
 >
-> **Catatan:** field VLAN IP / Mask / Gateway / VLAN ID di wizard tidak menghasilkan interface dinamis yang terlihat di Controller -> Interfaces, dan WLAN Guest bisa tidak terbentuk. Isi wizard sesuai tabel, lalu buat dan periksa interface dan WLAN secara manual setelah wizard (12.1.5 dan 12.1.6). Jangan memetakan WLAN klien ke `management`.
+> **Catatan:** field VLAN IP / Mask / Gateway / VLAN ID di wizard tidak menghasilkan interface dinamis yang terlihat di Controller -> Interfaces, dan WLAN Guest bisa tidak terbentuk. Isi wizard sesuai tabel, lalu buat dan periksa interface dan WLAN secara manual pada tahap interface dan WLAN setelah wizard. Jangan memetakan WLAN klien ke `management`.
 
 #### 12.1.3 Wizard langkah 3 - "Advanced Setting"
 
@@ -1723,13 +1759,14 @@ Wizard hanya menyediakan dua jaringan: **Employee** dan **Guest**. Pada PT 9.0.1
 | Virtual IP Address | `192.0.2.1` (default) | IP virtual WLC untuk mobility dan redirect web-auth; tidak perlu dirutekan. Blok `192.0.2.0/24` tidak bentrok dengan rencana addressing (INET-SRV `198.51.100.x`, link ISP `203.0.113.x`). Kampus B boleh memakai nilai yang sama karena WLC A dan B terpisah. |
 | Local Mobility Group | `Default` | Tidak ada roaming antar-kampus, jadi tidak perlu nama grup berbeda. |
 
-Klik **Next**.
+Klik **Next**. Selesaikan wizard dengan Next/Apply pada layar berikutnya; tidak ada nilai tambahan dari playbook.
 
-#### 12.1.4 Wizard langkah 4 dan seterusnya
+**Hasil yang benar:** WLC-B memiliki management IP, gateway, admin, dan satu WLAN `Kampus-Staf`; `Controller -> Interfaces` baru berisi `management` dan `virtual`.
 
-Selesaikan wizard dengan Next/Apply pada layar berikutnya; tidak ada nilai tambahan dari playbook.
+### 12.2 Buat interface dinamis
 
-#### 12.1.5 Setelah wizard: buat interface dinamis (WAJIB sebelum WLAN)
+**Tujuan:** membuat interface dinamis untuk setiap VLAN klien, dengan Port Number 1.
+**Prasyarat:** 12.1 selesai.
 
 Setelah wizard, **Controller -> Interfaces** hanya berisi `management` dan `virtual`. Wizard tidak membentuk interface dinamis, termasuk `corp-int` dan `guest-int`. Buat semua interface berikut lewat **Controller -> Interfaces -> New...**.
 
@@ -1756,11 +1793,14 @@ Cara membuat satu interface:
 
 > **Port Number:** nilai 1 adalah port WLC yang terhubung ke ACC-SHARED-B F0/2. Sesuaikan bila kabel WLC di port lain.
 
-**Verifikasi:** **Controller -> Interfaces** harus berisi **11 baris** (`management`, `virtual`, dan 9 interface dinamis di atas), tanpa entri ganda. Setiap interface dinamis harus menunjukkan **Port = 1**.
+**Hasil yang benar:** **Controller -> Interfaces** berisi **11 baris** (`management`, `virtual`, dan 9 interface dinamis di atas), tanpa entri ganda; setiap interface dinamis menunjukkan **Port = 1**.
 
-#### 12.1.6 Setelah wizard: WLAN
+### 12.3 Perbaiki dan buat WLAN
 
-Urutan wajib: **interface dulu (12.1.5), baru WLAN**. Dropdown Interface pada WLAN hanya menampilkan interface yang sudah dibuat.
+**Tujuan:** memperbaiki WLAN bawaan wizard dan membuat WLAN yang belum ada.
+**Prasyarat:** 12.2 selesai.
+
+Urutan wajib: **interface dulu (12.2), baru WLAN**. Dropdown Interface pada WLAN hanya menampilkan interface yang sudah dibuat.
 
 **Langkah A - perbaiki WLAN bawaan wizard**
 
@@ -1777,134 +1817,81 @@ Urutan wajib: **interface dulu (12.1.5), baru WLAN**. Dropdown Interface pada WL
 
 Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs harus **[WPA2][Auth(PSK)]**. Kalau masih `None`, Apply belum tersimpan.
 
-`Kampus-Staf` dan `Kampus-Tamu` hanya punya satu VLAN, jadi tidak perlu AP Group; cukup grup `default-group`. `Kampus-Mahasiswa` mencakup lima VLAN dan diatur lewat AP Group di 12.1.7. **Khusus Kampus B**, `Kampus-Asrama` mencakup VLAN 150 dan 151; satu WLAN hanya satu interface, jadi WLAN ini memakai default `asrama-putra` dan AP Group `AG-ASRAMA-PUTRI` untuk `asrama-putri` (bukan satu WLAN dipetakan ke dua interface).
+**Hasil yang benar:** 4 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa`, `Kampus-Asrama`) ada dan Enabled; Security Policies `[WPA2][Auth(PSK)]`; `Kampus-Mahasiswa` memakai `mhs-f1` sebagai default dan `Kampus-Asrama` memakai `asrama-putra` sebagai default.
 
-#### 12.1.7 AP Group untuk Kampus-Mahasiswa (5 VLAN) dan Asrama B
+### 12.4 AP join ke WLC
 
-**Status: rancangan, belum diuji di PT 9.0.1.** Jangan klaim AP Group atau override interface berhasil sebelum ada hasil uji (lihat 12.1.7.6).
+**Tujuan:** memastikan semua AP fisik joined ke WLC dan mendapat IP dari `AP_POOL`.
+**Prasyarat:** 12.1, 12.2, dan 12.3 selesai.
 
-**Kenapa perlu AP Group.** Satu WLAN hanya bisa dipetakan ke satu interface. `Kampus-Mahasiswa` melayani 5 VLAN (11, 21, 31, 41, 61), jadi SSID yang sama dipetakan ke interface berbeda per gedung lewat AP Group. Klien yang tersambung ke AP di grup `AG-F1` masuk VLAN 11, di `AG-F2` masuk VLAN 21, dan seterusnya. `Kampus-Staf` dan `Kampus-Tamu` hanya punya satu VLAN, jadi tetap di `default-group`. Khusus Kampus B, `Kampus-Asrama` melayani VLAN 150 dan 151; satu WLAN hanya satu interface, jadi WLAN ini memakai default `asrama-putra` dan AP Group `AG-ASRAMA-PUTRI` untuk `asrama-putri`.
+1. AP sudah terpasang di PT: 8 AP (AP-F1-B, AP-F2-B, AP-F3-B, AP-F4-B, AP-SHARED-B, AP-ASRAMA-B1, AP-ASRAMA-B2, AP-LAUT-B). Jangan menambah AP baru di luar daftar ini.
+2. Kalau tidak ada link light, cek tab Physical: 2960-24TT bukan PoE, jadi AP butuh sumber daya terpisah (limitasi V25).
+3. Pastikan CORE-SW2-B punya pool `AP_POOL` di VLAN 95 dengan option 150 (lihat CLI CORE-SW2-B; `MGMT_AP` adalah pool cadangan VLAN 99). AP harus dapat IP `10.31.95.10-.250` dan menemukan WLC `10.31.99.20`.
+4. Buka GUI WLC dari PC-MGMT, lalu cek **Wireless -> Access Points**. AP harus joined.
+5. Kalau AP tidak join, cek trunk WLC, VLAN 95, option 150, dan ACL `ACL_AP_IN` (lihat tabel "ACL yang hanya ada di CLI" setelah Blok P). Kalau join lintas VLAN tetap gagal, pindahkan AP ke VLAN 99, perluas `MGMT_AP` ke `.100-.199`, dan catat limitasi V22.
+6. Kalau WLC 3504 tetap tidak bisa mengelola AP 3702i di versimu, pakai AccessPoint-PT standalone dengan WPA2-PSK dan catat limitasinya.
 
-#### 12.1.7.1 Prasyarat (cek dulu, kalau belum lengkap berhenti di sini)
+**Hasil yang benar:** 8 AP terdaftar joined di **Wireless -> Access Points** dan sudah mendapat IP `AP_POOL`; AP belum dipindah ke grup khusus.
 
-| Cek | Di mana | Hasil yang benar |
+### 12.5 AP Group per Gedung
+
+**Status: rancangan, belum diuji di PT 9.0.1.** Jangan klaim AP Group atau override interface berhasil sebelum ada hasil uji.
+
+**Tujuan:** membuat grup per AP/gedung, memetakan WLAN ke interface di dalam grup, lalu memindahkan semua AP ke grupnya.
+**Prasyarat:** 12.2 (interface), 12.3 (WLAN), dan 12.4 (AP joined) selesai.
+
+**Aturan desain:** AP di grup khusus hanya memancarkan WLAN yang ditambahkan ke grup itu. Setiap grup khusus harus memuat `Kampus-Staf` (corp-int) dan `Kampus-Tamu` (guest-int), ditambah SSID khas gedung. `default-group` dikosongkan; tidak ada AP yang boleh tinggal di sana.
+
+**Tabel rancangan grup (Kampus B):**
+
+| AP Group | AP | WLAN -> interface di grup |
 |---|---|---|
-| Interface `mhs-f1`..`mhs-f4`, `pustaka` ada | Controller -> Interfaces | 5 interface, Port = 1, VLAN 11/21/31/41/61 |
-| WLAN `Kampus-Mahasiswa` ada dan Enabled | WLANs | Interface default `mhs-f1`; Security [WPA2][Auth(PSK)] |
-| AP sudah join | Wireless -> Access Points | 8 AP terdaftar: AP-F1-B, AP-F2-B, AP-F3-B, AP-F4-B, AP-SHARED-B, AP-ASRAMA-B1, AP-ASRAMA-B2, AP-LAUT-B |
-| Pool DHCP untuk tiap VLAN | DHCP-DNS-SRV (11.1) | `mhs-f1`..`mhs-f4`, `pustaka` |
-| Interface `asrama-putra`, `asrama-putri` ada | Controller -> Interfaces | 2 interface, Port = 1, VLAN 150/151 |
-| Pool DHCP asrama | DHCP-DNS-SRV (11.1) | `asrama-putra`, `asrama-putri` |
-| Trunk WLC | ACC-SHARED-B F0/2 | native 99, allowed termasuk 11,21,31,41,61 |
+| `AG-F1` | `AP-F1-B` | `Kampus-Mahasiswa` -> `mhs-f1`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-F2` | `AP-F2-B` | `Kampus-Mahasiswa` -> `mhs-f2`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-F3` | `AP-F3-B` | `Kampus-Mahasiswa` -> `mhs-f3`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-F4` | `AP-F4-B` | `Kampus-Mahasiswa` -> `mhs-f4`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-SHARED` | `AP-SHARED-B` | `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-LAUT` | `AP-LAUT-B` | `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-ASRAMA-PUTRA` | `AP-ASRAMA-B1` | `Kampus-Asrama` -> `asrama-putra`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-ASRAMA-PUTRI` | `AP-ASRAMA-B2` | `Kampus-Asrama` -> `asrama-putri`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-LIB` | - (tidak ada AP) | `Kampus-Mahasiswa` -> `pustaka`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
 
-Grup baru hanya bisa diisi AP yang sudah join. Selesaikan 12.2 lebih dulu.
+`AG-LIB` hanya dokumentasi desain karena tidak ada AP perpustakaan B di topologi. VLAN 115 (`STASIUN_LAUT`) bukan VLAN klien Wi-Fi dan tidak dipakai sebagai interface WLAN.
 
-#### 12.1.7.2 Tabel rancangan
+**Cara membuat satu grup (ulangi untuk setiap baris tabel):**
 
-Kampus B - Kampus-Mahasiswa:
+1. Buka **WLANs -> Advanced -> AP Groups**.
+2. Klik **Add Group**, isi **AP Group Name** dan **Description**, lalu klik **Add**.
+3. Klik nama grup yang baru dibuat, lalu buka tab **WLANs**.
+4. Klik **Add New**, pilih WLAN dan interface sesuai tabel, lalu klik **Add**.
+5. Ulangi langkah 4 untuk setiap WLAN di baris grup itu.
+6. Buka tab **APs**, pilih AP sesuai tabel, klik **Add APs**, lalu klik **Apply**.
+7. Ulangi langkah 1-6 untuk semua grup. Setelah selesai, `default-group` harus kosong.
 
-| AP Group | Gedung | Interface | VLAN |
-|---|---|---|---:|
-| `AG-F1` | Fakultas 1 | `mhs-f1` | 11 |
-| `AG-F2` | Fakultas 2 | `mhs-f2` | 21 |
-| `AG-F3` | Fakultas 3 | `mhs-f3` | 31 |
-| `AG-F4` | Fakultas 4 | `mhs-f4` | 41 |
-| `AG-LIB` | Perpustakaan | `pustaka` | 61 |
+**Tabel pemetaan AP -> grup (Kampus B):**
 
-Kampus B - Kampus-Asrama:
+| AP | Port switch | Grup | SSID yang dipancarkan (interface/VLAN) | Range IP yang diharapkan |
+|---|---|---|---|---|
+| AP-F1-B | ACC-F1-B F0/1 | `AG-F1` | Mahasiswa (`mhs-f1`/11); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.31.128.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| AP-F2-B | ACC-F2-B F0/1 | `AG-F2` | Mahasiswa (`mhs-f2`/21); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.31.132.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| AP-F3-B | ACC-F3-B F0/1 | `AG-F3` | Mahasiswa (`mhs-f3`/31); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.31.136.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| AP-F4-B | ACC-F4-B F0/1 | `AG-F4` | Mahasiswa (`mhs-f4`/41); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.31.140.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| AP-SHARED-B | ACC-SHARED-B F0/5 | `AG-SHARED` | Staf (`corp-int`/90); Tamu (`guest-int`/80) | Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| AP-LAUT-B | ACC-LAUT-B F0/2 | `AG-LAUT` | Staf (`corp-int`/90); Tamu (`guest-int`/80) | Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| AP-ASRAMA-B1 | ACC-ASRAMA-B F0/1 | `AG-ASRAMA-PUTRA` | Asrama (`asrama-putra`/150); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Asrama `10.31.148.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| AP-ASRAMA-B2 | ACC-ASRAMA-B F0/2 | `AG-ASRAMA-PUTRI` | Asrama (`asrama-putri`/151); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Asrama `10.31.152.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
 
-| AP Group | Gedung | Interface | VLAN |
-|---|---|---|---:|
-| `AG-ASRAMA-PUTRA` | Asrama putra | `asrama-putra` | 150 |
-| `AG-ASRAMA-PUTRI` | Asrama putri | `asrama-putri` | 151 |
+**Uji (belum diuji di PT 9.0.1):**
 
-AP Group bawaan bernama `default-group`. AP yang belum dipindah tetap di sana, dan WLAN di grup itu memakai interface dari tab General WLAN.
+1. Dekat `AP-F1-B`, laptop melihat SSID `Kampus-Mahasiswa`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Asrama`. `Kampus-Mahasiswa` harus memberi IP `10.31.128.21+`.
+2. Dekat `AP-F2-B`, `Kampus-Mahasiswa` harus memberi IP `10.31.132.21+`.
+3. Dekat `AP-ASRAMA-B1`/`AP-ASRAMA-B2`, laptop melihat `Kampus-Asrama`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Mahasiswa`. Asrama putra harus `10.31.148.21+`, asrama putri `10.31.152.21+`.
 
-#### 12.1.7.3 Membuat grup (ulangi untuk tiap baris tabel)
+**Cadangan jika PT tidak menyaring WLAN per grup atau tidak mendukung override interface:** buat SSID per gedung `Kampus-Mahasiswa-F1`, `-F2`, `-F3`, `-F4`, dan `-Pustaka`, satu interface masing-masing dengan passphrase `3timaMhs!`; untuk asrama buat `Kampus-Asrama-Putra` dan `Kampus-Asrama-Putri` dengan passphrase `3timaAsrama!`; `Kampus-Staf` dan `Kampus-Tamu` tetap memakai `corp-int`/`guest-int`. Catat sebagai limitasi V23.
 
-1. WLANs -> **Advanced -> AP Groups**.
-2. Klik **Add Group**. Form **Add New AP Group** terbuka.
-3. Isi:
+**Hasil yang benar:** semua AP berada di grup khusus, `default-group` kosong, setiap grup berisi `Kampus-Staf` dan `Kampus-Tamu` plus SSID khas gedung, dan tidak ada AP yang memancarkan `Kampus-Mahasiswa` lewat `mhs-f1` dari `default-group`.
 
-   | Field | Isi |
-   |---|---|
-   | AP Group Name | `AG-F1` |
-   | Description | `Fakultas 1` |
-
-4. Klik **Add**. Grup muncul di daftar bersama `default-group`.
-
-#### 12.1.7.4 Memetakan WLAN ke interface di dalam grup
-
-1. Klik nama grup (`AG-F1`) di daftar AP Groups.
-2. Buka tab **WLANs**, lalu klik **Add New**.
-3. Isi:
-
-   | Field | Isi |
-   |---|---|
-   | WLAN SSID | `Kampus-Mahasiswa` |
-   | Interface/Interface Group(G) | `mhs-f1` (sesuai tabel 12.1.7.2) |
-
-4. Klik **Add**. Baris `Kampus-Mahasiswa -> mhs-f1` muncul di tab WLANs.
-5. Ulangi langkah 1-4 untuk `AG-F2`, `AG-F3`, `AG-F4`, dan `AG-LIB`, masing-masing dengan interface-nya sendiri.
-6. Untuk `AG-ASRAMA-PUTRA`, petakan WLAN `Kampus-Asrama` ke `asrama-putra`; untuk `AG-ASRAMA-PUTRI`, petakan WLAN yang sama ke `asrama-putri`.
-
-#### 12.1.7.5 Memasukkan AP ke grup
-
-1. Buka grup lagi, lalu tab **APs**.
-2. Pilih AP gedung itu, klik **Add APs**.
-3. Klik **Apply**. AP bisa memutus lalu menyambung ulang ke WLC beberapa saat.
-
-PT memiliki 8 AP di Kampus B. Pemetaan AP ke grup:
-
-| AP | Port switch | Grup | Interface | VLAN | Range IP yang diharapkan |
-|---|---|---|---|---|---:|---|
-| AP-F1-B | ACC-F1-B F0/1 | `AG-F1` | `mhs-f1` | 11 | `10.31.128.21+` |
-| AP-F2-B | ACC-F2-B F0/1 | `AG-F2` | `mhs-f2` | 21 | `10.31.132.21+` |
-| AP-F3-B | ACC-F3-B F0/1 | `AG-F3` | `mhs-f3` | 31 | `10.31.136.21+` |
-| AP-F4-B | ACC-F4-B F0/1 | `AG-F4` | `mhs-f4` | 41 | `10.31.140.21+` |
-| AP-SHARED-B | ACC-SHARED-B F0/5 | `default-group` | `mhs-f1` (default WLAN) | 11 | `10.31.128.21+` |
-| AP-ASRAMA-B1 | ACC-ASRAMA-B F0/1 | `AG-ASRAMA-PUTRA` | `asrama-putra` | 150 | `10.31.148.21+` |
-| AP-ASRAMA-B2 | ACC-ASRAMA-B F0/2 | `AG-ASRAMA-PUTRI` | `asrama-putri` | 151 | `10.31.152.21+` |
-| AP-LAUT-B | ACC-LAUT-B F0/2 | `default-group` | `mhs-f1` (default WLAN) | 11 | `10.31.128.21+` |
-
-Tabel ini untuk SSID `Kampus-Mahasiswa`; baris `AG-ASRAMA-*` berlaku untuk `Kampus-Asrama`. SSID lain mengikuti interface di 12.1.6. AP-SHARED-B dan AP-LAUT-B tetap di `default-group`. `AG-LIB` belum punya AP di PT; konfigurasinya hanya dokumentasi desain. Status uji AP Group tetap belum diuji sampai hasil di 12.1.7.6 dicatat.
-
-#### 12.1.7.6 Uji dan catat hasilnya
-
-1. Laptop wireless (WPC300N): SSID `Kampus-Mahasiswa`, WPA2-PSK, `3timaMhs!`, DHCP.
-2. Letakkan dekat AP-F1-B, jalankan `ipconfig /all`: IP harus `10.31.128.21+`.
-3. Pindahkan dekat AP-F2-B: IP harus `10.31.132.21+`.
-4. Cek di WLC: AP Groups -> grup -> tab WLANs menampilkan interface yang benar.
-5. Catat hasil di log limitasi V23 (bagian 15): diuji berhasil, atau gagal dan pakai cadangan di bawah.
-
-#### 12.1.7.7 Cadangan jika override per grup tidak jalan
-
-Gejala: tab WLANs di dalam grup tidak punya pilihan Interface, tombol Add gagal, atau Apply ditolak. Buat satu SSID per gedung (WLANs -> Create New), tiap SSID dipetakan ke satu interface di tab General, WPA2-PSK AES, passphrase `3timaMhs!`:
-
-| Profile / SSID | Interface |
-|---|---|
-| `Kampus-Mahasiswa-F1` | `mhs-f1` |
-| `Kampus-Mahasiswa-F2` | `mhs-f2` |
-| `Kampus-Mahasiswa-F3` | `mhs-f3` |
-| `Kampus-Mahasiswa-F4` | `mhs-f4` |
-| `Kampus-Mahasiswa-Pustaka` | `pustaka` |
-
-Untuk asrama, buat `Kampus-Asrama-Putra` -> `asrama-putra` dan `Kampus-Asrama-Putri` -> `asrama-putri` dengan passphrase `3timaAsrama!`.
-
-Dengan cara ini AP Group tidak dipakai. Catat sebagai limitasi V23 dan tandai SSID per gedung hanya sebagai pengganti.
-
-#### 12.1.7.8 Troubleshooting
-
-| Gejala | Penyebab dan perbaikan |
-|---|---|
-| Interface tidak ada di dropdown | Interface belum dibuat atau belum di-Apply (12.1.5) |
-| AP tidak muncul di tab APs | AP belum join; selesaikan 12.2 dan cek Wireless -> Access Points |
-| Klien dapat IP `10.x.99.x` | WLAN atau grup terpetakan ke `management`; ganti ke interface yang benar |
-| Klien tidak dapat IP sama sekali | Pool DHCP VLAN itu belum ada (11.1) atau VLAN belum diizinkan di trunk F0/2 |
-| Klien dapat IP VLAN yang salah | AP masih di `default-group`; pindahkan ke grup gedungnya |
-| SSID tidak muncul di AP yang dipindah | Tunggu AP join ulang; pastikan WLAN Enabled |
-
-#### 12.1.8 Verifikasi akhir WLC
+### 12.6 Verifikasi akhir WLC
 
 > **Status AP Group: rancangan, belum diuji di PT 9.0.1.** Baris AP Group di bawah adalah target verifikasi, bukan hasil uji.
 
@@ -1912,28 +1899,23 @@ Dengan cara ini AP Group tidak dipakai. Catat sebagai limitasi V23 dan tandai SS
 |---|---|
 | **Controller -> Interfaces** | 11 baris (B), tanpa entri ganda; setiap interface dinamis Port = 1 |
 | **WLANs** | 4 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa`, `Kampus-Asrama`), semua Enabled; interface benar (BUKAN `management`); Security Policies `[WPA2][Auth(PSK)]` |
-| **WLANs -> Advanced -> AP Groups** | `AG-F1` sampai `AG-LIB` dan `AG-ASRAMA-PUTRA`/`AG-ASRAMA-PUTRI` tersedia sebagai rancangan; belum diuji di PT 9.0.1. Jika Apply/override gagal, pakai SSID per gedung (V23) |
+| **WLANs -> Advanced -> AP Groups** | Target: 9 grup (`AG-F1`-`AG-F4`, `AG-SHARED`, `AG-LAUT`, `AG-ASRAMA-PUTRA`, `AG-ASRAMA-PUTRI`, `AG-LIB`) dengan WLAN per grup; 8 AP dipindah, `AG-LIB` tanpa AP; `default-group` kosong; status belum diuji |
+| **default-group** | kosong; tidak ada AP yang tersisa |
 | **Wireless -> Access Points** | 8 AP Kampus B terdaftar (joined) |
 | **LAP-CORP, LAP-GUEST, LAP-ASRAMA** | `ipconfig /all` mendapat IP dari pool VLAN 90, 80, 150 (dan 151 untuk asrama putri) |
 
-#### 12.1.9 Troubleshooting WLC
+### 12.7 Troubleshooting WLC
 
 | Gejala | Penyebab dan perbaikan |
 |---|---|
 | `Port Number: 0 is an invalid value. Valid range is 1 <> 4` | Isi **Port Number = 1**, lalu **Apply**. |
-| Interface tidak muncul di dropdown WLAN | Interface belum dibuat atau belum di-Apply; buat dulu di 12.1.5. |
+| Interface tidak muncul di dropdown WLAN | Interface belum dibuat atau belum di-Apply; buat dulu di 12.2. |
 | Security Policies = `None` | Security belum di-Apply; buka tab Security -> Layer 2 dan klik **Apply**. |
 | Klien Wi-Fi mendapat IP `10.31.99.x` | WLAN terpetakan ke `management`; ganti ke interface VLAN yang benar. |
-| WLAN Guest tidak ada setelah wizard | Normal di PT 9.0.1; buat manual di 12.1.6. |
-
-### 12.2 AP 3702i
-
-1. AP sudah terpasang di PT: 8 AP (AP-F1-B, AP-F2-B, AP-F3-B, AP-F4-B, AP-SHARED-B, AP-ASRAMA-B1, AP-ASRAMA-B2, AP-LAUT-B). Daftar port switch ada di tabel 12.1.7.5; jangan menambah AP baru di luar tabel.
-2. Kalau tidak ada link light, cek tab Physical: 2960-24TT bukan PoE, jadi AP butuh sumber daya terpisah (limitasi V25).
-3. Pastikan CORE-SW2-B punya pool `AP_POOL` di VLAN 95 dengan option 150 (lihat CLI CORE-SW2-B; `MGMT_AP` adalah pool cadangan VLAN 99). AP harus dapat IP `10.31.95.10-.250` dan menemukan WLC `10.31.99.20`.
-4. Buka GUI WLC dari PC-MGMT, lalu cek **Wireless → Access Points**. AP harus joined di AP Group `default-group`.
-5. Kalau AP tidak join, cek trunk WLC, VLAN 95, option 150, dan ACL `ACL_AP_IN` (lihat tabel "ACL yang hanya ada di CLI" setelah Blok P). Kalau join lintas VLAN tetap gagal, pindahkan AP ke VLAN 99, perluas `MGMT_AP` ke `.100-.199`, dan catat limitasi V22.
-6. Kalau WLC 3504 tetap tidak bisa mengelola AP 3702i di versimu, pakai AccessPoint-PT standalone dengan WPA2-PSK dan catat limitasinya.
+| WLAN Guest tidak ada setelah wizard | Normal di PT 9.0.1; buat manual di 12.3. |
+| AP belum masuk grup gedung | Pindahkan AP ke grupnya di 12.5; `default-group` harus kosong. |
+| SSID muncul di AP yang salah | WLAN belum ditambahkan atau belum dihapus dari grup; cek tab WLANs grup di 12.5. |
+| Klien dapat IP VLAN yang salah | Interface di grup salah; cek mapping WLAN -> interface di 12.5. |
 
 ---
 
@@ -2118,7 +2100,7 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | Exclusion list DHCP | DHCP-DNS-SRV-B | Pakai metode Start IP `.21`; terdokumentasi |
 | WLC 3504 / AP 3702i join / VLAN tagging | WLC-B | Catat hasil V4, V7, V8. WPA2-Enterprise hanya rekomendasi produksi |
 | AP join VLAN 95 ke WLC VLAN 99 | WLC-B | Jika gagal, AP kembali ke VLAN 99, `MGMT_AP` diperluas ke `.100-.199`, catat V22 |
-| AP group | WLC-B | AP Group per gedung belum diuji di PT 9.0.1 (Planned). Jika Apply AP Group atau override interface gagal, pakai SSID per gedung dan catat sebagai limitasi. |
+| AP Group per AP | WLC-B | AP Group per AP (7 A / 8 B) dengan WLAN per grup: belum diuji di PT 9.0.1 (Planned). Jika PT tidak menyaring WLAN per grup atau override interface gagal, pakai SSID per gedung dan catat. |
 | FlexConnect | WLC-B | Hanya desain; catat V24 |
 | PoE | ACC-* | 2960-24TT tidak PoE; AP diberi daya terpisah; catat V25 |
 | Uplink ACC-LAUT-B | ACC-LAUT-B | Hanya satu; catat V27 |
@@ -2130,7 +2112,7 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | Kapasitas 1.000+ pengguna | Dokumen | Dihitung, bukan ribuan klien PT; catat V33 |
 | `errdisable recovery` | ACC-* | Ditolak PT 9.0.1; pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat V34 |
 | Po1 LACP | CORE-SW1-B/CORE-SW2-B | Live 2026-12-10: `Po1(SD)`, member `I`; re-seat, reset T1, reload; `mode on` hanya fallback terakhir; catat V35 |
-| Wizard WLC | WLC-B | Wizard WLC tidak membuat interface dinamis maupun WLAN Guest; interface dan WLAN dibuat manual setelah wizard (12.1.5-12.1.6). Catat V36 |
+| Wizard WLC | WLC-B | Wizard WLC tidak membuat interface dinamis maupun WLAN Guest; interface dan WLAN dibuat manual setelah wizard (12.2-12.3). Catat V36 |
 | Jumlah AP di PT | Topologi / WLC | PT memuat 15 AP total: 7 di Kampus A dan 8 di Kampus B, bukan 56/72 unit desain; kapasitas dan coverage tidak diuji. Catat V37 |
 | `standby` group number | CORE-SW1-B/CORE-SW2-B | HSRP v1 (grup 0-255), VLAN ID dipakai sebagai nomor grup |
 | `switchport trunk encapsulation` di 2960 | ACC-* | Tidak tersedia, hanya 802.1Q. Ini normal |
@@ -2255,7 +2237,7 @@ Blok final kedua switch ada di `campus-cli-per-device-KampusB.md` bagian 7A dan 
 **Fase K - Perluasan Kampus A:** lihat playbook Kampus A bagian 19.
 
 **Fase L - Perluasan Kampus B:**
-1. Tambah ACC-ASRAMA-B dan ACC-LAUT-B (AP dan sensor), kabel uplink ke F0/6 dan F0/7. Jumlah AP aktual ada di tabel 12.1.7.5.
+1. Tambah ACC-ASRAMA-B dan ACC-LAUT-B (AP dan sensor), kabel uplink ke F0/6 dan F0/7. Jumlah AP aktual ada di tabel 12.5.
 2. Tambah VLAN 115, 150, 151 dan SVI/HSRP; ubah guest 80 menjadi /23.
 3. Tambah AP di setiap gedung dan AP outdoor (10 port di ACC-SHARED-B).
 4. Uji single uplink ACC-LAUT-B: link putus hanya mengisolasi stasiun.
@@ -2265,7 +2247,7 @@ Blok final kedua switch ada di `campus-cli-per-device-KampusB.md` bagian 7A dan 
 
 ## Changelog
 
-- **1.7 - 10 Desember 2026:** Koreksi WLC hasil uji PT: interface dinamis dan WLAN Guest dibuat manual setelah wizard, Port Number 1, WLAN satu interface, AP Group untuk Kampus-Mahasiswa (Kampus B juga Asrama), jumlah AP PT 15 (A 7, B 8), V36, V37.
+- **1.7 - 10 Desember 2026:** Alur WLC dibuat linear (12.0-12.7); interface dinamis dan WLAN Guest dibuat manual, Port Number 1; AP Group per AP (7 grup A / 9 grup B) dengan Kampus-Staf dan Kampus-Tamu di setiap grup, default-group kosong; jumlah AP PT 15 (A 7, B 8); V36, V37.
 - **1.6 - 10 Desember 2026:** VLAN 90 diselaraskan ke `/23` (SVI, wildcard ACL, pool DHCP `corp-int`); VLAN 80 `/23` dan interface WLC VLAN 61/150/151 diverifikasi; tutorial WLC 3504 ditulis ulang mengikuti wizard PT 9.0.1; pool DHCP Wi-Fi (`mhs-f1`-`mhs-f4`, `pustaka`, `asrama-putra`, `asrama-putri`) dan LAP-ASRAMA dilengkapi; temuan audit playbook diselesaikan.
 - **1.5 - 5 Desember 2026:** Baseline 1.5.
 
