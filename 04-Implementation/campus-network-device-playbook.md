@@ -1788,34 +1788,114 @@ Urutan wajib: **interface dulu (12.1.5), baru WLAN**. Dropdown Interface pada WL
 
 Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs harus **[WPA2][Auth(PSK)]**. Kalau masih `None`, Apply belum tersimpan.
 
-`Kampus-Staf`, `Kampus-Tamu`, dan `Kampus-Asrama` hanya punya satu VLAN, jadi tidak perlu AP Group; cukup grup `default`. `Kampus-Mahasiswa` mencakup lima VLAN dan diatur lewat AP Group di 12.1.7.
+`Kampus-Staf`, `Kampus-Tamu`, dan `Kampus-Asrama` hanya punya satu VLAN, jadi tidak perlu AP Group; cukup grup `default-group`. `Kampus-Mahasiswa` mencakup lima VLAN dan diatur lewat AP Group di 12.1.7.
 
 #### 12.1.7 AP Group untuk Kampus-Mahasiswa (5 VLAN)
 
-Satu WLAN hanya bisa dipetakan ke satu interface. SSID yang sama dipetakan ke interface berbeda per gedung lewat **WLANs -> Advanced -> AP Groups**.
+**Status: rancangan, belum diuji di PT 9.0.1.** Jangan klaim AP Group atau override interface berhasil sebelum ada hasil uji (lihat 12.1.7.6).
 
-> **Status: rancangan, belum diuji di PT 9.0.1.** Langkah di bawah adalah prosedur yang akan diuji; jangan klaim AP Group atau override interface berhasil sebelum ada hasil uji.
+**Kenapa perlu AP Group.** Satu WLAN hanya bisa dipetakan ke satu interface. `Kampus-Mahasiswa` melayani 5 VLAN (11, 21, 31, 41, 61), jadi SSID yang sama dipetakan ke interface berbeda per gedung lewat AP Group. Klien yang tersambung ke AP di grup `AG-F1` masuk VLAN 11, di `AG-F2` masuk VLAN 21, dan seterusnya. `Kampus-Staf`, `Kampus-Tamu`, dan `Kampus-Asrama` hanya punya satu VLAN, jadi tetap di `default-group`.
 
-**Kampus A**
+#### 12.1.7.1 Prasyarat (cek dulu, kalau belum lengkap berhenti di sini)
 
-| AP Group | Gedung | Interface untuk Kampus-Mahasiswa |
+| Cek | Di mana | Hasil yang benar |
 |---|---|---|
-| `AG-F1` | Fakultas 1 | `mhs-f1` |
-| `AG-F2` | Fakultas 2 | `mhs-f2` |
-| `AG-F3` | Fakultas 3 | `mhs-f3` |
-| `AG-F4` | Fakultas 4 | `mhs-f4` |
-| `AG-LIB` | Perpustakaan | `pustaka` |
+| Interface `mhs-f1`..`mhs-f4`, `pustaka` ada | Controller -> Interfaces | 5 interface, Port = 1, VLAN 11/21/31/41/61 |
+| WLAN `Kampus-Mahasiswa` ada dan Enabled | WLANs | Interface default `mhs-f1`; Security [WPA2][Auth(PSK)] |
+| AP sudah join | Wireless -> Access Points | AP-1 dan AP-2 terdaftar |
+| Pool DHCP untuk tiap VLAN | DHCP-DNS-SRV (11.1) | `mhs-f1`..`mhs-f4`, `pustaka` |
+| Trunk WLC | ACC-SHARED F0/2 | native 99, allowed termasuk 11,21,31,41,61 |
 
-Langkah per grup:
+Grup baru hanya bisa diisi AP yang sudah join. Selesaikan 12.2 lebih dulu.
 
-1. **WLANs -> Advanced -> AP Groups -> Add New Group**, isi nama grup.
-2. Tab **WLANs -> Add New**, pilih WLAN `Kampus-Mahasiswa` dan interface sesuai tabel, lalu **Add**.
-3. Tab **APs**, pilih AP gedung, lalu **Add APs**.
-4. Klik **Apply**.
+#### 12.1.7.2 Tabel rancangan
 
-Di PT hanya ada 2 AP contoh (AP-1 dan AP-2). Pasang keduanya ke grup yang akan diuji, misalnya `AG-F1` dan `AG-F2`. Gedung lain tidak punya AP di PT; konfigurasinya hanya dokumentasi desain, bukan bukti uji.
+Kampus A:
 
-**Cadangan jika PT tidak mendukung override interface per AP Group** (menu tidak ada atau Apply gagal): buat SSID terpisah `Kampus-Mahasiswa-F1`, `-F2`, `-F3`, `-F4`, dan `-Pustaka` dengan satu interface masing-masing dan passphrase sama `3timaMhs!`; catat sebagai limitasi V23.
+| AP Group | Gedung | Interface untuk `Kampus-Mahasiswa` | VLAN |
+|---|---|---|---:|
+| `AG-F1` | Fakultas 1 | `mhs-f1` | 11 |
+| `AG-F2` | Fakultas 2 | `mhs-f2` | 21 |
+| `AG-F3` | Fakultas 3 | `mhs-f3` | 31 |
+| `AG-F4` | Fakultas 4 | `mhs-f4` | 41 |
+| `AG-LIB` | Perpustakaan | `pustaka` | 61 |
+
+AP Group bawaan bernama `default-group`. AP yang belum dipindah tetap di sana, dan WLAN di grup itu memakai interface dari tab General WLAN.
+
+#### 12.1.7.3 Membuat grup (ulangi untuk tiap baris tabel)
+
+1. WLANs -> **Advanced -> AP Groups**.
+2. Klik **Add Group**. Form **Add New AP Group** terbuka.
+3. Isi:
+
+   | Field | Isi |
+   |---|---|
+   | AP Group Name | `AG-F1` |
+   | Description | `Fakultas 1` |
+
+4. Klik **Add**. Grup muncul di daftar bersama `default-group`.
+
+#### 12.1.7.4 Memetakan WLAN ke interface di dalam grup
+
+1. Klik nama grup (`AG-F1`) di daftar AP Groups.
+2. Buka tab **WLANs**, lalu klik **Add New**.
+3. Isi:
+
+   | Field | Isi |
+   |---|---|
+   | WLAN SSID | `Kampus-Mahasiswa` |
+   | Interface/Interface Group(G) | `mhs-f1` (sesuai tabel 12.1.7.2) |
+
+4. Klik **Add**. Baris `Kampus-Mahasiswa -> mhs-f1` muncul di tab WLANs.
+5. Ulangi langkah 1-4 untuk `AG-F2`, `AG-F3`, `AG-F4`, dan `AG-LIB`, masing-masing dengan interface-nya sendiri.
+
+#### 12.1.7.5 Memasukkan AP ke grup
+
+1. Buka grup lagi, lalu tab **APs**.
+2. Pilih AP gedung itu, klik **Add APs**.
+3. Klik **Apply**. AP bisa memutus lalu menyambung ulang ke WLC beberapa saat.
+
+PT hanya punya 2 AP contoh. Penugasan uji:
+
+| AP | Grup | Port | Dipakai untuk uji |
+|---|---|---|---|
+| AP-1 | `AG-F1` | ACC-SHARED F0/5 | klien harus dapat `10.30.128.21+` (VLAN 11) |
+| AP-2 | `AG-F2` | ACC-SHARED F0/6 | klien harus dapat `10.30.132.21+` (VLAN 21) |
+
+Grup `AG-F3`, `AG-F4`, `AG-LIB` dibuat sebagai dokumentasi desain, bukan diuji (tidak ada AP di PT).
+
+#### 12.1.7.6 Uji dan catat hasilnya
+
+1. Laptop wireless (WPC300N): SSID `Kampus-Mahasiswa`, WPA2-PSK, `3timaMhs!`, DHCP.
+2. Letakkan dekat AP-1, jalankan `ipconfig /all`: IP harus `10.30.128.21+`.
+3. Pindahkan dekat AP-2: IP harus `10.30.132.21+`.
+4. Cek di WLC: AP Groups -> grup -> tab WLANs menampilkan interface yang benar.
+5. Catat hasil di log limitasi V23 (bagian 15): diuji berhasil, atau gagal dan pakai cadangan di bawah.
+
+#### 12.1.7.7 Cadangan jika override per grup tidak jalan
+
+Gejala: tab WLANs di dalam grup tidak punya pilihan Interface, tombol Add gagal, atau Apply ditolak. Buat satu SSID per gedung (WLANs -> Create New), tiap SSID dipetakan ke satu interface di tab General, WPA2-PSK AES, passphrase `3timaMhs!`:
+
+| Profile / SSID | Interface |
+|---|---|
+| `Kampus-Mahasiswa-F1` | `mhs-f1` |
+| `Kampus-Mahasiswa-F2` | `mhs-f2` |
+| `Kampus-Mahasiswa-F3` | `mhs-f3` |
+| `Kampus-Mahasiswa-F4` | `mhs-f4` |
+| `Kampus-Mahasiswa-Pustaka` | `pustaka` |
+
+Dengan cara ini AP Group tidak dipakai. Catat sebagai limitasi V23 dan tandai SSID per gedung hanya sebagai pengganti.
+
+#### 12.1.7.8 Troubleshooting
+
+| Gejala | Penyebab dan perbaikan |
+|---|---|
+| Interface tidak ada di dropdown | Interface belum dibuat atau belum di-Apply (12.1.5) |
+| AP tidak muncul di tab APs | AP belum join; selesaikan 12.2 dan cek Wireless -> Access Points |
+| Klien dapat IP `10.x.99.x` | WLAN atau grup terpetakan ke `management`; ganti ke interface yang benar |
+| Klien tidak dapat IP sama sekali | Pool DHCP VLAN itu belum ada (11.1) atau VLAN belum diizinkan di trunk F0/2 |
+| Klien dapat IP VLAN yang salah | AP masih di `default-group`; pindahkan ke grup gedungnya |
+| SSID tidak muncul di AP yang dipindah | Tunggu AP join ulang; pastikan WLAN Enabled |
 
 #### 12.1.8 Verifikasi akhir WLC
 
@@ -1844,7 +1924,7 @@ Di PT hanya ada 2 AP contoh (AP-1 dan AP-2). Pasang keduanya ke grup yang akan d
 1. Tambahkan AP contoh ke **ACC-SHARED F0/5, F0/6, F0/10, F0/11** (access VLAN 95). Di gedung lain, port AP sudah disiapkan di switch masing-masing (10 port per gedung fakultas, 6 di perpustakaan, 6 di asrama).
 2. Kalau tidak ada link light, cek tab Physical: 2960-24TT bukan PoE, jadi AP butuh sumber daya terpisah (limitasi V25).
 3. Pastikan CORE-SW2 punya pool `AP_POOL` di VLAN 95 dengan option 150 (lihat CLI CORE-SW2; `MGMT_AP` adalah pool cadangan VLAN 99). AP harus dapat IP `10.30.95.10-.250` dan menemukan WLC `10.30.99.20`.
-4. Buka GUI WLC dari PC-MGMT, lalu cek **Wireless → Access Points**. AP harus joined di AP Group `default`.
+4. Buka GUI WLC dari PC-MGMT, lalu cek **Wireless → Access Points**. AP harus joined di AP Group `default-group`.
 5. Kalau AP tidak join, cek trunk WLC, VLAN 95, option 150, dan ACL `ACL_AP_IN` (lihat tabel "ACL yang hanya ada di CLI" setelah Blok P). Kalau join lintas VLAN tetap gagal, pindahkan AP ke VLAN 99, perluas `MGMT_AP` ke `.100-.199`, dan catat limitasi V22.
 6. Kalau WLC 3504 tetap tidak bisa mengelola AP 3702i di versimu, pakai AccessPoint-PT standalone dengan WPA2-PSK dan catat limitasinya.
 
