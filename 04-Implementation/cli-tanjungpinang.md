@@ -266,7 +266,7 @@ interface Port-channel1
  switchport nonegotiate
 exit
 interface range GigabitEthernet0/1 - 2
- description LACP member to Batam-Core-2
+ description LACP member to Tanjungpinang-Core-2
  shutdown
  switchport trunk encapsulation dot1q
  switchport mode trunk
@@ -855,7 +855,7 @@ interface Port-channel1
  switchport nonegotiate
 exit
 interface range GigabitEthernet0/1 - 2
- description LACP member to Batam-Core-1
+ description LACP member to Tanjungpinang-Core-1
  shutdown
  switchport trunk encapsulation dot1q
  switchport mode trunk
