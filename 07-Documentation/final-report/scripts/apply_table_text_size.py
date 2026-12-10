@@ -283,7 +283,7 @@ def _format_source_notes(document: Document) -> None:
 
 
 def _force_table_starts(document: Document) -> None:
-    prefixes = ("Tabel 1.2 ", "Tabel 4.1 ", "Tabel L2.1 ")
+    prefixes = ("Tabel 4.1 ", "Tabel L2.1 ")
     for paragraph in document.paragraphs:
         if paragraph.style.name != "Table Caption":
             continue
