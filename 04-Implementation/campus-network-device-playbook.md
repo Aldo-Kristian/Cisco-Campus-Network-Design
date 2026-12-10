@@ -6,8 +6,8 @@
 |---|---|
 | Project | SRWE Final Project - Class A |
 | Skenario | 3TIMA Campus Network |
-| Versi | 1.5 |
-| Tanggal | 5 Desember 2026 |
+| Versi | 1.6 |
+| Tanggal | 10 Desember 2026 |
 | Status | Panduan build dan GUI. Konfigurasi final per device ada di `campus-cli-per-device.md` dan `campus-cli-per-device-KampusB.md`; bagian yang belum diuji berstatus Planned |
 
 ---
@@ -252,7 +252,7 @@ ip access-list extended ACL_FACULTY_IN
  permit icmp any 10.30.30.0 0.0.0.255
  permit icmp any 10.30.40.0 0.0.0.255
  permit icmp any 10.30.60.0 0.0.0.255
- permit icmp any 10.30.90.0 0.0.0.255
+ permit icmp any 10.30.90.0 0.0.1.255
  permit udp any host 10.30.70.10 eq 53
  permit tcp any host 10.30.70.12 eq 443
  permit icmp any 10.30.70.0 0.0.0.255
@@ -264,7 +264,7 @@ ip access-list extended ACL_FACULTY_IN
  deny   ip any 10.30.60.0 0.0.0.255
  deny   ip any 10.30.70.0 0.0.0.255
  deny   ip any 10.30.80.0 0.0.0.255
- deny   ip any 10.30.90.0 0.0.0.255
+ deny   ip any 10.30.90.0 0.0.1.255
  deny   ip any 10.30.99.0 0.0.0.255
  permit ip any any
 
@@ -276,7 +276,7 @@ ip access-list extended ACL_ADMIN_IN
  permit icmp any 10.30.30.0 0.0.0.255
  permit icmp any 10.30.40.0 0.0.0.255
  permit icmp any 10.30.60.0 0.0.0.255
- permit icmp any 10.30.90.0 0.0.0.255
+ permit icmp any 10.30.90.0 0.0.1.255
  permit udp any host 10.30.70.10 eq 53
  permit tcp any host 10.30.70.12 eq 443
  permit icmp any 10.30.70.0 0.0.0.255
@@ -287,7 +287,7 @@ ip access-list extended ACL_ADMIN_IN
  deny   ip any 10.30.60.0 0.0.0.255
  deny   ip any 10.30.70.0 0.0.0.255
  deny   ip any 10.30.80.0 0.0.0.255
- deny   ip any 10.30.90.0 0.0.0.255
+ deny   ip any 10.30.90.0 0.0.1.255
  deny   ip any 10.30.99.0 0.0.0.255
  permit ip any any
 
@@ -362,6 +362,19 @@ exit
 > - **Antar-VLAN client hanya ICMP yang lolos.** `ACL_FACULTY_IN`, `ACL_ADMIN_IN`, dan `ACL_CORP_IN` memuat `deny ip` ke segmen client setelah baris `permit icmp`, sehingga TCP/UDP antar-VLAN client jatuh ke `deny`, sementara internet tetap lewat `permit ip any any` terakhir. Ini mengikuti policy matrix "ICMP only". Kalau matrix proyekmu mengizinkan semua trafik antar-VLAN client, hapus baris `deny ip any 10.30.x.0 ...` itu dari ketiga ACL di **kedua core** (isi tetap harus identik).
 > - **IPv6 ACL ada di Blok P-6 (validated), bukan di Blok P.** Lihat Blok P-6 di bawah.
 
+### ACL yang hanya ada di CLI
+
+Blok P di playbook adalah ACL dasar per-VLAN; versi final lengkap mengikuti CLI. Tabel ini hanya pointer, bukan salinan konfigurasi.
+
+| Nama ACL | Dipasang di SVI/VLAN | Bagian CLI |
+|---|---|---|
+| `ACL_WIFI_MHS_IN` | VLAN 11, 21, 31, 41, 61 | `campus-cli-per-device.md` bagian 1-2 (CORE-SW1/CORE-SW2), blok ACL global |
+| `ACL_ASRAMA_IN` | VLAN 150 | `campus-cli-per-device.md` bagian 1-2 (CORE-SW1/CORE-SW2), blok ACL global |
+| `ACL_AP_IN` | VLAN 95 | `campus-cli-per-device.md` bagian 1-2 (CORE-SW1/CORE-SW2), blok ACL global |
+| `ACL_DMZ_IN` | VLAN 71 | `campus-cli-per-device.md` bagian 1-2 (CORE-SW1/CORE-SW2), blok ACL global |
+| `ACL_LAB_INDUSTRI_IN` | VLAN 110 | `campus-cli-per-device.md` bagian 1-2 (CORE-SW1/CORE-SW2), blok ACL global |
+| `ACL_CYBER_IN` | VLAN 120 | `campus-cli-per-device.md` bagian 1-2 (CORE-SW1/CORE-SW2), blok ACL global |
+
 ### Blok P-6 — IPv6 ACL (validated, pasang di kedua core)
 
 **Status: validated** di CORE-SW1 dan CORE-SW2. `ipv6 access-list` dan `ipv6 traffic-filter` diterima setelah Blok S (SDM `dual-ipv4-and-ipv6`). Penolakan awal hanya karena template `desktop default`, bukan kurangnya dukungan ACL IPv6. Jalankan **hanya setelah** Blok S dan bagian 5.4 / 6.4 berhasil. Isi identik di kedua core. Blok ini dipaste di config mode, sesudah Blok P dan sebelum Blok V.
@@ -407,9 +420,7 @@ exit
 
 ---
 
-> **Konfigurasi final per device ada di CLI.** Bagian 5-10 di bawah menjelaskan urutan, prasyarat, dan verifikasi. Blok konfigurasi final ada di `campus-cli-per-device.md`; kalau ada perbedaan, CLI yang dipakai.
-
-> **Konfigurasi final per device ada di file CLI.** Bagian 5-10 menjelaskan urutan build dan verifikasi.
+> **Konfigurasi final per device ada di file CLI.** Bagian 5-10 menjelaskan urutan build dan verifikasi. Blok konfigurasi final ada di `campus-cli-per-device.md` (Kampus A) dan `campus-cli-per-device-KampusB.md` (Kampus B); kalau ada perbedaan, CLI yang dipakai.
 
 ## 5. CORE-SW1
 
@@ -564,7 +575,7 @@ interface Vlan70
  no shutdown
 interface Vlan90
  description WLAN_CORP - HSRP active
- ip address 10.30.90.2 255.255.255.0
+ ip address 10.30.90.2 255.255.254.0
  standby 90 ip 10.30.90.1
  standby 90 priority 110
  standby 90 preempt
@@ -629,6 +640,8 @@ interface FastEthernet0/24
 ip route 0.0.0.0 0.0.0.0 10.30.100.2
 ip route 0.0.0.0 0.0.0.0 10.30.100.10 10
 ```
+
+> **SVI tambahan:** SVI/HSRP VLAN 61, 71, 110, 120, dan 150 ada di CLI `campus-cli-per-device.md` bagian 1 (CORE-SW1) dan bagian 2 (CORE-SW2). Playbook tidak menyalin blok itu; CLI yang dipakai.
 
 ### 5.3 Verifikasi cepat sebelum lanjut
 
@@ -978,7 +991,7 @@ interface Vlan70
  no shutdown
 interface Vlan90
  description WLAN_CORP - HSRP standby
- ip address 10.30.90.3 255.255.255.0
+ ip address 10.30.90.3 255.255.254.0
  standby 90 ip 10.30.90.1
  standby 90 priority 100
  standby 90 preempt
@@ -999,6 +1012,8 @@ interface FastEthernet0/24
 ip route 0.0.0.0 0.0.0.0 10.30.100.6
 ip route 0.0.0.0 0.0.0.0 10.30.100.9 10
 ```
+
+> **SVI tambahan:** SVI/HSRP VLAN 61, 71, 110, 120, dan 150 ada di CLI `campus-cli-per-device.md` bagian 1 (CORE-SW1) dan bagian 2 (CORE-SW2). Playbook tidak menyalin blok itu; CLI yang dipakai.
 
 ### 6.3 DHCP cadangan untuk AP (Fase F)
 
@@ -1253,11 +1268,11 @@ Pakai template 7.1, ubah hanya item berikut:
 | `hostname` (Blok A) | `ACC-F2` | `ACC-F3` | `ACC-F4` |
 | Blok `vlan` pertama | `vlan 20` / `name FTDS` | `vlan 30` / `name FMPL` | `vlan 40` / `name FBPI` |
 | IP `interface Vlan99` | `10.30.99.11` | `10.30.99.12` | `10.30.99.13` |
-| `allowed vlan` uplink G0/1?2 | `20,95,99,120` | `30,95,99` | `40,95,99` |
+| `allowed vlan` uplink G0/1-2 | `20,95,99,120` | `30,95,99` | `40,95,99` |
 | `ip dhcp snooping vlan` | `20,95,120` | `30,95` | `40,95` |
 | VLAN khusus | ganti `vlan 110` menjadi `vlan 120` / `name CYBER_LAB` | hapus `vlan 110` | hapus `vlan 110` |
-| `switchport access vlan` di F0/11?20 | `20` | `30` | `40` |
-| `description` range F0/11?20 | `Faculty B endpoints` | `Faculty C endpoints` | `Faculty D endpoints` |
+| `switchport access vlan` di F0/11-20 | `20` | `30` | `40` |
+| `description` range F0/11-20 | `Faculty B endpoints` | `Faculty C endpoints` | `Faculty D endpoints` |
 
 F0/1-10 tetap port AP VLAN 95 tanpa port-security untuk semua switch. Sisanya identik: port-security endpoint, PortFast + BPDU Guard, DTP off, DHCP snooping, dan VTY. Pemulihan port err-disabled dilakukan manual karena PT 9.0.1 menolak `errdisable recovery` (V34).
 
@@ -1574,7 +1589,7 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 | Default Gateway | `10.30.70.1` |
 | DNS Server | `10.30.70.10` |
 
-**Services → DHCP → Service: On.** Buat 9 pool (8 pool baseline + `CYBER_LAB` untuk Fase K). Hapus atau ubah `serverPool` bawaan supaya tidak bentrok.
+**Services -> DHCP -> Service: On.** Buat 15 pool: 9 pool yang sudah ada ditambah `mhs-f1` sampai `mhs-f4`, `pustaka`, dan `asrama-int` untuk interface WLC. Hapus atau ubah `serverPool` bawaan supaya tidak bentrok.
 
 | Pool Name | Default Gateway | DNS Server | Start IP | Subnet Mask | Max Users |
 |---|---|---|---|---|---:|
@@ -1584,11 +1599,19 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 | FBPI | 10.30.40.1 | 10.30.70.10 | 10.30.40.21 | 255.255.255.0 | 234 |
 | ADMIN | 10.30.50.1 | 10.30.70.10 | 10.30.50.21 | 255.255.255.0 | 234 |
 | LIBRARY | 10.30.60.1 | 10.30.70.10 | 10.30.60.21 | 255.255.255.0 | 234 |
-| GUEST | 10.30.80.1 | 10.30.70.10 | 10.30.80.21 | 255.255.255.0 | 234 |
-| WLAN_CORP | 10.30.90.1 | 10.30.70.10 | 10.30.90.21 | 255.255.255.0 | 234 |
+| guest-int | 10.30.80.1 | 10.30.70.10 | 10.30.80.21 | 255.255.255.0 | 234 |
+| corp-int | 10.30.90.1 | 10.30.70.10 | 10.30.90.21 | 255.255.254.0 | 490 |
 | CYBER_LAB | 10.30.120.1 | 10.30.70.10 | 10.30.120.21 | 255.255.255.0 | 234 |
+| mhs-f1 | 10.30.128.1 | 10.30.70.10 | 10.30.128.21 | 255.255.252.0 | 1002 |
+| mhs-f2 | 10.30.132.1 | 10.30.70.10 | 10.30.132.21 | 255.255.252.0 | 1002 |
+| mhs-f3 | 10.30.136.1 | 10.30.70.10 | 10.30.136.21 | 255.255.252.0 | 1002 |
+| mhs-f4 | 10.30.140.1 | 10.30.70.10 | 10.30.140.21 | 255.255.252.0 | 1002 |
+| pustaka | 10.30.144.1 | 10.30.70.10 | 10.30.144.21 | 255.255.252.0 | 1002 |
+| asrama-int | 10.30.148.1 | 10.30.70.10 | 10.30.148.21 | 255.255.254.0 | 490 |
 
 > VLAN 110 (`LAB_INDUSTRI`) tidak memakai DHCP. Alamat PC-PLC diatur static pada bagian 13.3; pool `CYBER_LAB` di atas melayani PC-CYBER di VLAN 120.
+>
+> Nama pool mengikuti nama interface WLC di 12.1.5. Setiap interface WLC yang memakai DHCP server `10.30.70.10` punya pool padanan; pool wired (`FTIM`, `FTDS`, `FMPL`, `FBPI`, `ADMIN`, `LIBRARY`, `CYBER_LAB`) tetap terpisah.
 
 > Server-PT tidak punya exclusion list. Start IP `.21` yang melindungi alamat `.1–.20` (VIP, SVI, dan cadangan). Server memilih pool berdasarkan alamat relay (`giaddr`), yaitu validasi V10.
 
@@ -1641,55 +1664,130 @@ WLC-PT dan LAP-PT tidak dipakai. Wireless memakai Cisco WLC 3504 dan Cisco 3702i
 
 ### 12.1 WLC 3504
 
-**Koneksi:** port WLC ke **ACC-SHARED F0/2** (trunk, native VLAN 99). Trunk ini membawa VLAN 11, 21, 31, 41, 61, 80, 90, 99, dan 150.
+**Koneksi:** port WLC ke **ACC-SHARED F0/2** (trunk, native VLAN 99). Trunk ini membawa VLAN 11, 21, 31, 41, 61, 80, 90, 99, dan 150. Management WLC masuk **untagged** lewat native VLAN 99.
 
-**Parameter management**
+**Akses GUI:** dari **PC-MGMT** (`10.30.99.30`) buka Desktop -> Web Browser -> `https://10.30.99.20`, lalu login. Akses dari PC-ADMIN terblokir oleh `ACL_ADMIN_IN`. Itu sesuai desain, bukan error.
 
-| Field | Nilai |
+#### 12.1.1 Wizard langkah 1 - "Set Up Your Controller"
+
+Jalankan wizard saat WLC pertama kali dibuka. Isi field satu per satu:
+
+| Field | Isi |
 |---|---|
 | System Name | `WLC-A` |
+| Country | `Indonesia (ID)` bila tersedia; jika tidak, pilih default. Tidak berpengaruh di PT. |
+| Date & Time | Biarkan default. |
+| Timezone | Biarkan default (Saigon, Hanoi, Bangkok, atau Jakarta). |
+| NTP Server | Kosongkan (opsional). |
 | Management IP | `10.30.99.20` |
 | Subnet Mask | `255.255.255.0` |
 | Default Gateway | `10.30.99.1` (VIP HSRP VLAN 99) |
-| Management VLAN | Untagged (native VLAN 99 di F0/2) |
+| Management VLAN | Untagged (native VLAN 99 di ACC-SHARED F0/2) |
 | Admin Username | `admin` |
 | Admin Password | `3TimaWLC!` |
+| Confirm Password | `3TimaWLC!` |
 
 Password ini hanya untuk lab. Jangan dipakai di jaringan sungguhan.
 
-**Akses GUI:** dari **PC-MGMT** (`10.30.99.30`) buka Desktop → Web Browser → `https://10.30.99.20`, lalu login. Akses dari PC-ADMIN terblokir oleh `ACL_ADMIN_IN`. Itu sesuai desain, bukan error.
+#### 12.1.2 Wizard langkah 2 - "Create Your Wireless Networks"
 
-**Controller → Interfaces → New** (dynamic interface untuk setiap VLAN klien)
+Wizard hanya menyediakan dua jaringan: **Employee** dan **Guest**. SSID lain dibuat setelah wizard lewat **WLANs -> Create New**.
 
-| Interface | VLAN | IP | Gateway | DHCP Server | SSID |
+**Employee Network (toggle ON)**
+
+| Field | Isi |
+|---|---|
+| Network Name | `Kampus-Staf` |
+| Security | `WPA2 Personal` |
+| Passphrase | `3timaCorp!` |
+| Confirm Passphrase | `3timaCorp!` |
+| VLAN | `-New VLAN-` |
+| VLAN IP Address | `10.30.90.20` |
+| VLAN Subnet Mask | `255.255.254.0` |
+| VLAN Default Gateway | `10.30.90.1` |
+| VLAN ID | `90` |
+| DHCP Server | `10.30.70.10` |
+
+**Guest Network (toggle ON)**
+
+| Field | Isi |
+|---|---|
+| Network Name | `Kampus-Tamu` |
+| Security | `WPA2 Personal` |
+| Passphrase | `3timaGuest!` |
+| Confirm Passphrase | `3timaGuest!` |
+| VLAN | `-New VLAN-` |
+| VLAN IP Address | `10.30.80.20` |
+| VLAN Subnet Mask | `255.255.255.0` |
+| VLAN Default Gateway | `10.30.80.1` |
+| VLAN ID | `80` |
+| DHCP Server | `10.30.70.10` |
+
+> **Peringatan:** jangan memilih **Management VLAN** untuk klien Wi-Fi. VLAN klien ditentukan oleh interface yang dipetakan ke WLAN, bukan oleh nama SSID.
+
+#### 12.1.3 Wizard langkah 3 - "Advanced Setting"
+
+| Field | Isi | Alasan |
+|---|---|---|
+| RF Parameter Optimization | Biarkan **OFF** | Tidak ada RF nyata di Packet Tracer. |
+| Virtual IP Address | `192.0.2.1` (default) | IP virtual WLC untuk mobility dan redirect web-auth; tidak perlu dirutekan. Blok `192.0.2.0/24` tidak bentrok dengan rencana addressing (INET-SRV `198.51.100.x`, link ISP `203.0.113.x`). |
+| Local Mobility Group | `Default` | Tidak ada roaming antar-kampus, jadi tidak perlu nama grup berbeda. |
+
+Klik **Next**.
+
+#### 12.1.4 Wizard langkah 4 dan seterusnya
+
+Selesaikan wizard dengan Next/Apply pada layar berikutnya; tidak ada nilai tambahan dari playbook.
+
+#### 12.1.5 Setelah wizard - Controller -> Interfaces
+
+Buka **Controller -> Interfaces**. Interface yang dibuat wizard (`corp-int`, `guest-int`) sudah ada; jangan membuat duplikat. Lengkapi interface dinamis lain:
+
+| Interface | VLAN ID | IP Address | Subnet Mask | Gateway | DHCP Server |
 |---|---:|---|---|---|---|
-| `mhs-f1` | 11 | `10.30.128.20/22` | `10.30.128.1` | `10.30.70.10` | Kampus-Mahasiswa |
-| `mhs-f2` | 21 | `10.30.132.20/22` | `10.30.132.1` | `10.30.70.10` | Kampus-Mahasiswa |
-| `mhs-f3` | 31 | `10.30.136.20/22` | `10.30.136.1` | `10.30.70.10` | Kampus-Mahasiswa |
-| `mhs-f4` | 41 | `10.30.140.20/22` | `10.30.140.1` | `10.30.70.10` | Kampus-Mahasiswa |
-| `pustaka` | 61 | `10.30.144.20/22` | `10.30.144.1` | `10.30.70.10` | Kampus-Mahasiswa |
-| `corp-int` | 90 | `10.30.90.20/23` | `10.30.90.1` | `10.30.70.10` | Kampus-Staf |
-| `guest-int` | 80 | `10.30.80.20/24` | `10.30.80.1` | `10.30.70.10` | Kampus-Tamu |
-| `asrama-int` | 150 | `10.30.148.20/23` | `10.30.148.1` | `10.30.70.10` | Kampus-Asrama |
+| `mhs-f1` | 11 | `10.30.128.20` | `255.255.252.0` | `10.30.128.1` | `10.30.70.10` |
+| `mhs-f2` | 21 | `10.30.132.20` | `255.255.252.0` | `10.30.132.1` | `10.30.70.10` |
+| `mhs-f3` | 31 | `10.30.136.20` | `255.255.252.0` | `10.30.136.1` | `10.30.70.10` |
+| `mhs-f4` | 41 | `10.30.140.20` | `255.255.252.0` | `10.30.140.1` | `10.30.70.10` |
+| `pustaka` | 61 | `10.30.144.20` | `255.255.252.0` | `10.30.144.1` | `10.30.70.10` |
+| `corp-int` | 90 | `10.30.90.20` | `255.255.254.0` | `10.30.90.1` | `10.30.70.10` |
+| `guest-int` | 80 | `10.30.80.20` | `255.255.255.0` | `10.30.80.1` | `10.30.70.10` |
+| `asrama-int` | 150 | `10.30.148.20` | `255.255.254.0` | `10.30.148.1` | `10.30.70.10` |
 
-**WLANs → Create New**
+#### 12.1.6 Setelah wizard - WLANs -> Create New
 
-| WLAN | SSID | Interface | Keamanan | AP Group |
+| WLAN / SSID | Interface | Security | AP Group | Passphrase |
 |---|---|---|---|---|
-| WLAN 1 | Kampus-Mahasiswa | `mhs-f1` sampai `mhs-f4`, `pustaka` | WPA2-PSK (AES) | `default` |
-| WLAN 2 | Kampus-Staf | `corp-int` (VLAN 90) | WPA2-PSK (AES) | `default` |
-| WLAN 3 | Kampus-Tamu | `guest-int` (VLAN 80) | WPA2-PSK (AES) | `default` |
-| WLAN 4 | Kampus-Asrama | `asrama-int` (VLAN 150) | WPA2-PSK (AES) | `default` |
+| `Kampus-Mahasiswa` | `mhs-f1` (demo); interface gedung lain lewat AP group atau SSID per gedung | WPA2-PSK (AES) | `default` | `3timaMhs!` |
+| `Kampus-Asrama` | `asrama-int` | WPA2-PSK (AES) | `default` | `3timaAsrama!` |
 
-Kalau PT tidak mendukung AP group, buat SSID terpisah per gedung hanya untuk demo dan catat limitasi V23. Management WLC masuk untagged lewat native VLAN 99; interface SSID di VLAN 11/21/31/41/61/80/90/150 tagged.
+`Kampus-Staf` dan `Kampus-Tamu` sudah dibuat wizard. Satu WLAN hanya memetakan satu interface; kalau AP group tidak didukung PT, buat SSID per gedung dan catat limitasi V23. Passphrase di tabel ini hanya untuk lab.
+
+#### 12.1.7 Verifikasi
+
+1. Dari **PC-MGMT**, buka `https://10.30.99.20`; GUI WLC harus terbuka dan login `admin` berhasil.
+2. **Controller -> Interfaces**: semua interface di tabel 12.1.5 ada, tidak dobel, dan VLAN ID benar.
+3. **WLANs**: `Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa`, dan `Kampus-Asrama` ada; interface dan security sesuai tabel.
+4. **Wireless -> Access Points**: AP joined di AP Group `default`.
+5. Dari laptop wireless, cek `ipconfig`: alamat harus dari VLAN interface yang dipetakan (VLAN 90/80/150), gateway `.1`, DNS `10.30.70.10`.
+6. Dari PC-MGMT, ping gateway VLAN klien dan `10.30.70.10`.
+
+#### 12.1.8 Troubleshooting singkat
+
+- **Trunk WLC:** ACC-SHARED F0/2 harus trunk, native VLAN 99, dan membawa VLAN 11, 21, 31, 41, 61, 80, 90, 99, 150.
+- **Native VLAN:** management WLC harus untagged di VLAN 99. Kalau native mismatch, GUI bisa putus.
+- **Option 150:** AP VLAN 95 harus mendapat `option 150 ip 10.30.99.20` dari `AP_POOL` di CLI CORE-SW2 (bukan `MGMT_AP`).
+- **VLAN 95:** port AP harus access VLAN 95 dan tidak memakai port-security; ACL `ACL_AP_IN` ada di CLI (lihat tabel "ACL yang hanya ada di CLI" setelah Blok P).
+- **WLAN tidak dapat IP:** cek interface WLAN, bukan nama SSID; pastikan interface memakai VLAN dan DHCP server yang benar.
+- **AP join lintas VLAN gagal:** pakai fallback VLAN 99, perluas `MGMT_AP` ke `.100-.199`, dan catat V22.
 
 ### 12.2 AP 3702i
 
 1. Tambahkan AP contoh ke **ACC-SHARED F0/5, F0/6, F0/10, F0/11** (access VLAN 95). Di gedung lain, port AP sudah disiapkan di switch masing-masing (10 port per gedung fakultas, 6 di perpustakaan, 6 di asrama).
 2. Kalau tidak ada link light, cek tab Physical: 2960-24TT bukan PoE, jadi AP butuh sumber daya terpisah (limitasi V25).
-3. Pastikan CORE-SW2 punya pool `AP_POOL` di VLAN 95 dengan option 150 (bagian 6.3). AP harus dapat IP `10.30.95.10-.250` dan menemukan WLC `10.30.99.20`.
+3. Pastikan CORE-SW2 punya pool `AP_POOL` di VLAN 95 dengan option 150 (lihat CLI CORE-SW2; `MGMT_AP` adalah pool cadangan VLAN 99). AP harus dapat IP `10.30.95.10-.250` dan menemukan WLC `10.30.99.20`.
 4. Buka GUI WLC dari PC-MGMT, lalu cek **Wireless → Access Points**. AP harus joined di AP Group `default`.
-5. Kalau AP tidak join, cek trunk WLC, VLAN 95, option 150, dan ACL `ACL_AP_IN`. Kalau join lintas VLAN tetap gagal, pindahkan AP ke VLAN 99, perluas `MGMT_AP` ke `.100-.199`, dan catat limitasi V22.
+5. Kalau AP tidak join, cek trunk WLC, VLAN 95, option 150, dan ACL `ACL_AP_IN` (lihat tabel "ACL yang hanya ada di CLI" setelah Blok P). Kalau join lintas VLAN tetap gagal, pindahkan AP ke VLAN 99, perluas `MGMT_AP` ke `.100-.199`, dan catat limitasi V22.
 6. Kalau WLC 3504 tetap tidak bisa mengelola AP 3702i di versimu, pakai AccessPoint-PT standalone dengan WPA2-PSK dan catat limitasinya.
 
 ---
@@ -1708,6 +1806,7 @@ Kalau PT tidak mendukung AP group, buat SSID terpisah per gedung hanya untuk dem
 | PC-CYBER | 120 | DHCP | `10.30.120.21+` |
 | LAP-CORP | 90 | DHCP | `10.30.90.21+` |
 | LAP-GUEST | 80 | DHCP | `10.30.80.21+` |
+| LAP-ASRAMA | 150 | DHCP | `10.30.148.21+` |
 
 > VLAN 110 memang **static** dan tidak punya DHCP pool. VLAN 120 memakai **DHCP** dengan pool `CYBER_LAB` dari bagian 11.1.
 
@@ -1750,6 +1849,7 @@ Set **Desktop → IP Configuration → DHCP** pada:
 | PC-CYBER | ACC-F2 F0/20 | VLAN 120, `10.30.120.21+` |
 | LAP-CORP | Wireless | VLAN 90, `10.30.90.21+` |
 | LAP-GUEST | Wireless | VLAN 80, `10.30.80.21+` |
+| LAP-ASRAMA | Wireless | VLAN 150, `10.30.148.21+` |
 
 Setiap klien harus menerima mask yang benar, gateway = `.1` (VIP HSRP), dan DNS = `10.30.70.10`.
 
@@ -1772,13 +1872,17 @@ Setiap klien harus menerima mask yang benar, gateway = `.1` (VIP HSRP), dan DNS 
 
 Kalau langkah 2 masih berhasil, filter belum terpasang di SVI sumber klien — ulangi `ipv6 traffic-filter V6_CLIENT_IN in` di SVI VLAN 10 dan 20 (serta VLAN 30–60 setelah ekspansi) kedua core.
 
-### 13.5 LAP-CORP dan LAP-GUEST (Laptop-PT, wireless)
+### 13.5 LAP-CORP, LAP-GUEST, dan LAP-ASRAMA (Laptop-PT, wireless)
 
 1. **Matikan** laptop (tombol power di tab Physical), cabut modul NIC kabel, lalu pasang modul wireless **WPC300N**, dan nyalakan lagi.
 2. **Config → Wireless0**
    - LAP-CORP: SSID `Kampus-Staf`, WPA2-PSK, passphrase `3timaCorp!`
    - LAP-GUEST: SSID `Kampus-Tamu`, WPA2-PSK, passphrase `3timaGuest!`
-3. **Desktop → IP Configuration → DHCP**.
+   - LAP-ASRAMA: SSID `Kampus-Asrama`, WPA2-PSK, passphrase `3timaAsrama!`
+   - SSID `Kampus-Mahasiswa` memakai passphrase `3timaMhs!`; tidak ada laptop khusus di baseline, gunakan laptop uji bila perlu.
+3. **Desktop -> IP Configuration -> DHCP**.
+
+Passphrase di atas hanya untuk lab.
 
 ---
 
@@ -1864,9 +1968,12 @@ nslookup www.internet.test
 | PC-MGMT | Browser ke `https://10.30.99.20` | GUI WLC terbuka, login `admin` berhasil |
 | PC-ADMIN | Browser ke `https://10.30.99.20` | **Gagal** (`ACL_ADMIN_IN`, sesuai desain) |
 | GUI WLC | **Wireless → Access Points** | AP-1 dan AP-2 terdaftar (joined) |
-| CORE-SW2 | `show ip dhcp binding` | AP mendapat `10.30.99.100–.119` |
+| CORE-SW2 | `show ip dhcp binding` | AP mendapat `10.30.95.10-.250` dari `AP_POOL` |
 | ACC-SHARED | `show interfaces trunk` | F0/2 trunk, native VLAN 99, Wi-Fi client VLANs |
 | LAP-CORP / LAP-GUEST | `ipconfig /all` | VLAN 90 `10.30.90.21+` / VLAN 80 `10.30.80.21+` |
+| LAP-ASRAMA | `ipconfig /all` | VLAN 150 `10.30.148.21+` |
+
+> AP normal memakai VLAN 95 dan `AP_POOL` (`10.30.95.10-.250`). `MGMT_AP` (`10.30.99.100-.119`) hanya fallback jika AP dipindah ke VLAN 99 (V22).
 
 ### Management plane
 
@@ -2046,5 +2153,10 @@ Blok final kedua switch ada di `campus-cli-per-device.md` bagian 7A dan 7B. Jang
 5. Uji guest /23 dan asrama putra/putri.
 
 ---
+
+## Changelog
+
+- **1.6 - 10 Desember 2026:** VLAN 90 diselaraskan ke `/23` (SVI, wildcard ACL, pool DHCP `corp-int`); VLAN 80 Kampus B diverifikasi `/23`; tutorial WLC 3504 ditulis ulang mengikuti wizard PT 9.0.1; pool DHCP Wi-Fi (`mhs-f1`-`mhs-f4`, `pustaka`, `asrama-int`) dan LAP-ASRAMA dilengkapi; temuan audit playbook diselesaikan.
+- **1.5 - 5 Desember 2026:** Baseline 1.5.
 
 *Akhir dokumen - panduan build Kampus A.*
