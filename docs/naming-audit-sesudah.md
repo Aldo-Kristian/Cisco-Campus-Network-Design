@@ -136,7 +136,7 @@
 | Hostname IOS | 22/22 sama dengan nama perangkat |
 | RSA key | 22/22 dibuat ulang |
 | Layout kanvas | 71 perangkat; 0 pasangan bertumpuk (< 50 px) |
-| Note kanvas | 24 note terpasang |
+| Note kanvas | 24 note terpasang, termasuk kepanjangan fakultas di legenda kampus |
 | Pool DHCP Server-PT | 10 pool nama baru; `network`, `start`, `gateway`, `dns`, `max_users` identik |
 | File `.pkt` live | **tersimpan** via `pt_save_project` (`08-Packet-Tracer/3TIMA-REWORK.pkt`) |
 | Rectangle | belum; spesifikasi di `docs/pt-layout-map.md` |

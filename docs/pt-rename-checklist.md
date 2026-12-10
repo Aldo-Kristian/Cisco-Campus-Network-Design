@@ -167,6 +167,6 @@ Posisi 71 perangkat, daftar 24 note, dan spesifikasi 23 rectangle ada di `docs/p
 | Dua blok kampus | Batam kiri, Tanjungpinang kanan |
 | Alur vertikal | WAN → ISP → Edge → Core → Access → AP/PC → layanan |
 | Gedung per kolom | 7 kolom per kampus |
-| Note gedung + VLAN | Terpasang |
+| Note gedung + VLAN + kepanjangan fakultas | Terpasang di legenda kampus |
 | Device label | Disembunyikan agar tidak bertumpuk |
 | Rectangle | Menunggu digambar manual |

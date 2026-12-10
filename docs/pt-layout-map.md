@@ -113,8 +113,23 @@ Semua note sudah dipasang di `.pkt`.
 | 480 | 740 | `LAYANAN & WLC` |
 | 1015 | 740 | `KLIEN WIFI` |
 | 1440 | 740 | `LAYANAN & WLC` |
-| 50 | 930 | `LEGENDA BATAM` + daftar VLAN |
-| 1010 | 930 | `LEGENDA TANJUNGPINANG` + daftar VLAN |
+| 50 | 890 | `LEGENDA BATAM` + daftar VLAN + kepanjangan fakultas |
+| 1010 | 890 | `LEGENDA TANJUNGPINANG` + daftar VLAN + kepanjangan fakultas |
+
+### 3.1 Kepanjangan Fakultas
+
+| Singkatan | Kepanjangan |
+|---|---|
+| FTIM | Fakultas Teknik Industri dan Manufaktur Cerdas |
+| FTDS | Fakultas Teknologi Digital dan Siber |
+| FMPL | Fakultas Maritim, Perkapalan dan Logistik |
+| FBPI | Fakultas Bisnis dan Perdagangan Internasional |
+| FKP | Fakultas Kelautan dan Perikanan |
+| FPP | Fakultas Pariwisata dan Perhotelan |
+| FAPP | Fakultas Administrasi Publik dan Pemerintahan |
+| FKBM | Fakultas Keguruan dan Budaya Melayu |
+
+Nama lengkap di atas sudah ditulis di note legenda masing-masing kampus, bukan note terpisah, agar tidak bertumpuk dengan kolom gedung.
 
 ---
 
@@ -145,8 +160,8 @@ Gambar di **Common Tools → Draw Rectangle**, lalu **Send to Back** agar berada
 | Layanan Batam | 465 | 730 | 915 | 885 | abu `#57606A` | 8% |
 | Klien Wi-Fi Tanjungpinang | 1000 | 730 | 1395 | 885 | ungu muda `#A475F9` | 8% |
 | Layanan Tanjungpinang | 1425 | 730 | 1875 | 885 | abu `#57606A` | 8% |
-| Legenda Batam | 35 | 920 | 915 | 1000 | abu `#6E7781` | 5% |
-| Legenda Tanjungpinang | 995 | 920 | 1875 | 1000 | abu `#6E7781` | 5% |
+| Legenda Batam | 35 | 880 | 915 | 1000 | abu `#6E7781` | 5% |
+| Legenda Tanjungpinang | 995 | 880 | 1875 | 1000 | abu `#6E7781` | 5% |
 
 **Tips:** gambar satu rectangle gedung, atur warna, lalu copy-paste 13 kali dan geser ke kolom berikutnya. Itu lebih cepat daripada menggambar 14 kotak dari nol.
 
