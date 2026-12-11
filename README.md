@@ -20,7 +20,7 @@ Routing, and Wireless Essentials (SRWE) v7.0.
 | `04-Implementation/` | Konfigurasi CLI per device, playbook, dan build map Packet Tracer |
 | `05-Verification/` | Test matrix |
 | [`06-Troubleshooting/`](06-Troubleshooting/README.md) | Laporan lima skenario wajib, satu skenario opsional, dan tutorial troubleshooting |
-| `07-Documentation/` | Laporan akhir Quarto (`final-report/`, build DOCX/PDF) |
+| `07-Documentation/` | Laporan akhir English (`final-report-en/`, build PDF) |
 | `08-Packet-Tracer/` | File simulasi Packet Tracer dan backup-nya |
 
 ## Dokumen acuan
@@ -38,7 +38,7 @@ Urutan prioritas isi konfigurasi ada di `OPENCODE-BUILD-PKT.md`. Folder
 ```bash
 make diagrams   # render diagram dan rack elevation
 make docs       # compile dokumen LaTeX, master A3, dan laporan DOCX
-make report     # build laporan akhir DOCX (Quarto)
+make report     # build laporan akhir English (PDF)
 make all        # diagrams + docs
 make check      # cek diagram, label, font, dan PDF
 make clean      # hapus file bantu LaTeX dan hasil build laporan
@@ -46,7 +46,7 @@ make clean      # hapus file bantu LaTeX dan hasil build laporan
 
 Kebutuhan tool (D2, Python/uv, LuaLaTeX, Quarto, Pandoc, LibreOffice) dan
 detail render ada di `02-Architecture/README.md`. Versi tool dan perintah
-build laporan ada di `07-Documentation/final-report/README.md`.
+build laporan ada di `07-Documentation/final-report-en/README.md`.
 
 ## Berkas lokal (bukan deliverable)
 
