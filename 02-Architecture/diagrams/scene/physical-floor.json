@@ -885,16 +885,16 @@
       }
     },
     {
-      "id": "cat6-asrama-laptop",
-      "from": "Batam-Access-Asrama",
+      "id": "wifi-asrama-laptop",
+      "from": "Batam-AP-Asrama",
       "to": "Batam-Laptop-Asrama",
-      "kind": "cable",
+      "kind": "wireless",
       "label": "",
-      "from_anchor": "bottom",
+      "from_anchor": "right",
       "to_anchor": "top",
       "route": {
         "conduits": [
-          "cat6-asrama-laptop"
+          "wifi-asrama-laptop"
         ],
         "lane": 0
       }
@@ -1468,19 +1468,19 @@
         "cable"
       ]
     },
-    "cat6-asrama-laptop": {
+    "wifi-asrama-laptop": {
       "points": [
         [
-          1425,
-          566
+          1475,
+          648.4
         ],
         [
-          1425,
-          610
+          1475,
+          612
         ],
         [
           1508,
-          610
+          612
         ],
         [
           1508,
@@ -1491,7 +1491,7 @@
       "lane_count": 1,
       "lane_spacing": 8,
       "allowed_kinds": [
-        "cable"
+        "wireless"
       ]
     },
     "isp-inet": {

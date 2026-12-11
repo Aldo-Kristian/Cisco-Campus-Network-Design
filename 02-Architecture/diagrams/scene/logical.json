@@ -237,11 +237,22 @@
       "id": "Batam-Laptop-Asrama",
       "icon": "laptop.svg",
       "screen": [
-        1235,
+        1190,
         900
       ],
       "w": 46,
       "h": 46,
+      "label_pref": "below"
+    },
+    {
+      "id": "Batam-AP-Asrama",
+      "icon": "ap.svg",
+      "screen": [
+        1295,
+        900
+      ],
+      "w": 44,
+      "h": 44,
       "label_pref": "below"
     },
     {
@@ -737,16 +748,31 @@
       }
     },
     {
-      "id": "wifi-dorm1",
+      "id": "cat6-asrama-ap",
       "from": "Batam-Access-Asrama",
-      "to": "Batam-Laptop-Asrama",
-      "kind": "wireless",
+      "to": "Batam-AP-Asrama",
+      "kind": "cable",
       "label": "",
       "from_anchor": "bottom",
       "to_anchor": "top",
       "route": {
         "conduits": [
-          "wifi-dorm-1"
+          "cat6-asrama-ap"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "wifi-asrama1",
+      "from": "Batam-AP-Asrama",
+      "to": "Batam-Laptop-Asrama",
+      "kind": "wireless",
+      "label": "",
+      "from_anchor": "left",
+      "to_anchor": "right",
+      "route": {
+        "conduits": [
+          "wifi-asrama"
         ],
         "lane": 0
       }
@@ -935,23 +961,7 @@
           840
         ]
       ],
-      "label": "VLAN 60/61\n10.30.60.0/24",
-      "font_size": 22
-    },
-    {
-      "id": "vlan-dorm",
-      "label_background": true,
-      "points": [
-        [
-          1180,
-          840
-        ],
-        [
-          1290,
-          840
-        ]
-      ],
-      "label": "VLAN 150\n10.30.148.0/23",
+      "label": "VLAN 60\n10.30.60.0/24",
       "font_size": 22
     },
     {
@@ -995,7 +1005,7 @@
     },
     {
       "id": "hsrp",
-      "text": "HSRP Active (wired VLANs): Core-1 10,30,50,70,71,90,95,110 \u00b7 Core-2 20,40,60,80,99,120,150 \u00b7 STP root = HSRP Active.",
+      "text": "HSRP Active \u2014 Core-1: 10,11,30,31,50,70,71,90,95,110 \u00b7 Core-2: 20,21,40,41,60,61,80,99,120,150 \u00b7 STP root = HSRP Active.",
       "pos": [
         80,
         1110
@@ -1005,7 +1015,7 @@
     },
     {
       "id": "mirror",
-      "text": "Tanjungpinang mirrors with FKP, FPP, FAPP, FKBM, Rektorat/IT, Asrama, Stasiun-Laut \u00b7 10.31.0.0/16 \u00b7 72 design APs / 8 sample.",
+      "text": "Tanjungpinang mirrors with FKP, FPP, FAPP, FKBM, Rektorat/IT/Library, Asrama, Stasiun-Laut \u00b7 10.31.0.0/16 \u00b7 72 design APs / 8 sample.",
       "pos": [
         80,
         1138
@@ -1029,6 +1039,16 @@
       "pos": [
         80,
         1194
+      ],
+      "font_size": 22,
+      "color": "#334155"
+    },
+    {
+      "id": "wlc-wifi",
+      "text": "Wi-Fi client VLANs \u2014 WLC trunk only; no access ports:\nVLAN 11 10.30.128.0/22 \u00b7 VLAN 21 10.30.132.0/22 \u00b7 VLAN 31 10.30.136.0/22\nVLAN 41 10.30.140.0/22 \u00b7 VLAN 61 10.30.144.0/22 \u00b7 VLAN 150 10.30.148.0/23",
+      "pos": [
+        80,
+        1000
       ],
       "font_size": 22,
       "color": "#334155"
@@ -1397,24 +1417,6 @@
         "vlan"
       ]
     },
-    "vlan-dorm": {
-      "points": [
-        [
-          1180,
-          840
-        ],
-        [
-          1290,
-          840
-        ]
-      ],
-      "width": 24,
-      "lane_count": 1,
-      "lane_spacing": 8,
-      "allowed_kinds": [
-        "vlan"
-      ]
-    },
     "vlan-shared": {
       "points": [
         [
@@ -1667,7 +1669,7 @@
         "cable"
       ]
     },
-    "wifi-dorm-1": {
+    "cat6-asrama-ap": {
       "points": [
         [
           1295,
@@ -1675,15 +1677,25 @@
         ],
         [
           1295,
-          840
+          856
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "wifi-asrama": {
+      "points": [
+        [
+          1273,
+          878
         ],
         [
-          1235,
-          840
-        ],
-        [
-          1235,
-          854
+          1213,
+          878
         ]
       ],
       "width": 12,

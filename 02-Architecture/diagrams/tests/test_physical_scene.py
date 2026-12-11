@@ -91,6 +91,18 @@ def test_physical_library_and_dorm_endpoints():
     assert "library" in rooms and "asrama" in rooms
 
 
+def test_physical_asrama_laptop_is_wireless():
+    scene = load_scene("physical-floor")
+    laptop_links = [
+        link
+        for link in scene.links
+        if "Batam-Laptop-Asrama" in {link.from_id, link.to_id}
+    ]
+    assert [link.kind for link in laptop_links] == ["wireless"]
+    assert "cat6-asrama-laptop" not in scene.conduits
+    assert "wifi-asrama-laptop" in scene.conduits
+
+
 def test_physical_labels_use_current_names():
     labels = "\n".join(label.text for label in load_scene("physical-floor").labels)
     assert "3TIMA CAMPUS NETWORK — PHYSICAL FLOOR" in labels

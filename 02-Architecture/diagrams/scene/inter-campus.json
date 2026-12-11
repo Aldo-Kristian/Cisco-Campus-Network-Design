@@ -18,7 +18,11 @@
     },
     {
       "id": "note-pat",
-      "text": "PAT: Batam-Edge 203.0.113.2 · Tanjungpinang-Edge 203.0.113.6 · Internet-Simulasi 198.51.100.10."
+      "text": "PAT: Batam-Edge 203.0.113.2 · Tanjungpinang-Edge 203.0.113.6."
+    },
+    {
+      "id": "note-test-host",
+      "text": "Test host: Internet-Simulasi 198.51.100.10."
     },
     {
       "id": "note-b-path",

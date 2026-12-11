@@ -7,8 +7,9 @@ formal article built from LaTeX.
 ## Build
 
 The report includes the three topology PDFs under
-`02-Architecture/diagrams/rendered/`, so render them first. From the
-repository root, `make diagrams` regenerates every scene.
+`02-Architecture/diagrams/rendered/`, so render them first. Run
+`make diagrams` from the repository root to regenerate every scene, then
+run `make pdf` from this directory:
 
 ```bash
 make pdf
@@ -74,8 +75,8 @@ Batam/Tanjungpinang names:
 | 3 | `physical-floor` | `rendered/physical-floor.pdf` |
 
 All three are design diagrams, not Packet Tracer screenshots. The report
-includes the PDFs directly through `\graphicspath`, so they must exist
-before `make pdf`. To regenerate only these three figures:
+includes the PDFs by explicit relative path, so they must exist before
+`make pdf`. To regenerate only these three figures:
 
 ```bash
 cd 02-Architecture/diagrams
