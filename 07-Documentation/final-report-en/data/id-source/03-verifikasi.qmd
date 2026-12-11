@@ -1,0 +1,76 @@
+# Lampiran 3: Rencana dan Format Bukti Verifikasi
+
+Lampiran ini menetapkan cara bukti verifikasi dikumpulkan dan diserahkan. Isinya adalah rencana dan format, bukan hasil. Matriks uji memuat 80 butir dalam 13 kategori, dan seluruh butir berstatus Belum diuji. Tidak ada keluaran perintah, tangkapan layar, atau nilai hasil yang disajikan pada lampiran ini.
+
+## L3.1 Cakupan dan Pembagian Butir
+
+Tabel L3.1 mengulang sebaran kategori dari BAB IV agar tim implementasi dapat menyiapkan folder dan urutan pekerjaan. Butir Layer 2, Layer 3, FHRP, DHCPv4, Routing, Management, Redundancy, dan Services memeriksa perilaku dasar jaringan. Butir IPv6, Wireless, Security, Capacity, dan Design memeriksa cakupan yang lebih khusus. Setiap butir memiliki identitas tetap dan tidak boleh diberi nama baru pada laporan gangguan.
+
+: Tabel L3.1 Sebaran 80 Butir Uji menurut Kategori {tbl-colwidths="[16,10,74]"}
+
+| Kategori | Jumlah | Kelompok identitas |
+|---|---:|---|
+| Layer 2 | 7 | ARC, EXP |
+| Layer 3 | 5 | ARC, IP, EXP |
+| FHRP | 3 | ARC, IP |
+| DHCPv4 | 6 | ARC, IP |
+| IPv6 | 16 | ARC, V6 |
+| Wireless | 11 | ARC, WL, EXP |
+| Security | 8 | ARC, V6, EXP |
+| Routing | 7 | ARC, IP |
+| Management | 3 | MGT, ARC |
+| Redundancy | 8 | RED, ARC, EXP |
+| Services | 4 | ARC, IP |
+| Capacity | 1 | EXP |
+| Design | 1 | EXP |
+| **Total** | **80** | Seluruh butir Belum diuji |
+
+Sumber: Matriks Verifikasi Proyek, 2026.
+
+## L3.2 Format Bukti dan Penamaan Berkas
+
+Bukti disimpan di luar Git pada direktori `evidence/`, dengan subdirektori per kampus dan kategori. Setiap berkas diberi nama menurut identitas uji, nomor urut bukti, dan jenis berkas. Tangkapan layar memakai `.png`, keluaran perintah memakai `.txt`, dan rekaman konfigurasi memakai `.cfg`. Contoh nama yang benar adalah `EV-ARC-07-01.png` untuk bukti pertama ARC-07 dan `EV-IP-004-02.txt` untuk keluaran perintah kedua IP-004. Nama berkas tidak boleh memakai nama perangkat saja karena satu butir dapat memeriksa lebih dari satu perangkat. Tabel L3.2 merangkum unsur yang wajib diisi pada setiap berkas bukti.
+
+: Tabel L3.2 Unsur Wajib Format Bukti Verifikasi {tbl-colwidths="[20,80]"}
+
+| Unsur | Isi wajib |
+|---|---|
+| Identitas uji | Kode butir pada matriks, misalnya ARC-07 |
+| Kategori | Salah satu dari 13 kategori pada Tabel L3.1 |
+| Dokumen sumber | Berkas atau bagian yang menjadi dasar butir |
+| Kebutuhan | FR-01 sampai FR-27 yang terkait |
+| Perangkat | Nama perangkat dan antarmuka yang diperiksa |
+| Tindakan | Perintah atau langkah yang dijalankan |
+| Hasil diharapkan | Kriteria yang telah ditetapkan sebelum pengujian |
+| Hasil diamati | Keluaran atau keadaan yang terlihat |
+| Berkas bukti | Nama berkas dan lokasi penyimpanan |
+| Status | Salah satu status pada Subbab L3.3 |
+| Penguji dan tanggal | Nama penguji dan tanggal pelaksanaan |
+| Catatan | Penyimpangan, ketergantungan, atau tindak lanjut |
+
+Sumber: Matriks Verifikasi Proyek, 2026; Dokumen Arsitektur Proyek, 2026.
+
+## L3.3 Pemetaan Status
+
+Status dipakai secara konsisten agar satu istilah tidak berarti dua hal. Status Terverifikasi hanya diberikan bila hasil yang diamati sama dengan hasil yang diharapkan dan berkas bukti lengkap. Status Hanya desain dipakai untuk fitur yang tidak dapat dijalankan pada Packet Tracer; fitur tersebut tetap dijelaskan pada rancangan, tetapi tidak boleh disebut terpasang. Tabel L3.3 memetakan setiap status ke arti dan syarat pemberiannya.
+
+: Tabel L3.3 Pemetaan Status Butir Uji {tbl-colwidths="[14,28,58]"}
+
+| Status | Arti | Syarat pemberian |
+|---|---|---|
+| Belum diuji | Belum ada pelaksanaan | Tidak ada hasil dan tidak ada bukti |
+| Sedang diuji | Pelaksanaan berjalan | Tindakan sudah dimulai, hasil belum final |
+| Terhambat | Menunggu ketergantungan | Ada kendala perangkat, fitur, atau urutan |
+| Gagal | Hasil tidak sesuai | Hasil diamati berbeda dari hasil diharapkan |
+| Terverifikasi | Hasil sesuai dan didukung bukti | Hasil sama, bukti lengkap, penguji dan tanggal terisi |
+| Hanya desain | Tidak dapat dijalankan di model | Fitur dijelaskan pada desain, tanpa klaim perilaku |
+
+Sumber: Matriks Verifikasi Proyek, 2026; Dokumen Arsitektur Proyek, 2026.
+
+## L3.4 Paket Serah Terima
+
+Paket serah terima berisi matriks yang telah diisi, direktori `evidence/`, dan berkas indeks `evidence-index.csv`. Indeks memuat satu baris per berkas bukti dengan kolom identitas uji, nama berkas, perangkat, tanggal, penguji, status, dan catatan. Cadangan `.pkt` per fase, seperti `A-physical.pkt` sampai `L-expansion-B.pkt`, diserahkan bersama paket agar hasil dapat diulang. Berkas yang tidak memiliki pasangan pada indeks dianggap belum diserahkan.
+
+Urutan penyerahan mengikuti urutan uji pada matriks. Butir yang gagal atau terhambat tetap diserahkan dengan status apa adanya; butir tersebut tidak dihapus dan tidak diubah menjadi Terverifikasi. Laporan ini tidak mengisi satu pun kolom hasil, bukti, penguji, atau tanggal.
+
+Sumber: Dokumen Implementasi Proyek, 2026; Matriks Verifikasi Proyek, 2026.

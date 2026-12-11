@@ -1,0 +1,253 @@
+# BAB I PENDAHULUAN: KEBUTUHAN BISNIS DAN PENGGUNA AKHIR
+
+## 1.1 Latar Belakang
+
+Penyelenggaraan pendidikan tinggi saat ini bertumpu pada layanan yang berjalan di atas jaringan. Absensi, materi kuliah, portal nilai, ujian berbasis komputer, layanan perpustakaan, dan komunikasi antara mahasiswa dengan dosen hampir seluruhnya memerlukan koneksi yang stabil. Ketika jaringan gagal pada jam sibuk, yang terganggu bukan hanya satu perangkat, melainkan rangkaian kegiatan akademik yang saling bergantung. Karena itu, jaringan kampus tidak dapat diperlakukan sebagai pelengkap fasilitas. Jaringan harus dirancang sebagai layanan dasar yang menjamin ketersediaan, pemisahan akses, dan kapasitas yang cukup untuk populasi penggunanya.
+
+Objek perancangan dalam laporan ini adalah jaringan dua kampus Universitas Internasional Batam yang tersebar di dua kota. Kampus A berada di Batam dan Kampus B berada di Tanjungpinang. Kedua kampus memiliki karakter ekonomi, bentuk lahan, dan kebutuhan pengguna yang berbeda, sehingga tidak dirancang sebagai salinan satu sama lain. Perbedaan tersebut bukan variasi kosmetik. Perbedaan itu muncul dari cara setiap kampus melayani mahasiswa, staf, tamu, dan kegiatan laboratoriumnya sehari-hari.
+
+Batam merupakan kawasan perdagangan bebas dan pelabuhan bebas yang dikelola oleh Badan Pengusahaan Batam. Kawasan ini tumbuh sebagai pusat industri, galangan kapal, pelabuhan, dan kegiatan investasi.[^bpbatam] Kedekatan dengan Singapura diasumsikan meningkatkan arus mitra industri, tamu luar negeri, dan kebutuhan layanan digital di Batam. Bagi kampus, kondisi tersebut berarti laboratorium otomasi, robotika, dan keamanan siber bukan pelengkap kurikulum, melainkan ruang belajar yang harus terhubung ke jaringan tanpa membahayakan jaringan kampus lainnya.
+
+Konsekuensi lain dari karakter Batam adalah keterbatasan lahan. Pada perancangan ini, lahan Kampus A diperlakukan sebagai lahan sempit dan mahal sehingga bangunan dibangun padat dan bertingkat. Asumsi tersebut dipakai untuk menentukan bentuk gedung, jumlah lantai, dan jenis kabel antarbangunan; angka luas lahan yang pasti tidak diklaim sebagai data resmi. Kampus A juga memiliki asrama kecil untuk mahasiswa internasional dan penerima beasiswa, sedangkan sebagian besar mahasiswa diasumsikan tinggal di kos di sekitar kampus.
+
+Tanjungpinang memiliki konteks yang berbeda. Kota ini merupakan pusat pemerintahan Provinsi Kepulauan Riau, dengan kegiatan ekonomi yang bertumpu pada sektor maritim, pariwisata, dan pelayanan pemerintahan.[^kepri] Wilayahnya berbentuk kepulauan; pada skenario proyek, banyak mahasiswa diasumsikan berasal dari pulau lain sehingga tinggal di asrama. Akibatnya, beban jaringan Kampus B bergeser ke malam hari, ketika penghuni asrama belajar, berkomunikasi, dan menggunakan hiburan daring. Fakultas Kelautan juga memiliki fasilitas lapangan di tepi laut yang terpisah dari kampus utama. Lokasi tersebut hanya memiliki satu jalur menuju kampus, sehingga ketersediaan sambungan menjadi persoalan yang harus dicatat, bukan disembunyikan.[^perbedaan]
+
+Perbedaan geografis turut memengaruhi pasokan internet. Pada perancangan ini, konektivitas di wilayah kepulauan diperlakukan sebagai sumber daya yang lebih terbatas dan lebih mahal daripada di Batam. Angka bandwidth yang dipakai dalam perhitungan adalah asumsi perencanaan, bukan tarif atau kapasitas aktual penyedia layanan. Karena pasokan tidak sebanding dengan kebutuhan puncak, pemakaian pada segmen tamu dan asrama perlu dibatasi agar layanan akademik tetap memperoleh prioritas.
+
+Tekanan pertama pada jaringan berasal dari jumlah pengguna. Dokumen perencanaan proyek menetapkan sekitar 4.000 mahasiswa terdaftar di Kampus A dan 3.000 mahasiswa di Kampus B, dengan sekitar 1.200 dan 1.000 mahasiswa online bersamaan pada jam puncak siang.[^kapasitas] Setiap mahasiswa diasumsikan membawa satu telepon pintar dan satu laptop, sehingga jumlah perangkat aktif dapat mencapai dua kali jumlah pengguna pada jam puncak siang. Angka-angka tersebut adalah asumsi perencanaan, bukan statistik resmi institusi. Fungsinya adalah memberi batas bawah yang konsisten untuk menghitung alamat IP, jumlah access point, dan kapasitas uplink.
+
+Tekanan kedua berasal dari ujian berbasis komputer yang dilaksanakan serentak. Pada skenario puncak, seribu mahasiswa atau lebih membuka server ujian dan portal kampus pada jam yang sama. Semua permintaan menuju satu host di VLAN 70, yaitu WEB-SRV pada `10.30.70.12` untuk Kampus A dan `10.31.70.12` untuk Kampus B. Jika jaringan gagal pada saat itu, ujian tidak dapat dilanjutkan dan tidak ada penggantian waktu yang setara. Skenario ini menjadi dasar untuk menuntut jumlah alamat IP yang cukup, access point yang tersebar, lease DHCP yang pendek, dua core dengan HSRP, serta izin HTTPS yang eksplisit dari VLAN mahasiswa menuju server ujian.
+
+Tekanan ketiga adalah perlindungan data. Nilai, data mahasiswa, dan data keuangan tidak boleh dapat dibuka dari Wi-Fi umum. Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi menempatkan pelindungan data pribadi sebagai kewajiban hukum, bukan pilihan tata kelola.[^pdp] Konsekuensinya, jaringan kampus perlu memisahkan kelompok pengguna dan menetapkan aturan akses yang dapat diaudit. Pemisahan fisik semata tidak cukup karena kabel dan access point yang sama dapat melayani beberapa kelompok pengguna melalui VLAN yang berbeda.
+
+Perancangan ini menjawab ketiga tekanan tersebut dengan dua keputusan besar. Pertama, kedua kampus dipisahkan secara logis dan masing-masing memiliki core, edge router, koneksi ISP, serta pengendali WLAN sendiri. Gangguan pada satu kampus tidak boleh menjatuhkan kampus lainnya, dan alamat privat setiap kampus tetap berada dalam blok `10.30.0.0/16` atau `10.31.0.0/16`. Kedua, pengguna dan layanan dikelompokkan ke dalam zona keamanan yang lebih kecil daripada jumlah VLAN. Zona menjadi bahasa bersama antara kebutuhan bisnis, kebijakan akses, dan konfigurasi perangkat.
+
+Batasan pembuktian perlu dinyatakan sejak awal. Packet Tracer tidak dapat menjalankan ribuan klien serentak. Simulasi hanya dapat menunjukkan logika VLAN, DHCP, routing, ACL, HSRP, dan perpindahan jalur pada beberapa klien contoh. Kapasitas ribuan pengguna dihitung melalui tabel dan rumus, bukan diukur melalui simulasi. Laporan ini tidak mengklaim hasil pengujian yang belum dijalankan; seluruh pernyataan tentang perilaku perangkat pada Packet Tracer diperlakukan sebagai rencana verifikasi sampai bukti tersedia.
+
+## 1.2 Kebutuhan Bisnis dan Pengguna Akhir
+
+Kebutuhan bisnis jaringan kampus mencakup empat hal: layanan akademik yang tetap berjalan pada jam sibuk, pemisahan data sensitif dari jaringan umum, kapasitas untuk pertumbuhan tiga tahun, dan pengelolaan perangkat oleh tim IT tanpa membuka jalan masuk dari jaringan pengguna. Keempat kebutuhan itu tidak dapat dipenuhi hanya dengan menambah bandwidth. Diperlukan pembagian domain, kebijakan akses, dan titik kontrol yang jelas.[^kebutuhan]
+
+### 1.2.1 Profil Organisasi dan Konteks Operasional
+
+Organisasi yang dirancang adalah universitas dengan dua kampus, delapan fakultas, layanan administrasi dan rektorat, perpustakaan, asrama, laboratorium industri dan siber, serta stasiun laut. Kampus A memiliki empat gedung fakultas, satu gedung layanan bersama, satu gedung perpustakaan, dan satu asrama. Kampus B memiliki empat gedung fakultas, satu gedung layanan bersama yang juga memuat perpustakaan, satu asrama putra dan putri, serta satu stasiun laut. Setiap fakultas dipetakan ke satu gedung, satu access switch, dan satu himpunan VLAN agar tanggung jawab operasional tidak kabur.
+
+Layanan akademik diasumsikan beroperasi pada pukul 07.00 sampai 22.00, Senin sampai Sabtu. Asrama, stasiun laut, Wi-Fi, dan akses internet diasumsikan tersedia sepanjang waktu, dengan jendela pemeliharaan pada hari Minggu pukul 01.00 sampai 05.00. Jam operasional ini adalah asumsi perancangan, bukan ketetapan institusi. Pada jam operasional, gangguan jaringan umum ditargetkan tidak melebihi 30 menit, sedangkan jaringan ujian ditargetkan tidak melebihi 5 menit. Kedua angka adalah target desain, bukan hasil pengukuran.
+
+### 1.2.2 Kelompok Pengguna
+
+Pengguna jaringan tidak hanya manusia. Access point, pengendali WLAN, switch, dan server juga merupakan konsumen jaringan yang memerlukan alamat, VLAN, dan kebijakan tersendiri. Dua belas kelompok pengguna yang menjadi dasar pemisahan zona dirangkum pada Tabel 1.1. Kolom alasan pemisahan menunjukkan mengapa kelompok tersebut tidak cukup dilayani oleh satu VLAN umum.
+
+: Tabel 1.1 Kelompok Pengguna dan Alasan Pemisahannya {tbl-colwidths="[18,18,32,32]"}
+
+| Kelompok pengguna | Siapa | Pekerjaan harian | Alasan pemisahan |
+|---|---|---|---|
+| Mahasiswa | Mahasiswa terdaftar di kedua kampus | Mengikuti kelas, membuka SIAKAD dan e-learning, mengerjakan CBT, memakai Wi-Fi perpustakaan dan asrama | Populasi besar dan tidak tepercaya; tidak boleh mencapai data staf, keuangan, atau manajemen |
+| Dosen dan staf akademik | Dosen dan pegawai fakultas | Mengajar, menyiapkan materi, memasukkan nilai, memakai layanan fakultas secara kabel dan nirkabel | Memerlukan data nilai dan akses laboratorium tanpa terbuka ke Wi-Fi mahasiswa |
+| Dekan dan pengelola laboratorium | Pimpinan fakultas dan pemilik laboratorium | Menjalankan laboratorium fakultas dan menjaga peralatan khusus | Satu fakultas tidak boleh mengganggu fakultas lain; laboratorium khusus memerlukan VLAN sendiri |
+| Rektorat, keuangan, dan administrasi | Manajemen universitas dan staf administrasi | Memproses rekaman mahasiswa, keuangan, dan surat-menyurat | Data mahasiswa dan keuangan bersifat sensitif; tidak boleh dijangkau dari Wi-Fi tamu atau mahasiswa |
+| Staf dan pengunjung perpustakaan | Pegawai perpustakaan dan pengguna PC perpustakaan | Memakai PC dan Wi-Fi perpustakaan serta membantu pengunjung | Layanan perpustakaan perlu akses terkendali tanpa membuka manajemen |
+| Tamu dan mitra industri | Pengunjung, peserta acara, dan mitra industri | Memakai internet dan, bila diizinkan, portal publik; tanpa akses kampus umum | Perangkat asing harus tetap berada di luar sumber daya kampus |
+| Administrator jaringan IT | Pengelola switch, router, WLC, dan pemantauan | Mengelola perangkat, memantau jaringan, dan mengakses SSH | Manajemen harus terbatas pada PC-MGMT dan tidak dapat dijangkau dari VLAN pengguna |
+| Penghuni asrama | Mahasiswa yang tinggal di asrama kampus | Belajar, berkomunikasi, dan menggunakan hiburan pada malam hari | Trafik asrama memuncak pada malam hari dan tidak boleh mencapai server atau manajemen kampus |
+| Pengguna laboratorium industri | Dosen, teknisi, dan mahasiswa FTIM | Mengoperasikan peralatan PLC dan robotika | Peralatan berbahaya tidak boleh dijangkau dari jaringan kampus atau internet |
+| Pengguna laboratorium siber | Dosen dan mahasiswa FTDS | Menjalankan latihan serangan dan pertahanan serta pengujian terisolasi | Perangkat uji tidak boleh mencapai jaringan kampus yang sebenarnya |
+| Pengguna dan sensor stasiun laut | Staf, sensor, dan access point lokal Kampus B | Mengumpulkan data sensor dan menyediakan layanan nirkabel lokal | Lokasi terpencil hanya memiliki satu uplink dan harus terpisah dari VLAN kampus lain |
+| Perangkat jaringan | Access point, WLC, switch, dan server | Menyediakan akses, manajemen, DHCP/DNS, portal, dan kendali access point | Infrastruktur memerlukan VLAN sendiri dan tidak boleh berbagi VLAN pengguna |
+
+Sumber: Dokumen Fondasi Proyek, 2026; Dokumen Kebutuhan Proyek 1.4, 2026; Project Master Blueprint, 2026.
+
+### 1.2.3 Zona Keamanan Z01 sampai Z15
+
+Zona menggabungkan fungsi bisnis, bukan VLAN. Satu zona dapat memuat beberapa VLAN pada satu atau kedua kampus. Dengan cara ini, kebijakan akses dapat dibahas pada tingkat layanan, sedangkan VLAN tetap menjadi detail implementasi di BAB II. Kolom Tabel 1.2 sama dengan kolom pada matriks zona dokumen desain proyek: identitas zona, kelompok pengguna, lokasi, jumlah pengguna atau perangkat terkelola, sensitivitas, dan kontrol teknis yang diwajibkan.
+
+: Tabel 1.2 Zona Keamanan, Sensitivitas, dan Kontrol Teknis Wajib {tbl-colwidths="[8,19,16,16,14,27]"}
+
+| Zona | Kelompok pengguna | Lokasi | Pengguna/perangkat terkelola (kini → Tahun 3) | Sensitivitas | Kontrol teknis wajib |
+|---|---|---|---|---|---|
+| Z01 | Staf akademik dan laboratorium, kabel | Gedung fakultas A dan B | 78 → 98 | Tinggi | `ACL_FACULTY_IN`; port security; DHCP snooping; native 999; trunk statis |
+| Z02 | Wi-Fi mahasiswa | Gedung fakultas A dan B | 2.000 → 2.500 | Sedang | `ACL_WIFI_MHS_IN`; WLC local mode; tanpa akses VLAN klien; HTTPS ke WEB-SRV `.12` |
+| Z03 | Perpustakaan, kabel | Perpustakaan A; gedung bersama B | 15 → 19 | Sedang | `ACL_LIBRARY_IN`; port security; native 999 |
+| Z04 | Wi-Fi perpustakaan | Perpustakaan A; gedung bersama B | 350 → 438 | Sedang | `ACL_WIFI_MHS_IN`; WLC local mode; HTTPS ke WEB-SRV `.12` |
+| Z05 | Administrasi dan keuangan | Gedung layanan bersama A dan B | 2 → 3 | Tinggi | `ACL_ADMIN_IN`; port security; tanpa akses VLAN 99 |
+| Z06 | Server farm | Gedung layanan bersama A dan B | 4 → 5 | Tinggi | Alamat server statis; ACL klien; batas PAT; tanpa ACL masuk di CLI |
+| Z07 | DMZ | Gedung layanan bersama A | 1 → 2 | Tinggi | `ACL_DMZ_IN`; NAT statis; DMZ tidak boleh memulai koneksi ke VLAN klien |
+| Z08 | Wi-Fi tamu | Kampus A dan B | 400 → 500 | Rendah | `ACL_GUEST_IN`; tanpa akses VLAN klien dan VLAN 99; DNS/portal dan internet |
+| Z09 | Wi-Fi staf | Kampus A dan B | 270 → 338 | Tinggi | `ACL_CORP_IN`; WLC local mode |
+| Z10 | Manajemen access point | Kampus A dan B | 128 → 160 | Sedang | `ACL_AP_IN`; `AP_POOL`; option 150; trunk WLC |
+| Z11 | Manajemen infrastruktur | Kampus A dan B | 22 → 28 | Tinggi | `ACL_MGMT_IN`; `ACL_VTY_MGMT`; SSH v2; hanya PC-MGMT |
+| Z12 | Laboratorium industri | ACC-F1, Kampus A | 1 → 2 | Tinggi | `ACL_LAB_INDUSTRI_IN`; alamat statis; ICMP hanya ke gateway |
+| Z13 | Laboratorium siber | ACC-F2, Kampus A | 1 → 2 | Tinggi | `ACL_CYBER_IN`; tanpa akses VLAN klien dan VLAN 99; hanya internet |
+| Z14 | Asrama | Asrama A; asrama B | 550 → 688 | Sedang | `ACL_ASRAMA_IN`; WLC local mode; tanpa akses VLAN klien dan VLAN 99; HTTPS ke WEB-SRV `.12` |
+| Z15 | Stasiun laut | ACC-LAUT-B, Kampus B | 1 → 2 | Sedang | `ACL_LAUT_IN`; satu uplink; tanpa akses VLAN klien dan VLAN 99; HTTPS ke WEB-SRV `.12` |
+
+Sumber: Dokumen Fondasi Proyek, 2026; Dokumen Kebutuhan Proyek 1.4, 2026; Project Master Blueprint, 2026.
+
+Arti angka pada kolom pengguna bergantung pada jenis zonanya. Pada zona manusia, angka tersebut adalah jumlah pengguna bila proyek memiliki hitungannya. Z01, Z03, Z05, Z12, Z13, dan Z15 memakai batas bawah jumlah port akses yang terdokumentasi, dengan satu perangkat per port, bukan jumlah pengguna aktual. Z06, Z07, Z10, dan Z11 memakai jumlah server, server DMZ, access point terkelola, dan perangkat infrastruktur yang terdokumentasi. Angka Tahun 3 dihitung dengan asumsi pertumbuhan 25% dari angka kini dan pembulatan ke atas. Pembedaan ini penting agar tabel tidak dibaca sebagai sensus pengguna.
+
+Sensitivitas zona ditentukan oleh jenis data dan tingkat keterbukaan layanan. Zona bertanda tinggi memuat data nilai, keuangan, manajemen, atau peralatan yang dapat menimbulkan kerugian bila disalahgunakan. Zona bertanda sedang memuat layanan yang tetap perlu dibatasi, tetapi tidak menyimpan data keuangan atau kendali inti jaringan; Z10 menjadi pengecualian karena mengelola akses access point. Zona tamu diberi tanda rendah karena tujuannya hanya internet dan portal publik. Label ini tidak menggantikan analisis risiko; label hanya menunjukkan prioritas kontrol dan kedalaman pemeriksaan pada tahap verifikasi.
+
+### 1.2.4 Peta Zona ke VLAN
+
+Peta zona ke VLAN menghubungkan bahasa bisnis pada Tabel 1.2 dengan konfigurasi VLAN di BAB II. Satu zona dapat memiliki VLAN yang berbeda di setiap kampus karena kampus memiliki blok alamat sendiri. Pemetaan tersebut diringkas pada Tabel 1.3. VLAN 71, 110, dan 120 hanya ada di Kampus A; VLAN 115 dan 151 hanya ada di Kampus B. VLAN 150 muncul di kedua kampus dengan nama yang berbeda.
+
+: Tabel 1.3 Peta Zona Keamanan ke VLAN dan Subnet {tbl-colwidths="[7,20,73]"}
+
+| Zona | VLAN | Subnet |
+|---|---|---|
+| Z01 | 10, 20, 30, 40 (A dan B) | `10.30.10.0/24`, `10.30.20.0/24`, `10.30.30.0/24`, `10.30.40.0/24`; `10.31.10.0/24`, `10.31.20.0/24`, `10.31.30.0/24`, `10.31.40.0/24` |
+| Z02 | 11, 21, 31, 41 (A dan B) | `10.30.128.0/22`, `10.30.132.0/22`, `10.30.136.0/22`, `10.30.140.0/22`; `10.31.128.0/22`, `10.31.132.0/22`, `10.31.136.0/22`, `10.31.140.0/22` |
+| Z03 | 60 (A dan B) | `10.30.60.0/24`; `10.31.60.0/24` |
+| Z04 | 61 (A dan B) | `10.30.144.0/22`; `10.31.144.0/23` |
+| Z05 | 50 (A dan B) | `10.30.50.0/24`; `10.31.50.0/24` |
+| Z06 | 70 (A dan B) | `10.30.70.0/24`; `10.31.70.0/24` |
+| Z07 | 71 (A saja) | `10.30.71.0/24` |
+| Z08 | 80 (A dan B) | `10.30.80.0/24`; `10.31.80.0/23` |
+| Z09 | 90 (A dan B) | `10.30.90.0/23`; `10.31.90.0/23` |
+| Z10 | 95 (A dan B) | `10.30.95.0/24`; `10.31.95.0/24` |
+| Z11 | 99 (A dan B) | `10.30.99.0/24`; `10.31.99.0/24` |
+| Z12 | 110 (A saja) | `10.30.110.0/24` |
+| Z13 | 120 (A saja) | `10.30.120.0/24` |
+| Z14 | 150 (A); 150 dan 151 (B) | `10.30.148.0/23`; `10.31.148.0/22`; `10.31.152.0/22` |
+| Z15 | 115 (B saja) | `10.31.115.0/24` |
+
+Sumber: Dokumen Kebutuhan Proyek 1.4, 2026; Project Master Blueprint, 2026.
+
+VLAN Wi-Fi klien, yaitu 11, 21, 31, 41, 61, 150, dan 151, hanya berada pada jalur WLC ke core dan Po1 core. VLAN tersebut tidak dikonfigurasi sebagai VLAN akses pada switch biasa dan tidak diizinkan pada trunk access biasa; VLAN itu muncul pada trunk WLC, trunk ACC-SHARED/ACC-SHARED-B, dan Po1 core. Pemisahan ini mencegah klien nirkabel muncul di trunk gedung dan menjaga agar kebijakan Wi-Fi tetap berada di WLC. VLAN 95 membawa manajemen access point, sedangkan VLAN 99 membawa manajemen perangkat dan hanya dapat dijangkau dari PC-MGMT.
+
+### 1.2.5 Matriks Komunikasi Antarzona
+
+Matriks antarzona menetapkan apakah satu zona boleh berkomunikasi dengan zona lain. Matriks ini bukan daftar konfigurasi ACL, melainkan ringkasan kebijakan yang harus diterjemahkan menjadi ACL pada setiap SVI klien. Keterangan yang dipakai adalah **P** untuk diizinkan, **L** untuk terbatas pada layanan bernama, **D** untuk ditolak, dan **D\*** untuk ditolak sebagai layanan kampus umum dengan pengecualian yang dijelaskan setelah tabel. Tanda **D\*** pada umumnya menyisakan ICMP, kecuali arah Z08 ke Z06 yang hanya menyisakan DHCP, DNS, dan HTTPS portal.
+
+: Tabel 1.4 Matriks Komunikasi Antarzona {tbl-colwidths="[12,5.07,5.07,5.07,5.07,5.07,5.07,5.07,5.07,5.07,5.07,5.07,5.07,5.07,5.07,5.07,12]"}
+
+| Sumber → Tujuan | Z01 | Z02 | Z03 | Z04 | Z05 | Z06 | Z07 | Z08 | Z09 | Z10 | Z11 | Z12 | Z13 | Z14 | Z15 | Internet/WAN |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Z01 | D* | D* | D* | D* | D* | L | D* | D* | D* | D* | D | D* | D* | D* | D | P |
+| Z02 | D | D | D | D | D | L | D | D | D | D | D | D | D | D | D | P |
+| Z03 | D* | D* | P | D* | D* | L | D* | D* | D* | D* | D | D* | D* | D* | D | P |
+| Z04 | D | D | D | P | D | L | D | D | D | D | D | D | D | D | D | P |
+| Z05 | D* | D* | D* | D* | P | L | D* | D* | D* | D* | D | D* | D* | D* | D | P |
+| Z06 | P | P | P | P | P | P | P | P | P | P | P | P | P | P | P | P |
+| Z07 | D | D | D | D | D | L | P | D | D | D | D | D | D | D | D | P |
+| Z08 | D | D | D | D | D | D* | D | P | D | D | D | D | D | D | D | P |
+| Z09 | D* | D* | D* | D* | D* | L | D* | D* | P | D* | D | D* | D* | D* | D | P |
+| Z10 | D* | D* | D* | D* | D* | D* | D* | D* | D* | P | L | D* | D* | D* | D | D* |
+| Z11 | P | P | P | P | P | P | P | P | P | P | P | P | P | P | P | P |
+| Z12 | D | D | D | D | D | D | D | D | D | D | D | P | D | D | D | D |
+| Z13 | D | D | D | D | D | D | D | D | D | D | D | D | P | D | D | P |
+| Z14 | D | D | D | D | D | L | D | D | D | D | D | D | D | D | D | P |
+| Z15 | D | D | D | D | D | L | D | D | D | D | D | D | D | D | P | P |
+
+Sumber: Dokumen Kebutuhan Proyek 1.4, 2026; Project Master Blueprint, 2026.
+
+Diagonal matriks menandai pasangan di dalam zona yang sama. Untuk zona satu VLAN, diagonal berarti lalu lintas di dalam VLAN tersebut. Untuk zona yang memiliki beberapa VLAN, diagonal meringkas lalu lintas antarvlan di dalam zona dan mengikuti ACL sumber: Z01 dan Z09 hanya menyisakan ICMP, sedangkan Z02 dan Z14 menolak lalu lintas antarvlan. Seluruh lalu lintas privat dari Kampus A ke Kampus B ditolak karena tidak ada rute privat di antara keduanya; matriks ini menggambarkan pasangan zona dalam kampus yang sama. Kolom terakhir menunjukkan akses ke internet melalui PAT di edge router.
+
+Baris Z06 seluruhnya berisi **P** karena VLAN 70 tidak memiliki ACL masuk pada konfigurasi yang ada. Perilaku tersebut bukan kebijakan yang diinginkan, melainkan celah pengerasan yang tercatat. Server farm tetap dilindungi oleh ACL pada setiap SVI klien dan oleh batas PAT di edge, tetapi server dapat memulai koneksi ke zona lain, termasuk manajemen. Catatan ini dibawa ke analisis batasan dan rencana perbaikan, bukan dianggap sebagai izin yang disengaja.
+
+Matriks pada Tabel 1.4 menjadi dasar untuk dua hal. Pertama, matriks menentukan ACL mana yang harus dipasang pada SVI klien dan arah mana yang perlu diperiksa. Kedua, matriks memberi kriteria uji yang objektif: setiap sel **D** harus menghasilkan penolakan, setiap sel **L** hanya boleh membuka layanan yang disebut, dan setiap sel **P** harus tetap dapat dijangkau. Dengan cara ini, pengujian kebijakan tidak bergantung pada kesan penguji, tetapi pada pasangan sumber dan tujuan yang telah disepakati.
+
+## 1.3 Kapasitas dan Pertumbuhan Tiga Tahun
+
+Pertumbuhan tiga tahun diterapkan seragam sebesar 25%, dengan jumlah host Tahun 3 dibulatkan ke atas. Angka itu asumsi desain, bukan prakiraan institusi, dan tidak mengubah subnet yang ada. Tabel 1.5 merinci populasi dan perangkat pada kedua kampus.
+
+: Tabel 1.5 Populasi dan Perangkat Kedua Kampus Kini dan Tahun 3 {tbl-colwidths="[34,16,16,17,17]"}
+
+| Komponen | Kampus A kini | Kampus A Tahun 3 | Kampus B kini | Kampus B Tahun 3 |
+|---|---:|---:|---:|---:|
+| Mahasiswa terdaftar | 4.000 | 5.000 | 3.000 | 3.750 |
+| Online puncak siang | 1.200 | 1.500 | 1.000 | 1.250 |
+| Penghuni asrama | 150 | 188 | 400 | 500 |
+| Perangkat dosen dan staf | 300 | 375 | 240 | 300 |
+| Perangkat tamu saat puncak | 150 | 188 | 250 | 313 |
+| Perangkat Wi-Fi mahasiswa | 2.400 | 3.000 | 2.000 | 2.500 |
+| Total klien puncak siang | 2.850 | 3.563 | 2.490 | 3.113 |
+| Kebutuhan bandwidth puncak | 3,0 Gbps | 3,75 Gbps | 2,5 Gbps | 3,13 Gbps |
+
+Sumber: Dokumen Fondasi Proyek, 2026; Project Master Blueprint, 2026.
+
+Total puncak siang menjumlahkan perangkat Wi-Fi mahasiswa, perangkat dosen dan staf, dan perangkat tamu; puncak asrama malam tidak dihitung. Angka itu berdampak pada beberapa hal. Jumlah AP desain, 56 di Kampus A dan 72 di Kampus B, berasal dari cakupan per gedung: 10 AP per gedung fakultas ditambah perpustakaan, gedung bersama, asrama, stasiun laut, dan AP luar ruang[^ap]. Aturan 50 perangkat per AP dipakai per gedung, bukan sebagai pembagian populasi kampus; bila aturan itu menjadi satu-satunya batas, 3.563 klien pada Tahun 3 menuntut sekitar 71 AP di Kampus A. Kapasitas WLC 3504, yaitu 3.000 klien[^wlc], terlampaui di kedua kampus pada Tahun 3; diperlukan model lebih besar atau dua pengendali aktif yang membagi klien, sedangkan pengendali cadangan hanya untuk redundansi. Kebutuhan bandwidth dihitung dari 2,5 Mbps per mahasiswa aktif pada puncak siang, yaitu sekitar 3 Gbps untuk Kampus A dan 2,5 Gbps untuk Kampus B. Pasokan A 2 Gbps utama ditambah 1 Gbps cadangan, sedangkan B 1 Gbps ditambah cadangan kecil; pada Tahun 3 kebutuhan A 3,75 Gbps dan B 3,13 Gbps melampaui pasokan, sehingga pemakaian tamu dan asrama dibatasi di WLC. Uplink gedung fakultas 2 × 10 Gbps memberi rasio 4,8:1 terhadap kapasitas port 96 Gbps, di bawah pedoman 20:1.
+
+## 1.4 Pemilihan Perangkat dan Rasional Arsitektur
+
+Perangkat dipilih menurut peran arsitektur. Arsitektur yang dipakai adalah collapsed core: dua switch Layer 3 per kampus memikul SVI, HSRP, dan kebijakan antarvlan, sehingga tidak ada chassis distribusi terpisah. Peran, model, jumlah desain dan build, serta alasan pemilihan disajikan pada Tabel 1.6. Jumlah build lebih kecil karena build hanya menunjukkan logika dengan 15 AP sampel: satu per gedung dan dua di asrama Kampus B.
+
+: Tabel 1.6 Peran Perangkat, Jumlah Desain dan Build, serta Alasan Pemilihan {tbl-colwidths="[15,15,16,12,42]"}
+
+| Peran arsitektur | Model | Jumlah desain | Jumlah build | Alasan pemilihan |
+|---|---|---:|---:|---|
+| Core/distribusi | Cisco 3560-24PS | 4 (2 per kampus) | 4 | SVI Layer 3 dan HSRP; 24 port FastEthernet dengan F0/24 untuk tautan routed ke edge; 2 port Gigabit untuk Po1 EtherChannel |
+| Edge router | Cisco 2911 | 2 | 2 | Tiga port Gigabit untuk dua tautan core dan satu tautan ISP; platform NAT/PAT pada desain |
+| Router ISP tiruan | Cisco 2911 | 2 | 2 | Menyediakan LAN ISP, tautan antarkampus, dan tujuan uji eksternal |
+| Access switch | Cisco 2960-24TT | 14 (7 per kampus) | 14 | 24 port FastEthernet dan 2 uplink Gigabit sesuai jumlah port AP dan endpoint per gedung |
+| Pengendali WLAN | Cisco WLC 3504 | 2 (1 per kampus) | 2 | Mengelola AP 3702i dan pemetaan SSID ke VLAN |
+| Access point | Cisco 3702i | 128 (56 A + 72 B) | 15 (sampel) | Cakupan gedung fakultas, perpustakaan, gedung bersama, asrama, stasiun laut, dan AP luar ruang; build memakai 15 AP sampel, satu per gedung dan dua di asrama Kampus B, untuk menunjukkan logika |
+
+Sumber: Project Master Blueprint, 2026; Dokumen Kebutuhan Proyek 1.4, 2026; Dokumen Fondasi Proyek, 2026; Dokumen Implementasi Proyek, 2026.
+
+Core 3560-24PS memakai 24 port FastEthernet, termasuk F0/24 untuk tautan routed ke edge, dan dua port Gigabit untuk Po1 EtherChannel. Switch 2960-24TT tidak menyediakan PoE, sehingga access point diberi daya terpisah dan keterbatasan itu dicatat.
+
+## 1.5 Rumusan Masalah
+
+Tekanan kapasitas, pemisahan data, dan ketersediaan pada Subbab 1.1–1.3 bertemu pada satu persoalan. Jaringan dua kampus harus tetap melayani ujian dan layanan akademik pada jam puncak, memisahkan data sensitif dari Wi-Fi umum, dan bertahan saat satu komponen gagal, dengan bandwidth terbatas. Diperlukan keputusan berlapis tentang domain, pengalamatan, routing, redundansi, dan kebijakan akses yang saling konsisten. Rumusan masalah laporan ini adalah bagaimana merancang jaringan dua kampus Universitas Internasional Batam di Batam dan Tanjungpinang. Rancangan harus memenuhi kebutuhan kapasitas lebih dari seribu pengguna serentak per kampus, memisahkan kelompok pengguna dan layanan sesuai sensitivitasnya, serta menyediakan jalur redundan dan kebijakan akses yang dapat diperiksa dalam batas perangkat dan bukti yang tersedia.
+
+## 1.6 Pertanyaan Penelitian
+
+Rumusan masalah tersebut diuraikan menjadi lima pertanyaan penelitian.
+
+1. Bagaimana kebutuhan kapasitas kedua kampus diterjemahkan menjadi ukuran subnet, jumlah AP, bandwidth, dan rasio uplink?
+2. Bagaimana pengguna dan layanan dipisahkan ke zona keamanan dan VLAN agar data sensitif tidak terjangkau dari jaringan umum?
+3. Bagaimana pengalamatan IPv4 dengan VLSM dan routing antarvlan disusun agar cukup untuk puncak dan pertumbuhan tiga tahun?
+4. Bagaimana redundansi gateway, tautan, dan jalur keluar dirancang agar satu komponen gagal tidak menghentikan layanan?
+5. Bagaimana kebijakan akses antarzona diterjemahkan menjadi ACL dan rencana verifikasi Packet Tracer?
+
+## 1.7 Tujuan dan Manfaat
+
+Tujuan umum laporan ini adalah menghasilkan rancangan jaringan dua kampus yang terdokumentasi dan dapat dipertanggungjawabkan. Tujuan khususnya adalah menghitung kapasitas dan pertumbuhan tiga tahun; menyusun pengalamatan IPv4 dan pembagian VLAN; merancang topologi hierarkis dengan redundansi gateway dan tautan; menetapkan kebijakan akses antarzona; serta menyiapkan rencana verifikasi yang memisahkan perhitungan dari simulasi.
+
+Manfaat teoretisnya adalah contoh perancangan jaringan kampus yang menghubungkan kebutuhan bisnis, kapasitas, dan kebijakan keamanan. Manfaat praktisnya adalah rujukan bagi tim IT untuk membangun, memeriksa, dan mengembangkan jaringan tanpa menomori ulang alamat. Laporan ini juga membedakan klaim kapasitas yang dihitung dari klaim simulasi yang belum dijalankan.
+
+## 1.8 Ruang Lingkup dan Batasan
+
+Ruang lingkup laporan mencakup dua kampus mandiri: Kampus A di Batam dan Kampus B di Tanjungpinang, masing-masing dengan core, edge router, koneksi ISP, dan pengendali WLAN sendiri. Perancangan mencakup switching Layer 2, VLAN dan trunk, routing antarvlan, pengalamatan IPv4 dengan VLSM, DHCP, HSRP, WLAN dengan SSID terpisah, ACL antarzona, NAT/PAT, serta dokumentasi gedung, lahan, IDF, dan jenis kabel. Kampus B bukan cabang Kampus A; tidak ada rute privat di antara keduanya.
+
+Batasan pertama menyangkut pengalamatan. Seluruh tabel alamat pada bab-bab inti memakai IPv4. IPv6 dengan SLAAC hanya berlaku pada VLAN 10, 20, 30, 40, 50, dan 60; rincian konsep dan batasnya ada pada Lampiran 1: Kajian Teori dan Konsep (termasuk catatan IPv6), sedangkan kebijakannya dibahas pada BAB IV. VLAN baru pada baseline ini memakai IPv4 saja. Batas ini adalah keputusan ruang lingkup, bukan kekurangan perancangan.
+
+Batasan kedua menyangkut bukti. Packet Tracer tidak dapat menjalankan ribuan klien, sehingga simulasi hanya menunjukkan logika VLAN, DHCP, routing, ACL, HSRP, dan perpindahan jalur pada beberapa klien contoh. Kapasitas ribuan pengguna dihitung, bukan diukur. Laporan ini tidak menyajikan bukti hasil pengujian Packet Tracer; Tabel 1.7 memisahkan hal yang dihitung dari hal yang disimulasikan.
+
+: Tabel 1.7 Perbandingan Dunia Nyata dan Simulasi Packet Tracer {tbl-colwidths="[22,39,39]"}
+
+| Hal | Dunia nyata | Packet Tracer |
+|---|---|---|
+| Jumlah klien | Ribuan per kampus | Satu sampai dua klien contoh per VLAN |
+| Jumlah access point | 56 di Kampus A, 72 di Kampus B | 15 AP sampel (1 per gedung; 2 di asrama B) |
+| Switch per gedung | Beberapa switch bertumpuk | Satu switch mewakili satu gedung |
+| PoE | Switch PoE memberi daya AP | 2960-24TT tanpa PoE; AP diberi daya terpisah |
+| Kapasitas WLC | Model lebih besar atau dua pengendali aktif yang membagi klien | Satu WLC; kapasitas dan HA tidak disimulasikan |
+| Rate limit | Diterapkan di WLC | Tidak disimulasikan |
+| Fiber, lantai, IDF | Ada | Tidak ada |
+| Kapasitas | Diukur dari trafik nyata | Dihitung dengan tabel dan rumus |
+
+Sumber: Dokumen Fondasi Proyek, 2026; Dokumen Kebutuhan Proyek 1.4, 2026; Dokumen Implementasi Proyek, 2026.
+
+Batasan ketiga menyangkut cakupan perangkat. Hal di luar baseline tidak dirancang dalam laporan ini: kampus ketiga, arsitektur dual-ISP produksi, WLC high availability, rate limiting produksi, FlexConnect, switch PoE, instalasi fiber, dan penerapan perangkat keras produksi. AP luar ruang dihitung untuk cakupan, tetapi pemasangan dan dayanya di luar baseline. Semua itu dapat menjadi rekomendasi, bukan bagian perancangan yang dinilai.
+
+## 1.9 Sistematika Penulisan
+
+Laporan disusun dalam lima bab. BAB I memuat pendahuluan, dari latar belakang hingga sistematika. BAB II memuat landasan teori dan tinjauan arsitektur: topologi, VLAN dan trunk, VLSM, routing, layanan, wireless, dan keamanan. BAB III menjelaskan metodologi implementasi dan pengumpulan bukti. BAB IV memuat analisis perancangan, keputusan teknis, serta rencana verifikasi dan penanganan gangguan. BAB V memuat kesimpulan, keterbatasan, dan rekomendasi. Laporan dilengkapi lampiran: Lampiran 1: Kajian Teori dan Konsep (termasuk catatan IPv6), Lampiran 2: Ringkasan Konfigurasi, Lampiran 3: Rencana dan Format Bukti Verifikasi, Lampiran 4: Rencana dan Format Bukti Gangguan, Lampiran 5: Glosarium, dan Lampiran 6: Peta Kebutuhan.
+
+[^bpbatam]: Badan Pengusahaan Kawasan Perdagangan Bebas dan Pelabuhan Bebas Batam, "Profil BP Batam", https://bpbatam.go.id/, diakses 9 Desember 2026.
+
+[^kepri]: Pemerintah Provinsi Kepulauan Riau, "Portal Resmi Pemerintah Provinsi Kepulauan Riau", https://kepriprov.go.id/, diakses 9 Desember 2026.
+
+[^pdp]: Republik Indonesia, Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi, https://peraturan.bpk.go.id/Details/229798/uu-no-27-tahun-2022, diakses 9 Desember 2026.
+
+[^kapasitas]: Dokumen Fondasi Proyek, 2026, "Kapasitas dan Ukuran Jaringan", bagian "Asumsi dasar". Angka-angka tersebut adalah asumsi perencanaan proyek, bukan statistik resmi institusi.
+
+[^perbedaan]: Dokumen Fondasi Proyek, 2026, "Perbedaan Kampus Batam dan Tanjungpinang", bagian "Lahan dan bentuk gedung" dan "Perbedaan yang disengaja".
+
+[^kebutuhan]: Dokumen Kebutuhan Proyek 1.4, 2026, bagian 6 tentang FR-01 sampai FR-27 dan bagian 7 tentang VLAN serta pengalamatan.
+
+[^wlc]: Cisco Systems, "Cisco 3504 Wireless Controller Data Sheet", https://www.cisco.com/c/en/us/products/collateral/wireless/3504-wireless-controller/datasheet-c78-738484.html, diakses 9 Desember 2026.
+
+[^ap]: Dokumen Fondasi Proyek, 2026, "Wireless dan Jumlah AP", bagian "Jumlah AP per gedung".

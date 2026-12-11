@@ -1,6 +1,6 @@
 {
   "width": 1700,
-  "height": 1201,
+  "height": 1260,
   "devices": [
     {
       "id": "INTERNET",
@@ -61,7 +61,7 @@
       "id": "Batam-Access-FTIM",
       "icon": "l2-switch.svg",
       "screen": [
-        250,
+        170,
         710
       ],
       "w": 64,
@@ -72,7 +72,7 @@
       "id": "Batam-Access-FTDS",
       "icon": "l2-switch.svg",
       "screen": [
-        500,
+        395,
         710
       ],
       "w": 64,
@@ -83,7 +83,7 @@
       "id": "Batam-Access-FMPL",
       "icon": "l2-switch.svg",
       "screen": [
-        750,
+        620,
         710
       ],
       "w": 64,
@@ -94,7 +94,29 @@
       "id": "Batam-Access-FBPI",
       "icon": "l2-switch.svg",
       "screen": [
-        1000,
+        845,
+        710
+      ],
+      "w": 64,
+      "h": 64,
+      "label_pref": "right"
+    },
+    {
+      "id": "Batam-Access-Perpustakaan",
+      "icon": "l2-switch.svg",
+      "screen": [
+        1070,
+        710
+      ],
+      "w": 64,
+      "h": 64,
+      "label_pref": "right"
+    },
+    {
+      "id": "Batam-Access-Asrama",
+      "icon": "l2-switch.svg",
+      "screen": [
+        1295,
         710
       ],
       "w": 64,
@@ -105,7 +127,7 @@
       "id": "Batam-Access-Rektorat-IT",
       "icon": "l2-switch.svg",
       "screen": [
-        1310,
+        1520,
         710
       ],
       "w": 64,
@@ -116,7 +138,7 @@
       "id": "Batam-PC-FTIM-1",
       "icon": "pc.svg",
       "screen": [
-        210,
+        120,
         900
       ],
       "w": 46,
@@ -127,7 +149,7 @@
       "id": "Batam-PC-FTIM-2",
       "icon": "pc.svg",
       "screen": [
-        310,
+        220,
         900
       ],
       "w": 46,
@@ -138,7 +160,7 @@
       "id": "Batam-PC-FTDS-1",
       "icon": "pc.svg",
       "screen": [
-        460,
+        345,
         900
       ],
       "w": 46,
@@ -149,7 +171,7 @@
       "id": "Batam-PC-FTDS-2",
       "icon": "pc.svg",
       "screen": [
-        560,
+        445,
         900
       ],
       "w": 46,
@@ -160,7 +182,7 @@
       "id": "Batam-PC-FMPL-1",
       "icon": "pc.svg",
       "screen": [
-        710,
+        570,
         900
       ],
       "w": 46,
@@ -171,7 +193,7 @@
       "id": "Batam-PC-FMPL-2",
       "icon": "pc.svg",
       "screen": [
-        810,
+        670,
         900
       ],
       "w": 46,
@@ -182,7 +204,7 @@
       "id": "Batam-PC-FBPI-1",
       "icon": "pc.svg",
       "screen": [
-        960,
+        795,
         900
       ],
       "w": 46,
@@ -193,7 +215,7 @@
       "id": "Batam-PC-FBPI-2",
       "icon": "pc.svg",
       "screen": [
-        1060,
+        895,
         900
       ],
       "w": 46,
@@ -201,44 +223,77 @@
       "label_pref": "below"
     },
     {
+      "id": "Batam-PC-Perpustakaan",
+      "icon": "pc.svg",
+      "screen": [
+        1050,
+        900
+      ],
+      "w": 46,
+      "h": 46,
+      "label_pref": "below"
+    },
+    {
+      "id": "Batam-Laptop-Asrama",
+      "icon": "laptop.svg",
+      "screen": [
+        1190,
+        900
+      ],
+      "w": 46,
+      "h": 46,
+      "label_pref": "below"
+    },
+    {
+      "id": "Batam-AP-Asrama",
+      "icon": "ap.svg",
+      "screen": [
+        1295,
+        900
+      ],
+      "w": 44,
+      "h": 44,
+      "label_pref": "below"
+    },
+    {
       "id": "Batam-Server-DHCP-DNS",
       "icon": "server.svg",
       "screen": [
-        1260,
+        1350,
         950
       ],
       "w": 56,
       "h": 56,
-      "label_pref": "above"
+      "label_pref": "below"
     },
     {
       "id": "Batam-Server-Web-Portal",
       "icon": "server.svg",
       "screen": [
-        1370,
+        1414,
         950
       ],
       "w": 56,
       "h": 56,
-      "label_pref": "above"
+      "label_pref": "below"
     },
     {
       "id": "Batam-PC-Pengelola-Jaringan",
       "icon": "pc.svg",
       "screen": [
-        1480,
+        1478,
         950
       ],
       "w": 46,
       "h": 46,
-      "label_pref": "above"
+      "label_pref": "below"
     },
     {
       "id": "WLC",
       "icon": "wlc.svg",
       "screen": [
-        1290,
-        1040
+        1542,
+        950
       ],
       "w": 56,
       "h": 56,
@@ -248,8 +303,8 @@
       "id": "Batam-AP-FTIM-1",
       "icon": "ap.svg",
       "screen": [
-        1400,
-        1040
+        1600,
+        950
       ],
       "w": 44,
       "h": 44,
@@ -259,8 +314,8 @@
       "id": "Batam-AP-FTDS-1",
       "icon": "ap.svg",
       "screen": [
-        1510,
-        1040
+        1662,
+        950
       ],
       "w": 44,
       "h": 44,
@@ -303,14 +358,14 @@
       "to": "Batam-Core-2",
       "kind": "routed",
       "label": "10.30.100.4/30",
+      "from_anchor": "right",
+      "to_anchor": "top",
       "route": {
         "conduits": [
           "edge-core2"
         ],
         "lane": 0
-      },
-      "from_anchor": "right",
-      "to_anchor": "top"
+      }
     },
     {
       "id": "po1",
@@ -320,7 +375,7 @@
       "label": ""
     },
     {
-      "id": "trunk-f1-1",
+      "id": "trunk-f1-core1",
       "from": "Batam-Core-1",
       "to": "Batam-Access-FTIM",
       "kind": "trunk",
@@ -337,7 +392,7 @@
       }
     },
     {
-      "id": "trunk-f1-2",
+      "id": "trunk-f1-core2",
       "from": "Batam-Core-2",
       "to": "Batam-Access-FTIM",
       "kind": "trunk",
@@ -354,7 +409,7 @@
       }
     },
     {
-      "id": "trunk-f2-1",
+      "id": "trunk-f2-core1",
       "from": "Batam-Core-1",
       "to": "Batam-Access-FTDS",
       "kind": "trunk",
@@ -371,7 +426,7 @@
       }
     },
     {
-      "id": "trunk-f2-2",
+      "id": "trunk-f2-core2",
       "from": "Batam-Core-2",
       "to": "Batam-Access-FTDS",
       "kind": "trunk",
@@ -388,7 +443,7 @@
       }
     },
     {
-      "id": "trunk-f3-1",
+      "id": "trunk-f3-core1",
       "from": "Batam-Core-1",
       "to": "Batam-Access-FMPL",
       "kind": "trunk",
@@ -405,7 +460,7 @@
       }
     },
     {
-      "id": "trunk-f3-2",
+      "id": "trunk-f3-core2",
       "from": "Batam-Core-2",
       "to": "Batam-Access-FMPL",
       "kind": "trunk",
@@ -422,7 +477,7 @@
       }
     },
     {
-      "id": "trunk-f4-1",
+      "id": "trunk-f4-core1",
       "from": "Batam-Core-1",
       "to": "Batam-Access-FBPI",
       "kind": "trunk",
@@ -439,7 +494,7 @@
       }
     },
     {
-      "id": "trunk-f4-2",
+      "id": "trunk-f4-core2",
       "from": "Batam-Core-2",
       "to": "Batam-Access-FBPI",
       "kind": "trunk",
@@ -456,7 +511,75 @@
       }
     },
     {
-      "id": "trunk-shared-1",
+      "id": "trunk-lib-core1",
+      "from": "Batam-Core-1",
+      "to": "Batam-Access-Perpustakaan",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core1-trunk",
+          "access-trunk",
+          "access-drop-lib"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-lib-core2",
+      "from": "Batam-Core-2",
+      "to": "Batam-Access-Perpustakaan",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core2-trunk",
+          "access-trunk",
+          "access-drop-lib"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-dorm-core1",
+      "from": "Batam-Core-1",
+      "to": "Batam-Access-Asrama",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core1-trunk",
+          "access-trunk",
+          "access-drop-dorm"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-dorm-core2",
+      "from": "Batam-Core-2",
+      "to": "Batam-Access-Asrama",
+      "kind": "trunk",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "core2-trunk",
+          "access-trunk",
+          "access-drop-dorm"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "trunk-shared-core1",
       "from": "Batam-Core-1",
       "to": "Batam-Access-Rektorat-IT",
       "kind": "trunk",
@@ -473,7 +596,7 @@
       }
     },
     {
-      "id": "trunk-shared-2",
+      "id": "trunk-shared-core2",
       "from": "Batam-Core-2",
       "to": "Batam-Access-Rektorat-IT",
       "kind": "trunk",
@@ -490,7 +613,7 @@
       }
     },
     {
-      "id": "cat6-f1a",
+      "id": "cat6-f11",
       "from": "Batam-Access-FTIM",
       "to": "Batam-PC-FTIM-1",
       "kind": "cable",
@@ -499,13 +622,13 @@
       "to_anchor": "top",
       "route": {
         "conduits": [
-          "cat6-f1a"
+          "cat6-f1-1"
         ],
         "lane": 0
       }
     },
     {
-      "id": "cat6-f1b",
+      "id": "cat6-f12",
       "from": "Batam-Access-FTIM",
       "to": "Batam-PC-FTIM-2",
       "kind": "cable",
@@ -514,13 +637,13 @@
       "to_anchor": "top",
       "route": {
         "conduits": [
-          "cat6-f1b"
+          "cat6-f1-2"
         ],
         "lane": 0
       }
     },
     {
-      "id": "cat6-f2a",
+      "id": "cat6-f21",
       "from": "Batam-Access-FTDS",
       "to": "Batam-PC-FTDS-1",
       "kind": "cable",
@@ -529,13 +652,13 @@
       "to_anchor": "top",
       "route": {
         "conduits": [
-          "cat6-f2a"
+          "cat6-f2-1"
         ],
         "lane": 0
       }
     },
     {
-      "id": "cat6-f2b",
+      "id": "cat6-f22",
       "from": "Batam-Access-FTDS",
       "to": "Batam-PC-FTDS-2",
       "kind": "cable",
@@ -544,13 +667,13 @@
       "to_anchor": "top",
       "route": {
         "conduits": [
-          "cat6-f2b"
+          "cat6-f2-2"
         ],
         "lane": 0
       }
     },
     {
-      "id": "cat6-f3a",
+      "id": "cat6-f31",
       "from": "Batam-Access-FMPL",
       "to": "Batam-PC-FMPL-1",
       "kind": "cable",
@@ -559,13 +682,13 @@
       "to_anchor": "top",
       "route": {
         "conduits": [
-          "cat6-f3a"
+          "cat6-f3-1"
         ],
         "lane": 0
       }
     },
     {
-      "id": "cat6-f3b",
+      "id": "cat6-f32",
       "from": "Batam-Access-FMPL",
       "to": "Batam-PC-FMPL-2",
       "kind": "cable",
@@ -574,13 +697,13 @@
       "to_anchor": "top",
       "route": {
         "conduits": [
-          "cat6-f3b"
+          "cat6-f3-2"
         ],
         "lane": 0
       }
     },
     {
-      "id": "cat6-f4a",
+      "id": "cat6-f41",
       "from": "Batam-Access-FBPI",
       "to": "Batam-PC-FBPI-1",
       "kind": "cable",
@@ -589,13 +712,13 @@
       "to_anchor": "top",
       "route": {
         "conduits": [
-          "cat6-f4a"
+          "cat6-f4-1"
         ],
         "lane": 0
       }
     },
     {
-      "id": "cat6-f4b",
+      "id": "cat6-f42",
       "from": "Batam-Access-FBPI",
       "to": "Batam-PC-FBPI-2",
       "kind": "cable",
@@ -604,7 +727,52 @@
       "to_anchor": "top",
       "route": {
         "conduits": [
-          "cat6-f4b"
+          "cat6-f4-2"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-lib1",
+      "from": "Batam-Access-Perpustakaan",
+      "to": "Batam-PC-Perpustakaan",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-lib-1"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "cat6-asrama-ap",
+      "from": "Batam-Access-Asrama",
+      "to": "Batam-AP-Asrama",
+      "kind": "cable",
+      "label": "",
+      "from_anchor": "bottom",
+      "to_anchor": "top",
+      "route": {
+        "conduits": [
+          "cat6-asrama-ap"
+        ],
+        "lane": 0
+      }
+    },
+    {
+      "id": "wifi-asrama1",
+      "from": "Batam-AP-Asrama",
+      "to": "Batam-Laptop-Asrama",
+      "kind": "wireless",
+      "label": "",
+      "from_anchor": "left",
+      "to_anchor": "right",
+      "route": {
+        "conduits": [
+          "wifi-asrama"
         ],
         "lane": 0
       }
@@ -705,11 +873,11 @@
       "id": "trunk-bus",
       "points": [
         [
-          180,
+          140,
           620
         ],
         [
-          1500,
+          1560,
           620
         ]
       ],
@@ -718,13 +886,14 @@
     },
     {
       "id": "vlan-f1",
+      "label_background": true,
       "points": [
         [
-          160,
+          100,
           840
         ],
         [
-          340,
+          240,
           840
         ]
       ],
@@ -733,13 +902,14 @@
     },
     {
       "id": "vlan-f2",
+      "label_background": true,
       "points": [
         [
-          410,
+          325,
           840
         ],
         [
-          590,
+          465,
           840
         ]
       ],
@@ -748,13 +918,14 @@
     },
     {
       "id": "vlan-f3",
+      "label_background": true,
       "points": [
         [
-          660,
+          550,
           840
         ],
         [
-          840,
+          690,
           840
         ]
       ],
@@ -763,13 +934,14 @@
     },
     {
       "id": "vlan-f4",
+      "label_background": true,
       "points": [
         [
-          910,
+          775,
           840
         ],
         [
-          1090,
+          915,
           840
         ]
       ],
@@ -777,25 +949,42 @@
       "font_size": 22
     },
     {
-      "id": "vlan-shared",
+      "id": "vlan-lib",
+      "label_background": true,
       "points": [
         [
-          1240,
+          980,
           840
         ],
         [
-          1540,
+          1120,
           840
         ]
       ],
-      "label": "Shared services\nVLAN 50/60/70\n80/90/99",
+      "label": "VLAN 60\n10.30.60.0/24",
       "font_size": 22
+    },
+    {
+      "id": "vlan-shared",
+      "points": [
+        [
+          1340,
+          840
+        ],
+        [
+          1676,
+          840
+        ]
+      ],
+      "label": "Shared services\nVLAN 50/70/71/80/90/95/99",
+      "font_size": 22,
+      "label_background": true
     }
   ],
   "annotations": [
     {
       "id": "title",
-      "text": "3TIMA CAMPUS NETWORK — LOGICAL TOPOLOGY",
+      "text": "3TIMA CAMPUS NETWORK \u2014 LOGICAL TOPOLOGY",
       "pos": [
         70,
         40
@@ -806,7 +995,7 @@
     },
     {
       "id": "subtitle",
-      "text": "Design Baseline v1.4 · Document Edition 1.4 · 24 November 2026",
+      "text": "Design Baseline v1.5 \u00b7 IPv4-only \u00b7 11 December 2026",
       "pos": [
         72,
         92
@@ -816,40 +1005,60 @@
     },
     {
       "id": "hsrp",
-      "text": "HSRP Active: SW1 10,30,50,70,90 · SW2 20,40,60,80,99 · STP root = HSRP Active.",
+      "text": "HSRP Active \u2014 Core-1: 10,11,30,31,50,70,71,90,95,110 \u00b7 Core-2: 20,21,40,41,60,61,80,99,120,150 \u00b7 STP root = HSRP Active.",
       "pos": [
         80,
-        1088
+        1110
       ],
       "font_size": 22,
       "color": "#334155"
     },
     {
-      "id": "ipv6",
-      "text": "IPv6: VLAN 10–60 SLAAC (30–60 planned) · DHCPv6 not used (limitasi DHCPv6 tidak didukung) · RA sender = HSRP Active (SW1 10/30/50, SW2 20/40/60) · no failover.",
+      "id": "mirror",
+      "text": "Tanjungpinang mirrors with FKP, FPP, FAPP, FKBM, Rektorat/IT/Library, Asrama, Stasiun-Laut \u00b7 10.31.0.0/16 \u00b7 72 design APs / 8 sample.",
       "pos": [
         80,
-        1116
+        1138
       ],
       "font_size": 22,
       "color": "#334155"
     },
     {
-      "id": "wlan-pat",
-      "text": "WLAN: WLC 3504 10.30.99.20 · Batam-AP-FTIM-1/Batam-AP-FTDS-1 3702i VLAN 99 · SSIDs Kampus-Staf 90 / Kampus-Tamu 80 · PAT on EDGE G0/2.",
+      "id": "wlan",
+      "text": "WLAN: WLC 3504 10.30.99.20 \u00b7 SSIDs Kampus-Mahasiswa 11/21/31/41/61 \u00b7 Kampus-Staf 90 \u00b7 Kampus-Tamu 80 \u00b7 Kampus-Asrama 150.",
       "pos": [
         80,
-        1144
+        1166
+      ],
+      "font_size": 22,
+      "color": "#334155"
+    },
+    {
+      "id": "aps",
+      "text": "Sample APs: 15 (7 Batam + 8 Tanjungpinang) \u00b7 design 128 APs (56 Batam + 72 Tanjungpinang) \u00b7 2 shown \u00b7 PAT on Batam-Edge G0/2.",
+      "pos": [
+        80,
+        1194
+      ],
+      "font_size": 22,
+      "color": "#334155"
+    },
+    {
+      "id": "wlc-wifi",
+      "text": "Wi-Fi client VLANs \u2014 WLC trunk only; no access ports:\nVLAN 11 10.30.128.0/22 \u00b7 VLAN 21 10.30.132.0/22 \u00b7 VLAN 31 10.30.136.0/22\nVLAN 41 10.30.140.0/22 \u00b7 VLAN 61 10.30.144.0/22 \u00b7 VLAN 150 10.30.148.0/23",
+      "pos": [
+        80,
+        1000
       ],
       "font_size": 22,
       "color": "#334155"
     },
     {
       "id": "legend",
-      "text": "Legend: blue = 802.1Q trunk (native 999) · teal pipe = L2 segment/bus · orange = routed · gray = access.",
+      "text": "Legend: blue = 802.1Q trunk (native 999) \u00b7 teal pipe = L2 segment/bus \u00b7 orange = routed \u00b7 gray = access \u00b7 purple dashed = wireless.",
       "pos": [
         80,
-        1172
+        1222
       ],
       "font_size": 22,
       "color": "#52606D"
@@ -866,7 +1075,7 @@
     },
     {
       "id": "po1-note",
-      "text": "Po1 · VLAN 100 · 10.30.100.8/30",
+      "text": "Po1 \u00b7 VLAN 100 \u00b7 10.30.100.8/30",
       "pos": [
         700,
         520
@@ -959,11 +1168,11 @@
     "access-trunk": {
       "points": [
         [
-          180,
+          140,
           620
         ],
         [
-          1500,
+          1560,
           620
         ]
       ],
@@ -974,14 +1183,32 @@
         "trunk"
       ]
     },
-    "access-drop-f1": {
+    "trunk-bus": {
       "points": [
         [
-          250,
+          140,
           620
         ],
         [
-          250,
+          1560,
+          620
+        ]
+      ],
+      "width": 24,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "vlan"
+      ]
+    },
+    "access-drop-f1": {
+      "points": [
+        [
+          170,
+          620
+        ],
+        [
+          170,
           646
         ]
       ],
@@ -995,11 +1222,11 @@
     "access-drop-f2": {
       "points": [
         [
-          500,
+          395,
           620
         ],
         [
-          500,
+          395,
           646
         ]
       ],
@@ -1013,11 +1240,11 @@
     "access-drop-f3": {
       "points": [
         [
-          750,
+          620,
           620
         ],
         [
-          750,
+          620,
           646
         ]
       ],
@@ -1031,11 +1258,47 @@
     "access-drop-f4": {
       "points": [
         [
-          1000,
+          845,
           620
         ],
         [
-          1000,
+          845,
+          646
+        ]
+      ],
+      "width": 16,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "trunk"
+      ]
+    },
+    "access-drop-lib": {
+      "points": [
+        [
+          1070,
+          620
+        ],
+        [
+          1070,
+          646
+        ]
+      ],
+      "width": 16,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "trunk"
+      ]
+    },
+    "access-drop-dorm": {
+      "points": [
+        [
+          1295,
+          620
+        ],
+        [
+          1295,
           646
         ]
       ],
@@ -1049,11 +1312,11 @@
     "access-drop-shared": {
       "points": [
         [
-          1310,
+          1520,
           620
         ],
         [
-          1310,
+          1520,
           646
         ]
       ],
@@ -1064,32 +1327,14 @@
         "trunk"
       ]
     },
-    "trunk-bus": {
-      "points": [
-        [
-          180,
-          620
-        ],
-        [
-          1500,
-          620
-        ]
-      ],
-      "width": 24,
-      "lane_count": 1,
-      "lane_spacing": 8,
-      "allowed_kinds": [
-        "vlan"
-      ]
-    },
     "vlan-10": {
       "points": [
         [
-          160,
+          100,
           840
         ],
         [
-          340,
+          240,
           840
         ]
       ],
@@ -1103,11 +1348,11 @@
     "vlan-20": {
       "points": [
         [
-          410,
+          325,
           840
         ],
         [
-          590,
+          465,
           840
         ]
       ],
@@ -1121,11 +1366,11 @@
     "vlan-30": {
       "points": [
         [
-          660,
+          550,
           840
         ],
         [
-          840,
+          690,
           840
         ]
       ],
@@ -1139,11 +1384,29 @@
     "vlan-40": {
       "points": [
         [
-          910,
+          775,
           840
         ],
         [
-          1090,
+          915,
+          840
+        ]
+      ],
+      "width": 24,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "vlan"
+      ]
+    },
+    "vlan-lib": {
+      "points": [
+        [
+          980,
+          840
+        ],
+        [
+          1120,
           840
         ]
       ],
@@ -1157,11 +1420,11 @@
     "vlan-shared": {
       "points": [
         [
-          1240,
+          1340,
           840
         ],
         [
-          1540,
+          1676,
           840
         ]
       ],
@@ -1172,22 +1435,22 @@
         "vlan"
       ]
     },
-    "cat6-f1a": {
+    "cat6-f1-1": {
       "points": [
         [
-          250,
+          170,
           710
         ],
         [
-          250,
+          170,
           840
         ],
         [
-          210,
+          120,
           840
         ],
         [
-          210,
+          120,
           854
         ]
       ],
@@ -1198,22 +1461,22 @@
         "cable"
       ]
     },
-    "cat6-f1b": {
+    "cat6-f1-2": {
       "points": [
         [
-          250,
+          170,
           710
         ],
         [
-          250,
+          170,
           840
         ],
         [
-          310,
+          220,
           840
         ],
         [
-          310,
+          220,
           854
         ]
       ],
@@ -1224,22 +1487,22 @@
         "cable"
       ]
     },
-    "cat6-f2a": {
+    "cat6-f2-1": {
       "points": [
         [
-          500,
+          395,
           710
         ],
         [
-          500,
+          395,
           840
         ],
         [
-          460,
+          345,
           840
         ],
         [
-          460,
+          345,
           854
         ]
       ],
@@ -1250,22 +1513,22 @@
         "cable"
       ]
     },
-    "cat6-f2b": {
+    "cat6-f2-2": {
       "points": [
         [
-          500,
+          395,
           710
         ],
         [
-          500,
+          395,
           840
         ],
         [
-          560,
+          445,
           840
         ],
         [
-          560,
+          445,
           854
         ]
       ],
@@ -1276,22 +1539,22 @@
         "cable"
       ]
     },
-    "cat6-f3a": {
+    "cat6-f3-1": {
       "points": [
         [
-          750,
+          620,
           710
         ],
         [
-          750,
+          620,
           840
         ],
         [
-          710,
+          570,
           840
         ],
         [
-          710,
+          570,
           854
         ]
       ],
@@ -1302,22 +1565,22 @@
         "cable"
       ]
     },
-    "cat6-f3b": {
+    "cat6-f3-2": {
       "points": [
         [
-          750,
+          620,
           710
         ],
         [
-          750,
+          620,
           840
         ],
         [
-          810,
+          670,
           840
         ],
         [
-          810,
+          670,
           854
         ]
       ],
@@ -1328,22 +1591,22 @@
         "cable"
       ]
     },
-    "cat6-f4a": {
+    "cat6-f4-1": {
       "points": [
         [
-          1000,
+          845,
           710
         ],
         [
-          1000,
+          845,
           840
         ],
         [
-          960,
+          795,
           840
         ],
         [
-          960,
+          795,
           854
         ]
       ],
@@ -1354,22 +1617,22 @@
         "cable"
       ]
     },
-    "cat6-f4b": {
+    "cat6-f4-2": {
       "points": [
         [
-          1000,
+          845,
           710
         ],
         [
-          1000,
+          845,
           840
         ],
         [
-          1060,
+          895,
           840
         ],
         [
-          1060,
+          895,
           854
         ]
       ],
@@ -1378,24 +1641,86 @@
       "lane_spacing": 8,
       "allowed_kinds": [
         "cable"
+      ]
+    },
+    "cat6-lib-1": {
+      "points": [
+        [
+          1070,
+          710
+        ],
+        [
+          1070,
+          840
+        ],
+        [
+          1050,
+          840
+        ],
+        [
+          1050,
+          854
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "cat6-asrama-ap": {
+      "points": [
+        [
+          1295,
+          710
+        ],
+        [
+          1295,
+          856
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "cable"
+      ]
+    },
+    "wifi-asrama": {
+      "points": [
+        [
+          1273,
+          878
+        ],
+        [
+          1213,
+          878
+        ]
+      ],
+      "width": 12,
+      "lane_count": 1,
+      "lane_spacing": 8,
+      "allowed_kinds": [
+        "wireless"
       ]
     },
     "cat6-dhcp": {
       "points": [
         [
-          1310,
+          1520,
           710
         ],
         [
-          1310,
+          1520,
           840
         ],
         [
-          1260,
+          1350,
           840
         ],
         [
-          1260,
+          1350,
           894
         ]
       ],
@@ -1409,19 +1734,19 @@
     "cat6-web": {
       "points": [
         [
-          1310,
+          1520,
           710
         ],
         [
-          1310,
+          1520,
           840
         ],
         [
-          1370,
+          1414,
           840
         ],
         [
-          1370,
+          1414,
           894
         ]
       ],
@@ -1435,19 +1760,19 @@
     "cat6-mgmt": {
       "points": [
         [
-          1310,
+          1520,
           710
         ],
         [
-          1310,
+          1520,
           840
         ],
         [
-          1480,
+          1478,
           840
         ],
         [
-          1480,
+          1478,
           904
         ]
       ],
@@ -1461,20 +1786,20 @@
     "cat6-wlc": {
       "points": [
         [
-          1310,
+          1520,
           710
         ],
         [
-          1310,
+          1520,
           840
         ],
         [
-          1290,
+          1542,
           840
         ],
         [
-          1290,
-          984
+          1542,
+          894
         ]
       ],
       "width": 12,
@@ -1487,20 +1812,20 @@
     "cat6-ap1": {
       "points": [
         [
-          1310,
+          1520,
           710
         ],
         [
-          1310,
+          1520,
           840
         ],
         [
-          1400,
+          1600,
           840
         ],
         [
-          1400,
-          996
+          1600,
+          906
         ]
       ],
       "width": 12,
@@ -1513,20 +1838,20 @@
     "cat6-ap2": {
       "points": [
         [
-          1310,
+          1520,
           710
         ],
         [
-          1310,
+          1520,
           840
         ],
         [
-          1510,
+          1662,
           840
         ],
         [
-          1510,
-          996
+          1662,
+          906
         ]
       ],
       "width": 12,

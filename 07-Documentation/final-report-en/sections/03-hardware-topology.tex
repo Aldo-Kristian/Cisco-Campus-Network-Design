@@ -1,0 +1,149 @@
+\needspace{6\baselineskip}
+\section{Hardware and Topology}
+
+\subsection{Overview}
+
+Figure~\ref{fig:overview} shows both campuses, the ISP link that joins them, and
+the external test host behind the Batam ISP router. It is a design diagram, not
+a Packet Tracer screenshot, and it records no state observed on a device.
+
+\topologyfigure
+  {../../02-Architecture/diagrams/rendered/inter-campus.pdf}
+  {Inter-campus overview: Kampus Batam and Kampus Tanjungpinang, each with an
+   edge router and a simulated ISP router, joined by one provider handover,
+   with the external test host behind the Batam ISP router. Design diagram,
+   not a Packet Tracer screenshot.}
+  {fig:overview}
+  {02-Architecture/diagrams/rendered/inter-campus.pdf}
+
+\clearpage
+\subsection{Devices and requirements}
+
+Both campuses use the same device roles. Table~\ref{tab:devices} gives model,
+quantity, and rationale per role.
+
+\begingroup
+\setlength{\intextsep}{3.5pt}
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.02}
+  \captionsetup{skip=3pt}
+  \caption{Hardware by role, model, design quantity, and selection rationale}
+  \label{tab:devices}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}
+      >{\raggedright\arraybackslash}p{2.95cm}
+      >{\raggedright\arraybackslash}p{2.9cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Role} & \textbf{Model} & \textbf{Quantity} & \textbf{Rationale} \\
+    \midrule
+    Core and distribution & Cisco 3560-24PS & 4 (2 per campus)
+      & Layer~3 SVIs and HSRP gateways; 24 FastEthernet and two Gigabit ports
+        for the port channel and the edge link. \\
+    Edge router & Cisco 2911 & 2 (1 per campus)
+      & Three Gigabit ports: two core links and the ISP link; carries PAT. \\
+    ISP simulation router & Cisco 2911 & 2 (1 per campus)
+      & Simulated ISP, inter-campus link, and external test destination. \\
+    Access switch & Cisco 2960-24TT & 14 (7 per campus)
+      & 24 FastEthernet ports and two Gigabit uplinks serve one building; no
+        PoE, recorded as a limitation. \\
+    Wireless controller & Cisco 3504 & 2 (1 per campus)
+      & Terminates CAPWAP and maps each SSID to a client VLAN in local mode. \\
+    Access point & Cisco 3702i & 128 design (56 Batam, 72 Tanjungpinang);
+        15 sample (7 + 8)
+      & Ten APs per faculty building carry the coverage; one per building
+        exercises the controller logic. \\
+    Servers & Server-PT & 6
+      & Two DHCP/DNS, two portal, one DMZ portal, one Internet simulation
+        host; static addresses, and no zone owns the simulation host. \\
+    Management and laboratory PCs & PC-PT & 2 management, plus lab endpoints (design)
+      & The management host alone reaches device management; laboratory
+        endpoints sit in isolated VLANs. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\endgroup
+
+Table~\ref{tab:alignment} ties each requirement to the element that answers it
+and to the planned check; no verification result is recorded, so the table
+names intent, not observed state.
+
+\begingroup
+\setlength{\intextsep}{3.5pt}
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.02}
+  \captionsetup{skip=3pt}
+  \caption{Requirements, the design element that answers each, and the planned proof}
+  \label{tab:alignment}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}
+      >{\raggedright\arraybackslash}p{6.2cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Requirement} & \textbf{Design element} & \textbf{Planned proof} \\
+    \midrule
+    Faculty and zone isolation
+      & VLAN per faculty, service, and zone; 802.1Q trunks with allowed
+        lists; core-SVI ACLs
+      & Cross-VLAN ping and TCP attempts from student, staff, and guest
+        endpoints, read against ACL hit counters \\
+    High bandwidth on trunks
+      & LACP port channel between the cores; one Gigabit uplink per access
+        switch to each core
+      & Port-channel membership and per-link state, then a transfer between
+        two buildings \\
+    No single point of failure on the core path
+      & HSRP on every routed client VLAN, dual cores, dual-homed access
+        switches, floating default
+      & HSRP state on both cores, then the same test with one core link shut \\
+    Remote campus connectivity
+      & One ISP link per campus, PAT at each edge, static routes
+      & Traceroute from each campus to the shared Internet host via its own
+        ISP link, and the NAT table after a flow \\
+    Wireless coverage
+      & One controller per campus, 128 APs, AP groups, SSIDs mapped to
+        client VLANs
+      & Access-point join, client association per SSID, and a lease from the
+        matching client VLAN \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\endgroup
+
+\clearpage
+\subsection{Logical topology}
+
+Figure~\ref{fig:logical} expands the Batam campus into its access switches,
+their VLAN buses, the wireless controller, and sample access points;
+Tanjungpinang mirrors the same roles.
+
+\topologyportraitfigure
+  {../../02-Architecture/diagrams/rendered/logical-topology.pdf}
+  {Logical topology of Kampus Batam: seven access switches, their wired
+   VLAN buses, the WLC-side Wi-Fi client VLANs, the collapsed core with
+   HSRP and a port channel, the wireless controller, and sample access
+   points. Kampus Tanjungpinang mirrors the same roles; the per-switch
+   VLAN roles are in the VLAN and IPv4 table. Design diagram, not a
+   Packet Tracer screenshot.}
+  {fig:logical}
+  {02-Architecture/diagrams/rendered/logical-topology.pdf}
+
+\clearpage
+\subsection{Physical topology}
+
+Figure~\ref{fig:physical} places the same equipment on the floor: the MDF and
+server room, the seven building IDFs, the shared services rack in the
+Rektorat/IT IDF, and the ISP/Internet zone; Tanjungpinang mirrors the layout.
+
+\topologyportraitfigure
+  {../../02-Architecture/diagrams/rendered/physical-floor.pdf}
+  {Physical topology: MDF and server room, seven building IDFs with
+   the shared services rack in the Rektorat/IT IDF, and the ISP/Internet
+   zone. Kampus Tanjungpinang mirrors the layout; the plan is not to scale,
+   and rack elevations are separate figures. Design diagram, not a Packet
+   Tracer screenshot.}
+  {fig:physical}
+  {02-Architecture/diagrams/rendered/physical-floor.pdf}
+\clearpage

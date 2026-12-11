@@ -1,0 +1,54 @@
+%%{init: {"flowchart": {"wrappingWidth": 900, "nodeSpacing": 22, "rankSpacing": 32}, "themeVariables": {"fontSize": "36px"}}}%%
+flowchart TB
+  subgraph BOTH["3TIMA — two-campus design"]
+    direction LR
+
+    subgraph BATAM["Kampus Batam"]
+      direction TB
+      INET["Internet-Simulasi<br/>198.51.100.10<br/>external"]
+      BISP["Batam-ISP"]
+      BEDGE["Batam-Edge<br/>NAT / PAT"]
+      subgraph BCORE["Collapsed core — HSRP<br/>LACP Po1 · VLAN 100"]
+        direction LR
+        BC2["Batam-Core-2"]
+        BC1["Batam-Core-1"]
+      end
+      BACC["Access layer — dual-homed trunks<br/>Batam-Access-FTIM<br/>Batam-Access-FTDS<br/>Batam-Access-FMPL<br/>Batam-Access-FBPI<br/>Batam-Access-Rektorat-IT<br/>Batam-Access-Perpustakaan<br/>Batam-Access-Asrama"]
+      BWLC["Batam-WLC · VLAN 99<br/>APs on VLAN 95"]
+
+      INET --- BISP
+      BISP --- BEDGE
+      BEDGE --- BC1
+      BEDGE --- BC2
+      BC1 ---|"native 999"| BACC
+      BC2 ---|"native 999"| BACC
+      BACC ---|"native 99<br/>CAPWAP<br/>AP VLAN 95"| BWLC
+    end
+
+    subgraph TANJUNGPINANG["Kampus Tanjungpinang"]
+      direction TB
+      TISP["Tanjungpinang-ISP"]
+      TEDGE["Tanjungpinang-Edge<br/>NAT / PAT"]
+      subgraph TCORE["Collapsed core — HSRP<br/>LACP Po1 · VLAN 100"]
+        direction LR
+        TC2["Tanjungpinang-Core-2"]
+        TC1["Tanjungpinang-Core-1"]
+      end
+      TACC["Access layer — dual-homed trunks<br/>Tanjungpinang-Access-FKP<br/>Tanjungpinang-Access-FPP<br/>Tanjungpinang-Access-FAPP<br/>Tanjungpinang-Access-FKBM<br/>Tanjungpinang-Access-Rektorat-IT<br/>Tanjungpinang-Access-Asrama"]
+      TSEA["Tanjungpinang-<br/>Access-Stasiun-Laut<br/>single uplink"]
+      TWLC["Tanjungpinang-WLC · VLAN 99<br/>APs on VLAN 95"]
+
+      TISP --- TEDGE
+      TEDGE --- TC1
+      TEDGE --- TC2
+      TC1 ---|"native 999"| TACC
+      TC2 ---|"native 999"| TACC
+      TC1 ---|"single<br/>uplink"| TSEA
+      TACC ---|"native 99<br/>CAPWAP<br/>AP VLAN 95"| TWLC
+    end
+
+    BATAM <-->|"Batam-ISP G0/2 ↔<br/>Tanjungpinang-ISP G0/1 ·<br/>203.0.113.8/30"| TANJUNGPINANG
+  end
+
+  classDef spof fill:#fde8e8,stroke:#b91c1c,stroke-width:2px,color:#7f1d1d
+  class TSEA spof

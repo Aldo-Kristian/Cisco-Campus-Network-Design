@@ -1,0 +1,49 @@
+# Lampiran 4: Rencana dan Format Bukti Gangguan
+
+Lampiran ini menetapkan rencana dan format bukti untuk lima skenario gangguan wajib. Seluruh skenario berstatus rencana. Tidak ada gangguan yang telah disuntikkan, tidak ada gejala yang diamati, dan tidak ada pemulihan yang dapat diklaim. Bukti gangguan diserahkan bersama bukti verifikasi, tetapi disimpan pada subdirektori tersendiri agar tidak tercampur dengan bukti baseline.
+
+## L4.1 Rencana FLT-01 sampai FLT-05
+
+Injeksi dilakukan satu gangguan pada satu waktu, pada salinan berkas, setelah baseline stabil dan cadangan `.pkt` tersedia. Perubahan dicatat sebelum dan sesudah injeksi. Hipotesis disusun sebagai dugaan yang dapat diuji, bukan kesimpulan. Akar masalah ditetapkan hanya setelah bukti diagnosis mendukungnya. Rencana gejala, diagnosis, dan pemulihan kelima skenario diringkas pada Tabel L4.1.
+
+: Tabel L4.1 Rencana Gangguan, Gejala, Diagnosis, dan Pemulihan {tbl-colwidths="[10,13,19,16,21,21]"}
+
+| ID | Kategori | Gangguan yang disuntikkan | Gejala yang diharapkan | Bukti diagnosis | Pemulihan |
+|---|---|---|---|---|---|
+| FLT-01 | Layer 2 | Native VLAN salah atau daftar VLAN tidak cocok | Komunikasi VLAN gagal | `show interfaces trunk`, `show spanning-tree` | Kembalikan native dan allowed list; ulangi ARC-01, ARC-02, ARC-04 |
+| FLT-02 | Routing | Next hop salah atau rute statis hilang | Tujuan tidak tercapai | `show ip route`, `traceroute` | Perbaiki next hop atau rute; ulangi IP-008, IP-009, ARC-15 |
+| FLT-03 | DHCPv4 | Pool salah atau relay DHCP hilang | Klien tidak memperoleh alamat | `show ip dhcp binding`, `show ip interface` | Perbaiki pool atau helper; ulangi ARC-08, IP-004, IP-006 |
+| FLT-04 | IPv6 | Alamat IPv6 SVI dihapus atau RA/SLAAC hilang | PC-F1 mendapat IPv4 tetapi tidak mendapat alamat IPv6 | `show ipv6 interface`, `ipconfig /all` | Kembalikan alamat IPv6/RA pada SVI VLAN 10; ulangi ARC-09, V6-002 |
+| FLT-05 | Keamanan | Secure MAC statis tidak cocok pada port endpoint | Port err-disabled; PC-F1 gagal ping gateway | `show port-security`, `show port-security interface`, `show interfaces status` | Hapus secure MAC yang salah, bersihkan sticky, shutdown/no shutdown; ulangi ARC-14; observasi ARC-07/IP-010 |
+
+FLT-06 (layanan/NAT) bersifat opsional dan berada di luar lima skenario wajib; rencananya ada pada Tabel 3.3.
+
+Sumber: Matriks Ketertelusuran Proyek, 2026; Dokumen Arsitektur Proyek, 2026.
+
+## L4.2 Format Bukti Gangguan
+
+Setiap laporan gangguan memakai urutan yang sama agar gejala tidak tertukar dengan diagnosis. Berkas bukti memakai awalan `FLT-`, misalnya `FLT-01-symptom-01.png` dan `FLT-01-diagnosis-01.txt`. Laporan disimpan sebagai berkas laporan gangguan proyek setelah diisi oleh tim implementasi. Berkas rencana yang ada sekarang belum memuat hasil. Tabel L4.2 merangkum unsur yang wajib diisi pada laporan gangguan.
+
+: Tabel L4.2 Unsur Wajib Laporan Gangguan {tbl-colwidths="[20,80]"}
+
+| Unsur | Isi wajib |
+|---|---|
+| Identitas gangguan | FLT-01 sampai FLT-05 |
+| Kondisi awal | Ringkasan baseline dan nama cadangan `.pkt` |
+| Waktu dan penguji | Tanggal, waktu, dan nama penguji |
+| Gangguan | Satu perubahan yang disuntikkan |
+| Gejala | Keadaan yang terlihat, tanpa tafsir penyebab |
+| Bukti | Nama berkas dan perintah yang dipakai |
+| Hipotesis | Dugaan yang dapat diuji |
+| Diagnosis | Temuan dari bukti dan akar masalah |
+| Koreksi | Satu perubahan perbaikan |
+| Pemulihan | Pengembalian baseline dan butir uji yang diulang |
+| Pelajaran | Perbaikan urutan build atau kriteria uji |
+
+Sumber: Matriks Ketertelusuran Proyek, 2026; Laporan Gangguan Proyek, 2026.
+
+## L4.3 Aturan Penyerahan
+
+Berkas gangguan tidak boleh memakai nama butir uji yang berbeda dari matriks. Pemulihan harus mengulang butir yang sama seperti sebelum gangguan, dan hasil pengulangan dicatat pada matriks verifikasi. Gangguan yang tidak dapat dikembalikan ke baseline dicatat sebagai kegagalan, bukan sebagai pemulihan sebagian. Laporan ini tidak mengisi satu pun kolom gejala, diagnosis, koreksi, atau pemulihan.
+
+Sumber: Dokumen Arsitektur Proyek, 2026; Matriks Verifikasi Proyek, 2026.

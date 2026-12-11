@@ -1,0 +1,197 @@
+\needspace{6\baselineskip}
+\section{Master IPv4 VLSM Table}
+
+The tables list every VLAN on both campuses, including infrastructure rows.
+Current devices are planned peak-load counts; wired, laboratory, and
+sea-station rows use one device per port as a lower bound, not a census.
+The current-device count assumes one endpoint device per access port;
+shared-services and trunk ports are not counted as endpoint devices.
+Year~3 grows the population by 25\%, rounds up, then multiplies by devices per
+person (250 students become 313, times two is 626); headroom is usable hosts
+minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
+\texttt{.1--.20}. \textbf{SUFFICIENT} marks the 36 assessed segments;
+\textbf{N/A} marks an infrastructure row.
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\renewcommand{\arraystretch}{0.80}
+\begin{longtable}{@{}>{\raggedleft\arraybackslash}p{0.9cm}
+    >{\raggedright\arraybackslash}p{2.8cm}
+    >{\raggedright\arraybackslash}p{2.15cm}
+    >{\raggedleft\arraybackslash}p{1.0cm}
+    >{\raggedleft\arraybackslash}p{1.2cm}
+    >{\raggedleft\arraybackslash}p{1.2cm}
+    >{\raggedleft\arraybackslash}p{1.55cm}
+    >{\centering\arraybackslash}p{1.15cm}
+    >{\raggedright\arraybackslash}p{2.15cm}
+    >{\raggedright\arraybackslash}p{1.7cm}@{}}
+  \caption{Master VLSM table, Kampus Batam}
+  \label{tab:vlsm-batam} \\
+  \toprule
+  \textbf{VLAN} & \textbf{Name} & \textbf{Subnet}
+    & \makecell[r]{\textbf{Usable}\\\textbf{hosts}}
+    & \makecell[r]{\textbf{Current}\\\textbf{devices}}
+    & \makecell[r]{\textbf{Year 3}\\\textbf{devices}}
+    & \hspace*{2pt}\mbox{\textbf{Headroom}} & \mbox{\textbf{Gateway}}
+    & \makecell[l]{\textbf{DHCP / static}\\\textbf{exclusions}}
+    & \textbf{Status} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{10}{@{}l}{\scriptsize\itshape
+    Table~\ref{tab:vlsm-batam} (continued)} \\
+  \toprule
+  \textbf{VLAN} & \textbf{Name} & \textbf{Subnet}
+    & \makecell[r]{\textbf{Usable}\\\textbf{hosts}}
+    & \makecell[r]{\textbf{Current}\\\textbf{devices}}
+    & \makecell[r]{\textbf{Year 3}\\\textbf{devices}}
+    & \hspace*{2pt}\mbox{\textbf{Headroom}} & \mbox{\textbf{Gateway}}
+    & \makecell[l]{\textbf{DHCP / static}\\\textbf{exclusions}}
+    & \textbf{Status} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  10 & KABEL-FTIM & \texttt{10.30.10.0/24} & 254 & 9 & 12 & 242
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  20 & KABEL-FTDS & \texttt{10.30.20.0/24} & 254 & 9 & 12 & 242
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  30 & KABEL-FMPL & \texttt{10.30.30.0/24} & 254 & 10 & 13 & 241
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  40 & KABEL-FBPI & \texttt{10.30.40.0/24} & 254 & 10 & 13 & 241
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  50 & KABEL-ADMINISTRASI & \texttt{10.30.50.0/24} & 254 & 1 & 2 & 252
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  60 & KABEL-PERPUSTAKAAN & \texttt{10.30.60.0/24} & 254 & 14 & 18 & 236
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  70 & SERVER-INTERNAL & \texttt{10.30.70.0/24} & 254 & N/A & N/A & N/A
+    & \texttt{.1} & Static \texttt{.10}, \texttt{.12}; no DHCP & N/A \\
+  80 & WIFI-TAMU & \texttt{10.30.80.0/24} & 254 & 150 & 188 & 66
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  90 & WIFI-STAF & \texttt{10.30.90.0/23} & 510 & 300 & 376 & 134
+    & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  95 & MANAJEMEN-AP & \texttt{10.30.95.0/24} & 254 & 56 & 70 & 184
+    & \texttt{.1} & DHCP \texttt{.10--.250}; exclude \texttt{.1--.9}
+    and \texttt{.251--.254} & SUFFICIENT \\
+  99 & MANAJEMEN-PERANGKAT & \texttt{10.30.99.0/24} & 254 & 11 & 14 & 240
+    & \texttt{.1} & Static \texttt{.2--.30}; \texttt{.100--.119} (AP)
+    & SUFFICIENT \\
+  11 & WIFI-MAHASISWA-FTIM & \texttt{10.30.128.0/22} & 1,022 & 500 & 626
+    & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  21 & WIFI-MAHASISWA-FTDS & \texttt{10.30.132.0/22} & 1,022 & 500 & 626
+    & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  31 & WIFI-MAHASISWA-FMPL & \texttt{10.30.136.0/22} & 1,022 & 500 & 626
+    & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  41 & WIFI-MAHASISWA-FBPI & \texttt{10.30.140.0/22} & 1,022 & 500 & 626
+    & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  61 & WIFI-PERPUSTAKAAN & \texttt{10.30.144.0/22} & 1,022 & 500 & 626
+    & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  71 & SERVER-DMZ & \texttt{10.30.71.0/24} & 254 & N/A & N/A & N/A
+    & \texttt{.1} & DHCP \texttt{.21--.254}; \texttt{.10} static & N/A \\
+  110 & LAB-INDUSTRI & \texttt{10.30.110.0/24} & 254 & 1 & 2 & 252
+    & \texttt{.1} & Static \texttt{.10--.200}; no DHCP & SUFFICIENT \\
+  120 & LAB-SIBER & \texttt{10.30.120.0/24} & 254 & 1 & 2 & 252
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  150 & WIFI-ASRAMA & \texttt{10.30.148.0/23} & 510 & 300 & 376 & 134
+    & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  100 & TRANSIT-INTI & \texttt{10.30.100.8/30} & 2 & N/A & N/A & N/A
+    & none & No DHCP; \texttt{.9}, \texttt{.10} core & N/A \\
+  998 & TIDAK-DIPAKAI & No subnet & 0 & N/A & N/A & N/A & none
+    & No DHCP & N/A \\
+  999 & NATIVE-TRUNK & No subnet & 0 & N/A & N/A & N/A & none
+    & No DHCP & N/A \\
+\end{longtable}
+\endgroup
+
+\begingroup
+\scriptsize
+\setlength{\tabcolsep}{1.6pt}
+\renewcommand{\arraystretch}{0.80}
+\begin{longtable}{@{}>{\raggedleft\arraybackslash}p{0.9cm}
+    >{\raggedright\arraybackslash}p{2.8cm}
+    >{\raggedright\arraybackslash}p{2.15cm}
+    >{\raggedleft\arraybackslash}p{1.0cm}
+    >{\raggedleft\arraybackslash}p{1.2cm}
+    >{\raggedleft\arraybackslash}p{1.2cm}
+    >{\raggedleft\arraybackslash}p{1.55cm}
+    >{\centering\arraybackslash}p{1.15cm}
+    >{\raggedright\arraybackslash}p{2.15cm}
+    >{\raggedright\arraybackslash}p{1.7cm}@{}}
+  \caption{Master VLSM table, Kampus Tanjungpinang}
+  \label{tab:vlsm-tanjungpinang} \\
+  \toprule
+  \textbf{VLAN} & \textbf{Name} & \textbf{Subnet}
+    & \makecell[r]{\textbf{Usable}\\\textbf{hosts}}
+    & \makecell[r]{\textbf{Current}\\\textbf{devices}}
+    & \makecell[r]{\textbf{Year 3}\\\textbf{devices}}
+    & \hspace*{2pt}\mbox{\textbf{Headroom}} & \mbox{\textbf{Gateway}}
+    & \makecell[l]{\textbf{DHCP / static}\\\textbf{exclusions}}
+    & \textbf{Status} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{10}{@{}l}{\scriptsize\itshape
+    Table~\ref{tab:vlsm-tanjungpinang} (continued)} \\
+  \toprule
+  \textbf{VLAN} & \textbf{Name} & \textbf{Subnet}
+    & \makecell[r]{\textbf{Usable}\\\textbf{hosts}}
+    & \makecell[r]{\textbf{Current}\\\textbf{devices}}
+    & \makecell[r]{\textbf{Year 3}\\\textbf{devices}}
+    & \hspace*{2pt}\mbox{\textbf{Headroom}} & \mbox{\textbf{Gateway}}
+    & \makecell[l]{\textbf{DHCP / static}\\\textbf{exclusions}}
+    & \textbf{Status} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  \bottomrule
+  \endlastfoot
+  10 & KABEL-FKP & \texttt{10.31.10.0/24} & 254 & 10 & 13 & 241
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  20 & KABEL-FPP & \texttt{10.31.20.0/24} & 254 & 10 & 13 & 241
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  30 & KABEL-FAPP & \texttt{10.31.30.0/24} & 254 & 10 & 13 & 241
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  40 & KABEL-FKBM & \texttt{10.31.40.0/24} & 254 & 10 & 13 & 241
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  50 & KABEL-ADMINISTRASI & \texttt{10.31.50.0/24} & 254 & 1 & 2 & 252
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  60 & KABEL-PERPUSTAKAAN & \texttt{10.31.60.0/24} & 254 & 1 & 2 & 252
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  70 & SERVER-INTERNAL & \texttt{10.31.70.0/24} & 254 & N/A & N/A & N/A
+    & \texttt{.1} & Static \texttt{.10}, \texttt{.12}; no DHCP & N/A \\
+  80 & WIFI-TAMU & \texttt{10.31.80.0/23} & 510 & 250 & 313 & 197
+    & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  90 & WIFI-STAF & \texttt{10.31.90.0/23} & 510 & 240 & 300 & 210
+    & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  95 & MANAJEMEN-AP & \texttt{10.31.95.0/24} & 254 & 72 & 90 & 164
+    & \texttt{.1} & DHCP \texttt{.10--.250}; exclude \texttt{.1--.9}
+    and \texttt{.251--.254} & SUFFICIENT \\
+  99 & MANAJEMEN-PERANGKAT & \texttt{10.31.99.0/24} & 254 & 11 & 14 & 240
+    & \texttt{.1} & Static \texttt{.2--.30}; \texttt{.100--.119} (AP)
+    & SUFFICIENT \\
+  11 & WIFI-MAHASISWA-FKP & \texttt{10.31.128.0/22} & 1,022 & 500 & 626
+    & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  21 & WIFI-MAHASISWA-FPP & \texttt{10.31.132.0/22} & 1,022 & 500 & 626
+    & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  31 & WIFI-MAHASISWA-FAPP & \texttt{10.31.136.0/22} & 1,022 & 500 & 626
+    & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  41 & WIFI-MAHASISWA-FKBM & \texttt{10.31.140.0/22} & 1,022 & 500 & 626
+    & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  61 & WIFI-PERPUSTAKAAN & \texttt{10.31.144.0/23} & 510 & 200 & 250 & 260
+    & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  115 & STASIUN-LAUT & \texttt{10.31.115.0/24} & 254 & 1 & 2 & 252
+    & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
+  150 & WIFI-ASRAMA-PUTRA & \texttt{10.31.148.0/22} & 1,022 & 500 & 625
+    & 397 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  151 & WIFI-ASRAMA-PUTRI & \texttt{10.31.152.0/22} & 1,022 & 500 & 625
+    & 397 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
+  100 & TRANSIT-INTI & \texttt{10.31.100.8/30} & 2 & N/A & N/A & N/A
+    & none & No DHCP; \texttt{.9}, \texttt{.10} core & N/A \\
+  998 & TIDAK-DIPAKAI & No subnet & 0 & N/A & N/A & N/A & none
+    & No DHCP & N/A \\
+  999 & NATIVE-TRUNK & No subnet & 0 & N/A & N/A & N/A & none
+    & No DHCP & N/A \\
+\end{longtable}
+\endgroup

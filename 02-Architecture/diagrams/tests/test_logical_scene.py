@@ -6,18 +6,24 @@ from topology_scene.cli import load_scene
 from topology_scene.conduits import validate_scene_routes
 
 
-def test_logical_contains_v14_facts():
+def test_logical_contains_current_facts():
     labels = "\n".join(label.text for label in load_scene("logical").labels)
-    assert "VLAN 10–60" in labels and "SLAAC" in labels
-    assert "30–60 planned" in labels
-    assert "RA sender = HSRP Active" in labels
-    assert "DHCPv6 not used" in labels
-    assert "DHCPv6 server" not in labels
-    assert "no failover" in labels
-    assert "WLC 3504" in labels and "3702i" in labels
+    assert "3TIMA CAMPUS NETWORK — LOGICAL TOPOLOGY" in labels
+    assert "IPv4-only" in labels
+    assert (
+        "Tanjungpinang mirrors with FKP, FPP, FAPP, FKBM, Rektorat/IT/Library, "
+        "Asrama, Stasiun-Laut" in labels
+    )
+    assert "72 design APs / 8 sample" in labels
+    assert "15 (7 Batam + 8 Tanjungpinang)" in labels
+    assert "128 APs (56 Batam + 72 Tanjungpinang)" in labels
+    assert "WLC 3504" in labels
+    assert "Batam-Mahasiswa" in labels and "Batam-Staf" in labels
+    assert "Batam-Tamu" in labels and "Batam-Asrama" in labels
+    assert "IPv6" not in labels and "SLAAC" not in labels and "DHCPv6" not in labels
+    assert "3TIMA-Corporate" not in labels and "3TIMA-Guest" not in labels
     assert "Po1" in labels and "VLAN 100" in labels
     assert "10.30.100.8/30" in labels
-    assert "3TIMA-Corporate" in labels and "3TIMA-Guest" in labels
 
 
 def test_logical_pipes_have_labels():
@@ -44,6 +50,34 @@ def test_logical_has_conduits():
         "vlan-30",
         "vlan-40",
     } <= set(scene.conduits)
+
+
+def test_logical_has_seven_access_switches_and_service_buses():
+    scene = load_scene("logical")
+    access = [
+        device.id for device in scene.devices if device.id.startswith("Batam-Access-")
+    ]
+    assert len(access) == 7
+    assert {"Batam-Access-Perpustakaan", "Batam-Access-Asrama"} <= set(access)
+    assert {"vlan-lib", "vlan-shared"} <= set(scene.conduits)
+
+
+def test_logical_wifi_client_vlans_stay_off_access_buses():
+    scene = load_scene("logical")
+    pipes = {pipe.id: pipe for pipe in scene.pipes}
+    assert pipes["vlan-lib"].label == "VLAN 60\n10.30.60.0/24"
+    assert "vlan-dorm" not in pipes
+    note = next(label for label in scene.labels if label.id == "wlc-wifi")
+    assert "WLC trunk only" in note.text
+    for line in ("VLAN 61 10.30.144.0/22", "VLAN 150 10.30.148.0/23"):
+        assert line in note.text
+
+
+def test_logical_hsrp_note_matches_the_core_split():
+    scene = load_scene("logical")
+    note = next(label for label in scene.labels if label.id == "hsrp")
+    assert "Core-1: 10,11,30,31,50,70,71,90,95,110" in note.text
+    assert "Core-2: 20,21,40,41,60,61,80,99,120,150" in note.text
 
 
 def test_logical_routes_are_inside_conduits():
@@ -113,9 +147,15 @@ def test_logical_internet_label_is_above_cloud():
 def test_logical_shared_server_labels_stay_in_the_shared_row():
     scene = load_scene("logical")
     devices = {device.id: device for device in scene.devices}
-    for device_id in ("DHCP-DNS-SRV", "WEB-SRV", "PC-MGMT"):
+    for device_id in (
+        "Batam-Server-DHCP-DNS",
+        "Batam-Server-Web-Portal",
+        "Batam-PC-Pengelola-Jaringan",
+    ):
         label = next(item for item in scene.labels if item.owner_id == device_id)
-        assert label.box.top < devices["WLC"].y
+        assert label.box.left > 1300
+        assert label.box.top >= devices[device_id].box.bottom - 1
+        assert label.box.bottom < 1090
 
 
 def test_logical_pipe_labels_clear_their_pipes():
