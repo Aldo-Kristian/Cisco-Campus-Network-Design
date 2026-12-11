@@ -1,10 +1,14 @@
 # English Final Report
 
-The 10–12 page English final report for the 3TIMA two-campus network
+The 13–14 page English final report for the 3TIMA two-campus network
 design. It replaces the removed Indonesian UIB/skripsi report with a
 formal article built from LaTeX.
 
 ## Build
+
+The report includes the three topology PDFs under
+`02-Architecture/diagrams/rendered/`, so render them first. From the
+repository root, `make diagrams` regenerates every scene.
 
 ```bash
 make pdf
@@ -30,7 +34,7 @@ Build the PDF first, because the page-count check reads `final-report.pdf`.
 The checker reads `final-report.tex` and every `sections/*.tex`. It fails
 when a required section is missing, a legacy name or internal code is
 present, an unnegated positive verification claim appears, the report does
-not contain exactly one figure, or the built PDF is outside the 10–12
+not contain exactly three figures, or the built PDF is outside the 10–14
 page range. Negated claims and table headers are reported as manual-review
 notes instead of failures.
 
@@ -46,7 +50,7 @@ Recommendations`, `Conclusion`, and `Appendix A`.
 | `final-report.tex` | Document class, metadata, and section inputs |
 | `sections/00-front.tex` | Title page and document control |
 | `sections/` | Body sections and Appendix A |
-| `assets/figures/` | Mermaid sources and rendered PNG figures |
+| `assets/figures/` | Retired Mermaid sources and PNGs; the report uses the rendered PDFs |
 | `data/id-source/` | Preserved Indonesian report tables, reference only |
 
 Section inputs are added in report order, with the appendix last:
@@ -59,20 +63,29 @@ Section inputs are added in report order, with the appendix last:
 
 ## Figures
 
-The report carries one design diagram, a logical topology rendered from
-Mermaid with the current Batam/Tanjungpinang names. Building placement is a
-table instead of a second figure, which keeps the diagram at full page width.
-It is a design diagram, not a Packet Tracer screenshot. `physical-topology.png`
-is kept as an unused reference. Regenerate the diagrams from
-`assets/figures/` with:
+The report carries three design diagrams, one per page, rendered by the
+topology renderer in `02-Architecture/diagrams/` with the current
+Batam/Tanjungpinang names:
+
+| Figure | Scene | Rendered PDF |
+|---|---|---|
+| 1 | `inter-campus` | `rendered/inter-campus.pdf` |
+| 2 | `logical` | `rendered/logical-topology.pdf` |
+| 3 | `physical-floor` | `rendered/physical-floor.pdf` |
+
+All three are design diagrams, not Packet Tracer screenshots. The report
+includes the PDFs directly through `\graphicspath`, so they must exist
+before `make pdf`. To regenerate only these three figures:
 
 ```bash
-mmdc -i logical-topology.mmd -o logical-topology.png --size 1600 -b white
-mmdc -i physical-topology.mmd -o physical-topology.png --size 1600 -b white
+cd 02-Architecture/diagrams
+PYTHONPATH=src .venv/bin/python -m topology_scene.cli render --scene inter-campus --formats svg,pdf,png --target a3
+PYTHONPATH=src .venv/bin/python -m topology_scene.cli render --scene logical --formats svg,pdf,png --target a3
+PYTHONPATH=src .venv/bin/python -m topology_scene.cli render --scene physical-floor --formats svg,pdf,png --target a3
 ```
 
-These commands use `@mermaid-js/mermaid-cli` 12.2.0, where `--size` sets
-the maximum output dimension and `-b` sets the background.
+The Mermaid sources in `assets/figures/` are retired from the report and
+kept only as history.
 
 ## Data sources
 

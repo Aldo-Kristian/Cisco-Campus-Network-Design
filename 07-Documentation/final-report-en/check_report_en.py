@@ -3,8 +3,8 @@
 
 The checker verifies that every required section is present, that legacy
 names and internal codes are absent, that no unnegated positive verification
-claim appears, that the report has exactly one figure, and that the PDF is
-10--12 pages. Errors exit non-zero; manual-review notes do not.
+claim appears, that the report has exactly three figures, and that the PDF is
+10--14 pages. Errors exit non-zero; manual-review notes do not.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ NEGATION_RE = re.compile(r"\b(?:not|never|no|none|without)\b", re.IGNORECASE)
 CLAUSE_SPLIT_RE = re.compile(r"(?:[.;:!?]\s|\\\\|\\par\b)")
 
 MIN_PAGES = 10
-MAX_PAGES = 12
+MAX_PAGES = 14
 
 HEADING_RE = re.compile(r"\\section\*?(?:\[[^\]]*\])?\{([^{}]*)\}")
 FIGURE_ENV_RE = re.compile(r"\\begin\{figure\*?\}")
@@ -225,8 +225,8 @@ def check_figure_count(
         count += len(FIGURE_ENV_RE.findall(text))
         count += len(FIGURE_MACRO_RE.findall(text))
 
-    if count != 1:
-        errors.append(f"expected exactly 1 figure, found {count}")
+    if count != 3:
+        errors.append(f"expected exactly 3 figures, found {count}")
 
 
 def check_page_count(

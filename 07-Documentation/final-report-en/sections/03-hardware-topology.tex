@@ -1,27 +1,25 @@
 \needspace{6\baselineskip}
 \section{Hardware and Topology}
 
-\subsection{Topology diagram}
+\subsection{Overview}
 
-Figure~\ref{fig:logical} shows the routed and switched domains of the design.
-It is a design diagram, not a Packet Tracer screenshot, and it records no
-state observed on a device.
+Figure~\ref{fig:overview} shows both campuses, the ISP link that joins them, and
+the external test host behind the Batam ISP router. It is a design diagram, not
+a Packet Tracer screenshot, and it records no state observed on a device.
 
 \topologyfigure
-  {assets/figures/logical-topology.png}
-  {Logical topology of both campuses: routed edge, collapsed core with HSRP
-   and a port channel, 802.1Q trunks, wireless control, and the inter-campus
-   ISP link. Design diagram, not a Packet Tracer screenshot. Access switches
-   are summarised as one group per campus; the per-switch VLAN roles are in
-   the VLAN table.}
-  {fig:logical}
-  {Project architecture documentation, 2026}
+  {../../02-Architecture/diagrams/rendered/inter-campus.pdf}
+  {Inter-campus overview: Kampus Batam and Kampus Tanjungpinang, each with an
+   edge router and a simulated ISP router, joined by one provider handover,
+   with the external test host behind the Batam ISP router. Design diagram,
+   not a Packet Tracer screenshot.}
+  {fig:overview}
+  {02-Architecture/diagrams/rendered/inter-campus.pdf}
 
-\subsection{Devices and buildings}
+\subsection{Devices and requirements}
 
 Both campuses use the same device roles. Table~\ref{tab:devices} gives model,
-quantity, and rationale per role; Table~\ref{tab:idf} gives building, switch,
-and uplink per access switch.
+quantity, and rationale per role.
 
 \begingroup
 \setlength{\intextsep}{3.5pt}
@@ -65,57 +63,6 @@ and uplink per access switch.
   \end{tabularx}
 \end{table}
 \endgroup
-
-\begingroup
-\setlength{\intextsep}{3.5pt}
-\begin{table}[H]
-  \centering
-  \footnotesize
-  \renewcommand{\arraystretch}{1.02}
-  \captionsetup{skip=3pt}
-  \caption{Physical building and IDF inventory (design table, not a
-    Packet~Tracer screenshot)}
-  \label{tab:idf}
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}
-      >{\raggedright\arraybackslash}p{3.45cm}
-      >{\raggedright\arraybackslash}p{4.8cm}
-      >{\raggedright\arraybackslash}X@{}}
-    \toprule
-    \textbf{Campus} & \textbf{Building / IDF} & \textbf{Access switch}
-      & \textbf{Uplink} \\
-    \midrule
-    Kampus Batam & FTIM & Batam-Access-FTIM
-      & two fibre uplinks, one per core \\
-      & FTDS & Batam-Access-FTDS & two fibre uplinks, one per core \\
-      & FMPL & Batam-Access-FMPL & two fibre uplinks, one per core \\
-      & FBPI & Batam-Access-FBPI & two fibre uplinks, one per core \\
-      & Rektorat / IT & Batam-Access-Rektorat-IT
-      & two fibre uplinks, one per core \\
-      & Library & Batam-Access-Perpustakaan
-      & two fibre uplinks, one per core \\
-      & Dormitory & Batam-Access-Asrama
-      & two fibre uplinks, one per core \\
-    \midrule
-    Kampus Tanjungpinang & FKP & Tanjungpinang-Access-FKP
-      & two fibre uplinks, one per core \\
-      & FPP & Tanjungpinang-Access-FPP
-      & two fibre uplinks, one per core \\
-      & FAPP & Tanjungpinang-Access-FAPP
-      & two fibre uplinks, one per core \\
-      & FKBM & Tanjungpinang-Access-FKBM
-      & two fibre uplinks, one per core \\
-      & Rektorat / IT / Library & Tanjungpinang-Access-Rektorat-IT
-      & two fibre uplinks, one per core \\
-      & Dormitory & Tanjungpinang-Access-Asrama
-      & two fibre uplinks, one per core \\
-      & Sea Station & Tanjungpinang-Access-Stasiun-Laut
-      & one uplink to Core-1 \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-\endgroup
-
-\subsection{Requirements alignment}
 
 Table~\ref{tab:alignment} ties each requirement to the element that answers it
 and to the planned check; no verification result is recorded, so the table
@@ -164,3 +111,41 @@ names intent, not observed state.
 \end{table}
 \endgroup
 
+\subsection{Logical topology}
+
+Figure~\ref{fig:logical} expands the Batam campus into its access switches,
+their VLAN buses, the wireless controller, and sample access points;
+Tanjungpinang mirrors the same roles.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]
+    {../../02-Architecture/diagrams/rendered/logical-topology.pdf}
+  \caption{Logical topology of Kampus Batam: seven access switches on their
+    VLAN buses, the collapsed core with HSRP and a port channel, the
+    wireless controller, and sample access points. Kampus Tanjungpinang
+    mirrors the same roles; the per-switch VLAN roles are in the VLAN and
+    IPv4 table. Design diagram, not a Packet Tracer screenshot.}
+  \label{fig:logical}
+  \diagramsource{02-Architecture/diagrams/rendered/logical-topology.pdf}
+\end{figure}
+
+\subsection{Physical topology}
+
+Figure~\ref{fig:physical} places the same equipment on the floor: the MDF and
+server room, the seven building IDFs, the shared services rack in the
+Rektorat/IT IDF, and the ISP/Internet zone; Tanjungpinang mirrors the layout.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]
+    {../../02-Architecture/diagrams/rendered/physical-floor.pdf}
+  \caption{Physical topology: MDF and server room, seven building IDFs with
+    the shared services rack in the Rektorat/IT IDF, and the ISP/Internet
+    zone. Kampus Tanjungpinang mirrors the layout; the plan is not to scale,
+    and rack elevations are separate figures. Design figure, not a Packet
+    Tracer screenshot.}
+  \label{fig:physical}
+  \diagramsource{02-Architecture/diagrams/rendered/physical-floor.pdf}
+\end{figure}
+\clearpage
