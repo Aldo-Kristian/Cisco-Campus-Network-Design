@@ -17,12 +17,11 @@ state observed on a device.
   {fig:logical}
   {Project architecture documentation, 2026}
 
-\subsection{Device roles and selection}
+\subsection{Devices and buildings}
 
-Both campuses use the same device roles. Table~\ref{tab:devices} gives the
-model, the design quantity, and the rationale for each role;
-Table~\ref{tab:idf} gives the building, the switch, and the uplink for each of
-the fourteen access switches.
+Both campuses use the same device roles. Table~\ref{tab:devices} gives model,
+quantity, and rationale per role; Table~\ref{tab:idf} gives building, switch,
+and uplink per access switch.
 
 \begingroup
 \setlength{\intextsep}{3.5pt}
@@ -44,23 +43,22 @@ the fourteen access switches.
       & Layer~3 SVIs and HSRP gateways; 24 FastEthernet and two Gigabit ports
         for the port channel and the edge link. \\
     Edge router & Cisco 2911 & 2 (1 per campus)
-      & Three Gigabit ports take two core links and the ISP link; carries PAT
-        and the return routes. \\
+      & Three Gigabit ports: two core links and the ISP link; carries PAT. \\
     ISP simulation router & Cisco 2911 & 2 (1 per campus)
-      & Supplies the simulated ISP, the inter-campus link, and the external
-        test destination. \\
+      & Simulated ISP, inter-campus link, and external test destination. \\
     Access switch & Cisco 2960-24TT & 14 (7 per campus)
       & 24 FastEthernet ports and two Gigabit uplinks serve one building; no
         PoE, recorded as a limitation. \\
     Wireless controller & Cisco 3504 & 2 (1 per campus)
       & Terminates CAPWAP and maps each SSID to a client VLAN in local mode. \\
-    Access point & Cisco 3702i & 128 design (56 + 72), 15 built
+    Access point & Cisco 3702i & 128 design (56 Batam, 72 Tanjungpinang);
+        15 sample (7 + 8)
       & Ten APs per faculty building carry the coverage; one per building
         exercises the controller logic. \\
     Servers & Server-PT & 6
       & Two DHCP/DNS, two portal, one DMZ portal, one Internet simulation
         host; static addresses, and no zone owns the simulation host. \\
-    Management and laboratory PCs & PC-PT & 2 management, plus laboratory endpoints
+    Management and laboratory PCs & PC-PT & 2 management, plus lab endpoints (design)
       & The management host alone reaches device management; laboratory
         endpoints sit in isolated VLANs. \\
     \bottomrule
@@ -75,8 +73,8 @@ the fourteen access switches.
   \footnotesize
   \renewcommand{\arraystretch}{1.02}
   \captionsetup{skip=3pt}
-  \caption{Physical building and IDF inventory (design table, not a Packet
-    Tracer screenshot)}
+  \caption{Physical building and IDF inventory (design table, not a
+    Packet~Tracer screenshot)}
   \label{tab:idf}
   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}
       >{\raggedright\arraybackslash}p{3.45cm}
@@ -139,13 +137,13 @@ not observed state.
     \textbf{Requirement} & \textbf{Design element} & \textbf{Planned proof} \\
     \midrule
     Faculty and zone isolation
-      & A VLAN per faculty, service, and zone; static 802.1Q trunks with
-        explicit allowed lists; core-SVI ACLs
+      & VLAN per faculty, service, and zone; 802.1Q trunks with allowed
+        lists; core-SVI ACLs
       & Cross-VLAN ping and TCP attempts from student, staff, and guest
         endpoints, read against ACL hit counters \\
     High bandwidth on trunks
-      & LACP port channel between the two cores; one Gigabit uplink from each
-        access switch to each core
+      & LACP port channel between the cores; one Gigabit uplink per access
+        switch to each core
       & Port-channel membership and per-link state, then a transfer between
         two buildings \\
     No single point of failure on the core path
@@ -153,13 +151,12 @@ not observed state.
         switches, floating default
       & HSRP state on both cores, then the same test with one core link shut \\
     Remote campus connectivity
-      & One ISP link per campus, PAT at each edge, static routes over the
-        ISP link
+      & One ISP link per campus, PAT at each edge, static routes
       & Traceroute between campuses through the ISP routers, and the
         translation table after a test flow \\
     Wireless coverage
-      & One controller per campus, 128 APs in the design, AP groups, SSIDs
-        mapped to client VLANs
+      & One controller per campus, 128 APs, AP groups, SSIDs mapped to
+        client VLANs
       & Access-point join, client association per SSID, and a lease from the
         matching client VLAN \\
     \bottomrule
