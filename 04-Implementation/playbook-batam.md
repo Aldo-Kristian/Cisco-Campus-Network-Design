@@ -8,8 +8,8 @@
 |---|---|
 | Project | SRWE Final Project - Class A |
 | Skenario | 3TIMA Campus Network |
-| Versi | 1.7 |
-| Tanggal | 10 Desember 2026 |
+| Versi | 1.8 |
+| Tanggal | 11 Desember 2026 |
 | Status | Panduan build dan GUI. Konfigurasi final per device ada di `cli-batam.md` dan `cli-tanjungpinang.md`; bagian yang belum diuji berstatus Planned |
 
 ---
@@ -1680,15 +1680,16 @@ Batam-WLC platform lama dan LAP-PT tidak dipakai. Wireless memakai Cisco Batam-W
 **Alur satu klien:**
 
 ```text
-Klien pilih "Kampus-Mahasiswa" -> dipancarkan AP fisik (mis. Batam-AP-FTIM-1) -> AP anggota
-AP Group AG-F1 -> aturan AG-F1: Kampus-Mahasiswa -> interface mhs-f1 -> mhs-f1 = VLAN 11,
-10.30.128.x, DHCP 10.30.70.10 -> klien dapat IP 10.30.128.21+.
+Klien pilih "Kampus-Mahasiswa-F2" -> dipancarkan AP fisik (mis. Batam-AP-FTDS-1) -> AP anggota
+AP Group AG-F2 -> aturan AG-F2: Kampus-Mahasiswa-F2 -> interface mhs-f2 -> mhs-f2 = VLAN 21,
+10.30.132.x, DHCP 10.30.70.10 -> klien dapat IP 10.30.132.21+.
 ```
 
 **Aturan pegangan:**
 
-- Satu WLAN hanya menunjuk satu interface.
+- Satu WLAN hanya menunjuk satu interface. Di PT 9.0.1 interface itu terkunci; tidak bisa dioverride per AP Group.
 - Interface harus dibuat SEBELUM WLAN (dropdown hanya menampilkan interface yang sudah ada).
+- Karena override tidak tersedia, tiap gedung punya SSID mahasiswa sendiri: `Kampus-Mahasiswa-F1` sampai `Kampus-Mahasiswa-F4`, plus `Kampus-Mahasiswa-Pustaka`.
 - AP di grup khusus hanya memancarkan WLAN yang ada di grup itu; karena itu setiap grup harus ditambahi `Kampus-Staf` dan `Kampus-Tamu` juga.
 - Tiap gedung punya grupnya sendiri; `default-group` dikosongkan.
 
@@ -1696,9 +1697,9 @@ AP Group AG-F1 -> aturan AG-F1: Kampus-Mahasiswa -> interface mhs-f1 -> mhs-f1 =
 
 - [ ] 12.1 Wizard Batam-WLC
 - [ ] 12.2 Buat 10 interface (Batam), Port Number 1
-- [ ] 12.3 Perbaiki Kampus-Staf; buat Kampus-Tamu, Kampus-Mahasiswa, Kampus-Asrama
+- [ ] 12.3 Perbaiki Kampus-Staf; buat Kampus-Tamu, Kampus-Mahasiswa-F1..F4, Kampus-Mahasiswa-Pustaka, Kampus-Asrama
 - [ ] 12.4 Pastikan semua AP joined (A: 7)
-- [ ] 12.5 Buat AP Group, isi WLAN-nya, lalu pindahkan AP
+- [ ] 12.5 Buat AP Group, pilih WLAN per grup (interface mengikuti default WLAN), lalu pindahkan AP
 - [ ] 12.6 Verifikasi akhir
 
 ### 12.1 Wizard Batam-WLC
@@ -1825,12 +1826,20 @@ Urutan wajib: **interface dulu (12.2), baru WLAN**. Dropdown Interface pada WLAN
 | WLAN / SSID | Interface (tab General) | Security (tab Security -> Layer 2) | Passphrase |
 |---|---|---|---|
 | `Kampus-Tamu` | `guest-int` | WPA+WPA2, WPA2 Policy + AES, PSK Enable, ASCII | `3timaGuest!` |
-| `Kampus-Mahasiswa` | `mhs-f1` (default, dioverride per AP Group) | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
+| `Kampus-Mahasiswa-F1` | `mhs-f1` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
+| `Kampus-Mahasiswa-F2` | `mhs-f2` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
+| `Kampus-Mahasiswa-F3` | `mhs-f3` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
+| `Kampus-Mahasiswa-F4` | `mhs-f4` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
+| `Kampus-Mahasiswa-Pustaka` | `pustaka` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
 | `Kampus-Asrama` | `asrama-int` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaAsrama!` |
+
+> **Limitasi PT 9.0.1:** satu WLAN hanya bisa memilih satu interface. Interface WLAN tidak bisa dioverride per AP Group. Karena itu SSID mahasiswa dipecah per gedung; jangan mencoba membuat satu `Kampus-Mahasiswa` dengan empat interface.
+>
+> Kalau WLAN `Kampus-Mahasiswa` lama sudah ada, nonaktifkan atau hapus setelah WLAN per gedung dibuat. Jangan biarkan dua SSID mahasiswa aktif.
 
 Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs harus **[WPA2][Auth(PSK)]**. Kalau masih `None`, Apply belum tersimpan.
 
-**Hasil yang benar:** 4 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa`, `Kampus-Asrama`) ada dan Enabled; Security Policies `[WPA2][Auth(PSK)]`; `Kampus-Mahasiswa` memakai `mhs-f1` sebagai default.
+**Hasil yang benar:** 8 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-F1`..`Kampus-Mahasiswa-F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama`) ada dan Enabled; Security Policies `[WPA2][Auth(PSK)]`; setiap WLAN memakai interface default yang sesuai tabel.
 
 ### 12.4 AP join ke Batam-WLC
 
@@ -1848,31 +1857,35 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 
 ### 12.5 AP Group per Gedung
 
-**Status: rancangan, belum diuji di PT 9.0.1.** Jangan klaim AP Group atau override interface berhasil sebelum ada hasil uji.
+**Status: hasil uji GUI PT 9.0.1.** Di **AP Groups -> Add New**, beberapa WLAN bisa dipilih, tetapi interface mengikuti interface default WLAN dan tidak bisa diubah. Override interface per AP Group tidak tersedia. Penyaringan WLAN per grup masih perlu diuji dengan klien.
 
-**Tujuan:** membuat grup per AP/gedung, memetakan WLAN ke interface di dalam grup, lalu memindahkan semua AP ke grupnya.
+**Tujuan:** membuat grup per AP/gedung, memilih WLAN yang dipancarkan tiap grup, lalu memindahkan semua AP ke grupnya. Interface mengikuti interface default WLAN.
 **Prasyarat:** 12.2 (interface), 12.3 (WLAN), dan 12.4 (AP joined) selesai.
 
-**Aturan desain:** AP di grup khusus hanya memancarkan WLAN yang ditambahkan ke grup itu. Setiap grup khusus harus memuat `Kampus-Staf` (corp-int) dan `Kampus-Tamu` (guest-int), ditambah SSID khas gedung. `default-group` dikosongkan; tidak ada AP yang boleh tinggal di sana.
+**Aturan desain:** AP di grup khusus hanya memancarkan WLAN yang ditambahkan ke grup itu. Setiap grup khusus harus memuat `Kampus-Staf` (corp-int) dan `Kampus-Tamu` (guest-int), ditambah SSID khas gedung bila ada. SSID mahasiswa sudah unik per gedung, jadi tidak perlu override interface. `default-group` dikosongkan; tidak ada AP yang boleh tinggal di sana.
 
 **Tabel rancangan grup (Kampus Batam):**
 
-| AP Group | AP | WLAN -> interface di grup |
+| AP Group | AP | WLAN -> interface default |
 |---|---|---|
-| `AG-F1` | `Batam-AP-FTIM-1` | `Kampus-Mahasiswa` -> `mhs-f1`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-F2` | `Batam-AP-FTDS-1` | `Kampus-Mahasiswa` -> `mhs-f2`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-F3` | `Batam-AP-FMPL-1` | `Kampus-Mahasiswa` -> `mhs-f3`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-F4` | `Batam-AP-FBPI-1` | `Kampus-Mahasiswa` -> `mhs-f4`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-LIB` | `Batam-AP-Perpustakaan-1` | `Kampus-Mahasiswa` -> `pustaka`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-F1` | `Batam-AP-FTIM-1` | `Kampus-Mahasiswa-F1` -> `mhs-f1`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-F2` | `Batam-AP-FTDS-1` | `Kampus-Mahasiswa-F2` -> `mhs-f2`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-F3` | `Batam-AP-FMPL-1` | `Kampus-Mahasiswa-F3` -> `mhs-f3`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-F4` | `Batam-AP-FBPI-1` | `Kampus-Mahasiswa-F4` -> `mhs-f4`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-LIB` | `Batam-AP-Perpustakaan-1` | `Kampus-Mahasiswa-Pustaka` -> `pustaka`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
 | `AG-SHARED` | `Batam-AP-Rektorat-IT-1` | `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
 | `AG-ASRAMA` | `Batam-AP-Asrama-1` | `Kampus-Asrama` -> `asrama-int`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+
+> Kolom `-> interface` adalah konfirmasi interface default WLAN, bukan override. Di PT 9.0.1 interface tidak bisa diganti dari halaman AP Group.
+>
+> Kalau grup sudah berisi `Kampus-Mahasiswa` lama, hapus dari grup sebelum menambahkan SSID per gedung.
 
 **Cara membuat satu grup (ulangi untuk setiap baris tabel):**
 
 1. Buka **WLANs -> Advanced -> AP Groups**.
 2. Klik **Add Group**, isi **AP Group Name** dan **Description**, lalu klik **Add**.
 3. Klik nama grup yang baru dibuat, lalu buka tab **WLANs**.
-4. Klik **Add New**, pilih WLAN dan interface sesuai tabel, lalu klik **Add**.
+4. Klik **Add New**, pilih WLAN. Interface mengikuti default WLAN dan tidak bisa diubah di PT 9.0.1; klik **Add**.
 5. Ulangi langkah 4 untuk setiap WLAN di baris grup itu.
 6. Buka tab **APs**, pilih AP sesuai tabel, klik **Add APs**, lalu klik **Apply**.
 7. Ulangi langkah 1-6 untuk semua grup. Setelah selesai, `default-group` harus kosong.
@@ -1881,33 +1894,33 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 
 | AP | Port switch | Grup | SSID yang dipancarkan (interface/VLAN) | Range IP yang diharapkan |
 |---|---|---|---|---|
-| Batam-AP-FTIM-1 | Batam-Access-FTIM F0/1 | `AG-F1` | Mahasiswa (`mhs-f1`/11); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.30.128.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
-| Batam-AP-FTDS-1 | Batam-Access-FTDS F0/1 | `AG-F2` | Mahasiswa (`mhs-f2`/21); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.30.132.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
-| Batam-AP-FMPL-1 | Batam-Access-FMPL F0/1 | `AG-F3` | Mahasiswa (`mhs-f3`/31); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.30.136.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
-| Batam-AP-FBPI-1 | Batam-Access-FBPI F0/1 | `AG-F4` | Mahasiswa (`mhs-f4`/41); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.30.140.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
-| Batam-AP-Perpustakaan-1 | Batam-Access-Perpustakaan F0/1 | `AG-LIB` | Mahasiswa (`pustaka`/61); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.30.144.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
-| Batam-AP-Rektorat-IT-1 | Batam-Access-Rektorat-IT F0/5 | `AG-SHARED` | Staf (`corp-int`/90); Tamu (`guest-int`/80) | Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
-| Batam-AP-Asrama-1 | Batam-Access-Asrama F0/1 | `AG-ASRAMA` | Asrama (`asrama-int`/150); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Asrama `10.30.148.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
+| Batam-AP-FTIM-1 | Batam-Access-FTIM F0/1 | `AG-F1` | Mahasiswa (`Kampus-Mahasiswa-F1`/`mhs-f1`/11); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.30.128.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
+| Batam-AP-FTDS-1 | Batam-Access-FTDS F0/1 | `AG-F2` | Mahasiswa (`Kampus-Mahasiswa-F2`/`mhs-f2`/21); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.30.132.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
+| Batam-AP-FMPL-1 | Batam-Access-FMPL F0/1 | `AG-F3` | Mahasiswa (`Kampus-Mahasiswa-F3`/`mhs-f3`/31); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.30.136.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
+| Batam-AP-FBPI-1 | Batam-Access-FBPI F0/1 | `AG-F4` | Mahasiswa (`Kampus-Mahasiswa-F4`/`mhs-f4`/41); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.30.140.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
+| Batam-AP-Perpustakaan-1 | Batam-Access-Perpustakaan F0/1 | `AG-LIB` | Mahasiswa (`Kampus-Mahasiswa-Pustaka`/`pustaka`/61); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.30.144.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
+| Batam-AP-Rektorat-IT-1 | Batam-Access-Rektorat-IT F0/5 | `AG-SHARED` | Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
+| Batam-AP-Asrama-1 | Batam-Access-Asrama F0/1 | `AG-ASRAMA` | Asrama (`Kampus-Asrama`/`asrama-int`/150); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Asrama `10.30.148.21+`; Staf `10.30.90.21+`; Tamu `10.30.80.21+` |
 
-**Uji (belum diuji di PT 9.0.1):**
+**Uji (broadcast per grup belum diuji dengan klien):**
 
-1. Dekat `Batam-AP-FTIM-1`, laptop melihat SSID `Kampus-Mahasiswa`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Asrama`. `Kampus-Mahasiswa` harus memberi IP `10.30.128.21+`.
-2. Dekat `Batam-AP-FTDS-1`, `Kampus-Mahasiswa` harus memberi IP `10.30.132.21+`.
-3. Dekat `Batam-AP-Asrama-1`, laptop melihat `Kampus-Asrama`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Mahasiswa`. `Kampus-Asrama` harus memberi IP `10.30.148.21+`.
+1. Dekat `Batam-AP-FTIM-1`, laptop melihat SSID `Kampus-Mahasiswa-F1`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Mahasiswa-F2`..`F4`, `Kampus-Mahasiswa-Pustaka`, atau `Kampus-Asrama`. `Kampus-Mahasiswa-F1` harus memberi IP `10.30.128.21+`.
+2. Dekat `Batam-AP-FTDS-1`, laptop melihat `Kampus-Mahasiswa-F2`; SSID itu harus memberi IP `10.30.132.21+`.
+3. Dekat `Batam-AP-Asrama-1`, laptop melihat `Kampus-Asrama`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat SSID mahasiswa. `Kampus-Asrama` harus memberi IP `10.30.148.21+`.
 
-**Cadangan jika PT tidak menyaring WLAN per grup atau tidak mendukung override interface:** buat SSID per gedung `Kampus-Mahasiswa-F1`, `Kampus-Mahasiswa-F2`, `Kampus-Mahasiswa-F3`, `Kampus-Mahasiswa-F4`, dan `Kampus-Mahasiswa-Pustaka`, satu interface masing-masing dengan passphrase `3timaMhs!`; `Kampus-Staf` dan `Kampus-Tamu` tetap memakai `corp-int`/`guest-int`. Catat sebagai limitasi limitasi AP group mungkin tidak didukung.
+**Catatan limitasi PT 9.0.1:** AP Group bisa memilih WLAN per grup, tetapi interface WLAN terkunci pada interface default; override interface per grup tidak tersedia. Karena itu SSID mahasiswa dipecah per gedung. Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` bisa di-override per AP Group; desain itu tetap menjadi target produksi, bukan konfigurasi PT.
 
-**Hasil yang benar:** semua AP berada di grup khusus, `default-group` kosong, setiap grup berisi `Kampus-Staf` dan `Kampus-Tamu` plus SSID khas gedung, dan tidak ada AP yang memancarkan `Kampus-Mahasiswa` lewat `mhs-f1` dari `default-group`.
+**Hasil yang benar:** semua AP berada di grup khusus, `default-group` kosong, setiap grup berisi `Kampus-Staf` dan `Kampus-Tamu` plus SSID khas gedung bila ada, dan tidak ada AP yang memancarkan SSID mahasiswa gedung lain.
 
 ### 12.6 Verifikasi akhir Batam-WLC
 
-> **Status AP Group: rancangan, belum diuji di PT 9.0.1.** Baris AP Group di bawah adalah target verifikasi, bukan hasil uji.
+> **Status AP Group: WLAN per grup bisa dipilih di PT 9.0.1; override interface tidak didukung.** Baris AP Group di bawah adalah target verifikasi; broadcast per grup belum diuji dengan klien.
 
 | Cek | Hasil yang benar |
 |---|---|
 | **Controller -> Interfaces** | 10 baris (Batam), tanpa entri ganda; setiap interface dinamis Port = 1 |
-| **WLANs** | 4 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa`, `Kampus-Asrama`), semua Enabled; interface benar (BUKAN `management`); Security Policies `[WPA2][Auth(PSK)]` |
-| **WLANs -> Advanced -> AP Groups** | Target: 7 grup (`AG-F1`-`AG-F4`, `AG-LIB`, `AG-SHARED`, `AG-ASRAMA`) dengan WLAN per grup; semua AP dipindah; `default-group` kosong; status belum diuji |
+| **WLANs** | 8 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-F1`..`Kampus-Mahasiswa-F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama`), semua Enabled; interface benar (BUKAN `management`); Security Policies `[WPA2][Auth(PSK)]` |
+| **WLANs -> Advanced -> AP Groups** | Target: 7 grup (`AG-F1`-`AG-F4`, `AG-LIB`, `AG-SHARED`, `AG-ASRAMA`) dengan WLAN per grup; interface mengikuti default WLAN (tidak ada override); semua AP dipindah; `default-group` kosong; broadcast per grup belum diuji dengan klien |
 | **default-group** | kosong; tidak ada AP yang tersisa |
 | **Wireless -> Access Points** | 7 AP Kampus Batam terdaftar (joined) |
 | **Batam-Laptop-Staf, Batam-Laptop-Tamu, Batam-Laptop-Asrama** | `ipconfig /all` mendapat IP dari pool VLAN 90, 80, 150 |
@@ -1921,9 +1934,10 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 | Security Policies = `None` | Security belum di-Apply; buka tab Security -> Layer 2 dan klik **Apply**. |
 | Klien Wi-Fi mendapat IP `10.30.99.x` | WLAN terpetakan ke `management`; ganti ke interface VLAN yang benar. |
 | WLAN Guest tidak ada setelah wizard | Normal di PT 9.0.1; buat manual di 12.3. |
+| Interface di AP Group tidak bisa diubah | Normal di PT 9.0.1; interface mengikuti default WLAN. Gunakan SSID per gedung di 12.3. |
 | AP belum masuk grup gedung | Pindahkan AP ke grupnya di 12.5; `default-group` harus kosong. |
 | SSID muncul di AP yang salah | WLAN belum ditambahkan atau belum dihapus dari grup; cek tab WLANs grup di 12.5. |
-| Klien dapat IP VLAN yang salah | Interface di grup salah; cek mapping WLAN -> interface di 12.5. |
+| Klien dapat IP VLAN yang salah | WLAN di grup salah; cek SSID -> interface di 12.3 dan WLAN per grup di 12.5. |
 
 ---
 
@@ -2014,7 +2028,7 @@ Kalau langkah 2 masih berhasil, filter belum terpasang di SVI sumber klien — u
    - Batam-Laptop-Staf: SSID `Kampus-Staf`, WPA2-PSK, passphrase `3timaCorp!`
    - Batam-Laptop-Tamu: SSID `Kampus-Tamu`, WPA2-PSK, passphrase `3timaGuest!`
    - Batam-Laptop-Asrama: SSID `Kampus-Asrama`, WPA2-PSK, passphrase `3timaAsrama!`
-   - SSID `Kampus-Mahasiswa` memakai passphrase `3timaMhs!`; tidak ada laptop khusus di baseline, gunakan laptop uji bila perlu.
+   - Laptop mahasiswa: pilih SSID sesuai gedung (`Kampus-Mahasiswa-F1`..`Kampus-Mahasiswa-F4` atau `Kampus-Mahasiswa-Pustaka`), passphrase `3timaMhs!`; tidak ada laptop khusus di baseline, gunakan laptop uji bila perlu.
 3. **Desktop -> IP Configuration -> DHCP**.
 
 Passphrase di atas hanya untuk lab.
@@ -2293,6 +2307,7 @@ Blok final kedua switch ada di `cli-batam.md` bagian 7A dan 7B. Jangan menambahk
 
 ## Changelog
 
+- **1.8 - 11 Desember 2026:** PT 9.0.1 mengunci interface WLAN pada interface default; override interface per AP Group tidak tersedia. SSID mahasiswa dipecah per gedung (`Kampus-Mahasiswa-F1`-`Kampus-Mahasiswa-F4`, `Kampus-Mahasiswa-Pustaka`); AP Group tetap dipakai untuk memilih WLAN per grup. Hasil uji GUI: beberapa WLAN bisa dipilih dalam satu AP Group, interface tidak bisa diubah.
 - **1.7 - 10 Desember 2026:** Alur Batam-WLC dibuat linear (12.0-12.7); interface dinamis dan WLAN Guest dibuat manual, Port Number 1; AP Group per AP (7 grup Batam / 9 grup Tanjungpinang) dengan Kampus-Staf dan Kampus-Tamu di setiap grup, default-group kosong; jumlah AP PT 15 (Batam 7, Tanjungpinang 8); limitasi wizard WLC tidak membuat interface dinamis, limitasi PT memuat 15 AP total.
 - **1.6 - 10 Desember 2026:** VLAN 90 diselaraskan ke `/23` (SVI, wildcard ACL, pool DHCP `corp-int`); VLAN 80 Kampus Tanjungpinang diverifikasi `/23`; tutorial Batam-WLC 3504 ditulis ulang mengikuti wizard PT 9.0.1; pool DHCP Wi-Fi (`mhs-f1`-`mhs-f4`, `pustaka`, `asrama-int`) dan Batam-Laptop-Asrama dilengkapi; temuan audit playbook diselesaikan.
 - **1.5 - 5 Desember 2026:** Baseline 1.5.

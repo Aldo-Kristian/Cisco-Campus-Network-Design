@@ -70,8 +70,8 @@ production recommendations that follow from the Packet Tracer implementation.
 
 The design provides VLAN segmentation, 802.1Q trunks, LACP EtherChannel, Rapid PVST+,
 HSRP, DHCPv4 with relay, IPv6 SLAAC configured on VLAN~10--60, static/default/floating routing,
-PAT, and a WLC-based WLAN with the Kampus-Mahasiswa, Kampus-Staf, Kampus-Tamu, and
-Kampus-Asrama SSIDs. The network is designed so a failure of one core or one Core-to-Edge link
+PAT, and a WLC-based WLAN with the Kampus-Mahasiswa-F1..F4/Pustaka, Kampus-Staf, Kampus-Tamu, Kampus-Asrama, and
+Kampus-Asrama-Putra/Putri SSIDs. The network is designed so a failure of one core or one Core-to-Edge link
 does not remove IPv4 gateway service from the VLAN group owned by the surviving core.
 
 \pending{Verification status: no test is marked Verified until a real screenshot or command log
@@ -97,9 +97,11 @@ under fault conditions.
         design is documented in Section~\ref{sec:limitations}.
   \item Security: port security, unused-port shutdown, native VLAN~999, DHCP snooping,
         DTP off, Root Guard, BPDU Guard, and the inter-VLAN policy matrix.
-  \item WLAN: Cisco WLC 3504 and Cisco 3702i APs; SSIDs \texttt{Kampus-Mahasiswa},
-        \texttt{Kampus-Staf} (VLAN~90), \texttt{Kampus-Tamu} (VLAN~80), and
-        \texttt{Kampus-Asrama} (VLAN~150; Tanjungpinang also VLAN~151). AP management uses
+  \item WLAN: Cisco WLC 3504 and Cisco 3702i APs; SSIDs \texttt{Kampus-Mahasiswa-F1}--\texttt{F4},
+        \texttt{Kampus-Mahasiswa-Pustaka}, \texttt{Kampus-Staf} (VLAN~90), \texttt{Kampus-Tamu} (VLAN~80),
+        \texttt{Kampus-Asrama} (Batam, VLAN~150), and
+        \texttt{Kampus-Asrama-Putra}/\texttt{Kampus-Asrama-Putri} (Tanjungpinang, VLAN~150/151).
+        PT 9.0.1 locks a WLAN to one interface, so student SSIDs are per building. AP management uses
         VLAN~95.
 \end{itemize}
 

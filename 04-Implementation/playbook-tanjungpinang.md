@@ -8,8 +8,8 @@
 |---|---|
 | Project | SRWE Final Project - Class A |
 | Skenario | 3TIMA Campus Network |
-| Versi | 1.7 |
-| Tanggal | 10 Desember 2026 |
+| Versi | 1.8 |
+| Tanggal | 11 Desember 2026 |
 | Status | Panduan build dan GUI Kampus Tanjungpinang. Konfigurasi final per device ada di `cli-tanjungpinang.md`; bagian yang belum diuji berstatus Planned |
 
 ---
@@ -1668,15 +1668,16 @@ WLC-PT dan LAP-PT tidak dipakai. Wireless Kampus Tanjungpinang memakai Cisco WLC
 **Alur satu klien:**
 
 ```text
-Klien pilih "Kampus-Mahasiswa" -> dipancarkan AP fisik (mis. Tanjungpinang-AP-FKP-1) -> AP anggota
-AP Group AG-F1 -> aturan AG-F1: Kampus-Mahasiswa -> interface mhs-f1 -> mhs-f1 = VLAN 11,
-10.31.128.x, DHCP 10.31.70.10 -> klien dapat IP 10.31.128.21+.
+Klien pilih "Kampus-Mahasiswa-F2" -> dipancarkan AP fisik (mis. Tanjungpinang-AP-FPP-1) -> AP anggota
+AP Group AG-F2 -> aturan AG-F2: Kampus-Mahasiswa-F2 -> interface mhs-f2 -> mhs-f2 = VLAN 21,
+10.31.132.x, DHCP 10.31.70.10 -> klien dapat IP 10.31.132.21+.
 ```
 
 **Aturan pegangan:**
 
-- Satu WLAN hanya menunjuk satu interface.
+- Satu WLAN hanya menunjuk satu interface. Di PT 9.0.1 interface itu terkunci; tidak bisa dioverride per AP Group.
 - Interface harus dibuat SEBELUM WLAN (dropdown hanya menampilkan interface yang sudah ada).
+- Karena override tidak tersedia, tiap gedung punya SSID mahasiswa sendiri: `Kampus-Mahasiswa-F1` sampai `Kampus-Mahasiswa-F4`, plus `Kampus-Mahasiswa-Pustaka`; asrama dipecah menjadi `Kampus-Asrama-Putra` dan `Kampus-Asrama-Putri`.
 - AP di grup khusus hanya memancarkan WLAN yang ada di grup itu; karena itu setiap grup harus ditambahi `Kampus-Staf` dan `Kampus-Tamu` juga.
 - Tiap gedung punya grupnya sendiri; `default-group` dikosongkan.
 
@@ -1684,9 +1685,9 @@ AP Group AG-F1 -> aturan AG-F1: Kampus-Mahasiswa -> interface mhs-f1 -> mhs-f1 =
 
 - [ ] 12.1 Wizard WLC
 - [ ] 12.2 Buat 11 interface (Tanjungpinang), Port Number 1
-- [ ] 12.3 Perbaiki Kampus-Staf; buat Kampus-Tamu, Kampus-Mahasiswa, Kampus-Asrama
+- [ ] 12.3 Perbaiki Kampus-Staf; buat Kampus-Tamu, Kampus-Mahasiswa-F1..F4, Kampus-Mahasiswa-Pustaka, Kampus-Asrama-Putra, Kampus-Asrama-Putri
 - [ ] 12.4 Pastikan semua AP joined (B: 8)
-- [ ] 12.5 Buat AP Group, isi WLAN-nya, lalu pindahkan AP
+- [ ] 12.5 Buat AP Group, pilih WLAN per grup (interface mengikuti default WLAN), lalu pindahkan AP
 - [ ] 12.6 Verifikasi akhir
 
 ### 12.1 Wizard WLC
@@ -1814,12 +1815,21 @@ Urutan wajib: **interface dulu (12.2), baru WLAN**. Dropdown Interface pada WLAN
 | WLAN / SSID | Interface (tab General) | Security (tab Security -> Layer 2) | Passphrase |
 |---|---|---|---|
 | `Kampus-Tamu` | `guest-int` | WPA+WPA2, WPA2 Policy + AES, PSK Enable, ASCII | `3timaGuest!` |
-| `Kampus-Mahasiswa` | `mhs-f1` (default, dioverride per AP Group) | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
-| `Kampus-Asrama` | `asrama-putra` (default, dioverride per AP Group untuk `asrama-putri`) | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaAsrama!` |
+| `Kampus-Mahasiswa-F1` | `mhs-f1` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
+| `Kampus-Mahasiswa-F2` | `mhs-f2` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
+| `Kampus-Mahasiswa-F3` | `mhs-f3` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
+| `Kampus-Mahasiswa-F4` | `mhs-f4` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
+| `Kampus-Mahasiswa-Pustaka` | `pustaka` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
+| `Kampus-Asrama-Putra` | `asrama-putra` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaAsrama!` |
+| `Kampus-Asrama-Putri` | `asrama-putri` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaAsrama!` |
+
+> **Limitasi PT 9.0.1:** satu WLAN hanya bisa memilih satu interface. Interface WLAN tidak bisa dioverride per AP Group. Karena itu SSID mahasiswa dipecah per gedung dan SSID asrama dipecah putra/putri; jangan mencoba membuat satu `Kampus-Mahasiswa` dengan empat interface atau satu `Kampus-Asrama` dengan dua interface.
+>
+> Kalau WLAN `Kampus-Mahasiswa` atau `Kampus-Asrama` lama sudah ada, nonaktifkan atau hapus setelah WLAN per gedung/putra-putri dibuat. Jangan biarkan SSID lama tetap aktif.
 
 Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs harus **[WPA2][Auth(PSK)]**. Kalau masih `None`, Apply belum tersimpan.
 
-**Hasil yang benar:** 4 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa`, `Kampus-Asrama`) ada dan Enabled; Security Policies `[WPA2][Auth(PSK)]`; `Kampus-Mahasiswa` memakai `mhs-f1` sebagai default dan `Kampus-Asrama` memakai `asrama-putra` sebagai default.
+**Hasil yang benar:** 9 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-F1`..`Kampus-Mahasiswa-F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama-Putra`, `Kampus-Asrama-Putri`) ada dan Enabled; Security Policies `[WPA2][Auth(PSK)]`; setiap WLAN memakai interface default yang sesuai tabel.
 
 ### 12.4 AP join ke WLC
 
@@ -1837,26 +1847,30 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 
 ### 12.5 AP Group per Gedung
 
-**Status: rancangan, belum diuji di PT 9.0.1.** Jangan klaim AP Group atau override interface berhasil sebelum ada hasil uji.
+**Status: hasil uji GUI PT 9.0.1.** Di **AP Groups -> Add New**, beberapa WLAN bisa dipilih, tetapi interface mengikuti interface default WLAN dan tidak bisa diubah. Override interface per AP Group tidak tersedia. Penyaringan WLAN per grup masih perlu diuji dengan klien.
 
-**Tujuan:** membuat grup per AP/gedung, memetakan WLAN ke interface di dalam grup, lalu memindahkan semua AP ke grupnya.
+**Tujuan:** membuat grup per AP/gedung, memilih WLAN yang dipancarkan tiap grup, lalu memindahkan semua AP ke grupnya. Interface mengikuti interface default WLAN.
 **Prasyarat:** 12.2 (interface), 12.3 (WLAN), dan 12.4 (AP joined) selesai.
 
-**Aturan desain:** AP di grup khusus hanya memancarkan WLAN yang ditambahkan ke grup itu. Setiap grup khusus harus memuat `Kampus-Staf` (corp-int) dan `Kampus-Tamu` (guest-int), ditambah SSID khas gedung. `default-group` dikosongkan; tidak ada AP yang boleh tinggal di sana.
+**Aturan desain:** AP di grup khusus hanya memancarkan WLAN yang ditambahkan ke grup itu. Setiap grup khusus harus memuat `Kampus-Staf` (corp-int) dan `Kampus-Tamu` (guest-int), ditambah SSID khas gedung bila ada. SSID mahasiswa sudah unik per gedung dan SSID asrama sudah dipecah putra/putri, jadi tidak perlu override interface. `default-group` dikosongkan; tidak ada AP yang boleh tinggal di sana.
 
 **Tabel rancangan grup (Kampus Tanjungpinang):**
 
-| AP Group | AP | WLAN -> interface di grup |
+| AP Group | AP | WLAN -> interface default |
 |---|---|---|
-| `AG-F1` | `Tanjungpinang-AP-FKP-1` | `Kampus-Mahasiswa` -> `mhs-f1`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-F2` | `Tanjungpinang-AP-FPP-1` | `Kampus-Mahasiswa` -> `mhs-f2`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-F3` | `Tanjungpinang-AP-FAPP-1` | `Kampus-Mahasiswa` -> `mhs-f3`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-F4` | `Tanjungpinang-AP-FKBM-1` | `Kampus-Mahasiswa` -> `mhs-f4`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-F1` | `Tanjungpinang-AP-FKP-1` | `Kampus-Mahasiswa-F1` -> `mhs-f1`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-F2` | `Tanjungpinang-AP-FPP-1` | `Kampus-Mahasiswa-F2` -> `mhs-f2`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-F3` | `Tanjungpinang-AP-FAPP-1` | `Kampus-Mahasiswa-F3` -> `mhs-f3`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-F4` | `Tanjungpinang-AP-FKBM-1` | `Kampus-Mahasiswa-F4` -> `mhs-f4`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
 | `AG-SHARED` | `Tanjungpinang-AP-Rektorat-IT-1` | `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
 | `AG-LAUT` | `Tanjungpinang-AP-Stasiun-Laut-1` | `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-ASRAMA-PUTRA` | `Tanjungpinang-AP-Asrama-Putra-1` | `Kampus-Asrama` -> `asrama-putra`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-ASRAMA-PUTRI` | `Tanjungpinang-AP-Asrama-Putri-1` | `Kampus-Asrama` -> `asrama-putri`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-LIB` | - (tidak ada AP) | `Kampus-Mahasiswa` -> `pustaka`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-ASRAMA-PUTRA` | `Tanjungpinang-AP-Asrama-Putra-1` | `Kampus-Asrama-Putra` -> `asrama-putra`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-ASRAMA-PUTRI` | `Tanjungpinang-AP-Asrama-Putri-1` | `Kampus-Asrama-Putri` -> `asrama-putri`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `AG-LIB` | - (tidak ada AP) | `Kampus-Mahasiswa-Pustaka` -> `pustaka`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+
+> Kolom `-> interface` adalah konfirmasi interface default WLAN, bukan override. Di PT 9.0.1 interface tidak bisa diganti dari halaman AP Group.
+>
+> Kalau grup sudah berisi `Kampus-Mahasiswa` atau `Kampus-Asrama` lama, hapus dari grup sebelum menambahkan SSID per gedung/putra-putri.
 
 `AG-LIB` hanya dokumentasi desain karena tidak ada AP perpustakaan B di topologi. VLAN 115 (`STASIUN-LAUT`) bukan VLAN klien Wi-Fi dan tidak dipakai sebagai interface WLAN.
 
@@ -1865,7 +1879,7 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 1. Buka **WLANs -> Advanced -> AP Groups**.
 2. Klik **Add Group**, isi **AP Group Name** dan **Description**, lalu klik **Add**.
 3. Klik nama grup yang baru dibuat, lalu buka tab **WLANs**.
-4. Klik **Add New**, pilih WLAN dan interface sesuai tabel, lalu klik **Add**.
+4. Klik **Add New**, pilih WLAN. Interface mengikuti default WLAN dan tidak bisa diubah di PT 9.0.1; klik **Add**.
 5. Ulangi langkah 4 untuk setiap WLAN di baris grup itu.
 6. Buka tab **APs**, pilih AP sesuai tabel, klik **Add APs**, lalu klik **Apply**.
 7. Ulangi langkah 1-6 untuk semua grup. Setelah selesai, `default-group` harus kosong.
@@ -1874,34 +1888,35 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 
 | AP | Port switch | Grup | SSID yang dipancarkan (interface/VLAN) | Range IP yang diharapkan |
 |---|---|---|---|---|
-| Tanjungpinang-AP-FKP-1 | Tanjungpinang-Access-FKP F0/1 | `AG-F1` | Mahasiswa (`mhs-f1`/11); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.31.128.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-FPP-1 | Tanjungpinang-Access-FPP F0/1 | `AG-F2` | Mahasiswa (`mhs-f2`/21); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.31.132.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-FAPP-1 | Tanjungpinang-Access-FAPP F0/1 | `AG-F3` | Mahasiswa (`mhs-f3`/31); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.31.136.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-FKBM-1 | Tanjungpinang-Access-FKBM F0/1 | `AG-F4` | Mahasiswa (`mhs-f4`/41); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Mahasiswa `10.31.140.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-Rektorat-IT-1 | Tanjungpinang-Access-Rektorat-IT F0/5 | `AG-SHARED` | Staf (`corp-int`/90); Tamu (`guest-int`/80) | Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-Stasiun-Laut-1 | Tanjungpinang-Access-Stasiun-Laut F0/2 | `AG-LAUT` | Staf (`corp-int`/90); Tamu (`guest-int`/80) | Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-Asrama-Putra-1 | Tanjungpinang-Access-Asrama F0/1 | `AG-ASRAMA-PUTRA` | Asrama (`asrama-putra`/150); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Asrama `10.31.148.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-Asrama-Putri-1 | Tanjungpinang-Access-Asrama F0/2 | `AG-ASRAMA-PUTRI` | Asrama (`asrama-putri`/151); Staf (`corp-int`/90); Tamu (`guest-int`/80) | Asrama `10.31.152.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| Tanjungpinang-AP-FKP-1 | Tanjungpinang-Access-FKP F0/1 | `AG-F1` | Mahasiswa (`Kampus-Mahasiswa-F1`/`mhs-f1`/11); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.31.128.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| Tanjungpinang-AP-FPP-1 | Tanjungpinang-Access-FPP F0/1 | `AG-F2` | Mahasiswa (`Kampus-Mahasiswa-F2`/`mhs-f2`/21); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.31.132.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| Tanjungpinang-AP-FAPP-1 | Tanjungpinang-Access-FAPP F0/1 | `AG-F3` | Mahasiswa (`Kampus-Mahasiswa-F3`/`mhs-f3`/31); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.31.136.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| Tanjungpinang-AP-FKBM-1 | Tanjungpinang-Access-FKBM F0/1 | `AG-F4` | Mahasiswa (`Kampus-Mahasiswa-F4`/`mhs-f4`/41); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.31.140.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| Tanjungpinang-AP-Rektorat-IT-1 | Tanjungpinang-Access-Rektorat-IT F0/5 | `AG-SHARED` | Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| Tanjungpinang-AP-Stasiun-Laut-1 | Tanjungpinang-Access-Stasiun-Laut F0/2 | `AG-LAUT` | Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| Tanjungpinang-AP-Asrama-Putra-1 | Tanjungpinang-Access-Asrama F0/1 | `AG-ASRAMA-PUTRA` | Asrama (`Kampus-Asrama-Putra`/`asrama-putra`/150); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Asrama `10.31.148.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
+| Tanjungpinang-AP-Asrama-Putri-1 | Tanjungpinang-Access-Asrama F0/2 | `AG-ASRAMA-PUTRI` | Asrama (`Kampus-Asrama-Putri`/`asrama-putri`/151); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Asrama `10.31.152.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
 
-**Uji (belum diuji di PT 9.0.1):**
+**Uji (broadcast per grup belum diuji dengan klien):**
 
-1. Dekat `Tanjungpinang-AP-FKP-1`, laptop melihat SSID `Kampus-Mahasiswa`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Asrama`. `Kampus-Mahasiswa` harus memberi IP `10.31.128.21+`.
-2. Dekat `Tanjungpinang-AP-FPP-1`, `Kampus-Mahasiswa` harus memberi IP `10.31.132.21+`.
-3. Dekat `Tanjungpinang-AP-Asrama-Putra-1`/`Tanjungpinang-AP-Asrama-Putri-1`, laptop melihat `Kampus-Asrama`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Mahasiswa`. Asrama putra harus `10.31.148.21+`, asrama putri `10.31.152.21+`.
+1. Dekat `Tanjungpinang-AP-FKP-1`, laptop melihat SSID `Kampus-Mahasiswa-F1`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Mahasiswa-F2`..`F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama-Putra`, atau `Kampus-Asrama-Putri`. `Kampus-Mahasiswa-F1` harus memberi IP `10.31.128.21+`.
+2. Dekat `Tanjungpinang-AP-FPP-1`, laptop melihat `Kampus-Mahasiswa-F2`; SSID itu harus memberi IP `10.31.132.21+`.
+3. Dekat `Tanjungpinang-AP-Asrama-Putra-1`, laptop melihat `Kampus-Asrama-Putra`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Asrama-Putri` atau SSID mahasiswa. `Kampus-Asrama-Putra` harus memberi IP `10.31.148.21+`.
+4. Dekat `Tanjungpinang-AP-Asrama-Putri-1`, laptop melihat `Kampus-Asrama-Putri`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Asrama-Putra` atau SSID mahasiswa. `Kampus-Asrama-Putri` harus memberi IP `10.31.152.21+`.
 
-**Cadangan jika PT tidak menyaring WLAN per grup atau tidak mendukung override interface:** buat SSID per gedung `Kampus-Mahasiswa-F1`, `Kampus-Mahasiswa-F2`, `Kampus-Mahasiswa-F3`, `Kampus-Mahasiswa-F4`, dan `Kampus-Mahasiswa-Pustaka`, satu interface masing-masing dengan passphrase `3timaMhs!`; untuk asrama buat `Kampus-Asrama-Putra` dan `Kampus-Asrama-Putri` dengan passphrase `3timaAsrama!`; `Kampus-Staf` dan `Kampus-Tamu` tetap memakai `corp-int`/`guest-int`. Catat sebagai limitasi limitasi AP group mungkin tidak didukung.
+**Catatan limitasi PT 9.0.1:** AP Group bisa memilih WLAN per grup, tetapi interface WLAN terkunci pada interface default; override interface per grup tidak tersedia. Karena itu SSID mahasiswa dipecah per gedung dan SSID asrama dipecah putra/putri. Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` dan satu `Kampus-Asrama` bisa di-override per AP Group; desain itu tetap menjadi target produksi, bukan konfigurasi PT.
 
-**Hasil yang benar:** semua AP berada di grup khusus, `default-group` kosong, setiap grup berisi `Kampus-Staf` dan `Kampus-Tamu` plus SSID khas gedung, dan tidak ada AP yang memancarkan `Kampus-Mahasiswa` lewat `mhs-f1` dari `default-group`.
+**Hasil yang benar:** semua AP berada di grup khusus, `default-group` kosong, setiap grup berisi `Kampus-Staf` dan `Kampus-Tamu` plus SSID khas gedung bila ada, dan tidak ada AP yang memancarkan SSID mahasiswa/asrama gedung lain.
 
 ### 12.6 Verifikasi akhir WLC
 
-> **Status AP Group: rancangan, belum diuji di PT 9.0.1.** Baris AP Group di bawah adalah target verifikasi, bukan hasil uji.
+> **Status AP Group: WLAN per grup bisa dipilih di PT 9.0.1; override interface tidak didukung.** Baris AP Group di bawah adalah target verifikasi; broadcast per grup belum diuji dengan klien.
 
 | Cek | Hasil yang benar |
 |---|---|
 | **Controller -> Interfaces** | 11 baris (Tanjungpinang), tanpa entri ganda; setiap interface dinamis Port = 1 |
-| **WLANs** | 4 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa`, `Kampus-Asrama`), semua Enabled; interface benar (BUKAN `management`); Security Policies `[WPA2][Auth(PSK)]` |
-| **WLANs -> Advanced -> AP Groups** | Target: 9 grup (`AG-F1`-`AG-F4`, `AG-SHARED`, `AG-LAUT`, `AG-ASRAMA-PUTRA`, `AG-ASRAMA-PUTRI`, `AG-LIB`) dengan WLAN per grup; 8 AP dipindah, `AG-LIB` tanpa AP; `default-group` kosong; status belum diuji |
+| **WLANs** | 9 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-F1`..`Kampus-Mahasiswa-F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama-Putra`, `Kampus-Asrama-Putri`), semua Enabled; interface benar (BUKAN `management`); Security Policies `[WPA2][Auth(PSK)]` |
+| **WLANs -> Advanced -> AP Groups** | Target: 9 grup (`AG-F1`-`AG-F4`, `AG-SHARED`, `AG-LAUT`, `AG-ASRAMA-PUTRA`, `AG-ASRAMA-PUTRI`, `AG-LIB`) dengan WLAN per grup; interface mengikuti default WLAN (tidak ada override); 8 AP dipindah, `AG-LIB` tanpa AP; `default-group` kosong; broadcast per grup belum diuji dengan klien |
 | **default-group** | kosong; tidak ada AP yang tersisa |
 | **Wireless -> Access Points** | 8 AP Kampus Tanjungpinang terdaftar (joined) |
 | **Tanjungpinang-Laptop-Staf, Tanjungpinang-Laptop-Tamu, Tanjungpinang-Laptop-Asrama** | `ipconfig /all` mendapat IP dari pool VLAN 90, 80, 150 (dan 151 untuk asrama putri) |
@@ -1915,9 +1930,10 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 | Security Policies = `None` | Security belum di-Apply; buka tab Security -> Layer 2 dan klik **Apply**. |
 | Klien Wi-Fi mendapat IP `10.31.99.x` | WLAN terpetakan ke `management`; ganti ke interface VLAN yang benar. |
 | WLAN Guest tidak ada setelah wizard | Normal di PT 9.0.1; buat manual di 12.3. |
+| Interface di AP Group tidak bisa diubah | Normal di PT 9.0.1; interface mengikuti default WLAN. Gunakan SSID per gedung di 12.3. |
 | AP belum masuk grup gedung | Pindahkan AP ke grupnya di 12.5; `default-group` harus kosong. |
 | SSID muncul di AP yang salah | WLAN belum ditambahkan atau belum dihapus dari grup; cek tab WLANs grup di 12.5. |
-| Klien dapat IP VLAN yang salah | Interface di grup salah; cek mapping WLAN -> interface di 12.5. |
+| Klien dapat IP VLAN yang salah | WLAN di grup salah; cek SSID -> interface di 12.3 dan WLAN per grup di 12.5. |
 
 ---
 
@@ -1977,9 +1993,9 @@ Kalau langkah 2 masih berhasil, filter belum terpasang di SVI sumber klien — u
 2. **Config → Wireless0**
    - Tanjungpinang-Laptop-Staf: SSID `Kampus-Staf`, WPA2-PSK, passphrase `3timaCorp!`
    - Tanjungpinang-Laptop-Tamu: SSID `Kampus-Tamu`, WPA2-PSK, passphrase `3timaGuest!`
-   - Tanjungpinang-Laptop-Asrama: SSID `Kampus-Asrama`, WPA2-PSK, passphrase `3timaAsrama!`
-   - SSID `Kampus-Mahasiswa` memakai passphrase `3timaMhs!`; tidak ada laptop khusus di baseline, gunakan laptop uji bila perlu.
-   - Untuk VLAN 151 (asrama putri), gunakan laptop kedua atau ubah mapping interface/SSID; satu klien hanya mendapat satu VLAN.
+   - Tanjungpinang-Laptop-Asrama: SSID `Kampus-Asrama-Putra`, WPA2-PSK, passphrase `3timaAsrama!`
+   - Laptop mahasiswa: pilih SSID sesuai gedung (`Kampus-Mahasiswa-F1`..`Kampus-Mahasiswa-F4` atau `Kampus-Mahasiswa-Pustaka`), passphrase `3timaMhs!`; tidak ada laptop khusus di baseline, gunakan laptop uji bila perlu.
+   - Untuk VLAN 151 (asrama putri), gunakan laptop kedua dengan SSID `Kampus-Asrama-Putri`; satu klien hanya mendapat satu VLAN.
 3. **Desktop -> IP Configuration -> DHCP**.
 
 Passphrase di atas hanya untuk lab.
@@ -2249,6 +2265,7 @@ Blok final kedua switch ada di `cli-tanjungpinang.md` bagian 7A dan 7B.
 
 ## Changelog
 
+- **1.8 - 11 Desember 2026:** PT 9.0.1 mengunci interface WLAN pada interface default; override interface per AP Group tidak tersedia. SSID mahasiswa dipecah per gedung (`Kampus-Mahasiswa-F1`-`Kampus-Mahasiswa-F4`, `Kampus-Mahasiswa-Pustaka`) dan SSID asrama dipecah (`Kampus-Asrama-Putra`, `Kampus-Asrama-Putri`); AP Group tetap dipakai untuk memilih WLAN per grup. Hasil uji GUI: beberapa WLAN bisa dipilih dalam satu AP Group, interface tidak bisa diubah.
 - **1.7 - 10 Desember 2026:** Alur WLC dibuat linear (12.0-12.7); interface dinamis dan WLAN Guest dibuat manual, Port Number 1; AP Group per AP (7 grup Batam / 9 grup Tanjungpinang) dengan Kampus-Staf dan Kampus-Tamu di setiap grup, default-group kosong; jumlah AP PT 15 (Batam 7, Tanjungpinang 8); limitasi wizard WLC tidak membuat interface dinamis, limitasi PT memuat 15 AP total.
 - **1.6 - 10 Desember 2026:** VLAN 90 diselaraskan ke `/23` (SVI, wildcard ACL, pool DHCP `corp-int`); VLAN 80 `/23` dan interface WLC VLAN 61/150/151 diverifikasi; tutorial WLC 3504 ditulis ulang mengikuti wizard PT 9.0.1; pool DHCP Wi-Fi (`mhs-f1`-`mhs-f4`, `pustaka`, `asrama-putra`, `asrama-putri`) dan Tanjungpinang-Laptop-Asrama dilengkapi; temuan audit playbook diselesaikan.
 - **1.5 - 5 Desember 2026:** Baseline 1.5.

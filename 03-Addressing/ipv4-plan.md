@@ -191,15 +191,17 @@ The WLC carries SSID traffic on tagged dynamic interfaces over the `Batam-Access
 
 | Interface | VLAN | Batam Address | Tanjungpinang Address | SSID |
 |---|---:|---|---|---|
-| `mhs-f1` | 11 | 10.30.128.20/22 | 10.31.128.20/22 | Kampus-Mahasiswa |
-| `mhs-f2` | 21 | 10.30.132.20/22 | 10.31.132.20/22 | Kampus-Mahasiswa |
-| `mhs-f3` | 31 | 10.30.136.20/22 | 10.31.136.20/22 | Kampus-Mahasiswa |
-| `mhs-f4` | 41 | 10.30.140.20/22 | 10.31.140.20/22 | Kampus-Mahasiswa |
-| `pustaka` | 61 | 10.30.144.20/22 | 10.31.144.20/23 | Kampus-Mahasiswa |
+| `mhs-f1` | 11 | 10.30.128.20/22 | 10.31.128.20/22 | Kampus-Mahasiswa-F1 |
+| `mhs-f2` | 21 | 10.30.132.20/22 | 10.31.132.20/22 | Kampus-Mahasiswa-F2 |
+| `mhs-f3` | 31 | 10.30.136.20/22 | 10.31.136.20/22 | Kampus-Mahasiswa-F3 |
+| `mhs-f4` | 41 | 10.30.140.20/22 | 10.31.140.20/22 | Kampus-Mahasiswa-F4 |
+| `pustaka` | 61 | 10.30.144.20/22 | 10.31.144.20/23 | Kampus-Mahasiswa-Pustaka |
 | `corp-int` | 90 | 10.30.90.20/23 | 10.31.90.20/23 | Kampus-Staf |
 | `guest-int` | 80 | 10.30.80.20/24 | 10.31.80.20/23 | Kampus-Tamu |
-| `asrama-int / asrama-putra` | 150 | 10.30.148.20/23 | 10.31.148.20/22 | Kampus-Asrama |
-| `asrama-putri` | 151 | - | 10.31.152.20/22 | Kampus-Asrama |
+| `asrama-int / asrama-putra` | 150 | 10.30.148.20/23 | 10.31.148.20/22 | Kampus-Asrama / Kampus-Asrama-Putra |
+| `asrama-putri` | 151 | - | 10.31.152.20/22 | Kampus-Asrama-Putri |
+
+> PT 9.0.1 mengunci satu WLAN ke satu interface; karena itu SSID mahasiswa dipecah per gedung. Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` bisa di-override per AP Group.
 
 ## 6. DHCPv4 Design
 

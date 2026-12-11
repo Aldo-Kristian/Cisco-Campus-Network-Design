@@ -421,11 +421,11 @@ Batam:
 
 | Interface | VLAN | Address | Gateway | DHCP Server | SSID |
 |---|---:|---|---|---|---|
-| `mhs-f1` | 11 | 10.30.128.20/22 | 10.30.128.1 | 10.30.70.10 | Kampus-Mahasiswa |
-| `mhs-f2` | 21 | 10.30.132.20/22 | 10.30.132.1 | 10.30.70.10 | Kampus-Mahasiswa |
-| `mhs-f3` | 31 | 10.30.136.20/22 | 10.30.136.1 | 10.30.70.10 | Kampus-Mahasiswa |
-| `mhs-f4` | 41 | 10.30.140.20/22 | 10.30.140.1 | 10.30.70.10 | Kampus-Mahasiswa |
-| `pustaka` | 61 | 10.30.144.20/22 | 10.30.144.1 | 10.30.70.10 | Kampus-Mahasiswa |
+| `mhs-f1` | 11 | 10.30.128.20/22 | 10.30.128.1 | 10.30.70.10 | Kampus-Mahasiswa-F1 |
+| `mhs-f2` | 21 | 10.30.132.20/22 | 10.30.132.1 | 10.30.70.10 | Kampus-Mahasiswa-F2 |
+| `mhs-f3` | 31 | 10.30.136.20/22 | 10.30.136.1 | 10.30.70.10 | Kampus-Mahasiswa-F3 |
+| `mhs-f4` | 41 | 10.30.140.20/22 | 10.30.140.1 | 10.30.70.10 | Kampus-Mahasiswa-F4 |
+| `pustaka` | 61 | 10.30.144.20/22 | 10.30.144.1 | 10.30.70.10 | Kampus-Mahasiswa-Pustaka |
 | `corp-int` | 90 | 10.30.90.20/23 | 10.30.90.1 | 10.30.70.10 | Kampus-Staf |
 | `guest-int` | 80 | 10.30.80.20/24 | 10.30.80.1 | 10.30.70.10 | Kampus-Tamu |
 | `asrama-int` | 150 | 10.30.148.20/23 | 10.30.148.1 | 10.30.70.10 | Kampus-Asrama |
@@ -434,15 +434,17 @@ Tanjungpinang:
 
 | Interface | VLAN | Address | Gateway | DHCP Server | SSID |
 |---|---:|---|---|---|---|
-| `mhs-f1` | 11 | 10.31.128.20/22 | 10.31.128.1 | 10.31.70.10 | Kampus-Mahasiswa |
-| `mhs-f2` | 21 | 10.31.132.20/22 | 10.31.132.1 | 10.31.70.10 | Kampus-Mahasiswa |
-| `mhs-f3` | 31 | 10.31.136.20/22 | 10.31.136.1 | 10.31.70.10 | Kampus-Mahasiswa |
-| `mhs-f4` | 41 | 10.31.140.20/22 | 10.31.140.1 | 10.31.70.10 | Kampus-Mahasiswa |
-| `pustaka` | 61 | 10.31.144.20/23 | 10.31.144.1 | 10.31.70.10 | Kampus-Mahasiswa |
+| `mhs-f1` | 11 | 10.31.128.20/22 | 10.31.128.1 | 10.31.70.10 | Kampus-Mahasiswa-F1 |
+| `mhs-f2` | 21 | 10.31.132.20/22 | 10.31.132.1 | 10.31.70.10 | Kampus-Mahasiswa-F2 |
+| `mhs-f3` | 31 | 10.31.136.20/22 | 10.31.136.1 | 10.31.70.10 | Kampus-Mahasiswa-F3 |
+| `mhs-f4` | 41 | 10.31.140.20/22 | 10.31.140.1 | 10.31.70.10 | Kampus-Mahasiswa-F4 |
+| `pustaka` | 61 | 10.31.144.20/23 | 10.31.144.1 | 10.31.70.10 | Kampus-Mahasiswa-Pustaka |
 | `corp-int` | 90 | 10.31.90.20/23 | 10.31.90.1 | 10.31.70.10 | Kampus-Staf |
 | `guest-int` | 80 | 10.31.80.20/23 | 10.31.80.1 | 10.31.70.10 | Kampus-Tamu |
-| `asrama-putra` | 150 | 10.31.148.20/22 | 10.31.148.1 | 10.31.70.10 | Kampus-Asrama |
-| `asrama-putri` | 151 | 10.31.152.20/22 | 10.31.152.1 | 10.31.70.10 | Kampus-Asrama |
+| `asrama-putra` | 150 | 10.31.148.20/22 | 10.31.148.1 | 10.31.70.10 | Kampus-Asrama-Putra |
+| `asrama-putri` | 151 | 10.31.152.20/22 | 10.31.152.1 | 10.31.70.10 | Kampus-Asrama-Putri |
+
+> PT 9.0.1 mengunci satu WLAN ke satu interface; karena itu SSID mahasiswa dipecah per gedung dan SSID asrama dipecah putra/putri. Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` dan satu `Kampus-Asrama` bisa di-override per AP Group.
 
 AP management addresses come from `AP-UTAMA-VLAN95`, not from the WLC dynamic interfaces. The WLC itself stays in VLAN 99 at `.20`.
 
