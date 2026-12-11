@@ -9,17 +9,22 @@ from topology_scene.conduits import validate_scene_routes
 def test_physical_has_required_devices():
     ids = {device.id for device in load_scene("physical-floor").devices}
     assert {
-        "CORE-SW1",
-        "CORE-SW2",
-        "EDGE-R1",
-        "ACC-F1",
-        "ACC-F4",
-        "ACC-SHARED",
+        "Batam-Core-1",
+        "Batam-Core-2",
+        "Batam-Edge",
+        "Batam-Access-FTIM",
+        "Batam-Access-FTDS",
+        "Batam-Access-FMPL",
+        "Batam-Access-FBPI",
+        "Batam-Access-Rektorat-IT",
+        "Batam-Access-Perpustakaan",
+        "Batam-Access-Asrama",
         "WLC",
-        "AP-1",
-        "AP-2",
-        "ISP-R1",
-        "INET-SRV",
+        "Batam-AP-FTIM-1",
+        "Batam-AP-FTDS-1",
+        "Batam-AP-Asrama",
+        "Batam-ISP",
+        "Internet-Simulasi",
     } <= ids
 
 
@@ -47,15 +52,75 @@ def test_physical_uses_solver_labels():
     assert any(label.owner_kind == "room" for label in scene.labels)
 
 
+def test_physical_has_seven_idfs():
+    scene = load_scene("physical-floor")
+    access = sorted(
+        device.id for device in scene.devices if device.id.startswith("Batam-Access-")
+    )
+    assert access == [
+        "Batam-Access-Asrama",
+        "Batam-Access-FBPI",
+        "Batam-Access-FMPL",
+        "Batam-Access-FTDS",
+        "Batam-Access-FTIM",
+        "Batam-Access-Perpustakaan",
+        "Batam-Access-Rektorat-IT",
+    ]
+    room_labels = {
+        label.text for label in scene.labels if label.owner_kind == "room"
+    }
+    assert {
+        "FTIM — IDF",
+        "FTDS — IDF",
+        "FMPL — IDF",
+        "FBPI — IDF",
+        "Rektorat/IT — IDF",
+        "Perpustakaan — IDF",
+        "Asrama — IDF",
+    } <= room_labels
+
+
+def test_physical_library_and_dorm_endpoints():
+    scene = load_scene("physical-floor")
+    rooms = {room.id: room for room in scene.rooms}
+    devices = {device.id: device for device in scene.devices}
+    assert devices["Batam-PC-Perpustakaan"].room_id == "library"
+    assert devices["Batam-Access-Perpustakaan"].room_id == "library"
+    assert devices["Batam-AP-Asrama"].room_id == "asrama"
+    assert devices["Batam-Laptop-Asrama"].room_id == "asrama"
+    assert "library" in rooms and "asrama" in rooms
+
+
+def test_physical_labels_use_current_names():
+    labels = "\n".join(label.text for label in load_scene("physical-floor").labels)
+    assert "3TIMA CAMPUS NETWORK — PHYSICAL FLOOR" in labels
+    assert "IPv4-only" in labels
+    assert "Tanjungpinang mirrors with" in labels
+    assert "FKP, FPP, FAPP, FKBM" in labels
+    assert "Stasiun-Laut" in labels
+    assert "IPv6" not in labels and "SLAAC" not in labels and "DHCPv6" not in labels
+    assert "CORE-SW" not in labels and "EDGE-R1" not in labels
+    assert "ISP-R1" not in labels and "INET-SRV" not in labels
+    assert "ACC-" not in labels and "Kampus A" not in labels
+    assert "3TIMA-Corporate" not in labels and "3TIMA-Guest" not in labels
+
+
+def test_physical_labels_are_at_least_22_units():
+    for label in load_scene("physical-floor").labels:
+        assert label.font_size >= 22, f"{label.id} font {label.font_size}"
+
+
 def test_physical_has_conduits():
     scene = load_scene("physical-floor")
     assert {
         "backbone",
         "wan",
-        "faculty-a",
-        "faculty-b",
-        "faculty-c",
-        "faculty-d",
+        "idf-ftim",
+        "idf-ftds",
+        "idf-fmpl",
+        "idf-fbpi",
+        "idf-perpustakaan",
+        "idf-asrama",
     } <= set(scene.conduits)
 
 
@@ -70,10 +135,10 @@ def test_physical_scene_data_has_no_manual_placement():
         assert f'"{field}"' not in raw
 
 
-def test_physical_inet_server_label_is_below_device():
+def test_physical_internet_simulasi_label_is_below_device():
     scene = load_scene("physical-floor")
-    device = next(item for item in scene.devices if item.id == "INET-SRV")
-    label = next(item for item in scene.labels if item.owner_id == "INET-SRV")
+    device = next(item for item in scene.devices if item.id == "Internet-Simulasi")
+    label = next(item for item in scene.labels if item.owner_id == "Internet-Simulasi")
     assert label.box.top >= device.box.bottom
 
 

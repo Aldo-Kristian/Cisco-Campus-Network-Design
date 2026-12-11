@@ -77,7 +77,7 @@ def _device_seed(
     device: Device,
     text: str,
     preferred: str,
-    font_size: float = 20,
+    font_size: float = 22,
 ) -> Label:
     probe = _text_box((0, 0), text, font_size, "middle")
     center_x = device.x + device.w / 2

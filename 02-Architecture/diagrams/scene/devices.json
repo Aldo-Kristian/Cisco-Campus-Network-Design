@@ -19,6 +19,7 @@
   "Batam-AP-FTDS-1": {"name": "Batam-AP-FTDS-1", "short_name": "AP2", "model": "3702i"},
   "Batam-PC-Administrasi-Kampus": {"name": "Admin", "model": "PC-PT"},
   "Batam-PC-Perpustakaan": {"name": "Library", "short_name": "Perpustakaan-1", "model": "PC-PT"},
+  "Batam-AP-Asrama": {"name": "Batam-AP-Asrama", "short_name": "AP3", "model": "3702i"},
   "Batam-Laptop-Asrama": {"name": "Batam-Laptop-Asrama", "short_name": "Asrama-1", "model": "Laptop-PT"},
   "Batam-PC-FTIM-1": {"name": "Batam-PC-FTIM-1", "short_name": "FTIM-1", "model": "PC-PT"},
   "Batam-PC-FTIM-2": {"name": "Batam-PC-FTIM-2", "short_name": "FTIM-2", "model": "PC-PT"},
