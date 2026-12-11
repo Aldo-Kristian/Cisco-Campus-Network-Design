@@ -1,0 +1,57 @@
+\section{Executive Summary}
+
+This report documents a two-campus network design for Universitas
+Internasional Batam: Kampus Batam and Kampus Tanjungpinang. Each campus has
+its own core, edge router, ISP link, wireless controller, and server subnet,
+and Batam, the primary site, also holds the DMZ. Tanjungpinang is a second
+campus reached through the ISP, not a branch of Batam. Faculties and services
+are grouped into security zones, a design construct for access policy.
+
+The report states requirements and zones, hardware and topology, the VLAN and
+IPv4 plan, implementation, verification status, limitations, a conclusion, and
+the master VLSM table in Appendix~A.
+
+\begin{table}[H]
+  \centering
+  \small
+  \caption{Key numbers for the two-campus design}
+  \label{tab:key-numbers}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Item} & \textbf{Value} \\
+    \midrule
+    Campuses & 2 \\
+    Faculties & 8 \\
+    Security zones & 15 \\
+    Registered students & 7,000 \\
+    Peak online students & 2,200 \\
+    Design access points & 128 (56 Batam + 72 Tanjungpinang) \\
+    Sample access points in Packet Tracer & 15 (7 Batam + 8 Tanjungpinang) \\
+    Assessed IPv4 segments & 36 \\
+    Verification checks & 80 in 13 areas, all \textit{Not Started} \\
+    Free address space & 52.27\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Year~3 device load leaves 52.27\% of usable addresses free; the three busiest
+Batam Wi-Fi VLANs (80, 90, and 150) reach about 74\%, above the 70\% target
+but within capacity.
+
+\begin{enumerate}[leftmargin=*,itemsep=1pt]
+  \item \textbf{Collapsed core with HSRP:} two cores per campus, one gateway
+        per routed client VLAN.
+  \item \textbf{One VLAN per faculty, service, and zone:} separation follows
+        the fifteen-zone matrix.
+  \item \textbf{\mbox{/22} student Wi-Fi per building with WLC local mode:}
+        client traffic is tunneled to the WLC and placed on the client VLAN,
+        so client Wi-Fi VLANs do not exist on access switches.
+  \item \textbf{Static routing with a floating default through VLAN~100 and
+        PAT at the edge.}
+  \item \textbf{Security zones, ACLs, Layer~2 hardening, and a DMZ:} external
+        access uses explicit static NAT.
+\end{enumerate}
+
+This report documents a design, not verification: all 80 checks in 13 areas
+remain \textit{Not Started}, no verification result is recorded, and no
+evidence file is attached for any check.

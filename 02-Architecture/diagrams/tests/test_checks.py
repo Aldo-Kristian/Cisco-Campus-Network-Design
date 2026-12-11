@@ -100,3 +100,20 @@ def test_check_scene_flags_duplicate_ids():
         ],
     )
     assert "duplicate id" in " ".join(check_scene(scene)).lower()
+
+
+def test_check_scene_flags_device_label_outside_owner_room():
+    room = Room("room", "", [(40, 40), (160, 40), (160, 160), (40, 160)])
+    device = Device(
+        "d", "", "room", 70, 70, 20, 20, "", Box(70, 70, 20, 20)
+    )
+    label = Label(
+        "lbl-d",
+        "label",
+        Box(200, 70, 60, 20),
+        20,
+        owner_id="d",
+        owner_kind="device",
+    )
+    scene = Scene(400, 300, rooms=[room], devices=[device], labels=[label])
+    assert any("inside room" in issue for issue in check_scene(scene))

@@ -12,6 +12,8 @@
 | Status | Approved design baseline for two campuses; pending Packet Tracer validation |
 | Reference | `project-requirements.md` 1.4, `network-architecture.md`, `ipv4-plan.md`, `ipv6-plan.md`, `vlan-ip-plan.md`, `00-Foundation/04-wireless.md` |
 
+Formatted master: `logical-topology.tex`
+
 ---
 
 ## 1. Purpose

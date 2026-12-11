@@ -1,0 +1,43 @@
+\needspace{6\baselineskip}
+\section{Verification Status}
+
+Table~\ref{tab:verification} gives the 80 checks in 13 areas. Every one of the
+80 checks is \textit{Not Started}: no matrix check has a recorded result; no
+tester, date, screenshot, or command log is attached, and the five verification
+transcripts expected for Batam-Access-FTIM are absent from the repository. A
+count is a plan, not a result.
+
+\begingroup
+\fontsize{8}{9.5}\selectfont
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{5pt}
+\captionsetup{skip=4pt}
+\begin{table}[H]
+  \centering
+  \caption{Verification checks by area; all items remain Not Started}
+  \label{tab:verification}
+  \begin{tabular}{@{}lrl@{}}
+    \toprule
+    \textbf{Area} & \textbf{Checks} & \textbf{Status} \\
+    \midrule
+    Layer 2        &  7 & Not Started \\
+    Layer 3        &  5 & Not Started \\
+    FHRP           &  3 & Not Started \\
+    DHCPv4         &  6 & Not Started \\
+    IPv6           & 16 & Not Started \\
+    Wireless       & 11 & Not Started \\
+    Security       &  8 & Not Started \\
+    Routing        &  7 & Not Started \\
+    Management     &  3 & Not Started \\
+    Redundancy     &  8 & Not Started \\
+    Services       &  4 & Not Started \\
+    Capacity       &  1 & Not Started \\
+    Design         &  1 & Not Started \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+\endgroup
+
+IPv6 carries 16 checks and Wireless 11; all other areas have 8 or fewer.
+No check may be closed without a matching actual result and an evidence file,
+and no row meets that condition.

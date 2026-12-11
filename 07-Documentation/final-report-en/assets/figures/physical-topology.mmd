@@ -1,0 +1,52 @@
+%%{init: {"flowchart": {"wrappingWidth": 400, "nodeSpacing": 18, "rankSpacing": 28}, "themeVariables": {"fontSize": "18px"}}}%%
+flowchart TB
+  subgraph BOTH["3TIMA — physical building and IDF view"]
+    direction LR
+
+    subgraph BATAM["Kampus Batam"]
+      direction TB
+      BMDF["Main Building — MDF / Server Room<br/>Batam-Core-1 · Batam-Core-2<br/>Batam-Edge · Batam-ISP<br/>Internet-Simulasi (external)<br/>backbone to each IDF<br/>(one uplink per core)"]
+      B1["FTIM — IDF<br/>Batam-Access-FTIM"]
+      B2["FTDS — IDF<br/>Batam-Access-FTDS"]
+      B3["FMPL — IDF<br/>Batam-Access-FMPL"]
+      B4["FBPI — IDF<br/>Batam-Access-FBPI"]
+      B5["Rektorat & IT — IDF<br/>Batam-Access-<br/>Rektorat-IT<br/>Batam-WLC"]
+      B6["Library — IDF<br/>Batam-Access-<br/>Perpustakaan"]
+      B7["Dormitory — IDF<br/>Batam-Access-Asrama"]
+      BMDF --- B1
+      BMDF --- B2
+      BMDF --- B3
+      BMDF --- B4
+      BMDF --- B5
+      BMDF --- B6
+      BMDF --- B7
+      B1 ~~~ B5
+      B2 ~~~ B6
+      B3 ~~~ B7
+    end
+
+    subgraph TANJUNGPINANG["Kampus Tanjungpinang"]
+      direction TB
+      TMDF["Main Building — MDF / Server Room<br/>Tanjungpinang-Core-1<br/>Tanjungpinang-Core-2<br/>Tanjungpinang-Edge<br/>Tanjungpinang-ISP<br/>backbone to each IDF<br/>(one uplink per core)"]
+      T1["FKP — IDF<br/>Tanjungpinang-<br/>Access-FKP"]
+      T2["FPP — IDF<br/>Tanjungpinang-<br/>Access-FPP"]
+      T3["FAPP — IDF<br/>Tanjungpinang-<br/>Access-FAPP"]
+      T4["FKBM — IDF<br/>Tanjungpinang-<br/>Access-FKBM"]
+      T5["Rektorat, IT & Library — IDF<br/>Tanjungpinang-<br/>Access-<br/>Rektorat-IT<br/>Tanjungpinang-WLC"]
+      T6["Dormitory — IDF<br/>Tanjungpinang-<br/>Access-Asrama"]
+      T7["Stasiun Laut — IDF<br/>Tanjungpinang-<br/>Access-<br/>Stasiun-Laut<br/>single uplink only"]
+      TMDF --- T1
+      TMDF --- T2
+      TMDF --- T3
+      TMDF --- T4
+      TMDF --- T5
+      TMDF --- T6
+      TMDF --- T7
+      T1 ~~~ T5
+      T2 ~~~ T6
+      T3 ~~~ T7
+    end
+  end
+
+  classDef spof fill:#fde8e8,stroke:#b91c1c,stroke-width:2px,color:#7f1d1d
+  class T7 spof

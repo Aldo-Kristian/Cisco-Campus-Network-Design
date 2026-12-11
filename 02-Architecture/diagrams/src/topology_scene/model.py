@@ -161,6 +161,7 @@ class Pipe:
     label: str
     label_box: Box | None = None
     font_size: float = 20.0
+    label_background: bool = False
 
 
 @dataclass

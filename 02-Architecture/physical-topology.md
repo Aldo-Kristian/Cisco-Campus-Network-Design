@@ -12,6 +12,8 @@
 | Status | Approved physical baseline for two campuses; pending Packet Tracer validation |
 | Reference | `project-requirements.md` 1.4, `network-architecture.md`, `logical-topology.md`, `vlan-ip-plan.md`, `00-Foundation/03-perbedaan-kampus.md`, `00-Foundation/04-wireless.md` |
 
+Formatted master: `physical-topology.tex`
+
 ---
 
 ## 1. Purpose

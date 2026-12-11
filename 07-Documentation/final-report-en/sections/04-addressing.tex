@@ -1,0 +1,185 @@
+\needspace{6\baselineskip}
+\section{VLAN and IPv4 Addressing}
+
+\subsection{VLAN and trunk plan}
+
+VLAN~1 is not used for user traffic or management. Every inter-switch link is
+a static 802.1Q trunk with DTP disabled, and every trunk carries an explicit
+allowed list. The native VLAN is 999 on all trunks except the controller link
+on the shared-services switch, which uses native VLAN~99 because the WLC sends
+its management traffic untagged. VLAN~100 is the routed core transit and is
+carried only on the port channel; it is never allowed on an access trunk.
+Wi-Fi client VLANs 11, 21, 31, 41, 61, 80, 90, 150, and 151 are not
+configured on ordinary access switches: in local mode the access point tunnels
+client traffic to the controller, so those VLANs appear only on the
+WLC-to-core path. Table~\ref{tab:vlan-plan} lists the 25 VLANs, their zone as
+defined in Table~\ref{tab:zones}, their access ports, and their trunk
+policy.
+
+\begingroup
+\setlength{\intextsep}{2pt}
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \renewcommand{\arraystretch}{0.95}
+  \setlength{\tabcolsep}{2.5pt}
+  \captionsetup{skip=3pt}
+  \caption{VLAN allocation, access ports, and trunk policy}
+  \label{tab:vlan-plan}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedleft\arraybackslash}p{0.8cm}
+      >{\raggedright\arraybackslash}p{2.95cm}
+      >{\centering\arraybackslash}p{0.75cm}
+      >{\raggedright\arraybackslash}p{5.45cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{VLAN} & \textbf{Name} & \textbf{Zone} & \textbf{Access ports}
+      & \textbf{Trunk and native policy} \\
+    \midrule
+    10 & KABEL-FTIM / KABEL-FKP & 1
+      & Batam-Access-FTIM F0/11--19; Tanjungpinang-Access-FKP F0/11--20
+      & Local access trunk; native 999 \\
+    20 & KABEL-FTDS / KABEL-FPP & 1
+      & Batam-Access-FTDS F0/11--19; Tanjungpinang-Access-FPP F0/11--20
+      & Local access trunk; native 999 \\
+    30 & KABEL-FMPL / KABEL-FAPP & 1
+      & Batam-Access-FMPL F0/11--20; Tanjungpinang-Access-FAPP F0/11--20
+      & Local access trunk; native 999 \\
+    40 & KABEL-FBPI / KABEL-FKBM & 1
+      & Batam-Access-FBPI F0/11--20; Tanjungpinang-Access-FKBM F0/11--20
+      & Local access trunk; native 999 \\
+    50 & KABEL-ADMINISTRASI & 5
+      & Batam-Access-Rektorat-IT F0/3;
+        Tanjungpinang-Access-Rektorat-IT F0/3
+      & Shared-services trunk; native 999 \\
+    60 & KABEL-PERPUSTAKAAN & 3
+      & Batam-Access-Perpustakaan F0/7--20;
+        Batam-Access-Rektorat-IT F0/4;
+        Tanjungpinang-Access-Rektorat-IT F0/4
+      & Access and shared-services trunks; native 999 \\
+    70 & SERVER-INTERNAL & 6
+      & Batam-Access-Rektorat-IT F0/1, F0/7;
+        Tanjungpinang-Access-Rektorat-IT F0/1, F0/7
+      & Shared-services trunk; native 999 \\
+    71 & SERVER-DMZ & 7 & Batam-Access-Rektorat-IT F0/9
+      & Shared-services trunk; native 999 \\
+    80 & WIFI-TAMU & 8 & None; controller dynamic interface
+      & WLC-to-core path only; native 99 on F0/2 \\
+    90 & WIFI-STAF & 9 & None; controller dynamic interface
+      & WLC-to-core path only; native 99 on F0/2 \\
+    95 & MANAJEMEN-AP & 10 & AP ports on all 14 access switches
+      & All access-to-core trunks; native 999 \\
+    99 & MANAJEMEN-PERANGKAT & 11
+      & Management PCs on both campuses, F0/8; management SVIs
+      & All access-to-core trunks; WLC F0/2 native 99 \\
+    \midrule
+    11 & WIFI-MAHASISWA-FTIM & 2 & None; controller dynamic interface
+      & WLC-to-core path only; native 99 on F0/2 \\
+    21 & WIFI-MAHASISWA-FTDS & 2 & None; controller dynamic interface
+      & WLC-to-core path only; native 99 on F0/2 \\
+    31 & WIFI-MAHASISWA-FMPL & 2 & None; controller dynamic interface
+      & WLC-to-core path only; native 99 on F0/2 \\
+    41 & WIFI-MAHASISWA-FBPI & 2 & None; controller dynamic interface
+      & WLC-to-core path only; native 99 on F0/2 \\
+    61 & WIFI-PERPUSTAKAAN & 4 & None; controller dynamic interface
+      & WLC-to-core path only; native 99 on F0/2 \\
+    \midrule
+    110 & LAB-INDUSTRI & 12 & Batam-Access-FTIM F0/20
+      & FTIM uplink; native 999 \\
+    115 & STASIUN-LAUT & 15
+      & Tanjungpinang-Access-Stasiun-Laut F0/1
+      & Stasiun-Laut uplink; native 999 \\
+    120 & LAB-SIBER & 13 & Batam-Access-FTDS F0/20
+      & FTDS uplink; native 999 \\
+    150 & WIFI-ASRAMA / WIFI-ASRAMA-PUTRA & 14
+      & None; controller dynamic interface
+      & WLC-to-core path only; native 99 on F0/2 \\
+    151 & WIFI-ASRAMA-PUTRI & 14 & None; controller dynamic interface
+      & WLC-to-core path only; native 99 on F0/2 \\
+    \midrule
+    100 & TRANSIT-INTI & -- & None; port channel only
+      & Po1 only; never on an access trunk \\
+    998 & TIDAK-DIPAKAI & -- & All unused access ports, shut
+      & No user traffic \\
+    999 & NATIVE-TRUNK & -- & None
+      & Native on all trunks except WLC F0/2 (native 99) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\endgroup
+
+The allowed lists follow the same rule. At Batam the port channel allows
+VLANs 10--99, 100, 110, 120, and 150; at Tanjungpinang it allows 10--99, 100,
+115, 150, and 151. An ordinary access trunk carries its local wired VLAN,
+VLAN~95, and VLAN~99, with VLAN~110 added on FTIM and VLAN~120 on FTDS. The
+shared-services trunk carries the service VLANs and every campus Wi-Fi client
+VLAN. The WLC trunk allows 11, 21, 31, 41, 61, 80, 90, 99, and 150, plus 151
+at Tanjungpinang. VLANs 998 and 999 carry no user traffic: 998 parks unused
+ports and 999 is the native VLAN.
+
+\subsection{Address pattern and VLSM summary}
+
+Batam uses \texttt{10.30.0.0/16} and Tanjungpinang uses
+\texttt{10.31.0.0/16}. The third octet is usually the VLAN number, so VLAN~10
+is \texttt{10.30.10.0/24} at Batam and \texttt{10.31.10.0/24} at
+Tanjungpinang. The exceptions are the student Wi-Fi VLANs, which use 128, 132,
+136, 140, and 144; the dormitory segments, where Batam VLAN~150 uses
+\texttt{10.30.148.0/23}, Tanjungpinang VLAN~150 uses
+\texttt{10.31.148.0/22}, and VLAN~151 uses \texttt{10.31.152.0/22}; VLAN~100,
+which is \texttt{10.30.100.8/30} or \texttt{10.31.100.8/30}; and VLAN~61 at
+Tanjungpinang, which is a \mbox{/23} rather than a \mbox{/22}. VLANs~71 and
+115 follow the third-octet rule. The HSRP gateway is \texttt{.1},
+with \texttt{.2} and \texttt{.3} on the two cores; DHCP starts at
+\texttt{.21} on ordinary client VLANs, VLAN~95 uses \texttt{.10--.250}, and
+the static ranges are listed in Appendix~A.
+
+Table~\ref{tab:segment-families} summarises the five segment families. The
+full allocation, including the infrastructure rows, is Appendix~A.
+
+\begingroup
+\setlength{\intextsep}{2pt}
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.0}
+  \captionsetup{skip=3pt}
+  \caption{Segment families, prefix size, and sizing rationale}
+  \label{tab:segment-families}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}
+      >{\centering\arraybackslash}p{1.05cm}
+      >{\centering\arraybackslash}p{1.7cm}
+      >{\raggedright\arraybackslash}p{3.1cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Family} & \textbf{Prefix} & \textbf{Usable hosts}
+      & \textbf{Example} & \textbf{Why this size} \\
+    \midrule
+    Wired faculty and service & /24 & 254 & \texttt{10.30.10.0/24}
+      & One building or service with 9--14 ports; room for printers and
+        growth. \\
+    Student Wi-Fi per building & /22 & 1,022 & \texttt{10.30.128.0/22}
+      & 250 students now, 313 in Year~3 at two devices each is 626; a /23
+        holds 510, short of 626. \\
+    Staff and guest Wi-Fi & /23 & 510 & \texttt{10.30.90.0/23}
+      & 150--300 devices now, 188--376 in Year~3; Batam guest is the one /24
+        member. \\
+    Dormitory Wi-Fi & /23--/22 & 510--1,022 & \texttt{10.31.148.0/22}
+      & 300 devices (Batam) and 500 per Tanjungpinang dorm VLAN now; 376 and 625 in
+        Year~3. Zone~14 counts residents; Appendix~A counts devices. \\
+    Routed transit & /30 & 2 & \texttt{10.30.100.8/30}
+      & The smallest common point-to-point prefix that provides two usable
+        addresses. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\endgroup
+
+\subsection{Capacity verdict}
+
+Thirty-six segments were assessed against the Year~3 device load; all fit.
+Across them, 18,872 usable addresses exist and 9,865 remain free, or 52.27\%.
+The tightest are all on Batam: VLAN~80 uses 188 of 254 addresses, about 74\%,
+and leaves 66; VLAN~90 and VLAN~150 each use 376 of 510, also about 74\%.
+These three exceed the 70\% target in Year~3 but remain within capacity.
+Wired and service segments carry few devices on a /24; the address pressure
+sits on Wi-Fi. No subnet is resized or renumbered, and growth beyond the
+forecast is handled by new segments.

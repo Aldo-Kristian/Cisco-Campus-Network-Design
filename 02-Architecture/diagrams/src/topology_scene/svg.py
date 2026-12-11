@@ -216,6 +216,19 @@ def _draw_pipe_label(drawing: draw.Drawing, pipe: Pipe) -> None:
     if pipe.label_box is None:
         return
     box = pipe.label_box
+    if pipe.label_background:
+        drawing.append(
+            draw.Rectangle(
+                box.x - 6,
+                box.y - 3,
+                box.w + 12,
+                box.h + 6,
+                rx=5,
+                ry=5,
+                fill="#FFFFFF",
+                stroke="none",
+            )
+        )
     _draw_text(
         drawing,
         pipe.label,

@@ -1,0 +1,33 @@
+\needspace{6\baselineskip}
+\section{Limitations and Recommendations}
+
+The following limits bound what this report can state.
+
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item \textbf{No radio model:} propagation, interference, and roaming are
+        not simulated.
+  \item \textbf{No PoE:} the 2960-24TT cannot power access points, and the
+        power budget is unknown.
+  \item \textbf{Single controller:} one 3504 per campus; WLC HA is not
+        simulated, and support ends on 31 January 2027.
+  \item \textbf{No DHCPv6:} the core rejects the pool and relay commands, so
+        IPv6 uses SLAAC only.
+  \item \textbf{Static NAT:} the interface form is rejected; the DMZ uses an
+        explicit global address.
+  \item \textbf{Manual recovery:} \texttt{errdisable recovery} is rejected, so
+        err-disabled ports are restored by hand.
+  \item \textbf{Open LACP baseline:} the port channel stayed down
+        (\texttt{SD}, members \texttt{I}) in the last live baseline.
+  \item \textbf{No load test:} 15 sample access points and a few clients cannot
+        represent thousands of users; WAN capacity is calculated, not measured.
+\end{itemize}
+
+\textbf{Production recommendations.}
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
+  \item Replace or pair the 3504; complete a site survey before installing
+        128 access points.
+  \item Add edge redundancy and path tracking; use a stateful firewall and TLS.
+  \item Add PoE switching and UPS coverage at each IDF and MDF.
+  \item Monitor HSRP, uplinks, WLC clients, and changes; keep the matrix
+        current.
+\end{enumerate}

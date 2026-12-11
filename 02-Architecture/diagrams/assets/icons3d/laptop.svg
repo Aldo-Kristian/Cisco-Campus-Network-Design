@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="lap-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8ECBC6"/>
+      <stop offset="1" stop-color="#3E7F7C"/>
+    </linearGradient>
+    <linearGradient id="lap-screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#173A4A"/>
+      <stop offset="1" stop-color="#0B2530"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="64" cy="108" rx="44" ry="7" fill="#0F172A" opacity="0.12"/>
+  <path d="M24 34 L36 22 L112 22 L100 34 Z" fill="#B7E4DF" stroke="#254B4B" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="24" y="34" width="76" height="40" rx="4" fill="url(#lap-body)" stroke="#254B4B" stroke-width="2"/>
+  <path d="M100 34 L112 22 L112 62 L100 74 Z" fill="#2F5D5D" stroke="#254B4B" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="32" y="42" width="60" height="24" rx="3" fill="url(#lap-screen)" stroke="#153A39" stroke-width="1.5"/>
+  <path d="M40 61 L52 49 L62 57 L72 45 L88 61" fill="none" stroke="#5AC8FA" stroke-width="2" opacity="0.75"/>
+  <path d="M16 74 L112 74 L100 90 L4 90 Z" fill="url(#lap-body)" stroke="#254B4B" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M22 79 L106 79" stroke="#D7F0ED" stroke-width="2" opacity="0.55"/>
+  <path d="M16 84 L100 84" stroke="#254B4B" stroke-width="1" opacity="0.4"/>
+  <path d="M44 87 L88 87" stroke="#254B4B" stroke-width="1.5" opacity="0.35"/>
+</svg>

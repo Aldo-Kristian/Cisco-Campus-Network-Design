@@ -16,14 +16,19 @@ Requirements (verified on this machine):
   `ortools` 9.15.6755
 - `rsvg-convert` `2.63.4`
 - LuaLaTeX `1.24.0` / `latexmk` `4.88`
+- Quarto `1.11.9` and Pandoc `3.14` for the final report DOCX
+- Vale `3.30.0` for report prose linting
+- LibreOffice `26.8.3.1` (Flatpak `org.libreoffice.LibreOffice`) for DOCX to
+  PDF conversion; override `SOFFICE` to use a native binary
 - GNU Make
 
 ```bash
 make diagrams   # render isometric scenes + D2 racks
-make docs       # compile both LaTeX documents and A3 masters
+make docs       # compile both LaTeX documents, A3 masters, and the report DOCX
+make report     # build the final report DOCX with Quarto
 make all        # diagrams + docs
 make check      # scene, sentinel, reference, font, and PDF checks
-make clean      # remove LaTeX auxiliary files only
+make clean      # remove LaTeX auxiliary files and report build outputs
 ```
 
 Scene sources live in `diagrams/scene/`; original isometric icons in
