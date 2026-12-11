@@ -140,7 +140,7 @@ the same core pair, because both cores hold an interface in every routed
 client VLAN.
 
 Wireless traffic takes a tunnel instead. A laptop in FTIM joins
-\texttt{Kampus-Mahasiswa-F1}, and the AP that serves it carries the client
+\texttt{\mbox{Kampus-Mahasiswa-F1}}, and the AP that serves it carries the client
 traffic to the WLC inside a CAPWAP (Control and Provisioning of Wireless
 Access Points) tunnel. The WLC places the client on VLAN~11 and sends the
 traffic to the core, which applies the student policy. The AP itself is not a
@@ -149,10 +149,11 @@ segment, and only its tunneled client traffic appears in VLAN~11.
 
 \needspace{6\baselineskip}
 Packet Tracer 9.0.1 locks each WLAN to one interface, so student SSIDs are per
-building: \texttt{Kampus-Mahasiswa-F1} through \texttt{Kampus-Mahasiswa-F4},
-plus \texttt{Kampus-Mahasiswa-Pustaka} for the library. A production controller
-can use one \texttt{Kampus-Mahasiswa} SSID with per-AP-group interface
-overrides, but that override is not simulated.
+building: \texttt{\mbox{Kampus-Mahasiswa-F1}} through
+\texttt{\mbox{Kampus-Mahasiswa-F4}}, plus
+\texttt{\mbox{Kampus-Mahasiswa-Pustaka}} for the library. A production
+controller can use one \texttt{\mbox{Kampus-Mahasiswa}} SSID with
+per-AP-group interface overrides, but that override is not simulated.
 
 \needspace{6\baselineskip}
 \subsection{Physical topology}

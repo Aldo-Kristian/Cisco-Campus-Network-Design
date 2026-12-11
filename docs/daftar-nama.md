@@ -295,6 +295,11 @@
 | `AG-ASRAMA-PUTRI` | `grup-ap-asrama-putri` | AP Group | Asrama putri |
 | `AG-LAUT` | `grup-ap-stasiun-laut` | AP Group | Stasiun Laut |
 | `default-group` | `default-group` | AP Group | Bawaan Packet Tracer |
+
+> **WLAN status (2026-12-11):** student Wi-Fi uses one SSID per building because Packet Tracer 9.0.1 locks a WLAN to one interface: `Kampus-Mahasiswa-F1` (FTIM, VLAN 11), `Kampus-Mahasiswa-F2` (FTDS, 21), `Kampus-Mahasiswa-F3` (FMPL, 31), `Kampus-Mahasiswa-F4` (FBPI, 41), and `Kampus-Mahasiswa-Pustaka` (61). `Kampus-Staf` (90) and `Kampus-Tamu` (80) stay campus-wide; Batam uses `Kampus-Asrama` (150), and Tanjungpinang uses `Kampus-Asrama-Putra` (150) and `Kampus-Asrama-Putri` (151). A production WLC can use one `Kampus-Mahasiswa` SSID with per-AP-group interface overrides. The `Batam-*`/`Tanjungpinang-*` names in the table below are historical; the active names are the `Kampus-*` names in the left column. Use `04-Implementation/playbook-*.md` and `03-Addressing/vlan-ip-plan.md` for current WLAN objects.
+
+| Lama | Baru (historis) | Kategori | Alasan |
+|---|---|---|---|
 | `Kampus-Mahasiswa` | `Batam-Mahasiswa` / `Tanjungpinang-Mahasiswa` | SSID | Nama kampus di depan |
 | `Kampus-Staf` | `Batam-Staf` / `Tanjungpinang-Staf` | SSID | Nama kampus di depan |
 | `Kampus-Tamu` | `Batam-Tamu` / `Tanjungpinang-Tamu` | SSID | Nama kampus di depan |
@@ -308,8 +313,6 @@
 | `Kampus-Asrama-Putri` | `Tanjungpinang-Asrama-Putri` | SSID | Asrama putri |
 | `3TIMA-Corporate` | `Batam-Staf` | SSID lama | Samakan dengan SSID baru |
 | `3TIMA-Guest` | `Batam-Tamu` | SSID lama | Samakan dengan SSID baru |
-
-> **WLAN status (2026-12-11):** student Wi-Fi uses one SSID per building because Packet Tracer 9.0.1 locks a WLAN to one interface: `Kampus-Mahasiswa-F1` (FTIM, VLAN 11), `Kampus-Mahasiswa-F2` (FTDS, 21), `Kampus-Mahasiswa-F3` (FMPL, 31), `Kampus-Mahasiswa-F4` (FBPI, 41), and `Kampus-Mahasiswa-Pustaka` (61). `Kampus-Staf` (90) and `Kampus-Tamu` (80) stay campus-wide; Batam uses `Kampus-Asrama` (150), and Tanjungpinang uses `Kampus-Asrama-Putra` (150) and `Kampus-Asrama-Putri` (151). A production WLC can use one `Kampus-Mahasiswa` SSID with per-AP-group interface overrides. The `Batam-*`/`Tanjungpinang-*` WLAN names in the table above are historical. Use `04-Implementation/playbook-*.md` and `03-Addressing/vlan-ip-plan.md` for current WLAN objects.
 
 **Batas panjang SSID:** 32 karakter. Diperiksa di tabel panjang nama.
 

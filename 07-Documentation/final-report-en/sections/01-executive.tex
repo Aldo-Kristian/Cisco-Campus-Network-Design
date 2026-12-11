@@ -14,7 +14,7 @@ Appendix~A.
 
 One teaching day shows how these parts work together. A student in the FTIM
 building opens the computer-based test (CBT) portal on a laptop. The laptop
-joins the \texttt{Kampus-Mahasiswa-F1} network. The access point (AP) that serves
+joins the \texttt{\mbox{Kampus-Mahasiswa-F1}} network. The access point (AP) that serves
 the room tunnels the session to the wireless LAN controller (WLC), the device
 that manages every AP on the campus. The WLC
 places the client on VLAN~11, the student segment for that building. The
@@ -23,7 +23,7 @@ work, forwards the request to the CBT server in VLAN~70. The student access
 control list (ACL) at the gateway permits HTTPS to the portal and denies the
 finance and management networks. A finance officer on wired VLAN~50 reaches
 the same server under a different rule set, and a guest on
-\texttt{Kampus-Tamu} receives DNS, the public portal, and Internet access
+\texttt{\mbox{Kampus-Tamu}} receives DNS, the public portal, and Internet access
 only.
 
 \begin{table}[H]
