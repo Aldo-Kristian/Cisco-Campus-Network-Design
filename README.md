@@ -29,6 +29,7 @@ Routing, and Wireless Essentials (SRWE) v7.0.
 - `OPENCODE-TASKS.md` — aturan penulisan dan pembaruan dokumentasi.
 - `OPENCODE-BUILD-PKT.md` — urutan pembangunan file Packet Tracer.
 - `opencode.json` — konfigurasi MCP `packet-tracer` untuk OpenCode.
+- [`docs/guide/thericers-handoff.md`](docs/guide/thericers-handoff.md) — panduan implementasi, fault, dan evidence untuk kolaborator.
 
 Urutan prioritas isi konfigurasi ada di `OPENCODE-BUILD-PKT.md`. Folder
 `_arsip/` berisi dokumen lama dan tidak boleh dipakai sebagai acuan.
