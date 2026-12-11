@@ -46,6 +46,14 @@ Keputusan: **client wireless memakai flat VLAN 99**, bukan dynamic VLAN per gedu
 
 Alasan: WLC 3504 di PT 9.0.1 tidak meneruskan client wireless ke dynamic VLAN 11/21/31/41/61/80/90/150/151. AP bisa terlihat di WLC dan client bisa associate, tetapi client tidak mendapat DHCP dan tidak bisa ping gateway.
 
+### Mengapa VLAN 99, bukan VLAN lain
+
+1. WLC PT hanya bisa memakai management **untagged / `VLAN Identifier 0`**. Memaksa `VLAN Identifier 99` memunculkan error duplicate DHCP server.
+2. Port WLC di switch dibuat **trunk native VLAN 99**, sehingga trafik untagged dari WLC masuk ke VLAN 99.
+3. Client wireless tidak bisa dilewatkan ke dynamic VLAN per gedung. Yang berhasil hanya client yang berada di L2 yang sama dengan WLC, yaitu VLAN 99.
+4. AP di VLAN 95 yang harus join ke WLC VLAN 99 juga gagal pada PT 9.0.1. Karena itu AP ikut dipindah ke VLAN 99 agar AP, WLC, dan client satu L2.
+5. Konsekuensinya client memakai DHCP lokal `WIFI-FLAT-VLAN99` di Core-2. Tidak ada segmentasi client-vs-manajemen pada baseline PT; ini kompromi simulator, bukan desain produksi.
+
 Konfigurasi fallback:
 
 - WLC management: `VLAN Identifier 0` (untagged), IP `10.30.99.20` / `10.31.99.20`, gateway `10.30.99.1` / `10.31.99.1`, port 1. **WLC PT tidak bisa management VLAN 99; hanya untagged.**

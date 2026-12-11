@@ -1659,6 +1659,8 @@ Kampus Tanjungpinang memakai Internet-Simulasi Kampus Batam (`198.51.100.10`) le
 
 Bagian ini adalah tutorial **baseline PT 9.0.1** yang dipakai untuk deliverable: flat VLAN 99, satu SSID unik per AP, AP static VLAN 99, dan client DHCP dari `WIFI-FLAT-VLAN99`. Desain produksi (AP VLAN 95, VLAN Wi-Fi per gedung, SSID role-based) tetap menjadi target arsitektur, tetapi **tidak dipakai di PT** karena WLC 3504 PT tidak meneruskan client ke dynamic VLAN.
 
+**Mengapa VLAN 99?** WLC PT hanya bisa management untagged (`VLAN Identifier 0`), dan port WLC memakai trunk native 99 sehingga trafik untagged masuk VLAN 99. Client ke dynamic VLAN gagal, AP VLAN 95 ke WLC VLAN 99 juga gagal, jadi AP, WLC, dan client harus berada di L2 yang sama: VLAN 99. Client lalu memakai DHCP `WIFI-FLAT-VLAN99`.
+
 ### 12.0 Konsep dan Urutan Kerja
 
 **Jalur data baseline PT:**

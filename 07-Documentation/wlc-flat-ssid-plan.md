@@ -7,6 +7,7 @@ Dokumen ini adalah acuan build WLC dari nol untuk baseline Packet Tracer 9.0.1. 
 - setiap AP punya satu SSID unik, tidak ada SSID yang sama antar-AP;
 - client wireless memakai DHCP `WIFI-FLAT-VLAN99` di Core-2;
 - AP management PT baseline **juga VLAN 99** static; produksi tetap VLAN 95.
+- Alasan VLAN 99: WLC PT hanya bisa management untagged (`VLAN Identifier 0`) dan switch memakai native 99; dynamic VLAN client gagal, AP lintas VLAN ke WLC juga gagal, sehingga AP/WLC/client harus satu L2 di VLAN 99.
 
 > **Status implementasi dokumen:** `04-Implementation/paste-package/` dan `cli-batam.md`/`cli-tanjungpinang.md` sudah memakai port AP **access VLAN 99** dan DHCP client `WIFI-FLAT-VLAN99`. Playbook bagian 12 sudah ditulis ulang untuk baseline ini; WLC tetap dikonfigurasi manual lewat GUI.
 
