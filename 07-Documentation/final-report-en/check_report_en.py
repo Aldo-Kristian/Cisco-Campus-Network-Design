@@ -59,7 +59,10 @@ FORBIDDEN_STRINGS = (
 # "Kampus Asrama" are current text, not "Kampus A" or "Kampus B".
 CAMPUS_NAME_RE = re.compile(r"\b(?:Kampus|Campus) [AB]\b")
 
-FORBIDDEN_CODE_RE = re.compile(r"\b(?:V|FR|FLT|ARC|IP|EXP|WL|RED|MGT|V6)-\d+\b")
+FORBIDDEN_CODE_RE = re.compile(
+    r"\b(?:V6-\d+|V-?\d+|FR-\d+|FLT-\d+|ARC-\d+|IP-\d+|EXP-\d+|WL-\d+"
+    r"|RED-\d+|MGT-\d+)\b"
+)
 # F0/1 is interface shorthand, not the old faculty label.
 OLD_FACULTY_RE = re.compile(r"\bF[1-4]\b(?!/)")
 

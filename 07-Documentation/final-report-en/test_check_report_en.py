@@ -2,6 +2,9 @@
 
 import unittest
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import check_report_en as checker
 
@@ -11,6 +14,26 @@ def make_records(*lines: str) -> list[tuple[Path, int, str]]:
         (Path("fixture.tex"), number, checker.strip_comment(line))
         for number, line in enumerate(lines, start=1)
     ]
+
+
+class ForbiddenCodeTest(unittest.TestCase):
+    def scan(self, *lines: str) -> list[str]:
+        errors: list[str] = []
+        checker.check_forbidden_codes(make_records(*lines), errors)
+        return errors
+
+    def test_bare_and_hyphenated_v_codes_fail(self) -> None:
+        for line in ("V21", "V-21", "FR-3", "V6-16"):
+            with self.subTest(line=line):
+                errors = self.scan(line)
+                self.assertTrue(
+                    any("forbidden code" in error for error in errors),
+                    msg=f"expected a forbidden code in {errors!r}",
+                )
+
+    def test_current_interface_names_pass(self) -> None:
+        errors = self.scan("F0/1 and VLAN 95 are current names.")
+        self.assertEqual(errors, [])
 
 
 class CampusNameTest(unittest.TestCase):

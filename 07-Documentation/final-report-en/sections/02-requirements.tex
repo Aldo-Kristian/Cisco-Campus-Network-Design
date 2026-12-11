@@ -73,14 +73,14 @@ group.
       computers and Wi-Fi, assist visitors & Controlled access without exposing
       management \\
     Guests and industry partners & Visitors, event guests, industry partners
-      & Internet and public portal only & Unknown devices stay outside campus
-      resources \\
+      & Internet and public portal only & Unknown devices reach only the
+      Internet and the public portal \\
     IT administrators & Network and wireless administrators & Manage switches,
       routers, controller, monitoring; reach devices over SSH & Management
       limited to the management computer, unreachable from user VLANs \\
     Dormitory residents & Students in campus dormitories & Study, communicate,
       entertainment in the evening & Night peak must not reach campus servers
-      or management \\
+      beyond the public portal, or management \\
     Industrial laboratory users & Lecturers, technicians, and laboratory
       students & Operate programmable logic controllers and robotics &
       Hazardous equipment unreachable from campus and Internet \\
@@ -127,13 +127,13 @@ Year~3, its sensitivity, and its required controls.
       snooping; native 999 \\
     Zone~2 & Student Wi-Fi & Faculty buildings, both campuses
       & 2,000\,$\rightarrow$\,2,500 & Medium & Student Wi-Fi ACL; WLC local
-      mode; portal HTTPS only \\
+      mode; Internet; portal HTTPS only \\
     Zone~3 & Library, wired & Batam library; Tanjungpinang shared-services
       building & 15\,$\rightarrow$\,19 & Medium & Library ACL; port security;
       native 999 \\
     Zone~4 & Library Wi-Fi & Batam library; Tanjungpinang shared-services
       building & 350\,$\rightarrow$\,438 & Medium & Student Wi-Fi ACL; WLC
-      local mode; portal HTTPS only \\
+      local mode; Internet; portal HTTPS only \\
     Zone~5 & Administration and finance & Shared building, both campuses
       & 2\,$\rightarrow$\,3 & High & Administration ACL; port security;
       no VLAN 99 \\
@@ -159,9 +159,9 @@ Year~3, its sensitivity, and its required controls.
       & High & Cyber-lab ACL; Internet only; no campus VLANs \\
     Zone~14 & Dormitory & Dormitories, both campuses
       & 550\,$\rightarrow$\,688 & Medium & Dormitory ACL; WLC local mode;
-      portal HTTPS only \\
+      Internet; portal HTTPS only \\
     Zone~15 & Sea station & Tanjungpinang sea station & 1\,$\rightarrow$\,2
-      & Medium & Sea-station ACL; single uplink; portal HTTPS only \\
+      & Medium & Sea-station ACL; single uplink; Internet; portal HTTPS only \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -249,7 +249,8 @@ link. The Internet reaches only the DMZ, through static NAT.
         itself may reach every zone.
   \item \textbf{The server row permits every destination} because the
         server-farm VLAN has no inbound ACL. This is a recorded hardening gap,
-        not an intended policy, and it is carried to the limitations section.
+        not an intended policy; Table~\ref{tab:implementation} lists the
+        server-farm ACL as planned for production.
 \end{itemize}
 
 The full fifteen-zone matrix, with the DMZ, the laboratories, the sea station,

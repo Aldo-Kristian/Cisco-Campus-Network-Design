@@ -69,7 +69,7 @@ policy.
     95 & MANAJEMEN-AP & 10 & AP ports on all 14 access switches
       & All access-to-core trunks; native 999 \\
     99 & MANAJEMEN-PERANGKAT & 11
-      & Management PC on shared-services F0/8; management SVIs
+      & Management PCs on both campuses, F0/8; management SVIs
       & All access-to-core trunks; WLC F0/2 native 99 \\
     \midrule
     11 & WIFI-MAHASISWA-FTIM & 2 & None; controller dynamic interface
@@ -122,11 +122,12 @@ Batam uses \texttt{10.30.0.0/16} and Tanjungpinang uses
 \texttt{10.31.0.0/16}. The third octet is usually the VLAN number, so VLAN~10
 is \texttt{10.30.10.0/24} at Batam and \texttt{10.31.10.0/24} at
 Tanjungpinang. The exceptions are the student Wi-Fi VLANs, which use 128, 132,
-136, 140, and 144; the dormitory VLANs, where Batam VLAN~150 uses 148 and
-Tanjungpinang uses 148 and 152, so VLAN~151 also uses 152; VLAN~115, which
-uses 115; VLAN~71, which uses 71; and VLAN~100, which is
-\texttt{10.30.100.8/30} or \texttt{10.31.100.8/30}. VLAN~61 at Tanjungpinang
-is a \mbox{/23} rather than a \mbox{/22}. The HSRP gateway is \texttt{.1},
+136, 140, and 144; the dormitory segments, where Batam VLAN~150 uses
+\texttt{10.30.148.0/23}, Tanjungpinang VLAN~150 uses
+\texttt{10.31.148.0/22}, and VLAN~151 uses \texttt{10.31.152.0/22}; VLAN~100,
+which is \texttt{10.30.100.8/30} or \texttt{10.31.100.8/30}; and VLAN~61 at
+Tanjungpinang, which is a \mbox{/23} rather than a \mbox{/22}. VLANs~71 and
+115 follow the third-octet rule. The HSRP gateway is \texttt{.1},
 with \texttt{.2} and \texttt{.3} on the two cores; DHCP starts at
 \texttt{.21} on ordinary client VLANs, VLAN~95 uses \texttt{.10--.250}, and
 the static ranges are listed in Appendix~A.

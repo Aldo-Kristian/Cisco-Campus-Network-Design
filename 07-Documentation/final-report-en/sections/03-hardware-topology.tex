@@ -85,29 +85,29 @@ and uplink per access switch.
       & \textbf{Uplink} \\
     \midrule
     Kampus Batam & FTIM & Batam-Access-FTIM
-      & two fiber uplinks, one per core \\
-      & FTDS & Batam-Access-FTDS & two fiber uplinks, one per core \\
-      & FMPL & Batam-Access-FMPL & two fiber uplinks, one per core \\
-      & FBPI & Batam-Access-FBPI & two fiber uplinks, one per core \\
+      & two fibre uplinks, one per core \\
+      & FTDS & Batam-Access-FTDS & two fibre uplinks, one per core \\
+      & FMPL & Batam-Access-FMPL & two fibre uplinks, one per core \\
+      & FBPI & Batam-Access-FBPI & two fibre uplinks, one per core \\
       & Rektorat / IT & Batam-Access-Rektorat-IT
-      & two fiber uplinks, one per core \\
+      & two fibre uplinks, one per core \\
       & Library & Batam-Access-Perpustakaan
-      & two fiber uplinks, one per core \\
+      & two fibre uplinks, one per core \\
       & Dormitory & Batam-Access-Asrama
-      & two fiber uplinks, one per core \\
+      & two fibre uplinks, one per core \\
     \midrule
     Kampus Tanjungpinang & FKP & Tanjungpinang-Access-FKP
-      & two fiber uplinks, one per core \\
+      & two fibre uplinks, one per core \\
       & FPP & Tanjungpinang-Access-FPP
-      & two fiber uplinks, one per core \\
+      & two fibre uplinks, one per core \\
       & FAPP & Tanjungpinang-Access-FAPP
-      & two fiber uplinks, one per core \\
+      & two fibre uplinks, one per core \\
       & FKBM & Tanjungpinang-Access-FKBM
-      & two fiber uplinks, one per core \\
+      & two fibre uplinks, one per core \\
       & Rektorat / IT / Library & Tanjungpinang-Access-Rektorat-IT
-      & two fiber uplinks, one per core \\
+      & two fibre uplinks, one per core \\
       & Dormitory & Tanjungpinang-Access-Asrama
-      & two fiber uplinks, one per core \\
+      & two fibre uplinks, one per core \\
       & Sea Station & Tanjungpinang-Access-Stasiun-Laut
       & one uplink to Core-1 \\
     \bottomrule
@@ -152,8 +152,8 @@ names intent, not observed state.
       & HSRP state on both cores, then the same test with one core link shut \\
     Remote campus connectivity
       & One ISP link per campus, PAT at each edge, static routes
-      & Traceroute between campuses through the ISP routers, and the
-        translation table after a test flow \\
+      & Traceroute from each campus to the shared Internet host via its own
+        ISP link, and the NAT table after a flow \\
     Wireless coverage
       & One controller per campus, 128 APs, AP groups, SSIDs mapped to
         client VLANs
