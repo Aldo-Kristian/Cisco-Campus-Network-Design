@@ -1,0 +1,132 @@
+\needspace{7\baselineskip}
+\section{Hardware and Topology}
+
+\subsection{Device roles and selection}
+
+Both campuses use the same device roles, so one configuration discipline
+covers the estate. Table~\ref{tab:devices} gives the model, the design
+quantity, and the rationale for each role.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.02}
+  \captionsetup{skip=3pt}
+  \caption{Hardware by role, model, design quantity, and selection rationale}
+  \label{tab:devices}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}
+      >{\raggedright\arraybackslash}p{2.95cm}
+      >{\raggedright\arraybackslash}p{2.9cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Role} & \textbf{Model} & \textbf{Quantity} & \textbf{Rationale} \\
+    \midrule
+    Core and distribution & Cisco 3560-24PS & 4 (2 per campus)
+      & Layer~3 SVIs and HSRP gateways; 24 FastEthernet access ports and two
+        Gigabit ports for the port channel and the routed edge link. \\
+    Edge router & Cisco 2911 & 2 (1 per campus)
+      & Three Gigabit ports take two core links and the ISP link; carries PAT
+        and the return routes. \\
+    ISP simulation router & Cisco 2911 & 2 (1 per campus)
+      & Supplies the simulated ISP, the inter-campus link, and the external
+        test destination. \\
+    Access switch & Cisco 2960-24TT & 14 (7 per campus)
+      & 24 FastEthernet ports and two Gigabit uplinks serve one building; no
+        PoE, recorded as a limitation. \\
+    Wireless controller & Cisco 3504 & 2 (1 per campus)
+      & Terminates CAPWAP and maps each SSID to a client VLAN in local mode. \\
+    Access point & Cisco 3702i & 128 design (56 + 72), 15 built
+      & Ten APs per faculty building carry the coverage; one per building
+        exercises the controller logic. \\
+    Servers & Server-PT & 6
+      & Two DHCP/DNS and two portal servers, one DMZ portal, one Internet
+        simulation host; static addresses in the server farm and the DMZ, and
+        the simulation host belongs to no zone. \\
+    Management and laboratory PCs & PC-PT & 2 management, plus laboratory endpoints
+      & The management host is the only source with device-management access;
+        laboratory endpoints sit in isolated VLANs. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Requirements alignment}
+
+Table~\ref{tab:alignment} ties the five load-bearing requirements to the
+elements that answer them and to the check that would show the answer. The
+last column names planned evidence; no check has been run.
+
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.02}
+  \captionsetup{skip=3pt}
+  \caption{Requirements, the design element that answers each, and the planned proof}
+  \label{tab:alignment}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}
+      >{\raggedright\arraybackslash}p{6.2cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Requirement} & \textbf{Design element} & \textbf{Planned proof} \\
+    \midrule
+    Faculty and zone isolation
+      & A VLAN per faculty, service, and zone; static 802.1Q trunks with
+        explicit allowed lists; inbound ACLs on the core SVIs
+      & Cross-VLAN ping and TCP attempts from student, staff, and guest
+        endpoints, read against ACL hit counters \\
+    High bandwidth on trunks
+      & LACP port channel between the two cores; one Gigabit uplink from each
+        access switch to each core
+      & Port-channel membership and per-link state, then a transfer between
+        two buildings \\
+    No single point of failure on the core path
+      & HSRP on every routed client VLAN, dual cores, dual-homed access
+        switches, floating default through VLAN~100
+      & HSRP state on both cores, then the same test with one core link shut \\
+    Remote campus connectivity
+      & One ISP link per campus, PAT at each edge, static routes over the
+        inter-campus ISP link
+      & Traceroute between campuses through the ISP routers, and the
+        translation table after a test flow \\
+    Wireless coverage
+      & One controller per campus, 128 APs in the design, AP groups, SSIDs
+        mapped to client VLANs
+      & Access-point join, client association per SSID, and a lease from the
+        matching client VLAN \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Topology diagrams}
+
+Figure~\ref{fig:logical} shows the routed and switched domains of the design;
+Figure~\ref{fig:physical} places the same devices in buildings. Both are
+design diagrams, not Packet Tracer screenshots, and neither records a state
+observed on a device.
+
+\begingroup
+% sidewaysfigure sizes the rotated box from \textheight; at full height this
+% 1600x1363 diagram and its caption overrun the page edges.
+\setlength{\textheight}{180mm}
+\topologysidewaysfigure
+  {assets/figures/logical-topology.png}
+  {Logical topology of both campuses: routed edge, collapsed core with HSRP
+   and a port channel, 802.1Q trunks, wireless control, and the inter-campus
+   ISP link. Design diagram, not a Packet Tracer screenshot. Access switches
+   are summarised as one group per campus; the per-switch VLAN roles are in
+   the VLAN table.}
+  {fig:logical}
+  {Project architecture documentation, 2026}
+\endgroup
+
+\topologyfigure
+  {assets/figures/physical-topology.png}
+  {Physical topology: main-building MDF and server room, building IDFs, and
+   the single sea-station uplink on the same design. Design diagram, not a
+   Packet Tracer screenshot.}
+  {fig:physical}
+  {Project architecture documentation, 2026}
+
+Table~\ref{tab:alignment} names where each answer lives, not that the answer
+was observed. The sea station keeps one uplink and each campus one ISP link;
+both are recorded exceptions to the no-single-point rule and pass to the
+limitations section.
