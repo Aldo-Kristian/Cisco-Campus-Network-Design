@@ -67,7 +67,15 @@ Passphrase: 3timaAP!
 
 ## 3. Cara membuat di WLC
 
-Untuk setiap baris tabel:
+> **Wizard PT mewajibkan Employee Network.** Isi Employee Network dengan SSID AP pertama (`3TIMA-BTM-FTIM` / `3TIMA-TJP-FKP`), security WPA2 Personal, passphrase `3timaAP!`. Jangan membuat `TEMP-WLAN` kalau tidak perlu. Setelah wizard, buka WLAN itu dan ubah Interface ke `management`; WLAN ini yang dirapikan, bukan dihapus. WLAN sisanya dibuat manual.
+
+**WLAN pertama** (`3TIMA-BTM-FTIM` / `3TIMA-TJP-FKP`) sudah dibuat wizard. Buka WLAN itu, jangan Create New:
+
+1. General: Status = Enabled, Interface/Interface Group = `management`.
+2. Security > Layer 2: WPA+WPA2, WPA2 Policy + AES, PSK Enable/ASCII, passphrase `3timaAP!`.
+3. Apply.
+
+**WLAN sisanya** (semua baris tabel selain yang pertama):
 
 1. `WLANs > Create New > Go`.
 2. Profile Name = SSID = nama di tabel.
@@ -81,7 +89,7 @@ Untuk setiap baris tabel:
    - Passphrase `3timaAP!`
 5. Apply.
 
-Lalu AP Group:
+Lalu AP Group (opsional):
 
 1. `WLANs > Advanced > AP Groups`.
 2. Buat group sesuai nama `AG-...`.

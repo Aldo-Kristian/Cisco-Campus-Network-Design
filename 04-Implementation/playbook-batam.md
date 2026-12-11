@@ -1779,11 +1779,24 @@ Password ini hanya untuk lab. Jangan dipakai di jaringan sungguhan.
 
 #### 12.1.2 Wizard langkah 2 - "Create Your Wireless Networks"
 
-Baseline ini **tidak memakai WLAN dari wizard**. Matikan toggle **Employee** dan **Guest**.
+Di PT 9.0.1, **Employee Network wajib diisi**. Wizard tidak mengizinkan Employee dan Guest sama-sama dimatikan, jadi jangan buang waktu mencari cara skip.
 
-- Kalau wizard memaksa minimal satu jaringan, isi nama sementara `TEMP-WLAN`, security `WPA2 Personal`, passphrase `3timaAP!`, lalu hapus WLAN itu setelah wizard selesai.
-- Jangan memilih VLAN klien di wizard. Jangan membuat dynamic VLAN/dynamic interface dari wizard.
-- Semua SSID sebenarnya dibuat manual di 12.3 dengan interface `management`.
+Isi Employee Network dengan SSID AP pertama, Guest OFF bila bisa:
+
+| Field | Isi |
+|---|---|
+| Employee Network | ON |
+| Guest Network | OFF bila diizinkan; kalau wajib, beri nama `TEMP-WLAN` dan hapus di 12.2 |
+| Network Name | `3TIMA-BTM-FTIM` |
+| Security | `WPA2 Personal` |
+| Passphrase | `3timaAP!` |
+| Confirm Passphrase | `3timaAP!` |
+| VLAN | pilih `Management VLAN` / untagged bila tersedia |
+
+- Kalau wizard memaksa VLAN ID/IP/gateway/DHCP, isi nilai sementara atau biarkan default. **Jangan membuat dynamic interface baru.**
+- Setelah wizard, WLAN `3TIMA-BTM-FTIM` sudah ada. WLAN ini **jangan dihapus**; di 12.3 cukup dirapikan: Interface = `management`, Status Enabled, Security WPA2/AES/PSK.
+- Kalau wizard membuat nama lain (`TEMP-WLAN`), hapus WLAN itu lalu buat ulang di 12.3.
+- Wizard tidak mengatur AP Group. AP Group dibuat opsional di 12.5.
 
 #### 12.1.3 Wizard langkah 3 - "Advanced Setting"
 
@@ -1795,19 +1808,19 @@ Baseline ini **tidak memakai WLAN dari wizard**. Matikan toggle **Employee** dan
 
 Klik **Next**. Selesaikan wizard dengan Next/Apply pada layar berikutnya.
 
-**Hasil yang benar:** Batam-WLC memiliki management IP `10.30.99.20`, gateway `10.30.99.1`, admin `admin`, dan `Controller -> Interfaces` hanya berisi `management` dan `virtual` (atau masih ada `TEMP-WLAN` yang harus dihapus di 12.2).
+**Hasil yang benar:** Batam-WLC memiliki management IP `10.30.99.20`, gateway `10.30.99.1`, admin `admin`, dan WLAN pertama `3TIMA-BTM-FTIM` sudah ada. Setelah 12.2, `Controller -> Interfaces` hanya berisi `management` dan `virtual`; kalau wizard membuat Guest `TEMP-WLAN` atau dynamic interface, hapus di 12.2.
 
 ### 12.2 Bersihkan interface
 
 **Tujuan:** memastikan hanya ada interface `management` dan `virtual`; tidak ada dynamic interface yang bisa membuat client salah VLAN.
 **Prasyarat:** 12.1 selesai.
 
-1. Buka **WLANs**. Hapus `TEMP-WLAN` dan semua WLAN lama (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-F1`..`F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama`, dst.). WLAN lama tidak dipakai di baseline ini. Setelah itu buka **WLANs -> Advanced -> AP Groups** dan hapus grup lama (`AG-F1`, `AG-F2`, dst.) supaya tidak ada AP yang masih terikat ke WLAN lama.
+1. Buka **WLANs**. **Pertahankan WLAN pertama dari wizard** (`3TIMA-BTM-FTIM`). Hapus `TEMP-WLAN` dan semua WLAN lama (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-F1`..`F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama`, dst.). Kalau WLAN wizard memakai nama lain, hapus dan buat ulang di 12.3. Setelah itu buka **WLANs -> Advanced -> AP Groups** dan hapus grup lama (`AG-F1`, `AG-F2`, dst.) supaya tidak ada AP yang masih terikat ke WLAN lama.
 2. Buka **Controller -> Interfaces**. Sisakan hanya:
    - `management`
    - `virtual`
 3. Hapus semua interface dinamis berikut bila masih ada: `mhs-f1`, `mhs-f2`, `mhs-f3`, `mhs-f4`, `pustaka`, `corp-int`, `guest-int`, `asrama-int`, `asrama-putra`, `asrama-putri`.
-4. Kalau interface tidak bisa dihapus karena masih dipakai WLAN, hapus dulu WLAN-nya, lalu ulangi hapus interface.
+4. Kalau interface tidak bisa dihapus karena masih dipakai WLAN, ubah dulu **Interface** WLAN itu ke `management` (langkah 12.3), lalu hapus interface. Jangan menghapus WLAN pertama hanya karena interface-nya.
 5. Buka **management** dan isi:
 
 | Field | Isi |
@@ -1841,18 +1854,19 @@ Klik **Next**. Selesaikan wizard dengan Next/Apply pada layar berikutnya.
 | `Batam-AP-Perpustakaan-1` | `3TIMA-BTM-PUSTAKA` | `AG-BTM-PUSTAKA` |
 | `Batam-AP-Asrama-1` | `3TIMA-BTM-ASRAMA` | `AG-BTM-ASRAMA` |
 
-**Cara membuat satu WLAN (ulangi untuk 7 baris):**
+**Untuk WLAN pertama (`3TIMA-BTM-FTIM`) yang sudah dibuat wizard:**
+
+1. Buka **WLANs**, klik WLAN `3TIMA-BTM-FTIM`. **Jangan** klik Create New.
+2. Tab **General**: Status **Enabled**, Interface `management`, lalu **Apply**.
+3. Tab **Security -> Layer 2**: `WPA+WPA2`, WPA2 Policy + `AES`, PSK Enable/`ASCII`, passphrase `3timaAP!`, lalu **Apply**.
+4. Kalau nama WLAN dari wizard bukan `3TIMA-BTM-FTIM`, hapus WLAN itu dan buat ulang memakai langkah di bawah.
+
+**Untuk 6 WLAN sisanya:**
 
 1. Buka **WLANs -> Create New -> Go**.
 2. Isi **Profile Name** dan **SSID** dengan nama yang sama dari tabel.
-3. Tab **General**:
-   - Status: **Enabled**
-   - Interface/Interface Group: `management`
-4. Tab **Security -> Layer 2**:
-   - `WPA+WPA2`
-   - WPA2 Policy + `AES`
-   - PSK Enable, format `ASCII`
-   - Passphrase: `3timaAP!`
+3. Tab **General**: Status **Enabled**, Interface `management`.
+4. Tab **Security -> Layer 2**: `WPA+WPA2`, WPA2 Policy + `AES`, PSK Enable/`ASCII`, passphrase `3timaAP!`.
 5. Klik **Apply**.
 
 Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs harus `[WPA2][Auth(PSK)]`. Kalau masih `None`, Apply belum tersimpan.
@@ -2207,7 +2221,7 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | Kapasitas 1.000+ pengguna | Dokumen | Dihitung, bukan ribuan klien PT; catat limitasi kapasitas dibuktikan lewat perhitungan |
 | `errdisable recovery` | Batam-Access-* | Ditolak PT 9.0.1; pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat limitasi errdisable recovery ditolak |
 | Po1 LACP | Batam-Core-1/2 | Live 2026-12-12: Po1 `SU` dengan `mode active` (LACP); member `P`; terverifikasi lewat `show etherchannel summary` |
-| Wizard Batam-WLC | Batam-WLC | Wizard tidak dipakai untuk membuat WLAN/interface dinamis. Matikan Employee/Guest atau hapus `TEMP-WLAN`; WLAN unik dan management dibuat manual (12.2-12.3) |
+| Wizard Batam-WLC | Batam-WLC | Wizard PT mewajibkan Employee Network. Isi dengan SSID AP pertama, lalu rapikan Interface ke `management` di 12.3; Guest/TEMP dihapus. Wizard tidak dipakai untuk dynamic interface |
 | Jumlah AP di PT | Topologi / Batam-WLC | PT memuat 15 AP total: 7 di Kampus Batam dan 8 di Kampus Tanjungpinang, bukan 56/72 unit desain; kapasitas dan coverage tidak diuji. Catat limitasi PT memuat 15 AP total |
 | `standby` group number | Batam-Core-1/2 | HSRP v1 (grup 0-255), VLAN ID dipakai sebagai nomor grup |
 | `switchport trunk encapsulation` di 2960 | Batam-Access-* | Tidak tersedia, hanya 802.1Q. Ini normal |
