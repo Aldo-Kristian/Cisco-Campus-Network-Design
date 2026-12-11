@@ -1,12 +1,31 @@
-\needspace{7\baselineskip}
+\needspace{6\baselineskip}
 \section{Hardware and Topology}
+
+\subsection{Topology diagram}
+
+Figure~\ref{fig:logical} shows the routed and switched domains of the design.
+It is a design diagram, not a Packet Tracer screenshot, and it records no
+state observed on a device.
+
+\topologyfigure
+  {assets/figures/logical-topology.png}
+  {Logical topology of both campuses: routed edge, collapsed core with HSRP
+   and a port channel, 802.1Q trunks, wireless control, and the inter-campus
+   ISP link. Design diagram, not a Packet Tracer screenshot. Access switches
+   are summarised as one group per campus; the per-switch VLAN roles are in
+   the VLAN table.}
+  {fig:logical}
+  {Project architecture documentation, 2026}
 
 \subsection{Device roles and selection}
 
-Both campuses use the same device roles, so one configuration discipline
-covers the estate. Table~\ref{tab:devices} gives the model, the design
-quantity, and the rationale for each role.
+Both campuses use the same device roles. Table~\ref{tab:devices} gives the
+model, the design quantity, and the rationale for each role;
+Table~\ref{tab:idf} gives the building, the switch, and the uplink for each of
+the fourteen access switches.
 
+\begingroup
+\setlength{\intextsep}{3.5pt}
 \begin{table}[H]
   \centering
   \footnotesize
@@ -22,8 +41,8 @@ quantity, and the rationale for each role.
     \textbf{Role} & \textbf{Model} & \textbf{Quantity} & \textbf{Rationale} \\
     \midrule
     Core and distribution & Cisco 3560-24PS & 4 (2 per campus)
-      & Layer~3 SVIs and HSRP gateways; 24 FastEthernet access ports and two
-        Gigabit ports for the port channel and the routed edge link. \\
+      & Layer~3 SVIs and HSRP gateways; 24 FastEthernet and two Gigabit ports
+        for the port channel and the edge link. \\
     Edge router & Cisco 2911 & 2 (1 per campus)
       & Three Gigabit ports take two core links and the ISP link; carries PAT
         and the return routes. \\
@@ -39,22 +58,73 @@ quantity, and the rationale for each role.
       & Ten APs per faculty building carry the coverage; one per building
         exercises the controller logic. \\
     Servers & Server-PT & 6
-      & Two DHCP/DNS and two portal servers, one DMZ portal, one Internet
-        simulation host; static addresses in the server farm and the DMZ, and
-        the simulation host belongs to no zone. \\
+      & Two DHCP/DNS, two portal, one DMZ portal, one Internet simulation
+        host; static addresses, and no zone owns the simulation host. \\
     Management and laboratory PCs & PC-PT & 2 management, plus laboratory endpoints
-      & The management host is the only source with device-management access;
-        laboratory endpoints sit in isolated VLANs. \\
+      & The management host alone reaches device management; laboratory
+        endpoints sit in isolated VLANs. \\
     \bottomrule
   \end{tabularx}
 \end{table}
+\endgroup
+
+\begingroup
+\setlength{\intextsep}{3.5pt}
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \renewcommand{\arraystretch}{1.02}
+  \captionsetup{skip=3pt}
+  \caption{Physical building and IDF inventory (design table, not a Packet
+    Tracer screenshot)}
+  \label{tab:idf}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+      >{\raggedright\arraybackslash}p{3.45cm}
+      >{\raggedright\arraybackslash}p{5.2cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Campus} & \textbf{Building / IDF} & \textbf{Access switch}
+      & \textbf{Uplink} \\
+    \midrule
+    Kampus Batam & FTIM & Batam-Access-FTIM
+      & two fiber uplinks, one per core \\
+      & FTDS & Batam-Access-FTDS & two fiber uplinks, one per core \\
+      & FMPL & Batam-Access-FMPL & two fiber uplinks, one per core \\
+      & FBPI & Batam-Access-FBPI & two fiber uplinks, one per core \\
+      & Rektorat / IT & Batam-Access-Rektorat-IT
+      & two fiber uplinks, one per core \\
+      & Library & Batam-Access-Perpustakaan
+      & two fiber uplinks, one per core \\
+      & Dormitory & Batam-Access-Asrama
+      & two fiber uplinks, one per core \\
+    \midrule
+    Kampus Tanjungpinang & FKP & Tanjungpinang-Access-FKP
+      & two fiber uplinks, one per core \\
+      & FPP & Tanjungpinang-Access-FPP
+      & two fiber uplinks, one per core \\
+      & FAPP & Tanjungpinang-Access-FAPP
+      & two fiber uplinks, one per core \\
+      & FKBM & Tanjungpinang-Access-FKBM
+      & two fiber uplinks, one per core \\
+      & Rektorat / IT / Library & Tanjungpinang-Access-Rektorat-IT
+      & two fiber uplinks, one per core \\
+      & Dormitory & Tanjungpinang-Access-Asrama
+      & two fiber uplinks, one per core \\
+      & Sea Station & Tanjungpinang-Access-Stasiun-Laut
+      & one uplink to Core-1 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\endgroup
 
 \subsection{Requirements alignment}
 
-Table~\ref{tab:alignment} ties the five load-bearing requirements to the
-elements that answer them and to the check that would show the answer. The
-last column names planned evidence; no check has been run.
+Table~\ref{tab:alignment} ties each requirement to the element that answers it
+and to the planned check; no check has been run, so the table names intent,
+not observed state.
 
+\begingroup
+\setlength{\intextsep}{3.5pt}
 \begin{table}[H]
   \centering
   \footnotesize
@@ -70,7 +140,7 @@ last column names planned evidence; no check has been run.
     \midrule
     Faculty and zone isolation
       & A VLAN per faculty, service, and zone; static 802.1Q trunks with
-        explicit allowed lists; inbound ACLs on the core SVIs
+        explicit allowed lists; core-SVI ACLs
       & Cross-VLAN ping and TCP attempts from student, staff, and guest
         endpoints, read against ACL hit counters \\
     High bandwidth on trunks
@@ -80,11 +150,11 @@ last column names planned evidence; no check has been run.
         two buildings \\
     No single point of failure on the core path
       & HSRP on every routed client VLAN, dual cores, dual-homed access
-        switches, floating default through VLAN~100
+        switches, floating default
       & HSRP state on both cores, then the same test with one core link shut \\
     Remote campus connectivity
       & One ISP link per campus, PAT at each edge, static routes over the
-        inter-campus ISP link
+        ISP link
       & Traceroute between campuses through the ISP routers, and the
         translation table after a test flow \\
     Wireless coverage
@@ -95,33 +165,5 @@ last column names planned evidence; no check has been run.
     \bottomrule
   \end{tabularx}
 \end{table}
+\endgroup
 
-Table~\ref{tab:alignment} names where each answer lives, not that the answer
-was observed. The sea station keeps one uplink and each campus one ISP link;
-both are recorded exceptions to the no-single-point rule and pass to the
-limitations section.
-
-\subsection{Topology diagrams}
-
-Figure~\ref{fig:logical} shows the routed and switched domains of the design;
-Figure~\ref{fig:physical} places the same devices in buildings. Both are
-design diagrams, not Packet Tracer screenshots, and neither records a state
-observed on a device.
-
-\topologyfigure
-  {assets/figures/logical-topology.png}
-  {Logical topology of both campuses: routed edge, collapsed core with HSRP
-   and a port channel, 802.1Q trunks, wireless control, and the inter-campus
-   ISP link. Design diagram, not a Packet Tracer screenshot. Access switches
-   are summarised as one group per campus; the per-switch VLAN roles are in
-   the VLAN table.}
-  {fig:logical}
-  {Project architecture documentation, 2026}
-
-\topologyfigure
-  {assets/figures/physical-topology.png}
-  {Physical topology: main-building MDF and server room, building IDFs, and
-   the single sea-station uplink on the same design. Design diagram, not a
-   Packet Tracer screenshot.}
-  {fig:physical}
-  {Project architecture documentation, 2026}

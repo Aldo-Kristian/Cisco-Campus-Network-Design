@@ -30,7 +30,7 @@ Build the PDF first, because the page-count check reads `final-report.pdf`.
 The checker reads `final-report.tex` and every `sections/*.tex`. It fails
 when a required section is missing, a legacy name or internal code is
 present, an unnegated positive verification claim appears, the report does
-not contain exactly two figures, or the built PDF is outside the 10–12
+not contain exactly one figure, or the built PDF is outside the 10–12
 page range. Negated claims and table headers are reported as manual-review
 notes instead of failures. Until every section exists, a failing result is
 expected.
@@ -60,9 +60,11 @@ Section inputs are added in report order, with the appendix last:
 
 ## Figures
 
-The report uses two design diagrams rendered from Mermaid with the current
-Batam/Tanjungpinang names: a logical topology and a physical topology. They
-are design diagrams, not Packet Tracer screenshots. Regenerate them from
+The report carries one design diagram, a logical topology rendered from
+Mermaid with the current Batam/Tanjungpinang names. Building placement is a
+table instead of a second figure, which keeps the diagram at full page width.
+It is a design diagram, not a Packet Tracer screenshot. `physical-topology.png`
+is kept as an unused reference. Regenerate the diagrams from
 `assets/figures/` with:
 
 ```bash

@@ -3,7 +3,7 @@
 
 The checker verifies that every required section is present, that legacy
 names and internal codes are absent, that no unnegated positive verification
-claim appears, that the report has exactly two figures, and that the PDF is
+claim appears, that the report has exactly one figure, and that the PDF is
 10--12 pages. Errors exit non-zero; manual-review notes do not.
 """
 
@@ -222,8 +222,8 @@ def check_figure_count(
         count += len(FIGURE_ENV_RE.findall(text))
         count += len(FIGURE_MACRO_RE.findall(text))
 
-    if count != 2:
-        errors.append(f"expected exactly 2 figures, found {count}")
+    if count != 1:
+        errors.append(f"expected exactly 1 figure, found {count}")
 
 
 def check_page_count(
