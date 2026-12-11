@@ -421,7 +421,7 @@ Wireless service depends on the WLC. If the WLC fails, all wireless access on th
 Two risks must be tested first:
 
 1. AP join across VLANs: APs in VLAN 95 must reach the WLC in VLAN 99 through option 150. If Packet Tracer cannot do this, APs fall back to VLAN 99, the pool is expanded to `.100–.199`, and the limitation is recorded.
-2. Static NAT for the Batam DMZ: PT 9.0.1 rejects the `interface` form of the static NAT command; the explicit global-address form `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` is accepted and appears in `show ip nat translations`. End-to-end HTTPS reachability from Internet-Simulasi remains Pending (tes HTTPS DMZ dari Internet-Simulasi, limitasi static NAT bentuk interface ditolak PT).
+2. Static NAT for the Batam DMZ: PT 9.0.1 rejects the `interface` form of the static NAT command; the explicit global-address form `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` is accepted and appears in `show ip nat translations`. End-to-end HTTPS reachability from Internet-Simulasi is verified live in PT 9.0.1 (`https://203.0.113.2` returns the DMZ portal page); the `interface` form remains rejected.
 
 ## 10. Security Requirements
 

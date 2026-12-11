@@ -30,7 +30,7 @@
 8. [Batam-Access-Rektorat-IT](#8-batam-access-rektorat-it)
 9. [Batam-Edge](#9-batam-edge)
 10. [Batam-ISP](#10-batam-isp)
-11. [Server-PT: Batam-Server-DHCP-DNS, Batam-Server-Web-Portal, Internet-Simulasi (GUI)](#11-server-pt-gui)
+11. [Server-PT: Batam-Server-DHCP-DNS, Batam-Server-Web-Portal, Batam-Server-Portal-Riset-DMZ, Internet-Simulasi (GUI)](#11-server-pt-gui)
 12. [Batam-WLC 3504 + AP 3702i (GUI)](#12-batam-wlc-3504--ap-3702i-gui)
 13. [Endpoint: PC & Laptop (GUI)](#13-endpoint-pc--laptop-gui)
 14. [Verifikasi](#14-verifikasi)
@@ -1645,7 +1645,31 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 
 > HTTPS di Packet Tracer hanya **simulasi**, tanpa sertifikat dan tanpa negosiasi cipher. Jangan klaim keamanan TLS di laporan. Rekomendasi produksi: CA internal, TLS 1.2+, HSTS, dan redirect HTTP→HTTPS.
 
-### 11.3 Internet-Simulasi — 198.51.100.10
+### 11.3 Batam-Server-Portal-Riset-DMZ — 10.30.71.10
+
+**Desktop → IP Configuration (Static)**
+
+| Field | Nilai |
+|---|---|
+| IP Address | `10.30.71.10` |
+| Subnet Mask | `255.255.255.0` |
+| Default Gateway | `10.30.71.1` (VIP HSRP VLAN 71) |
+| DNS Server | `10.30.70.10` |
+
+**Services → HTTP**
+
+1. **HTTP: Off**
+2. **HTTPS: On**
+3. Edit `index.html` jadi halaman portal riset/mitra, misalnya `<h1>3TIMA Research &amp; Industry Portal</h1>`.
+
+**Verifikasi:**
+- Di `Batam-Edge`, `show ip nat translations` harus menampilkan `tcp 203.0.113.2:443` → `10.30.71.10:443`. Static NAT sudah ada di `cli-batam.md`: `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443`.
+- `ACL-DMZ-MASUK` di VLAN 71 aktif: DNS ke `10.30.70.10`, HTTPS ke `10.30.70.12`, dan Internet boleh; koneksi ke VLAN klien (`10.30.0.0/16`) ditolak.
+- Dari `Internet-Simulasi` (`198.51.100.10`), `https://203.0.113.2` menampilkan halaman portal DMZ. **Terverifikasi live PT 9.0.1.**
+
+> Catatan HTTPS sama seperti 11.2: hanya simulasi, tanpa sertifikat dan negosiasi cipher; jangan klaim keamanan TLS.
+
+### 11.4 Internet-Simulasi — 198.51.100.10
 
 **Desktop → IP Configuration (Static)**
 
@@ -2147,12 +2171,12 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | DAI / IP Source Guard | Batam-Access-* | Bukan baseline; catat jika PT tidak punya |
 | LACP / HSRP / routed port di 3560 | Batam-Core-1/2 | Catat hasil V1, V2 |
 | NAT overload | Batam-Edge / Tanjungpinang-Edge | Jika gagal, pakai route fallback di ISP dan catat (V12) |
-| Static NAT DMZ | Batam-Edge | Bentuk `interface` ditolak PT 9.0.1; bentuk alamat global `203.0.113.2` diterima; uji HTTPS end-to-end Pending. Catat limitasi static NAT bentuk interface ditolak PT |
+| Static NAT DMZ | Batam-Edge | Bentuk `interface` ditolak PT 9.0.1; bentuk alamat global `203.0.113.2` diterima; HTTPS end-to-end dari Internet-Simulasi terverifikasi live PT 9.0.1 (halaman portal DMZ tampil). Catat limitasi static NAT bentuk interface ditolak PT |
 | HTTPS | Batam-Server-Web-Portal | Simulasi saja, jangan klaim TLS |
 | Exclusion list DHCP | Batam-Server-DHCP-DNS | Pakai metode Start IP `.21`; terdokumentasi |
 | Batam-WLC 3504 / AP 3702i join / VLAN tagging | Batam-WLC | Catat hasil V4, V7, V8. WPA2-Enterprise hanya rekomendasi produksi |
 | AP join VLAN 95 ke Batam-WLC VLAN 99 | Batam-WLC | Jika gagal, AP kembali ke VLAN 99, `AP-CADANGAN-VLAN99` diperluas ke `.100-.199`, catat limitasi AP join VLAN 95 ke WLC VLAN 99 |
-| AP Group per AP | Batam-WLC | AP Group per AP (7 Batam / 8 Tanjungpinang) dengan WLAN per grup: belum diuji di PT 9.0.1 (Planned). Jika PT tidak menyaring WLAN per grup atau override interface gagal, pakai SSID per gedung dan catat. |
+| AP Group per AP | Batam-WLC | AP Group per AP (7 Batam / 9 Tanjungpinang) dengan WLAN per grup: WLAN per grup bisa dipilih di PT 9.0.1; override interface tidak didukung, jadi SSID mahasiswa dipecah per gedung. Penyaringan WLAN per grup belum diuji dengan klien. |
 | FlexConnect | Batam-WLC | Hanya desain; catat limitasi FlexConnect hanya desain |
 | PoE | Batam-Access-* | 2960-24TT tidak PoE; AP diberi daya terpisah; catat limitasi switch 2960-24TT tidak punya PoE |
 | Kapasitas Batam-WLC | Batam-WLC | 2.850 dari 3.000 klien; Batam-WLC HA atau model lebih besar; catat limitasi Batam dekat batas klien WLC |
@@ -2291,10 +2315,10 @@ Blok final kedua switch ada di `cli-batam.md` bagian 7A dan 7B. Jangan menambahk
 **Tahap 11 (perluasan Batam) - Perluasan Kampus Batam:**
 1. Tambah Batam-Access-Perpustakaan dan Batam-Access-Asrama, kabel uplink ke F0/6 dan F0/7 di kedua core.
 2. Tambah VLAN 71, 110, 120, 150 dan SVI/HSRP di kedua core.
-3. Tambah Batam-Server-Portal-Riset-DMZ di Batam-Access-Rektorat-IT F0/9, PLC di Batam-Access-FTIM F0/20 (static `10.30.110.10`), PC-Cyber di Batam-Access-FTDS F0/20 (DHCP VLAN 120). Konfigurasi endpoint ada di bagian 13.3 dan 13.4.
+3. Tambah Batam-Server-Portal-Riset-DMZ di Batam-Access-Rektorat-IT F0/9, PLC di Batam-Access-FTIM F0/20 (static `10.30.110.10`), PC-Cyber di Batam-Access-FTDS F0/20 (DHCP VLAN 120). Konfigurasi server DMZ ada di bagian 11.3; konfigurasi endpoint ada di bagian 13.3 dan 13.4.
 4. Tambah AP di setiap gedung (port AP sudah disiapkan), lalu dynamic interface dan SSID di Batam-WLC.
 5. Uji AP join VLAN 95 lebih awal. Kalau gagal, pakai fallback VLAN 99 dan catat limitasi AP join VLAN 95 ke WLC VLAN 99.
-6. Uji static NAT DMZ. Bentuk eksplisit `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` sudah diterima live; uji HTTPS end-to-end dari Internet-Simulasi. Jika gagal, catat limitasi static NAT bentuk interface ditolak PT.
+6. Uji static NAT DMZ. Bentuk eksplisit `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` sudah diterima live; HTTPS end-to-end dari Internet-Simulasi terverifikasi live PT 9.0.1 (halaman portal DMZ tampil).
 
 **Tahap 12 (perluasan Tanjungpinang) - Perluasan Kampus Tanjungpinang:**
 1. Tambah Tanjungpinang-Access-Asrama dan Tanjungpinang-Access-Stasiun-Laut (AP dan sensor), kabel uplink ke F0/6 dan F0/7. Jumlah AP aktual ada di tabel 12.5.
@@ -2307,7 +2331,7 @@ Blok final kedua switch ada di `cli-batam.md` bagian 7A dan 7B. Jangan menambahk
 
 ## Changelog
 
-- **1.8 - 11 Desember 2026:** PT 9.0.1 mengunci interface WLAN pada interface default; override interface per AP Group tidak tersedia. SSID mahasiswa dipecah per gedung (`Kampus-Mahasiswa-F1`-`Kampus-Mahasiswa-F4`, `Kampus-Mahasiswa-Pustaka`); AP Group tetap dipakai untuk memilih WLAN per grup. Hasil uji GUI: beberapa WLAN bisa dipilih dalam satu AP Group, interface tidak bisa diubah.
+- **1.8 - 11 Desember 2026:** PT 9.0.1 mengunci interface WLAN pada interface default; override interface per AP Group tidak tersedia. SSID mahasiswa dipecah per gedung (`Kampus-Mahasiswa-F1`-`Kampus-Mahasiswa-F4`, `Kampus-Mahasiswa-Pustaka`); AP Group tetap dipakai untuk memilih WLAN per grup. Hasil uji GUI: beberapa WLAN bisa dipilih dalam satu AP Group, interface tidak bisa diubah. Tutorial DMZ 11.3 ditambahkan; HTTPS end-to-end dari Internet-Simulasi ke `203.0.113.2` terverifikasi live PT 9.0.1.
 - **1.7 - 10 Desember 2026:** Alur Batam-WLC dibuat linear (12.0-12.7); interface dinamis dan WLAN Guest dibuat manual, Port Number 1; AP Group per AP (7 grup Batam / 9 grup Tanjungpinang) dengan Kampus-Staf dan Kampus-Tamu di setiap grup, default-group kosong; jumlah AP PT 15 (Batam 7, Tanjungpinang 8); limitasi wizard WLC tidak membuat interface dinamis, limitasi PT memuat 15 AP total.
 - **1.6 - 10 Desember 2026:** VLAN 90 diselaraskan ke `/23` (SVI, wildcard ACL, pool DHCP `corp-int`); VLAN 80 Kampus Tanjungpinang diverifikasi `/23`; tutorial Batam-WLC 3504 ditulis ulang mengikuti wizard PT 9.0.1; pool DHCP Wi-Fi (`mhs-f1`-`mhs-f4`, `pustaka`, `asrama-int`) dan Batam-Laptop-Asrama dilengkapi; temuan audit playbook diselesaikan.
 - **1.5 - 5 Desember 2026:** Baseline 1.5.

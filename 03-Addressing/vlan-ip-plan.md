@@ -347,7 +347,7 @@ Batam transit block: `10.30.100.0/24`. Tanjungpinang transit block: `10.31.100.0
 - `203.0.113.0/24` and `198.51.100.0/24` are RFC 5737 documentation ranges outside the campus supernets.
 - **PAT on Batam-Edge:** inside G0/0 and G0/1, outside G0/2, `ip nat inside source list 1 interface g0/2 overload`, with `permit 10.30.0.0 0.0.255.255`.
 - **PAT on Tanjungpinang-Edge:** inside G0/0 and G0/1, outside G0/2, `ip nat inside source list 1 interface g0/2 overload`, with `permit 10.31.0.0 0.0.255.255`.
-- **DMZ static NAT on Batam-Edge:** HTTPS on `203.0.113.2:443` is forwarded to `10.30.71.10:443` with the explicit global-address form. PT 9.0.1 rejects the `interface` form; the explicit form is accepted and appears in `show ip nat translations`. End-to-end HTTPS testing remains Pending (limitasi static NAT bentuk interface ditolak PT, tes HTTPS DMZ dari Internet-Simulasi).
+- **DMZ static NAT on Batam-Edge:** HTTPS on `203.0.113.2:443` is forwarded to `10.30.71.10:443` with the explicit global-address form. PT 9.0.1 rejects the `interface` form; the explicit form is accepted and appears in `show ip nat translations`. End-to-end HTTPS testing is verified live in PT 9.0.1: `https://203.0.113.2` from Internet-Simulasi returns the DMZ portal page.
 - **Batam-Edge return routes, Batam:**
   - Batam-Core-1 group: VLAN 10/24, 11/22, 30/24, 31/22, 50/24, 70/24, 71/24, 90/23, 95/24, 110/24 via `10.30.100.1`; backup via `10.30.100.5` (AD 5).
   - Batam-Core-2 group: VLAN 20/24, 21/22, 40/24, 41/22, 60/24, 61/22, 80/24, 99/24, 120/24, 150/23 via `10.30.100.5`; backup via `10.30.100.1` (AD 5).
@@ -611,7 +611,7 @@ All Batam IPv4 addresses follow `10.30.<VLAN>.x`; all Tanjungpinang addresses fo
 - Server-PT has no exclusion list; Start-IP `.21` is used. IOS `AP-UTAMA-VLAN95` and `AP-CADANGAN-VLAN99` demonstrate `ip dhcp excluded-address`.
 - PT HTTPS is simulated without certificates; do not claim TLS security.
 - PT ACLs are not stateful; the Guest ACL deliberately has no `established` line.
-- Static NAT for the DMZ uses the explicit global-address form because PT 9.0.1 rejects the `interface` form (limitasi static NAT bentuk interface ditolak PT). The explicit form is accepted and appears in `show ip nat translations`; end-to-end HTTPS testing remains Pending (tes HTTPS DMZ dari Internet-Simulasi).
+- Static NAT for the DMZ uses the explicit global-address form because PT 9.0.1 rejects the `interface` form (limitasi static NAT bentuk interface ditolak PT). The explicit form is accepted and appears in `show ip nat translations`; end-to-end HTTPS testing is verified live in PT 9.0.1 from Internet-Simulasi (`https://203.0.113.2` returns the DMZ portal page).
 - AP join from VLAN 95 to the WLC in VLAN 99 may not work in PT (limitasi AP join VLAN 95 ke WLC VLAN 99). If it fails, APs return to VLAN 99 and `AP-CADANGAN-VLAN99` is expanded to `.100`-`.199`. [VERIFY]
 - The 2960-24TT does not provide PoE (limitasi switch 2960-24TT tidak punya PoE). APs need a separate power source in PT.
 - The transit links to the edge router do not eliminate the edge router as a single point of failure. If both Core-to-Edge links fail, the floating defaults loop to TTL expiry (documented).

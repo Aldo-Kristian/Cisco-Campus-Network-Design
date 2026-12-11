@@ -105,7 +105,7 @@ WLC HA tidak disimulasikan. Kalau WLC gagal, seluruh Wi-Fi di kampus itu hilang.
 ## Risiko yang harus diuji paling awal
 
 1. **AP join lintas VLAN.** AP di VLAN 95 harus bergabung ke WLC di VLAN 99 lewat jalur Layer 3 dengan option 150. Ini belum tentu berjalan di Packet Tracer. Uji paling awal. Kalau gagal, AP dikembalikan ke VLAN 99, pool diperluas menjadi `.100`–`.199`, dan dicatat sebagai limitasi.
-2. **Static NAT DMZ.** Batam-Edge harus meneruskan HTTPS dari luar ke server DMZ. PT 9.0.1 menolak bentuk `interface`; bentuk alamat global eksplisit `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` diterima dan tampil di `show ip nat translations`. Uji HTTPS end-to-end dari Internet-Simulasi masih Pending (limitasi static NAT bentuk interface ditolak PT).
+2. **Static NAT DMZ.** Batam-Edge harus meneruskan HTTPS dari luar ke server DMZ. PT 9.0.1 menolak bentuk `interface`; bentuk alamat global eksplisit `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` diterima dan tampil di `show ip nat translations`. Uji HTTPS end-to-end dari Internet-Simulasi terverifikasi live PT 9.0.1: `https://203.0.113.2` menampilkan halaman portal DMZ.
 
 ## Keputusan desain
 
