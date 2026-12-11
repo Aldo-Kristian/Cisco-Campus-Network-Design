@@ -23,7 +23,8 @@ work, forwards the request to the CBT server in VLAN~70. The student access
 control list (ACL) at the gateway permits HTTPS to the portal and denies the
 finance and management networks. A finance officer on wired VLAN~50 reaches
 the same server under a different rule set, and a guest on
-\texttt{Kampus-Tamu} receives Internet access and the public portal only.
+\texttt{Kampus-Tamu} receives DNS, the public portal, and Internet access
+only.
 
 \begin{table}[H]
   \centering
@@ -63,14 +64,15 @@ but within capacity.
         may leave it.
   \item \textbf{\mbox{/22} student Wi-Fi per building with WLC local mode:}
         client traffic is tunneled to the WLC and placed on the client VLAN,
-        so client Wi-Fi VLANs do not exist on access switches. The access
-        switch carries only the wired faculty VLAN, access-point management,
-        and device management, which keeps its configuration small.
+        so client Wi-Fi VLANs do not exist on access switches. An ordinary
+        access switch carries its local wired VLAN, AP management, and device
+        management; FTIM and FTDS also carry their laboratory VLAN, so the
+        configuration stays short.
   \item \textbf{Static routing with a floating default through VLAN~100 and
         PAT at the edge.} The floating default is a second route with a higher
-        cost, so it is used only when the primary path is unavailable, and Port
-        Address Translation (PAT) lets every campus client share one edge
-        address.
+        administrative distance (AD~10), so it is used only when the primary
+        path is unavailable, and Port Address Translation (PAT) lets every
+        campus client share one edge address.
   \item \textbf{Security zones, ACLs, Layer~2 hardening, and a DMZ:} external
         access uses explicit static NAT. A student, a guest, and a finance
         officer reach the same server through three different rule sets, and

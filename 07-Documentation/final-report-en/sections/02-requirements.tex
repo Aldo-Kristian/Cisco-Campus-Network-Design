@@ -98,6 +98,7 @@ group.
 \end{table}
 \endgroup
 
+\needspace{0.55\textheight}
 \subsection{Security zones}
 
 A zone groups business functions, not VLANs: it may hold several VLANs on one
@@ -176,7 +177,7 @@ equipment; medium zones still need restriction; guest is low because it
 reaches only the Internet and the portal. These counts size the subnets, and
 Year~3 device load leaves 52.27\% of usable addresses free.
 
-Two cases show what the zone table means at the desk. A student in Zone~2 who
+Three cases show what the zone table means at the desk. A student in Zone~2 who
 tries to open a finance share in Zone~5 is denied at the student gateway: the
 student rules allow the portal and the Internet, not the administration
 network. A guest in Zone~8 receives an address, DNS, the public portal, and
@@ -241,6 +242,7 @@ between Kampus Batam and Kampus Tanjungpinang, so private traffic between the
 campuses is denied, and each campus reaches the Internet through its own ISP
 link. The Internet reaches only the DMZ, through static NAT.
 
+\enlargethispage{\baselineskip}
 \begin{itemize}[leftmargin=*,itemsep=1pt]
   \item \textbf{Students} reach the Internet and the portal over HTTPS. They
         cannot initiate traffic to management, and they cannot reach the server
