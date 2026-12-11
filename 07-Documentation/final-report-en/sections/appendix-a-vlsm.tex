@@ -4,6 +4,8 @@
 The table lists every VLAN on both campuses, including infrastructure rows.
 Current devices are planned peak-load counts; wired, laboratory, and
 sea-station rows use one device per port as a lower bound, not a census.
+The current-device count assumes one endpoint device per access port;
+shared-services and trunk ports are not counted as endpoint devices.
 Year~3 grows the population by 25\%, rounds up, then multiplies by devices per
 person (250 students become 313, times two is 626); headroom is usable hosts
 minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude

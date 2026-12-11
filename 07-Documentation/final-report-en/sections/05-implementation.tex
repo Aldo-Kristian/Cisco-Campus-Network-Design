@@ -3,7 +3,8 @@
 
 Table~\ref{tab:implementation} separates configuration written in the build
 package from observed behaviour. Configured does not mean the feature behaves
-as intended; no check has run, so the observation column is empty.
+as intended; no verification result is recorded or attached, so the
+observation column is empty.
 
 \begingroup
 \setlength{\intextsep}{2pt}
@@ -52,9 +53,9 @@ as intended; no check has run, so the observation column is empty.
 \end{table}
 \endgroup
 
-All 80 checks are \textit{Not Started} and no evidence file exists; the five
-Batam-Access-FTIM read-back files named in the blueprint are absent. The build
-has 15 sample access points, 7 at Batam and 8 at Tanjungpinang, against 128
+All 80 checks are \textit{Not Started} and no evidence file is attached; the
+five verification transcripts expected for Batam-Access-FTIM are absent. The
+build has 15 sample access points, 7 at Batam and 8 at Tanjungpinang, against
 design access points (56 and 72), with one Cisco 3504 controller per campus.
 SSIDs and dynamic interfaces are written, but AP join, AP groups, and
 client-to-VLAN mapping remain design-only and unverified.

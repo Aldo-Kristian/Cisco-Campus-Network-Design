@@ -32,8 +32,7 @@ when a required section is missing, a legacy name or internal code is
 present, an unnegated positive verification claim appears, the report does
 not contain exactly one figure, or the built PDF is outside the 10–12
 page range. Negated claims and table headers are reported as manual-review
-notes instead of failures. Until every section exists, a failing result is
-expected.
+notes instead of failures.
 
 Required sections: `Executive Summary`, `Business and End-User
 Requirements`, `Hardware and Topology`, `VLAN and IPv4 Addressing`,
@@ -88,7 +87,10 @@ the maximum output dimension and `-b` sets the background.
 ## Evidence boundary
 
 The network design is documented; verification has not started. All 80
-checks in the test matrix are `Not Started`, no screenshots or command logs
-are included, and the read-back files cited in the blueprint do not exist in
+checks in 13 areas are `Not Started`, and no matrix check has a recorded
+result. No screenshots or command logs are attached, and the five
+verification transcripts expected for Batam-Access-FTIM are absent from
 the repository. The report must not state or imply that a check was
-verified, passed, or proven.
+verified, passed, or proven. Live observations that appear in the
+limitations section describe the build baseline; they are not matrix
+results.
