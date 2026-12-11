@@ -8,6 +8,8 @@ Dokumen ini adalah acuan build WLC dari nol untuk baseline Packet Tracer 9.0.1. 
 - client wireless memakai DHCP `WIFI-FLAT-VLAN99` di Core-2;
 - AP management PT baseline **juga VLAN 99** static; produksi tetap VLAN 95.
 
+> **Status implementasi dokumen:** `04-Implementation/paste-package/` dan `cli-batam.md`/`cli-tanjungpinang.md` sudah memakai port AP **access VLAN 99** dan DHCP client `WIFI-FLAT-VLAN99`. Playbook bagian 12 sudah ditulis ulang untuk baseline ini; WLC tetap dikonfigurasi manual lewat GUI.
+
 ## 1. WLC management
 
 `Controller > Interfaces > management`
@@ -24,7 +26,7 @@ Dokumen ini adalah acuan build WLC dari nol untuk baseline Packet Tracer 9.0.1. 
 
 Switch port WLC: trunk, native VLAN 99. Port AP: access **VLAN 99** (PT baseline).
 
-**Jangan set `VLAN Identifier = 99` di management WLC PT.** Yang didukung hanya `0`/untagged; memaksa 99 memunculkan error ?Duplicate IP Address! Primary and secondary DHCP servers have the same IP Address?.
+**Jangan set `VLAN Identifier = 99` di management WLC PT.** Yang didukung hanya `0`/untagged; memaksa 99 memunculkan error `Duplicate IP Address! Primary and secondary DHCP servers have the same IP Address`.
 
 **Jangan buat dynamic interface** `mhs-f1`, `mhs-f2`, `mhs-f3`, `mhs-f4`, `pustaka`, `corp-int`, `guest-int`, `asrama-int`, `asrama-putra`, `asrama-putri`. Semua WLAN langsung ke `management`.
 

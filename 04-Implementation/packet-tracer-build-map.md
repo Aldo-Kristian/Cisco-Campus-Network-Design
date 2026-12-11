@@ -66,7 +66,7 @@ Live PT 9.0.1 syntax findings (2026-12-12): the DMZ static NAT `interface` form 
 | PT Device Name | Packet Tracer Model | Role |
 |---|---|---|
 | Batam-Core-1 | Cisco 3560-24PS | L3 Core / HSRP / SVI / SVI VLAN 100 |
-| Batam-Core-2 | Cisco 3560-24PS | L3 Core / HSRP / SVI / SVI VLAN 100 / IOS DHCP `AP-UTAMA-VLAN95` |
+| Batam-Core-2 | Cisco 3560-24PS | L3 Core / HSRP / SVI / SVI VLAN 100 / IOS DHCP `WIFI-FLAT-VLAN99` |
 | Batam-Access-FTIM | Cisco 2960-24TT | FTIM access, 10 AP ports, VLAN 110 |
 | Batam-Access-FTDS | Cisco 2960-24TT | FTDS access, 10 AP ports, VLAN 120 |
 | Batam-Access-FMPL | Cisco 2960-24TT | FMPL access, 10 AP ports |
@@ -81,7 +81,7 @@ Live PT 9.0.1 syntax findings (2026-12-12): the DMZ static NAT `interface` form 
 | Batam-Server-Portal-Riset-DMZ | Server-PT | Research and partner portal (`10.30.71.10`) |
 | Internet-Simulasi | Server-PT | External web server (`198.51.100.10`) |
 | WLC | Cisco WLC 3504 | Wireless controller (`10.30.99.20`); port mode trunk |
-| APs | Cisco 3702i | 128 AP ports configured (56 A + 72 B); 15 installed in PT [VERIFY live]; AP ports VLAN 95 |
+| APs | Cisco 3702i | 128 AP ports configured (56 A + 72 B); 15 installed in PT [VERIFY live]; PT baseline AP ports VLAN 99, production VLAN 95 |
 | Batam-PC-Pengelola-Jaringan | PC-PT | Authorized management host (`10.30.99.30`, F0/8) |
 | Batam-PC-FTIM, Batam-PC-FTDS, Batam-PC-FMPL, Batam-PC-FBPI | PC-PT | Faculty endpoints |
 | Batam-PC-Administrasi-Kampus / Batam-PC-Perpustakaan | PC-PT | Administration / library endpoints |
@@ -240,12 +240,12 @@ If a link does not come up in Packet Tracer, try the other copper cable type. So
 |---|---|---|
 | A. Physical | Core-to-core LACP, core-to-edge routed links, edge-to-ISP, ISP-to-INET, access uplinks, WLC trunk, AP ports. Verify link lights and no err-disabled ports. | `01-pemasangan-kabel.pkt` |
 | B. Base | SDM dual on both cores (reload), baseline hostname/SSH/VTY, management IPs, VLAN 99 SVIs. | `B-base.pkt` |
-| C. Layer 2 | All VLANs (including 11/21/31/41/61/71/95/110/120/150), trunks, LACP Po1, Rapid PVST+, root placement, hardening, DHCP snooping, port security, AP ports VLAN 95. | `C-l2.pkt` |
+| C. Layer 2 | All VLANs (including 11/21/31/41/61/71/95/110/120/150), trunks, LACP Po1, Rapid PVST+, root placement, hardening, DHCP snooping, port security, AP ports VLAN 99 (PT baseline; production 95). | `C-l2.pkt` |
 | D. Layer 3 | SVIs, HSRP for all routed VLANs, helpers, routed F0/24, VLAN 100. | `D-l3.pkt` |
 | E. External | Core defaults, edge return routes for all subnets, PAT, DMZ static NAT attempt, ISP links, Internet-Simulasi. | `E-external.pkt` |
-| F. Services | DHCP pools for all client VLANs, DNS, Batam-Server-Web-Portal, Batam-Server-Portal-Riset-DMZ, AP-UTAMA-VLAN95 and AP-CADANGAN-VLAN99 backup. | `F-services.pkt` |
+| F. Services | DHCP pools for all client VLANs, DNS, Batam-Server-Web-Portal, Batam-Server-Portal-Riset-DMZ, WIFI-FLAT-VLAN99. | `F-services.pkt` |
 | G. IPv6 | SDM dual, IPv6 SVIs VLAN 10-60, ACL-IPV6-KLIEN-MASUK, SLAAC clients. VLAN 30-60 planned. | `G-ipv6.pkt` |
-| H. Wireless | WLC dynamic interfaces, SSIDs, AP join VLAN 95, AP-UTAMA-VLAN95 option 150, wireless clients. | `H-wlan.pkt` |
+| H. Wireless | WLC flat VLAN 99 (management VLAN 0), one unique SSID per AP, AP static VLAN 99, wireless clients. | `H-wlan.pkt` |
 | I. Policy | ACLs for all client VLANs, VTY ACL, test matrix, fault injection. | `I-final.pkt` |
 | J. Inter-Campus | Batam-ISP to Tanjungpinang-ISP link, NAT, internet test from Tanjungpinang. | `J-intercampus.pkt` |
 | K. Expansion A | Batam-Access-Perpustakaan, Batam-Access-Asrama, VLAN 71/110/120/150, DMZ, AP per building. | `11-perluasan-batam.pkt` |
@@ -259,7 +259,7 @@ If a link does not come up in Packet Tracer, try the other copper cable type. So
 - Do not combine uplinks from one access switch to two independent core switches into one EtherChannel.
 - The core-to-core EtherChannel is a Layer 2 trunk. Its allowed VLAN list is `10-99,100,110,120,150` on Batam and `10-99,100,115,150,151` on Tanjungpinang. VLAN 100 is not allowed on any access trunk.
 - HSRP, SVI, DHCP relay, IPv6, WLAN, and security features must be validated before being claimed as implemented.
-- APs are Cisco 3702i. AP ports are access VLAN 95. The WLC is a Cisco WLC 3504; its F0/2 is a trunk (native 99) carrying all Wi-Fi client VLANs.
+- APs are Cisco 3702i. In the PT baseline AP ports are access VLAN 99 and APs use static VLAN 99; production uses VLAN 95. The WLC is a Cisco WLC 3504; its F0/2 is a trunk (native 99). All PT WLANs use the `management` interface (VLAN 0).
 - Wireless service depends on the single WLC per campus. Batam is near the WLC 3504 client limit. Record this in the SPOF register.
 - HSRP/STP roles follow `logical-topology.md`. Configure `standby <VLAN-ID> priority 110` on the Active switch and `100` on Standby, with `preempt`, and set `spanning-tree vlan <list> root primary/secondary` to match. VLAN 100 has no HSRP/STP root role.
 - Floating statics only demonstrate recovery from one core-to-edge link or one core switch. They do not demonstrate edge router or ISP failure. If both core-to-edge links fail, the two floating defaults point at each other and packets loop to TTL expiry.
@@ -272,8 +272,8 @@ If a link does not come up in Packet Tracer, try the other copper cable type. So
 - HTTPS is simulated without certificates. Do not claim TLS security.
 - PT ACLs are not stateful. The Guest ACL deliberately omits `established`.
 - PAT fallback if PT NAT is unsupported: static return route on the ISP router and record the limitation.
-- Server-PT has no DHCP exclusion list; pool Start IP `.21`. IOS `AP-UTAMA-VLAN95` and `AP-CADANGAN-VLAN99` demonstrate `ip dhcp excluded-address`.
-- AP-UTAMA-VLAN95 is the primary AP pool in VLAN 95; AP-CADANGAN-VLAN99 is a backup.
+- Server-PT has no DHCP exclusion list; pool Start IP `.21`. IOS `WIFI-FLAT-VLAN99` demonstrates `ip dhcp excluded-address` (clients `.150-.199`; AP static `.101-.107/.108`).
+- PT baseline: AP static VLAN 99, no AP DHCP pool. Production AP pool `AP-UTAMA-VLAN95` in VLAN 95 is documented separately; `AP-CADANGAN-VLAN99` is obsolete.
 - Port security applies to end-user ports only. Servers, WLC trunk, and AP ports are excluded.
 - Preserve working backups before major topology changes and fault injection.
 

@@ -102,7 +102,7 @@
 | 998 | TIDAK-DIPAKAI | port tidak dipakai | - |
 | 999 | NATIVE-TRUNK | native VLAN trunk | - |
 
-Wi-Fi client VLANs (11, 21, 31, 41, 61, 150, 151) tidak ditulis di switch access biasa. Port AP memakai access VLAN 95; VLAN klien hanya lewat trunk WLC ke core.
+Wi-Fi client VLANs (11, 21, 31, 41, 61, 150, 151) tidak ditulis di switch access biasa. Baseline PT: port AP access VLAN 99; produksi: access VLAN 95. VLAN klien produksi hanya lewat trunk WLC ke core.
 
 ### Link routed dan alamat penting
 
@@ -120,7 +120,7 @@ Wi-Fi client VLANs (11, 21, 31, 41, 61, 150, 151) tidak ditulis di switch access
 | Tanjungpinang-Access-Asrama / Tanjungpinang-Access-Stasiun-Laut | 10.31.99.15 / .16 |
 | Tanjungpinang-WLC | 10.31.99.20 |
 | Tanjungpinang-PC-Pengelola-Jaringan | 10.31.99.30 |
-| AP (DHCP `AP-UTAMA-VLAN95`) | 10.31.95.10-.250 |
+| AP (PT static VLAN 99 / produksi DHCP `AP-UTAMA-VLAN95`) | 10.31.99.101-.108 (PT) / 10.31.95.10-.250 (produksi) |
 | Tanjungpinang-Server-DHCP-DNS / Tanjungpinang-Server-Web-Portal | 10.31.70.10 / 10.31.70.12 |
 | Internet-Simulasi (milik Kampus Batam) | 198.51.100.10 |
 
@@ -952,7 +952,7 @@ interface Vlan80
  ip helper-address 10.31.70.10
  no shutdown
 interface Vlan99
- description MANAJEMEN-PERANGKAT - HSRP active (no helper; local DHCP pool AP-CADANGAN-VLAN99)
+ description MANAJEMEN-PERANGKAT - HSRP active (no helper; local DHCP pool WIFI-FLAT-VLAN99)
  ip address 10.31.99.3 255.255.255.0
  standby 99 ip 10.31.99.1
  standby 99 priority 110
@@ -1017,22 +1017,22 @@ ip route 0.0.0.0 0.0.0.0 10.31.100.9 10
 
 > **SVI tambahan:** SVI/HSRP VLAN 61, 115, 150, dan 151 ada di CLI `cli-tanjungpinang.md` bagian 1 (Tanjungpinang-Core-1) dan bagian 2 (Tanjungpinang-Core-2). Playbook tidak menyalin blok itu; CLI yang dipakai.
 
-### 6.3 DHCP cadangan untuk AP (Tahap 6 (layanan))
+### 6.3 DHCP client wireless flat VLAN 99 (Tahap 6 (layanan))
 
-Pool utama AP adalah `AP-UTAMA-VLAN95` di VLAN 95 (lihat CLI). Blok `AP-CADANGAN-VLAN99` di bawah adalah cadangan di VLAN 99. Ini yang mendemonstrasikan `ip dhcp excluded-address` sungguhan, karena Server-PT tidak punya exclusion list.
+Baseline PT: AP memakai static VLAN 99, jadi tidak ada pool AP. Satu-satunya pool lokal untuk wireless adalah `WIFI-FLAT-VLAN99`; ini yang mendemonstrasikan `ip dhcp excluded-address` sungguhan, karena Server-PT tidak punya exclusion list.
 
 ```text
-ip dhcp excluded-address 10.31.99.1 10.31.99.99
-ip dhcp excluded-address 10.31.99.120 10.31.99.254
+ip dhcp excluded-address 10.31.99.1 10.31.99.149
+ip dhcp excluded-address 10.31.99.200 10.31.99.254
 
-ip dhcp pool AP-CADANGAN-VLAN99
+ip dhcp pool WIFI-FLAT-VLAN99
  network 10.31.99.0 255.255.255.0
  default-router 10.31.99.1
- option 150 ip 10.31.99.20
+ dns-server 10.31.70.10
  lease 0 8
 ```
 
-> **Catatan:** `option 43` diganti **`option 150`**. PT 9.0.1 menerima command ini, tetapi AP 3702i bisa tetap tidak join. Verifikasi di WLC; jika AP tetap `0.0.0.0`, gunakan fallback IP statis/controller manual atau pindahkan AP ke VLAN 99.
+> Client mendapat `.150-.199`. AP static `.101-.108`, WLC `.20`, switch `.10-.16`, dan PC pengelola `.30` berada di excluded range. Pool AP produksi `AP-UTAMA-VLAN95` tetap didokumentasikan di arsitektur, tetapi tidak dipakai di PT baseline.
 
 ### 6.4 IPv6 (Tahap 7 (IPv6))
 
@@ -1229,9 +1229,9 @@ interface range GigabitEthernet0/1 - 2
 
 ! ---- Port AP (F0/1-10, VLAN 95, tanpa port-security) ----
 interface range FastEthernet0/1 - 10
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -1383,7 +1383,7 @@ interface FastEthernet0/4
 interface FastEthernet0/5
  description AP VLAN95
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -1391,7 +1391,7 @@ interface FastEthernet0/5
 interface FastEthernet0/6
  description AP VLAN95
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -1657,49 +1657,68 @@ Kampus Tanjungpinang memakai Internet-Simulasi Kampus Batam (`198.51.100.10`) le
 
 ## 12. Tanjungpinang-WLC 3504 + AP 3702i (GUI)
 
-WLC-PT dan LAP-PT tidak dipakai. Wireless Kampus Tanjungpinang memakai Cisco WLC 3504 dan Cisco 3702i. Nama menu bisa sedikit berbeda antar versi PT; prinsipnya sama.
+Bagian ini adalah tutorial **baseline PT 9.0.1** yang dipakai untuk deliverable: flat VLAN 99, satu SSID unik per AP, AP static VLAN 99, dan client DHCP dari `WIFI-FLAT-VLAN99`. Desain produksi (AP VLAN 95, VLAN Wi-Fi per gedung, SSID role-based) tetap menjadi target arsitektur, tetapi **tidak dipakai di PT** karena WLC 3504 PT tidak meneruskan client ke dynamic VLAN.
 
 ### 12.0 Konsep dan Urutan Kerja
 
-**Koneksi:** port Tanjungpinang-WLC ke **Tanjungpinang-Access-Rektorat-IT F0/2** (trunk, native VLAN 99). Trunk ini membawa VLAN 11, 21, 31, 41, 61, 80, 90, 99, 150, dan 151. Management WLC masuk **untagged** lewat native VLAN 99.
+**Jalur data baseline PT:**
 
-**Akses GUI:** dari **Tanjungpinang-PC-Pengelola-Jaringan** (`10.31.99.30`) buka Desktop -> Web Browser -> `https://10.31.99.20`, lalu login. Akses dari Tanjungpinang-PC-Administrasi-Kampus terblokir oleh `ACL-ADMINISTRASI-MASUK`. Itu sesuai desain, bukan error.
+```text
+Client Wi-Fi 10.31.99.150-199
+        |
+Tanjungpinang-AP-xxx  static 10.31.99.101-108, port access VLAN 99
+        |
+Access switch  trunk VLAN 99 ke Core-1/Core-2 (SVI 99, HSRP 10.31.99.1)
+        |
+Tanjungpinang-Access-Rektorat-IT F0/2  trunk native 99
+        |
+Tanjungpinang-WLC  management untagged, 10.31.99.20
+```
+
+**Koneksi:** port Tanjungpinang-WLC ke **Tanjungpinang-Access-Rektorat-IT F0/2** (trunk, native VLAN 99). Management WLC masuk **untagged**. Trunk tetap membawa VLAN 11, 21, 31, 41, 61, 80, 90, 99, 150, dan 151 untuk kebutuhan produksi, tetapi di baseline PT semua WLAN memakai interface `management`.
+
+**Akses GUI:** dari **Tanjungpinang-PC-Pengelola-Jaringan** (`10.31.99.30`) buka Desktop -> Web Browser -> `https://10.31.99.20`, lalu login `admin` / `3TimaWLC!`.
 
 | Komponen | Peran | Dibuat di |
 |---|---|---|
-| AP fisik | Pemancar Wi-Fi di gedung; tidak punya aturan sendiri, semua diatur WLC | Topologi PT; join di 12.4 |
-| WLAN (SSID) | Nama Wi-Fi + keamanan yang dilihat klien | WLANs -> Create New (12.3) |
-| Interface | Jalur WLC ke satu VLAN: IP, gateway, DHCP; menentukan klien dapat IP dari mana | Controller -> Interfaces (12.2) |
-| AP Group | Kelompok AP yang diberi aturan "WLAN ini pakai interface itu" | WLANs -> Advanced -> AP Groups (12.5) |
+| AP fisik | Pemancar Wi-Fi di gedung; tidak punya aturan sendiri, semua diatur WLC | Topologi PT; IP static di 12.4 |
+| WLAN (SSID) | Nama Wi-Fi + keamanan yang dilihat klien; satu SSID unik per AP | WLANs -> Create New (12.3) |
+| Interface | Hanya `management` (untagged) dan `virtual`; semua WLAN memakai `management` | Controller -> Interfaces (12.2) |
+| AP Group | Kelompok AP yang diberi WLAN/SSID AP itu | WLANs -> Advanced -> AP Groups (12.5) |
 
 **Alur satu klien:**
 
 ```text
-Klien pilih "Kampus-Mahasiswa-F2" -> dipancarkan AP fisik (mis. Tanjungpinang-AP-FPP-1) -> AP anggota
-AP Group AG-F2 -> aturan AG-F2: Kampus-Mahasiswa-F2 -> interface mhs-f2 -> mhs-f2 = VLAN 21,
-10.31.132.x, DHCP 10.31.70.10 -> klien dapat IP 10.31.132.21+.
+Klien pilih "3TIMA-TJP-FKP" -> dipancarkan Tanjungpinang-AP-FKP-1 -> AP Group AG-TJP-FKP
+-> WLAN 3TIMA-TJP-FKP memakai interface management (VLAN 0/untagged)
+-> switch native VLAN 99 -> DHCP WIFI-FLAT-VLAN99 di Core-2
+-> klien dapat 10.31.99.150-199, gateway 10.31.99.1, DNS 10.31.70.10.
 ```
 
 **Aturan pegangan:**
 
-- Satu WLAN hanya menunjuk satu interface. Di PT 9.0.1 interface itu terkunci; tidak bisa dioverride per AP Group.
-- Interface harus dibuat SEBELUM WLAN (dropdown hanya menampilkan interface yang sudah ada).
-- Karena override tidak tersedia, tiap gedung punya SSID mahasiswa sendiri: `Kampus-Mahasiswa-F1` sampai `Kampus-Mahasiswa-F4`, plus `Kampus-Mahasiswa-Pustaka`; asrama dipecah menjadi `Kampus-Asrama-Putra` dan `Kampus-Asrama-Putri`.
-- AP di grup khusus hanya memancarkan WLAN yang ada di grup itu; karena itu setiap grup harus ditambahi `Kampus-Staf` dan `Kampus-Tamu` juga.
-- Tiap gedung punya grupnya sendiri; `default-group` dikosongkan.
+- WLC PT hanya mendukung management **VLAN Identifier 0 / untagged**. Jangan isi 99.
+- Jangan buat dynamic interface `mhs-f1`, `mhs-f2`, `mhs-f3`, `mhs-f4`, `pustaka`, `corp-int`, `guest-int`, `asrama-putra`, atau `asrama-putri`.
+- Semua WLAN memakai **Interface = `management`**. Interface WLAN tidak bisa dioverride per AP Group di PT.
+- Satu AP satu SSID unik. Tidak ada SSID yang sama antar-AP. Passphrase semua WLAN: `3timaAP!`.
+- AP memakai **static IP VLAN 99** dan static controller. AP tidak memakai DHCP dan tidak memakai option 150 pada baseline ini.
+- Client wireless memakai DHCP `WIFI-FLAT-VLAN99` di Tanjungpinang-Core-2, range `.150-.199`.
+- AP Group per AP bersifat opsional. Kalau PT tidak menyaring WLAN per grup, semua AP akan memancarkan semua SSID unik; client tetap bisa memilih SSID AP yang dituju.
+- Flat VLAN 99 adalah kompromi lab. Client berada di VLAN manajemen; jangan klaim segmentasi produksi untuk baseline PT.
 
 **Urutan kerja:**
 
 - [ ] 12.1 Wizard WLC
-- [ ] 12.2 Buat 11 interface (Tanjungpinang), Port Number 1
-- [ ] 12.3 Perbaiki Kampus-Staf; buat Kampus-Tamu, Kampus-Mahasiswa-F1..F4, Kampus-Mahasiswa-Pustaka, Kampus-Asrama-Putra, Kampus-Asrama-Putri
-- [ ] 12.4 Pastikan semua AP joined (B: 8)
-- [ ] 12.5 Buat AP Group, pilih WLAN per grup (interface mengikuti default WLAN), lalu pindahkan AP
+- [ ] 12.2 Bersihkan interface (sisakan `management` dan `virtual`)
+- [ ] 12.3 Buat 8 WLAN unik
+- [ ] 12.4 AP static VLAN 99 + join
+- [ ] 12.5 AP Group per AP
 - [ ] 12.6 Verifikasi akhir
+- [ ] 12.7 Troubleshooting
 
 ### 12.1 Wizard WLC
 
-**Tujuan:** menyelesaikan wizard awal WLC dan menetapkan management IP, gateway, admin, serta satu WLAN awal.
+**Tujuan:** menyelesaikan wizard awal WLC dan menetapkan management IP, gateway, admin, serta virtual IP.
 **Prasyarat:** Tanjungpinang-WLC terpasang dan dapat dibuka dari Tanjungpinang-PC-Pengelola-Jaringan.
 
 #### 12.1.1 Wizard langkah 1 - "Set Up Your Controller"
@@ -1716,7 +1735,7 @@ Jalankan wizard saat WLC pertama kali dibuka. Isi field satu per satu:
 | Management IP | `10.31.99.20` |
 | Subnet Mask | `255.255.255.0` |
 | Default Gateway | `10.31.99.1` (VIP HSRP VLAN 99) |
-| Management VLAN | Untagged (native VLAN 99 di Tanjungpinang-Access-Rektorat-IT F0/2) |
+| Management VLAN | Untagged / `VLAN Identifier 0` (switch native VLAN 99) |
 | Admin Username | `admin` |
 | Admin Password | `3TimaWLC!` |
 | Confirm Password | `3TimaWLC!` |
@@ -1725,224 +1744,208 @@ Password ini hanya untuk lab. Jangan dipakai di jaringan sungguhan.
 
 #### 12.1.2 Wizard langkah 2 - "Create Your Wireless Networks"
 
-Wizard hanya menyediakan dua jaringan: **Employee** dan **Guest**. Pada PT 9.0.1, WLAN yang benar-benar terbentuk setelah wizard adalah `Kampus-Staf`; WLAN Guest dan SSID lain dibuat manual setelah wizard.
+Baseline ini **tidak memakai WLAN dari wizard**. Matikan toggle **Employee** dan **Guest**.
 
-**Employee Network (toggle ON)**
-
-| Field | Isi |
-|---|---|
-| Network Name | `Kampus-Staf` |
-| Security | `WPA2 Personal` |
-| Passphrase | `3timaCorp!` |
-| Confirm Passphrase | `3timaCorp!` |
-| VLAN | `-New VLAN-` |
-| VLAN IP Address | `10.31.90.20` |
-| VLAN Subnet Mask | `255.255.254.0` |
-| VLAN Default Gateway | `10.31.90.1` |
-| VLAN ID | `90` |
-| DHCP Server | `10.31.70.10` |
-
-**Guest Network (toggle ON)**
-
-| Field | Isi |
-|---|---|
-| Network Name | `Kampus-Tamu` |
-| Security | `WPA2 Personal` |
-| Passphrase | `3timaGuest!` |
-| Confirm Passphrase | `3timaGuest!` |
-| VLAN | `-New VLAN-` |
-| VLAN IP Address | `10.31.80.20` |
-| VLAN Subnet Mask | `255.255.254.0` |
-| VLAN Default Gateway | `10.31.80.1` |
-| VLAN ID | `80` |
-| DHCP Server | `10.31.70.10` |
-
-> **Peringatan:** jangan memilih **Management VLAN** untuk klien Wi-Fi. VLAN klien ditentukan oleh interface yang dipetakan ke WLAN, bukan oleh nama SSID.
->
-> **Catatan:** field VLAN IP / Mask / Gateway / VLAN ID di wizard tidak menghasilkan interface dinamis yang terlihat di Controller -> Interfaces, dan WLAN Guest bisa tidak terbentuk. Isi wizard sesuai tabel, lalu buat dan periksa interface dan WLAN secara manual pada tahap interface dan WLAN setelah wizard. Jangan memetakan WLAN klien ke `management`.
+- Kalau wizard memaksa minimal satu jaringan, isi nama sementara `TEMP-WLAN`, security `WPA2 Personal`, passphrase `3timaAP!`, lalu hapus WLAN itu setelah wizard selesai.
+- Jangan memilih VLAN klien di wizard. Jangan membuat dynamic VLAN/dynamic interface dari wizard.
+- Semua SSID sebenarnya dibuat manual di 12.3 dengan interface `management`.
 
 #### 12.1.3 Wizard langkah 3 - "Advanced Setting"
 
 | Field | Isi | Alasan |
 |---|---|---|
 | RF Parameter Optimization | Biarkan **OFF** | Tidak ada RF nyata di Packet Tracer. |
-| Virtual IP Address | `192.0.2.1` (default) | IP virtual WLC untuk mobility dan redirect web-auth; tidak perlu dirutekan. Blok `192.0.2.0/24` tidak bentrok dengan rencana addressing (Internet-Simulasi `198.51.100.x`, link ISP `203.0.113.x`). Kampus Tanjungpinang boleh memakai nilai yang sama karena Batam-WLC dan Tanjungpinang-WLC terpisah. |
+| Virtual IP Address | `192.0.2.1` (default) | IP virtual WLC untuk mobility dan redirect web-auth; tidak perlu dirutekan. Blok `192.0.2.0/24` tidak bentrok dengan rencana addressing (Internet-Simulasi `198.51.100.x`, link ISP `203.0.113.x`). Kampus Tanjungpinang boleh memakai nilai yang sama karena WLC Batam dan Tanjungpinang terpisah. |
 | Local Mobility Group | `Default` | Tidak ada roaming antar-kampus, jadi tidak perlu nama grup berbeda. |
 
-Klik **Next**. Selesaikan wizard dengan Next/Apply pada layar berikutnya; tidak ada nilai tambahan dari playbook.
+Klik **Next**. Selesaikan wizard dengan Next/Apply pada layar berikutnya.
 
-**Hasil yang benar:** Tanjungpinang-WLC memiliki management IP, gateway, admin, dan satu WLAN `Kampus-Staf`; `Controller -> Interfaces` baru berisi `management` dan `virtual`.
+**Hasil yang benar:** Tanjungpinang-WLC memiliki management IP `10.31.99.20`, gateway `10.31.99.1`, admin `admin`, dan `Controller -> Interfaces` hanya berisi `management` dan `virtual` (atau masih ada `TEMP-WLAN` yang harus dihapus di 12.2).
 
-### 12.2 Buat interface dinamis
+### 12.2 Bersihkan interface
 
-**Tujuan:** membuat interface dinamis untuk setiap VLAN klien, dengan Port Number 1.
+**Tujuan:** memastikan hanya ada interface `management` dan `virtual`; tidak ada dynamic interface yang bisa membuat client salah VLAN.
 **Prasyarat:** 12.1 selesai.
 
-Setelah wizard, **Controller -> Interfaces** hanya berisi `management` dan `virtual`. Wizard tidak membentuk interface dinamis, termasuk `corp-int` dan `guest-int`. Buat semua interface berikut lewat **Controller -> Interfaces -> New...**.
+1. Buka **WLANs**. Hapus `TEMP-WLAN` dan semua WLAN lama (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-F1`..`F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama-Putra`, `Kampus-Asrama-Putri`, dst.). WLAN lama tidak dipakai di baseline ini.
+2. Buka **Controller -> Interfaces**. Sisakan hanya:
+   - `management`
+   - `virtual`
+3. Hapus semua interface dinamis berikut bila masih ada: `mhs-f1`, `mhs-f2`, `mhs-f3`, `mhs-f4`, `pustaka`, `corp-int`, `guest-int`, `asrama-putra`, `asrama-putri`.
+4. Kalau interface tidak bisa dihapus karena masih dipakai WLAN, hapus dulu WLAN-nya, lalu ulangi hapus interface.
+5. Buka **management** dan isi:
 
-Cara membuat satu interface:
+| Field | Isi |
+|---|---|
+| Interface Name | `management` |
+| VLAN Identifier | `0` |
+| IP Address | `10.31.99.20` |
+| Netmask | `255.255.255.0` |
+| Gateway | `10.31.99.1` |
+| Port Number | `1` |
+| Enable Dynamic AP Management | dicentang |
 
-1. Klik **New...**, isi **Interface Name** dan **VLAN Id**, lalu **Apply**.
-2. Di halaman **Edit** yang terbuka, isi **Port Number = 1** (nilai 0 ditolak; rentang 1-4), **IP Address**, **Netmask**, **Gateway**, dan **Primary DHCP Server**.
-3. Biarkan **Enable Dynamic AP Management** TIDAK dicentang (hanya untuk management).
-4. Klik **Apply**. Ulangi untuk interface berikutnya.
+6. Klik **Apply**.
 
-**Kampus Tanjungpinang**
+> **Jangan set `VLAN Identifier = 99` di management WLC PT.** Yang didukung hanya `0`/untagged. Memaksa 99 memunculkan error `Duplicate IP Address! Primary and secondary DHCP servers have the same IP Address` walaupun Primary/Secondary DHCP kosong.
 
-| Interface | VLAN ID | IP Address | Subnet Mask | Gateway | DHCP Server | Port |
-|---|---:|---|---|---|---|---:|
-| `mhs-f1` | 11 | `10.31.128.20` | `255.255.252.0` | `10.31.128.1` | `10.31.70.10` | 1 |
-| `mhs-f2` | 21 | `10.31.132.20` | `255.255.252.0` | `10.31.132.1` | `10.31.70.10` | 1 |
-| `mhs-f3` | 31 | `10.31.136.20` | `255.255.252.0` | `10.31.136.1` | `10.31.70.10` | 1 |
-| `mhs-f4` | 41 | `10.31.140.20` | `255.255.252.0` | `10.31.140.1` | `10.31.70.10` | 1 |
-| `pustaka` | 61 | `10.31.144.20` | `255.255.254.0` | `10.31.144.1` | `10.31.70.10` | 1 |
-| `corp-int` | 90 | `10.31.90.20` | `255.255.254.0` | `10.31.90.1` | `10.31.70.10` | 1 |
-| `guest-int` | 80 | `10.31.80.20` | `255.255.254.0` | `10.31.80.1` | `10.31.70.10` | 1 |
-| `asrama-putra` | 150 | `10.31.148.20` | `255.255.252.0` | `10.31.148.1` | `10.31.70.10` | 1 |
-| `asrama-putri` | 151 | `10.31.152.20` | `255.255.252.0` | `10.31.152.1` | `10.31.70.10` | 1 |
+**Hasil yang benar:** **Controller -> Interfaces** hanya berisi 2 baris: `management` (VLAN 0, IP `10.31.99.20`, Port 1) dan `virtual`. Tidak ada interface dinamis.
 
-> **Port Number:** nilai 1 adalah port WLC yang terhubung ke Tanjungpinang-Access-Rektorat-IT F0/2. Sesuaikan bila kabel WLC di port lain.
+### 12.3 Buat 8 WLAN unik
 
-**Hasil yang benar:** **Controller -> Interfaces** berisi **11 baris** (`management`, `virtual`, dan 9 interface dinamis di atas), tanpa entri ganda; setiap interface dinamis menunjukkan **Port = 1**.
-
-### 12.3 Perbaiki dan buat WLAN
-
-**Tujuan:** memperbaiki WLAN bawaan wizard dan membuat WLAN yang belum ada.
+**Tujuan:** membuat satu WLAN/SSID untuk setiap AP Tanjungpinang.
 **Prasyarat:** 12.2 selesai.
 
-Urutan wajib: **interface dulu (12.2), baru WLAN**. Dropdown Interface pada WLAN hanya menampilkan interface yang sudah dibuat.
-
-**Langkah A - perbaiki WLAN bawaan wizard**
-
-- **WLANs -> klik ID 1 (Kampus-Staf) -> tab General:** Interface = `corp-int`; Status **Enabled**; klik **Apply**.
-- **Tab Security -> Layer 2:** `WPA+WPA2`, WPA2 Policy + AES, PSK Enable, format ASCII, passphrase `3timaCorp!`; klik **Apply**.
-
-**Langkah B - buat WLAN yang belum ada** lewat **WLANs -> Create New -> Go**; isi **Profile Name** dan **SSID** dengan nama yang sama.
-
-| WLAN / SSID | Interface (tab General) | Security (tab Security -> Layer 2) | Passphrase |
-|---|---|---|---|
-| `Kampus-Tamu` | `guest-int` | WPA+WPA2, WPA2 Policy + AES, PSK Enable, ASCII | `3timaGuest!` |
-| `Kampus-Mahasiswa-F1` | `mhs-f1` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
-| `Kampus-Mahasiswa-F2` | `mhs-f2` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
-| `Kampus-Mahasiswa-F3` | `mhs-f3` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
-| `Kampus-Mahasiswa-F4` | `mhs-f4` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
-| `Kampus-Mahasiswa-Pustaka` | `pustaka` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaMhs!` |
-| `Kampus-Asrama-Putra` | `asrama-putra` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaAsrama!` |
-| `Kampus-Asrama-Putri` | `asrama-putri` | WPA+WPA2, WPA2 + AES, PSK Enable, ASCII | `3timaAsrama!` |
-
-> **Limitasi PT 9.0.1:** satu WLAN hanya bisa memilih satu interface. Interface WLAN tidak bisa dioverride per AP Group. Karena itu SSID mahasiswa dipecah per gedung dan SSID asrama dipecah putra/putri; jangan mencoba membuat satu `Kampus-Mahasiswa` dengan empat interface atau satu `Kampus-Asrama` dengan dua interface.
->
-> Kalau WLAN `Kampus-Mahasiswa` atau `Kampus-Asrama` lama sudah ada, nonaktifkan atau hapus setelah WLAN per gedung/putra-putri dibuat. Jangan biarkan SSID lama tetap aktif.
-
-Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs harus **[WPA2][Auth(PSK)]**. Kalau masih `None`, Apply belum tersimpan.
-
-**Hasil yang benar:** 9 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-F1`..`Kampus-Mahasiswa-F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama-Putra`, `Kampus-Asrama-Putri`) ada dan Enabled; Security Policies `[WPA2][Auth(PSK)]`; setiap WLAN memakai interface default yang sesuai tabel.
-
-### 12.4 AP join ke WLC
-
-**Tujuan:** memastikan semua AP fisik joined ke WLC dan mendapat IP dari `AP-UTAMA-VLAN95`.
-**Prasyarat:** 12.1, 12.2, dan 12.3 selesai.
-
-1. AP sudah terpasang di PT: 8 AP (Tanjungpinang-AP-FKP-1, Tanjungpinang-AP-FPP-1, Tanjungpinang-AP-FAPP-1, Tanjungpinang-AP-FKBM-1, Tanjungpinang-AP-Rektorat-IT-1, Tanjungpinang-AP-Asrama-Putra-1, Tanjungpinang-AP-Asrama-Putri-1, Tanjungpinang-AP-Stasiun-Laut-1). Jangan menambah AP baru di luar daftar ini.
-2. Kalau tidak ada link light, cek tab Physical: 2960-24TT bukan PoE, jadi AP butuh sumber daya terpisah (limitasi limitasi switch 2960-24TT tidak punya PoE).
-3. Pastikan Tanjungpinang-Core-2 punya pool `AP-UTAMA-VLAN95` di VLAN 95 dengan option 150 (lihat CLI Tanjungpinang-Core-2; `AP-CADANGAN-VLAN99` adalah pool cadangan VLAN 99). AP harus dapat IP `10.31.95.10-.250` dan menemukan WLC `10.31.99.20`. Jika AP tetap `0.0.0.0` di WLC, option 150 tidak dihormati PT; gunakan fallback IP statis/controller manual atau VLAN 99.
-4. Buka GUI WLC dari Tanjungpinang-PC-Pengelola-Jaringan, lalu cek **Wireless -> Access Points**. AP harus joined.
-5. Kalau AP tidak join, cek trunk WLC, VLAN 95, option 150, dan ACL `ACL-AP-MASUK` (lihat tabel "ACL yang hanya ada di CLI" setelah Aturan akses antar-jaringan (ACL IPv4)). Kalau join lintas VLAN tetap gagal, pindahkan AP ke VLAN 99, perluas `AP-CADANGAN-VLAN99` ke `.100-.199`, dan catat limitasi limitasi AP join VLAN 95 ke WLC VLAN 99.
-6. Kalau WLC 3504 tetap tidak bisa mengelola AP 3702i di versimu, pakai AccessPoint-PT standalone dengan WPA2-PSK dan catat limitasinya.
-
-**Hasil yang benar:** 8 AP terdaftar joined di **Wireless -> Access Points** dan sudah mendapat IP `AP-UTAMA-VLAN95`; AP belum dipindah ke grup khusus.
-
-> **Fallback PT 9.0.1 (verified 2026-12-12):** WLC 3504 tidak meneruskan client wireless ke dynamic VLAN 11/21/31/41/61/80/90/150/151. Semua WLAN dipetakan ke interface `management` (VLAN 0/untagged, switch native VLAN 99). AP memakai IP static + controller static. PT baseline: AP management juga VLAN 99 static; produksi tetap VLAN 95. Client wireless memakai DHCP lokal `WIFI-FLAT-VLAN99` di Core-2; client mendapat `10.30.99.x` / `10.31.99.x` dan bisa ping gateway. VLAN per gedung tetap desain produksi, bukan baseline PT. Lihat `07-Documentation/session-decisions-20261212.md`.
-
-### 12.5 AP Group per Gedung
-
-**Status: hasil uji GUI PT 9.0.1.** Di **AP Groups -> Add New**, beberapa WLAN bisa dipilih, tetapi interface mengikuti interface default WLAN dan tidak bisa diubah. Override interface per AP Group tidak tersedia. Penyaringan WLAN per grup masih perlu diuji dengan klien.
-
-**Tujuan:** membuat grup per AP/gedung, memilih WLAN yang dipancarkan tiap grup, lalu memindahkan semua AP ke grupnya. Interface mengikuti interface default WLAN.
-**Prasyarat:** 12.2 (interface), 12.3 (WLAN), dan 12.4 (AP joined) selesai.
-
-**Aturan desain:** AP di grup khusus hanya memancarkan WLAN yang ditambahkan ke grup itu. Setiap grup khusus harus memuat `Kampus-Staf` (corp-int) dan `Kampus-Tamu` (guest-int), ditambah SSID khas gedung bila ada. SSID mahasiswa sudah unik per gedung dan SSID asrama sudah dipecah putra/putri, jadi tidak perlu override interface. `default-group` dikosongkan; tidak ada AP yang boleh tinggal di sana.
-
-**Tabel rancangan grup (Kampus Tanjungpinang):**
-
-| AP Group | AP | WLAN -> interface default |
+| AP | SSID / Profile Name | AP Group |
 |---|---|---|
-| `AG-F1` | `Tanjungpinang-AP-FKP-1` | `Kampus-Mahasiswa-F1` -> `mhs-f1`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-F2` | `Tanjungpinang-AP-FPP-1` | `Kampus-Mahasiswa-F2` -> `mhs-f2`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-F3` | `Tanjungpinang-AP-FAPP-1` | `Kampus-Mahasiswa-F3` -> `mhs-f3`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-F4` | `Tanjungpinang-AP-FKBM-1` | `Kampus-Mahasiswa-F4` -> `mhs-f4`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-SHARED` | `Tanjungpinang-AP-Rektorat-IT-1` | `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-LAUT` | `Tanjungpinang-AP-Stasiun-Laut-1` | `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-ASRAMA-PUTRA` | `Tanjungpinang-AP-Asrama-Putra-1` | `Kampus-Asrama-Putra` -> `asrama-putra`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-ASRAMA-PUTRI` | `Tanjungpinang-AP-Asrama-Putri-1` | `Kampus-Asrama-Putri` -> `asrama-putri`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
-| `AG-LIB` | - (tidak ada AP) | `Kampus-Mahasiswa-Pustaka` -> `pustaka`; `Kampus-Staf` -> `corp-int`; `Kampus-Tamu` -> `guest-int` |
+| `Tanjungpinang-AP-FKP-1` | `3TIMA-TJP-FKP` | `AG-TJP-FKP` |
+| `Tanjungpinang-AP-FPP-1` | `3TIMA-TJP-FPP` | `AG-TJP-FPP` |
+| `Tanjungpinang-AP-FAPP-1` | `3TIMA-TJP-FAPP` | `AG-TJP-FAPP` |
+| `Tanjungpinang-AP-FKBM-1` | `3TIMA-TJP-FKBM` | `AG-TJP-FKBM` |
+| `Tanjungpinang-AP-Rektorat-IT-1` | `3TIMA-TJP-REKTORAT` | `AG-TJP-REKTORAT` |
+| `Tanjungpinang-AP-Asrama-Putra-1` | `3TIMA-TJP-ASRAMA-PUTRA` | `AG-TJP-ASRAMA-PUTRA` |
+| `Tanjungpinang-AP-Asrama-Putri-1` | `3TIMA-TJP-ASRAMA-PUTRI` | `AG-TJP-ASRAMA-PUTRI` |
+| `Tanjungpinang-AP-Stasiun-Laut-1` | `3TIMA-TJP-LAUT` | `AG-TJP-LAUT` |
 
-> Kolom `-> interface` adalah konfirmasi interface default WLAN, bukan override. Di PT 9.0.1 interface tidak bisa diganti dari halaman AP Group.
->
-> Kalau grup sudah berisi `Kampus-Mahasiswa` atau `Kampus-Asrama` lama, hapus dari grup sebelum menambahkan SSID per gedung/putra-putri.
+**Cara membuat satu WLAN (ulangi untuk 8 baris):**
 
-`AG-LIB` hanya dokumentasi desain karena tidak ada AP perpustakaan B di topologi. VLAN 115 (`STASIUN-LAUT`) bukan VLAN klien Wi-Fi dan tidak dipakai sebagai interface WLAN.
+1. Buka **WLANs -> Create New -> Go**.
+2. Isi **Profile Name** dan **SSID** dengan nama yang sama dari tabel.
+3. Tab **General**:
+   - Status: **Enabled**
+   - Interface/Interface Group: `management`
+4. Tab **Security -> Layer 2**:
+   - `WPA+WPA2`
+   - WPA2 Policy + `AES`
+   - PSK Enable, format `ASCII`
+   - Passphrase: `3timaAP!`
+5. Klik **Apply**.
 
-**Cara membuat satu grup (ulangi untuk setiap baris tabel):**
+Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs harus `[WPA2][Auth(PSK)]`. Kalau masih `None`, Apply belum tersimpan.
+
+> Jangan membuat SSID role-based (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-*`, `Kampus-Asrama-*`) di baseline PT. SSID harus unik per AP.
+
+**Hasil yang benar:** 8 WLAN Tanjungpinang ada dan Enabled; semuanya memakai interface `management`; Security Policies `[WPA2][Auth(PSK)]`; passphrase `3timaAP!`.
+
+### 12.4 AP static VLAN 99 + join
+
+**Tujuan:** memberi setiap AP IP static di VLAN 99 dan memastikan AP join ke Tanjungpinang-WLC.
+**Prasyarat:** 12.2 dan 12.3 selesai.
+
+| AP | Port switch | IP static | Gateway | Controller |
+|---|---|---|---|---|
+| `Tanjungpinang-AP-FKP-1` | `Tanjungpinang-Access-FKP Fa0/1` | `10.31.99.101` | `10.31.99.1` | `10.31.99.20` |
+| `Tanjungpinang-AP-FPP-1` | `Tanjungpinang-Access-FPP Fa0/1` | `10.31.99.102` | `10.31.99.1` | `10.31.99.20` |
+| `Tanjungpinang-AP-FAPP-1` | `Tanjungpinang-Access-FAPP Fa0/1` | `10.31.99.103` | `10.31.99.1` | `10.31.99.20` |
+| `Tanjungpinang-AP-FKBM-1` | `Tanjungpinang-Access-FKBM Fa0/1` | `10.31.99.104` | `10.31.99.1` | `10.31.99.20` |
+| `Tanjungpinang-AP-Rektorat-IT-1` | `Tanjungpinang-Access-Rektorat-IT Fa0/5` | `10.31.99.105` | `10.31.99.1` | `10.31.99.20` |
+| `Tanjungpinang-AP-Asrama-Putra-1` | `Tanjungpinang-Access-Asrama Fa0/1` | `10.31.99.106` | `10.31.99.1` | `10.31.99.20` |
+| `Tanjungpinang-AP-Asrama-Putri-1` | `Tanjungpinang-Access-Asrama Fa0/2` | `10.31.99.107` | `10.31.99.1` | `10.31.99.20` |
+| `Tanjungpinang-AP-Stasiun-Laut-1` | `Tanjungpinang-Access-Stasiun-Laut Fa0/2` | `10.31.99.108` | `10.31.99.1` | `10.31.99.20` |
+
+**Langkah 1 - port switch AP.** Di access switch tempat AP terpasang:
+
+```text
+enable
+configure terminal
+interface FastEthernet0/1
+ switchport mode access
+ switchport access vlan 99
+ switchport nonegotiate
+ spanning-tree portfast
+ spanning-tree bpduguard enable
+ no shutdown
+end
+write memory
+```
+
+Ganti `FastEthernet0/1` sesuai tabel. Port WLC (`Rektorat-IT F0/2`) tetap trunk native 99; uplink `Gi0/1`/`Gi0/2` tetap trunk.
+
+**Langkah 2 - IP static AP.** Di GUI setiap AP:
+
+`Config -> GigabitEthernet0`
+
+| Field | Isi |
+|---|---|
+| Addressing | **Static** |
+| IP Address | sesuai tabel |
+| Subnet Mask | `255.255.255.0` |
+| Default Gateway | `10.31.99.1` |
+
+**Langkah 3 - controller static.** Di GUI AP, `Config -> WLC`:
+
+| Field | Isi |
+|---|---|
+| Primary Controller | `10.31.99.20` |
+
+**Langkah 4 - verifikasi join.** Buka GUI Tanjungpinang-WLC dari Tanjungpinang-PC-Pengelola-Jaringan, lalu **Wireless -> Access Points**. Setiap AP harus muncul dengan IP yang sesuai tabel, bukan `0.0.0.0`.
+
+> AP tidak memakai DHCP di baseline ini. Jangan membuat pool AP dan jangan mengandalkan option 150. AP static lebih stabil di PT 9.0.1.
+
+**Hasil yang benar:** 8 AP Tanjungpinang terdaftar joined di WLC dengan IP `10.31.99.101-.108`; port AP access VLAN 99.
+
+### 12.5 AP Group per AP
+
+**Tujuan:** membatasi setiap AP hanya memancarkan SSID-nya sendiri.
+**Prasyarat:** 12.3 dan 12.4 selesai.
+
+| AP Group | AP | WLAN |
+|---|---|---|
+| `AG-TJP-FKP` | `Tanjungpinang-AP-FKP-1` | `3TIMA-TJP-FKP` |
+| `AG-TJP-FPP` | `Tanjungpinang-AP-FPP-1` | `3TIMA-TJP-FPP` |
+| `AG-TJP-FAPP` | `Tanjungpinang-AP-FAPP-1` | `3TIMA-TJP-FAPP` |
+| `AG-TJP-FKBM` | `Tanjungpinang-AP-FKBM-1` | `3TIMA-TJP-FKBM` |
+| `AG-TJP-REKTORAT` | `Tanjungpinang-AP-Rektorat-IT-1` | `3TIMA-TJP-REKTORAT` |
+| `AG-TJP-ASRAMA-PUTRA` | `Tanjungpinang-AP-Asrama-Putra-1` | `3TIMA-TJP-ASRAMA-PUTRA` |
+| `AG-TJP-ASRAMA-PUTRI` | `Tanjungpinang-AP-Asrama-Putri-1` | `3TIMA-TJP-ASRAMA-PUTRI` |
+| `AG-TJP-LAUT` | `Tanjungpinang-AP-Stasiun-Laut-1` | `3TIMA-TJP-LAUT` |
+
+**Cara membuat satu grup:**
 
 1. Buka **WLANs -> Advanced -> AP Groups**.
-2. Klik **Add Group**, isi **AP Group Name** dan **Description**, lalu klik **Add**.
-3. Klik nama grup yang baru dibuat, lalu buka tab **WLANs**.
-4. Klik **Add New**, pilih WLAN. Interface mengikuti default WLAN dan tidak bisa diubah di PT 9.0.1; klik **Add**.
-5. Ulangi langkah 4 untuk setiap WLAN di baris grup itu.
-6. Buka tab **APs**, pilih AP sesuai tabel, klik **Add APs**, lalu klik **Apply**.
-7. Ulangi langkah 1-6 untuk semua grup. Setelah selesai, `default-group` harus kosong.
+2. Klik **Add Group**, isi **AP Group Name** sesuai tabel dan **Description**, lalu **Add**.
+3. Buka tab **WLANs**, klik **Add New**, pilih hanya WLAN milik AP itu, lalu **Add**.
+4. Buka tab **APs**, pilih hanya AP itu, klik **Add APs**, lalu **Apply**.
+5. Ulangi untuk 8 grup. Setelah selesai, `default-group` harus kosong.
 
-**Tabel pemetaan AP -> grup (Kampus Tanjungpinang):**
+> Kalau PT tidak mendukung AP Group atau tidak menyaring WLAN per grup, semua AP akan memancarkan semua SSID unik. Itu bukan kegagalan fungsi: client tetap bisa memilih SSID AP yang dituju. Catat sebagai limitasi AP Group.
 
-| AP | Port switch | Grup | SSID yang dipancarkan (interface/VLAN) | Range IP yang diharapkan |
-|---|---|---|---|---|
-| Tanjungpinang-AP-FKP-1 | Tanjungpinang-Access-FKP F0/1 | `AG-F1` | Mahasiswa (`Kampus-Mahasiswa-F1`/`mhs-f1`/11); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.31.128.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-FPP-1 | Tanjungpinang-Access-FPP F0/1 | `AG-F2` | Mahasiswa (`Kampus-Mahasiswa-F2`/`mhs-f2`/21); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.31.132.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-FAPP-1 | Tanjungpinang-Access-FAPP F0/1 | `AG-F3` | Mahasiswa (`Kampus-Mahasiswa-F3`/`mhs-f3`/31); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.31.136.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-FKBM-1 | Tanjungpinang-Access-FKBM F0/1 | `AG-F4` | Mahasiswa (`Kampus-Mahasiswa-F4`/`mhs-f4`/41); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Mahasiswa `10.31.140.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-Rektorat-IT-1 | Tanjungpinang-Access-Rektorat-IT F0/5 | `AG-SHARED` | Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-Stasiun-Laut-1 | Tanjungpinang-Access-Stasiun-Laut F0/2 | `AG-LAUT` | Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-Asrama-Putra-1 | Tanjungpinang-Access-Asrama F0/1 | `AG-ASRAMA-PUTRA` | Asrama (`Kampus-Asrama-Putra`/`asrama-putra`/150); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Asrama `10.31.148.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-| Tanjungpinang-AP-Asrama-Putri-1 | Tanjungpinang-Access-Asrama F0/2 | `AG-ASRAMA-PUTRI` | Asrama (`Kampus-Asrama-Putri`/`asrama-putri`/151); Staf (`Kampus-Staf`/`corp-int`/90); Tamu (`Kampus-Tamu`/`guest-int`/80) | Asrama `10.31.152.21+`; Staf `10.31.90.21+`; Tamu `10.31.80.21+` |
-
-**Uji (broadcast per grup belum diuji dengan klien):**
-
-1. Dekat `Tanjungpinang-AP-FKP-1`, laptop melihat SSID `Kampus-Mahasiswa-F1`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Mahasiswa-F2`..`F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama-Putra`, atau `Kampus-Asrama-Putri`. `Kampus-Mahasiswa-F1` harus memberi IP `10.31.128.21+`.
-2. Dekat `Tanjungpinang-AP-FPP-1`, laptop melihat `Kampus-Mahasiswa-F2`; SSID itu harus memberi IP `10.31.132.21+`.
-3. Dekat `Tanjungpinang-AP-Asrama-Putra-1`, laptop melihat `Kampus-Asrama-Putra`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Asrama-Putri` atau SSID mahasiswa. `Kampus-Asrama-Putra` harus memberi IP `10.31.148.21+`.
-4. Dekat `Tanjungpinang-AP-Asrama-Putri-1`, laptop melihat `Kampus-Asrama-Putri`, `Kampus-Staf`, dan `Kampus-Tamu`; tidak melihat `Kampus-Asrama-Putra` atau SSID mahasiswa. `Kampus-Asrama-Putri` harus memberi IP `10.31.152.21+`.
-
-**Catatan limitasi PT 9.0.1:** AP Group bisa memilih WLAN per grup, tetapi interface WLAN terkunci pada interface default; override interface per grup tidak tersedia. Karena itu SSID mahasiswa dipecah per gedung dan SSID asrama dipecah putra/putri. Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` dan satu `Kampus-Asrama` bisa di-override per AP Group; desain itu tetap menjadi target produksi, bukan konfigurasi PT.
-
-**Hasil yang benar:** semua AP berada di grup khusus, `default-group` kosong, setiap grup berisi `Kampus-Staf` dan `Kampus-Tamu` plus SSID khas gedung bila ada, dan tidak ada AP yang memancarkan SSID mahasiswa/asrama gedung lain.
+**Hasil yang benar:** 8 grup ada; setiap grup hanya berisi satu AP dan satu WLAN; `default-group` kosong.
 
 ### 12.6 Verifikasi akhir WLC
 
-> **Status AP Group: WLAN per grup bisa dipilih di PT 9.0.1; override interface tidak didukung.** Baris AP Group di bawah adalah target verifikasi; broadcast per grup belum diuji dengan klien.
-
 | Cek | Hasil yang benar |
 |---|---|
-| **Controller -> Interfaces** | 11 baris (Tanjungpinang), tanpa entri ganda; setiap interface dinamis Port = 1 |
-| **WLANs** | 9 WLAN (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-F1`..`Kampus-Mahasiswa-F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama-Putra`, `Kampus-Asrama-Putri`), semua Enabled; interface benar (BUKAN `management`); Security Policies `[WPA2][Auth(PSK)]` |
-| **WLANs -> Advanced -> AP Groups** | Target: 9 grup (`AG-F1`-`AG-F4`, `AG-SHARED`, `AG-LAUT`, `AG-ASRAMA-PUTRA`, `AG-ASRAMA-PUTRI`, `AG-LIB`) dengan WLAN per grup; interface mengikuti default WLAN (tidak ada override); 8 AP dipindah, `AG-LIB` tanpa AP; `default-group` kosong; broadcast per grup belum diuji dengan klien |
-| **default-group** | kosong; tidak ada AP yang tersisa |
-| **Wireless -> Access Points** | 8 AP Kampus Tanjungpinang terdaftar (joined) |
-| **Tanjungpinang-Laptop-Staf, Tanjungpinang-Laptop-Tamu, Tanjungpinang-Laptop-Asrama** | `ipconfig /all` mendapat IP dari pool VLAN 90, 80, 150 (dan 151 untuk asrama putri) |
+| **Controller -> Interfaces** | Hanya `management` dan `virtual`; management VLAN Identifier `0`, IP `10.31.99.20`, Port 1 |
+| **WLANs** | 8 WLAN (`3TIMA-TJP-FKP`..`3TIMA-TJP-LAUT`), semua Enabled; Interface `management`; Security Policies `[WPA2][Auth(PSK)]` |
+| **WLANs -> Advanced -> AP Groups** | 8 grup (`AG-TJP-*`), satu AP + satu WLAN per grup; `default-group` kosong |
+| **Wireless -> Access Points** | 8 AP Tanjungpinang joined dengan IP `10.31.99.101-.108` |
+| **Tanjungpinang-Core-2** `show ip dhcp binding` | Client wireless mendapat `10.31.99.150-.199`; AP static tidak muncul sebagai lease |
+| **Tanjungpinang-Access-FKP** `show vlan brief` | `Fa0/1` ada di VLAN 99 |
+| **Tanjungpinang-Access-Rektorat-IT** `show interfaces trunk` | `Fa0/2` trunk, native VLAN 99 |
+| **Laptop** `ipconfig /all` | IP `10.31.99.150-.199`, mask `255.255.255.0`, gateway `10.31.99.1`, DNS `10.31.70.10` |
+| **Laptop** `ping 10.31.99.1` dan `ping 10.31.70.10` | Reply |
+
+> **Catatan keamanan:** karena client dan perangkat manajemen sama-sama di VLAN 99, baseline PT tidak memisahkan trafik client dari perangkat. Ini kompromi simulator. Produksi tetap memakai VLAN Wi-Fi per gedung dan AP management VLAN 95.
 
 ### 12.7 Troubleshooting WLC
 
 | Gejala | Penyebab dan perbaikan |
 |---|---|
-| `Port Number: 0 is an invalid value. Valid range is 1 <> 4` | Isi **Port Number = 1**, lalu **Apply**. |
-| Interface tidak muncul di dropdown WLAN | Interface belum dibuat atau belum di-Apply; buat dulu di 12.2. |
-| Security Policies = `None` | Security belum di-Apply; buka tab Security -> Layer 2 dan klik **Apply**. |
-| Klien Wi-Fi mendapat IP `10.31.99.x` | WLAN terpetakan ke `management`; ganti ke interface VLAN yang benar. |
-| WLAN Guest tidak ada setelah wizard | Normal di PT 9.0.1; buat manual di 12.3. |
-| Interface di AP Group tidak bisa diubah | Normal di PT 9.0.1; interface mengikuti default WLAN. Gunakan SSID per gedung di 12.3. |
-| AP belum masuk grup gedung | Pindahkan AP ke grupnya di 12.5; `default-group` harus kosong. |
-| SSID muncul di AP yang salah | WLAN belum ditambahkan atau belum dihapus dari grup; cek tab WLANs grup di 12.5. |
-| Klien dapat IP VLAN yang salah | WLAN di grup salah; cek SSID -> interface di 12.3 dan WLAN per grup di 12.5. |
+| `Duplicate IP Address! Primary and secondary DHCP servers have the same IP Address` | Management VLAN Identifier diisi 99. Kembalikan ke `0`/untagged; switch port WLC tetap native 99. |
+| Client dapat `169.254.x.x` | WLAN belum memakai interface `management`, port AP belum VLAN 99, atau pool `WIFI-FLAT-VLAN99` belum ada. Cek ketiganya. |
+| Client associate tetapi tidak dapat DHCP | AP masih di VLAN 95 atau port AP masih `switchport access vlan 95`. Pindahkan AP dan port ke VLAN 99. |
+| AP tidak muncul di **Wireless -> Access Points** | IP static/gateway/controller AP salah, port AP bukan VLAN 99, atau WLC belum reachable dari AP. |
+| AP muncul dengan `0.0.0.0` | AP belum diberi static IP atau belum di-Apply. Isi ulang `Config -> GigabitEthernet0`. |
+| SSID tidak muncul di laptop | WLAN belum Enabled, belum ditambahkan ke AP Group, atau AP belum join. |
+| SSID muncul di AP lain | AP Group tidak menyaring WLAN. Karena SSID unik, pilih SSID AP yang dituju; catat limitasi. |
+| Security Policies `None` | Security belum di-Apply. Buka Security -> Layer 2 dan klik **Apply**. |
+| Client mendapat IP kampus lain | Laptop associate ke AP kampus lain. Jauhkan/dekatkan laptop atau matikan sementara AP kampus lain saat tes. |
+| Dynamic interface masih muncul | Hapus WLAN yang memakainya, lalu hapus interface di **Controller -> Interfaces**. |
+| Client dapat `10.31.99.101-.108` | IP itu milik AP static. Pastikan pool client mulai `.150` dan excluded-address `.1-.149`. |
+| Ping gateway gagal tetapi DHCP dapat | Cek HSRP VLAN 99 di kedua core (`show standby brief`) dan trunk native 99. |
+
+Setelah semua lulus: di semua IOS `write memory`, simpan project PT, lalu cek `show startup-config` sebelum power cycle.
 
 ---
 
@@ -1972,9 +1975,9 @@ Set **Desktop → IP Configuration → DHCP** pada:
 | Tanjungpinang-PC-Administrasi-Kampus | Tanjungpinang-Access-Rektorat-IT F0/3 | VLAN 50, `10.31.50.21+` |
 | Tanjungpinang-PC-Perpustakaan | Tanjungpinang-Access-Rektorat-IT F0/4 | VLAN 60, `10.31.60.21+` |
 | Tanjungpinang-Sensor-Stasiun-Laut | Tanjungpinang-Access-Stasiun-Laut F0/1 | VLAN 115, `10.31.115.21+` |
-| Tanjungpinang-Laptop-Staf | Wireless | VLAN 90, `10.31.90.21+` |
-| Tanjungpinang-Laptop-Tamu | Wireless | VLAN 80, `10.31.80.21+` |
-| Tanjungpinang-Laptop-Asrama | Wireless | VLAN 150, `10.31.148.21+` |
+| Tanjungpinang-Laptop-Staf | Wireless | VLAN 99, `10.31.99.150+` |
+| Tanjungpinang-Laptop-Tamu | Wireless | VLAN 99, `10.31.99.150+` |
+| Tanjungpinang-Laptop-Asrama | Wireless | VLAN 99, `10.31.99.150+` |
 
 Setiap klien harus menerima mask yang benar, gateway = `.1` (VIP HSRP), dan DNS = `10.31.70.10`.
 
@@ -2000,12 +2003,12 @@ Kalau langkah 2 masih berhasil, filter belum terpasang di SVI sumber klien — u
 ### 13.3 Tanjungpinang-Laptop-Staf, Tanjungpinang-Laptop-Tamu, dan Tanjungpinang-Laptop-Asrama (Laptop-PT, wireless)
 
 1. **Matikan** laptop (tombol power di tab Physical), cabut modul NIC kabel, lalu pasang modul wireless **WPC300N**, dan nyalakan lagi.
-2. **Config → Wireless0**
-   - Tanjungpinang-Laptop-Staf: SSID `Kampus-Staf`, WPA2-PSK, passphrase `3timaCorp!`
-   - Tanjungpinang-Laptop-Tamu: SSID `Kampus-Tamu`, WPA2-PSK, passphrase `3timaGuest!`
-   - Tanjungpinang-Laptop-Asrama: SSID `Kampus-Asrama-Putra`, WPA2-PSK, passphrase `3timaAsrama!`
-   - Laptop mahasiswa: pilih SSID sesuai gedung (`Kampus-Mahasiswa-F1`..`Kampus-Mahasiswa-F4` atau `Kampus-Mahasiswa-Pustaka`), passphrase `3timaMhs!`; tidak ada laptop khusus di baseline, gunakan laptop uji bila perlu.
-   - Untuk VLAN 151 (asrama putri), gunakan laptop kedua dengan SSID `Kampus-Asrama-Putri`; satu klien hanya mendapat satu VLAN.
+2. **Config ? Wireless0**
+   - Semua laptop wireless memakai passphrase `3timaAP!`.
+   - Tanjungpinang-Laptop-Staf: pilih SSID AP yang sedang diuji, mis. `3TIMA-TJP-REKTORAT`.
+   - Tanjungpinang-Laptop-Tamu: pilih SSID AP yang sedang diuji, mis. `3TIMA-TJP-FKP`.
+   - Tanjungpinang-Laptop-Asrama: `3TIMA-TJP-ASRAMA-PUTRA`; laptop kedua untuk `3TIMA-TJP-ASRAMA-PUTRI`.
+   - Untuk menguji semua AP, tambahkan satu laptop uji per AP dan pakai SSID AP itu. Baseline hanya memiliki tiga laptop wireless; 15 AP butuh 15 laptop uji bila ingin tes serentak.
 3. **Desktop -> IP Configuration -> DHCP**.
 
 Passphrase di atas hanya untuk lab.
@@ -2112,13 +2115,13 @@ nslookup www.internet.test
 |---|---|---|
 | Tanjungpinang-PC-Pengelola-Jaringan | Browser ke `https://10.31.99.20` | GUI WLC terbuka, login `admin` berhasil |
 | Tanjungpinang-PC-Administrasi-Kampus | Browser ke `https://10.31.99.20` | **Gagal** (`ACL-ADMINISTRASI-MASUK`, sesuai desain) |
-| GUI WLC | **Wireless -> Access Points** | 8 AP Kampus Tanjungpinang terdaftar (joined) |
-| Tanjungpinang-Core-2 | `show ip dhcp binding` | AP mendapat `10.31.95.10-.250` dari `AP-UTAMA-VLAN95` |
+| GUI WLC | **Wireless -> Access Points** | 8 AP Kampus Tanjungpinang joined, IP static `10.31.99.101-.108` |
+| Tanjungpinang-Core-2 | `show ip dhcp binding` | Client wireless mendapat `10.31.99.150-.199` dari `WIFI-FLAT-VLAN99`; AP static tidak menjadi lease |
 | Tanjungpinang-Access-Rektorat-IT | `show interfaces trunk` | F0/2 trunk, native VLAN 99, Wi-Fi client VLANs |
-| Tanjungpinang-Laptop-Staf / Tanjungpinang-Laptop-Tamu | `ipconfig /all` | VLAN 90 `10.31.90.21+` / VLAN 80 `10.31.80.21+` |
-| Tanjungpinang-Laptop-Asrama | `ipconfig /all` | VLAN 150 `10.31.148.21+` (VLAN 151 `10.31.152.21+` untuk putri) |
+| Tanjungpinang-Laptop-Staf / Tanjungpinang-Laptop-Tamu | `ipconfig /all` | VLAN 99 `10.31.99.150+` |
+| Tanjungpinang-Laptop-Asrama | `ipconfig /all` | VLAN 99 `10.31.99.150+` |
 
-> AP normal memakai VLAN 95 dan `AP-UTAMA-VLAN95` (`10.31.95.10-.250`). `AP-CADANGAN-VLAN99` (`10.31.99.100-.119`) hanya fallback jika AP dipindah ke VLAN 99 (limitasi AP join VLAN 95 ke WLC VLAN 99).
+> Baseline PT: AP static VLAN 99 (`10.31.99.101-.108`), client DHCP `WIFI-FLAT-VLAN99` (`10.31.99.150-.199`), semua WLAN interface `management`. Pool AP produksi `AP-UTAMA-VLAN95` hanya referensi arsitektur.
 
 ### Management plane
 
@@ -2146,8 +2149,8 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | HTTPS | Tanjungpinang-Server-Web-Portal | Simulasi saja, jangan klaim TLS |
 | Exclusion list DHCP | Tanjungpinang-Server-DHCP-DNS | Pakai metode Start IP `.21`; terdokumentasi |
 | WLC 3504 / AP 3702i join / VLAN tagging | Tanjungpinang-WLC | Catat hasil V4, V7, V8. WPA2-Enterprise hanya rekomendasi produksi |
-| AP join VLAN 95 ke WLC VLAN 99 | Tanjungpinang-WLC | Jika gagal, AP kembali ke VLAN 99, `AP-CADANGAN-VLAN99` diperluas ke `.100-.199`, catat limitasi AP join VLAN 95 ke WLC VLAN 99 |
-| AP Group per AP | Tanjungpinang-WLC | AP Group per AP (7 Batam / 8 Tanjungpinang) dengan WLAN per grup: belum diuji di PT 9.0.1 (Planned). Jika PT tidak menyaring WLAN per grup atau override interface gagal, pakai SSID per gedung dan catat. |
+| AP static VLAN 99 | Tanjungpinang-WLC | Baseline PT: AP static `10.31.99.101-.108`, gateway `.99.1`, controller `.99.20`; port AP access VLAN 99. Tidak memakai DHCP/option 150 |
+| AP Group per AP | Tanjungpinang-WLC | AP Group per AP (7 Batam / 8 Tanjungpinang), satu SSID unik per AP, interface `management`. Penyaringan WLAN per grup belum diuji dengan klien; jika tidak didukung, semua SSID unik dipancarkan semua AP |
 | FlexConnect | Tanjungpinang-WLC | Hanya desain; catat limitasi FlexConnect hanya desain |
 | PoE | Tanjungpinang-Access-* | 2960-24TT tidak PoE; AP diberi daya terpisah; catat limitasi switch 2960-24TT tidak punya PoE |
 | Uplink Tanjungpinang-Access-Stasiun-Laut | Tanjungpinang-Access-Stasiun-Laut | Hanya satu; catat limitasi Stasiun Laut hanya satu uplink |
@@ -2159,7 +2162,7 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | Kapasitas 1.000+ pengguna | Dokumen | Dihitung, bukan ribuan klien PT; catat limitasi kapasitas dibuktikan lewat perhitungan |
 | `errdisable recovery` | Tanjungpinang-Access-* | Ditolak PT 9.0.1; pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat limitasi errdisable recovery ditolak |
 | Po1 LACP | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | Live 2026-12-12: Po1 `SU` dengan `mode active` (LACP); member `P`; terverifikasi lewat `show etherchannel summary` |
-| Wizard WLC | Tanjungpinang-WLC | Wizard WLC tidak membuat interface dinamis maupun WLAN Guest; interface dan WLAN dibuat manual setelah wizard (12.2-12.3). Catat limitasi wizard WLC tidak membuat interface dinamis |
+| Wizard WLC | Tanjungpinang-WLC | Wizard tidak dipakai untuk membuat WLAN/interface dinamis. Matikan Employee/Guest atau hapus `TEMP-WLAN`; WLAN unik dan management dibuat manual (12.2-12.3) |
 | Jumlah AP di PT | Topologi / WLC | PT memuat 15 AP total: 7 di Kampus Batam dan 8 di Kampus Tanjungpinang, bukan 56/72 unit desain; kapasitas dan coverage tidak diuji. Catat limitasi PT memuat 15 AP total |
 | `standby` group number | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | HSRP v1 (grup 0-255), VLAN ID dipakai sebagai nomor grup |
 | `switchport trunk encapsulation` di 2960 | Tanjungpinang-Access-* | Tidak tersedia, hanya 802.1Q. Ini normal |
@@ -2179,9 +2182,9 @@ Terverifikasi live PT 9.0.1 (2026-12-10): `ipv6 nd ra suppress`, `ipv6 traffic-f
 | C. Layer 2 | VLAN, trunk, LACP Po1, Rapid PVST+, STP root, PortFast/BPDU Guard, Root Guard, DHCP snooping, port-security | `03-layer-2-tanjungpinang.pkt` |
 | D. Layer 3 | SVI, HSRP, helper, routed port F0/24, VLAN 100 | `04-layer-3-tanjungpinang.pkt` |
 | E. External | Default route core, edge return route, PAT, Tanjungpinang-ISP | `05-jaringan-eksternal-tanjungpinang.pkt` |
-| F. Services | Pool DHCP dan DNS Server-PT B, Tanjungpinang-Server-Web-Portal, pool `AP-UTAMA-VLAN95` (option 150) | `06-layanan-tanjungpinang.pkt` |
+| F. Services | Pool DHCP dan DNS Server-PT B, Tanjungpinang-Server-Web-Portal, pool `WIFI-FLAT-VLAN99` | `06-layanan-tanjungpinang.pkt` |
 | G. IPv6 | SDM dual di kedua core, lalu VLAN 10/20; VLAN 30-60 planned | `07-ipv6-tanjungpinang.pkt` |
-| H. Wireless | Tanjungpinang-WLC, dynamic interface, SSID, AP join VLAN 95, laptop wireless | `08-wireless-tanjungpinang.pkt` |
+| H. Wireless | Tanjungpinang-WLC flat VLAN 99, 8 SSID unik, AP static VLAN 99, laptop wireless | `08-wireless-tanjungpinang.pkt` |
 | I. Policy | Aturan akses antar-jaringan (ACL IPv4) dan P-6 di kedua core, Batasi remote login hanya dari PC pengelola jaringan di semua device, test matrix dan fault injection | `09-kebijakan-tanjungpinang.pkt` |
 | J. Inter-Campus | Link Tanjungpinang-ISP ↔ Batam-ISP, verifikasi internet Kampus Tanjungpinang | `10-koneksi-antar-kampus-tanjungpinang.pkt` |
 | K. Perluasan A | Batam-Access-Perpustakaan, Batam-Access-Asrama, VLAN 71/110/120/150, DMZ | `11-perluasan-batam.pkt` |
@@ -2268,13 +2271,13 @@ Yang diharapkan:
 
 **Tanjungpinang-Access-Asrama** (management `10.31.99.15`):
 - Uplink Gi0/1 ke Tanjungpinang-Core-1 F0/6, Gi0/2 ke Tanjungpinang-Core-2 F0/6. Trunk native 999, allowed 95,99.
-- F0/1-F0/20 AP, access VLAN 95.
+- F0/1-F0/20 AP, access VLAN 99 (PT baseline; produksi VLAN 95).
 - F0/21-F0/24 unused, VLAN 998, shutdown.
 
 **Tanjungpinang-Access-Stasiun-Laut** (management `10.31.99.16`):
 - Uplink Gi0/1 ke Tanjungpinang-Core-1 F0/7. Trunk native 999, allowed 115,95,99.
 - Gi0/2 shutdown; tidak ada uplink kedua.
-- F0/1 sensor VLAN 115, F0/2-F0/3 AP VLAN 95.
+- F0/1 sensor VLAN 115, F0/2-F0/3 AP VLAN 99 (PT baseline; produksi VLAN 95).
 - F0/4-F0/24 unused, VLAN 998, shutdown.
 
 Blok final kedua switch ada di `cli-tanjungpinang.md` bagian 7A dan 7B.
@@ -2294,6 +2297,7 @@ Blok final kedua switch ada di `cli-tanjungpinang.md` bagian 7A dan 7B.
 
 ## Changelog
 
+- **1.9 - 12 Desember 2026:** Baseline PT 9.0.1 diselaraskan: WLC flat VLAN 99, management WLC VLAN 0/untagged, satu SSID unik per AP (`3TIMA-TJP-*`), AP static VLAN 99, client DHCP `WIFI-FLAT-VLAN99`. Desain produksi VLAN per gedung tetap.
 - **1.8 - 11 Desember 2026:** PT 9.0.1 mengunci interface WLAN pada interface default; override interface per AP Group tidak tersedia. SSID mahasiswa dipecah per gedung (`Kampus-Mahasiswa-F1`-`Kampus-Mahasiswa-F4`, `Kampus-Mahasiswa-Pustaka`) dan SSID asrama dipecah (`Kampus-Asrama-Putra`, `Kampus-Asrama-Putri`); AP Group tetap dipakai untuk memilih WLAN per grup. Hasil uji GUI: beberapa WLAN bisa dipilih dalam satu AP Group, interface tidak bisa diubah.
 - **1.7 - 10 Desember 2026:** Alur WLC dibuat linear (12.0-12.7); interface dinamis dan WLAN Guest dibuat manual, Port Number 1; AP Group per AP (7 grup Batam / 9 grup Tanjungpinang) dengan Kampus-Staf dan Kampus-Tamu di setiap grup, default-group kosong; jumlah AP PT 15 (Batam 7, Tanjungpinang 8); limitasi wizard WLC tidak membuat interface dinamis, limitasi PT memuat 15 AP total.
 - **1.6 - 10 Desember 2026:** VLAN 90 diselaraskan ke `/23` (SVI, wildcard ACL, pool DHCP `corp-int`); VLAN 80 `/23` dan interface WLC VLAN 61/150/151 diverifikasi; tutorial WLC 3504 ditulis ulang mengikuti wizard PT 9.0.1; pool DHCP Wi-Fi (`mhs-f1`-`mhs-f4`, `pustaka`, `asrama-putra`, `asrama-putri`) dan Tanjungpinang-Laptop-Asrama dilengkapi; temuan audit playbook diselesaikan.

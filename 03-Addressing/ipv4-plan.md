@@ -53,7 +53,7 @@ Each routed VLAN receives a unique subnet. Wi-Fi client VLANs use /22 or /23 to 
 6. Routed transit links use separate `/30` subnets. VLAN 100 (`10.30.100.8/30` and `10.31.100.8/30`) is carried only on Po1.
 7. PAT is configured on each edge router so the private supernet does not leak to the simulated ISP.
 8. All final assignments are recorded in `vlan-ip-plan.md`.
-9. Wi-Fi client VLANs are not configured on ordinary access switches; AP ports use access VLAN 95.
+9. Wi-Fi client VLANs are not configured on ordinary access switches. Production AP ports use access VLAN 95; the PT baseline uses access VLAN 99.
 10. VLAN 110 uses static addresses and has no DHCP pool.
 
 ## 3. VLAN IPv4 Subnet Allocation
@@ -166,10 +166,11 @@ Batam network: `10.30.99.0/24`. Tanjungpinang network: `10.31.99.0/24`.
 | .16 | Batam-Access-Asrama | Tanjungpinang-Access-Stasiun-Laut | Static |
 | .20 | WLC | Tanjungpinang-WLC | Static |
 | .30 | Batam-PC-Pengelola-Jaringan | Batam-PC-Pengelola-Jaringan | Static |
-| .100–.119 | AP fallback `AP-CADANGAN-VLAN99` | AP fallback `AP-CADANGAN-VLAN99` | DHCP backup |
+| .101-.107 / .101-.108 | AP static (PT baseline) | AP static (PT baseline) | Static VLAN 99 |
+| .150-.199 | Client Wi-Fi `WIFI-FLAT-VLAN99` | Client Wi-Fi `WIFI-FLAT-VLAN99` | DHCP PT baseline |
 
 - **Batam-PC-Pengelola-Jaringan `.30`** is the authorized management source on each campus. The policy matrix denies VLAN 99 from all other VLANs; VTY `access-class` permits only the campus Batam-PC-Pengelola-Jaringan.
-- AP management addresses come from `AP-UTAMA-VLAN95` in VLAN 95 (`.10–.250`), which advertises the WLC with DHCP **option 150**; the 3702i does not join with option 43 (limitasi AP discovery butuh DHCP option 150). The `AP-CADANGAN-VLAN99` pool on VLAN 99 (`.100–.119`) is retained as a fallback. **PT flat VLAN 99 fallback:** WLC management is untagged native 99, all WLANs map to `management`, and clients use `WIFI-FLAT-VLAN99`; see `07-Documentation/session-decisions-20261212.md`.
+- Production AP management addresses come from `AP-UTAMA-VLAN95` in VLAN 95 (`.10-.250`), which advertises the WLC with DHCP **option 150**; the 3702i does not join with option 43 (limitasi AP discovery butuh DHCP option 150). **PT baseline:** APs are static VLAN 99 (`.101-.107` / `.101-.108`), WLC management is untagged native 99, all WLANs map to `management`, and clients use `WIFI-FLAT-VLAN99` (`.150-.199`); see `07-Documentation/session-decisions-20261212.md`.
 - The WLC GUI is reached from Batam-PC-Pengelola-Jaringan. Batam-PC-Administrasi-Kampus and other VLANs are denied by the policy matrix (by design, not an error).
 - Edge routers are managed through their transit interfaces from Batam-PC-Pengelola-Jaringan. ISP routers are console-only.
 
@@ -215,8 +216,8 @@ The WLC carries SSID traffic on tagged dynamic interfaces over the `Batam-Access
 | Default Gateway | `10.30.70.1` | `10.31.70.1` |
 | Service | DHCPv4 + DNS | DHCPv4 + DNS |
 | Pool method | Server-PT: Start IP `.21` | Server-PT: Start IP `.21` |
-| IOS AP pool | Batam-Core-2 `AP-UTAMA-VLAN95` | Tanjungpinang-Core-2 `AP-UTAMA-VLAN95` |
-| IOS backup pool | Batam-Core-2 `AP-CADANGAN-VLAN99` | Tanjungpinang-Core-2 `AP-CADANGAN-VLAN99` |
+| IOS AP pool (production) | Batam-Core-2 `AP-UTAMA-VLAN95` | Tanjungpinang-Core-2 `AP-UTAMA-VLAN95` |
+| IOS client pool (PT baseline) | Batam-Core-2 `WIFI-FLAT-VLAN99` | Tanjungpinang-Core-2 `WIFI-FLAT-VLAN99` |
 
 ### 6.2 Server-PT DHCP Pool Plan (Start-IP method)
 
@@ -249,9 +250,9 @@ Leave the default `serverPool` unused. If PT matches pools by relay address (`gi
 
 VLAN 70 and VLAN 99 use static addressing for servers and infrastructure in the baseline. VLAN 110 uses static addresses and has no pool.
 
-### 6.3 IOS DHCP Pools on Batam-Core-2 - `AP-UTAMA-VLAN95` and `AP-CADANGAN-VLAN99`
+### 6.3 IOS DHCP Pools on Batam-Core-2 - `AP-UTAMA-VLAN95` and `WIFI-FLAT-VLAN99`
 
-`AP-UTAMA-VLAN95` serves APs in VLAN 95 and advertises the WLC with option 150 (Cisco 3702i):
+Production: `AP-UTAMA-VLAN95` serves APs in VLAN 95 and advertises the WLC with option 150 (Cisco 3702i). This pool is **not used in the PT baseline**, where APs are static:
 
 ```text
 ip dhcp excluded-address 10.30.95.1 10.30.95.9
@@ -265,25 +266,25 @@ ip dhcp pool AP-UTAMA-VLAN95
 
 On Tanjungpinang, replace `10.30.95` with `10.31.95` and the WLC address with `10.31.99.20`.
 
-`AP-CADANGAN-VLAN99` is retained as a backup pool in VLAN 99:
+PT baseline: the obsolete `AP-CADANGAN-VLAN99` backup is replaced by the client pool `WIFI-FLAT-VLAN99`. APs are static VLAN 99 (`10.30.99.101-107` / `10.31.99.101-108`); clients lease `.150-.199`:
 
 ```text
-ip dhcp excluded-address 10.30.99.1 10.30.99.99
-ip dhcp excluded-address 10.30.99.120 10.30.99.254
-ip dhcp pool AP-CADANGAN-VLAN99
+ip dhcp excluded-address 10.30.99.1 10.30.99.149
+ip dhcp excluded-address 10.30.99.200 10.30.99.254
+ip dhcp pool WIFI-FLAT-VLAN99
  network 10.30.99.0 255.255.255.0
  default-router 10.30.99.1
- option 150 ip 10.30.99.20
+ dns-server 10.30.70.10
  lease 0 8
 ```
 
-On Tanjungpinang, use `10.31.99.0`, `10.31.99.1`, and `10.31.99.20`.
+On Tanjungpinang, use `10.31.99.0`, `10.31.99.1`, and `10.31.70.10`.
 
-The AP pool is local to VLAN 95 on Batam-Core-2. **No `ip helper-address` on the VLAN 95 SVI.** The backup pool is local to VLAN 99.
+The production AP pool is local to VLAN 95 on Batam-Core-2. **No `ip helper-address` on the VLAN 95 SVI.** The PT client pool is local to VLAN 99.
 
 Evidence: `show ip dhcp binding`, `show running-config | include excluded`, `show running-config | section dhcp pool`.
 
-If option 150 is not supported by the Packet Tracer image, use static AP addresses and set the controller address manually on each AP (documented fallback).
+If production option 150 is not supported by the Packet Tracer image, the PT baseline already uses static AP addresses and a manual controller address (documented fallback).
 
 ### 6.4 DHCP Relay
 
@@ -315,7 +316,7 @@ ping <default-gateway>
 ping 10.30.70.10
 ```
 
-Acceptance: correct subnet, mask, gateway (HSRP VIP), DNS; reserved addresses not leased; relay works from every client VLAN; `AP-UTAMA-VLAN95` leases only `.10–.250`; `AP-CADANGAN-VLAN99` leases only `.100–.119` when used as fallback.
+Acceptance: correct subnet, mask, gateway (HSRP VIP), DNS; reserved addresses not leased; relay works from every client VLAN; production `AP-UTAMA-VLAN95` leases only `.10-.250`; PT baseline `WIFI-FLAT-VLAN99` leases only `.150-.199` and never leases AP static `.101-.107/.108`.
 
 ## 7. Routed Links, External Network and Routing
 
@@ -372,8 +373,8 @@ Documented and protected from unintended DHCP allocation:
 - Router transit addresses (including VLAN 100).
 - Server static addresses (Batam-Server-DHCP-DNS `.10`, Batam-Server-Web-Portal `.12`, Batam-Server-Portal-Riset-DMZ `10.30.71.10`).
 - Reserved server slots (DNS `.11`, Batam-Server-Operasional `.13`).
-- Management addresses (switches `.10–.16`, WLC `.20`, Batam-PC-Pengelola-Jaringan `.30`, AP pool `.10–.250`, AP fallback `.100–.119`).
-- WLC dynamic interfaces for VLAN 11, 21, 31, 41, 61, 80, 90, 150 and 151.
+- Management addresses (switches `.10-.16`, WLC `.20`, Batam-PC-Pengelola-Jaringan `.30`, production AP pool `.10-.250`; PT baseline AP static `.101-.107` / `.101-.108` and client pool `.150-.199`).
+- Production WLC dynamic interfaces for VLAN 11, 21, 31, 41, 61, 80, 90, 150 and 151. The PT baseline uses only the `management` interface.
 - External addresses (ISP LAN, Internet-Simulasi).
 
 Every static assignment is recorded in `vlan-ip-plan.md`.

@@ -11,10 +11,12 @@ Each full-set file is an exact copy of that device's block from `enable` through
 harmless when pasted. Do not edit the files by hand; regenerate them from the CLI
 documents when the CLI changes.
 
-> **Regenerated 2026-12-12:** package ini sudah memuat permit HSRP di
-> `ACL-AP-MASUK` dan `ACL-LAB-INDUSTRI-MASUK`, nama VLAN/ACL kanonik, dan pool AP
-> `AP-UTAMA-VLAN95`. `option 150` tetap ditulis, tetapi PT 9.0.1 tidak selalu
-> menghormatinya; lihat bagian 7.
+> **Regenerated 2026-12-12 (baseline PT 9.0.1):** package ini memuat permit HSRP
+> di `ACL-AP-MASUK` dan `ACL-LAB-INDUSTRI-MASUK`, nama VLAN/ACL kanonik, port AP
+> **access VLAN 99**, dan DHCP client `WIFI-FLAT-VLAN99` di Core-2. AP memakai
+> static VLAN 99; tidak ada pool AP dan tidak memakai option 150. WLC dikonfigurasi
+> manual lewat GUI dengan management `VLAN Identifier 0`/untagged dan semua WLAN
+> ke interface `management`. Lihat `07-Documentation/wlc-flat-ssid-plan.md`.
 
 GUI-only devices (servers, Batam-WLC / Tanjungpinang-WLC, APs, PCs, laptops) are **not** in this package.
 They remain in `playbook-batam.md` and `playbook-tanjungpinang.md`.
@@ -89,7 +91,7 @@ corresponding full-config row from `_opencode-build/configs/IMPORT-ORDER.md`.
 | Done | # | Device | Full-set file | Lines | Parts | IMPORT-ORDER |
 |---|---|---|---|---|---|---|
 | [ ] | 01 | Batam-Core-1 | `A/01-Batam-Core-1.txt` + `A/01-Batam-Core-1.0-sdm.txt` | 567 | 4 | 1–2 |
-| [ ] | 02 | Batam-Core-2 | `A/02-Batam-Core-2.txt` + `A/02-Batam-Core-2.0-sdm.txt` | 585 | 5 | 3–4 |
+| [ ] | 02 | Batam-Core-2 | `A/02-Batam-Core-2.txt` + `A/02-Batam-Core-2.0-sdm.txt` | 578 | 5 | 3–4 |
 | [ ] | 03 | Batam-Access-FTIM | `A/03-Batam-Access-FTIM.txt` | 335 | 3 | 5 |
 | [ ] | 04 | Batam-Access-FTDS | `A/04-Batam-Access-FTDS.txt` | 335 | 3 | 6 |
 | [ ] | 05 | Batam-Access-FMPL | `A/05-Batam-Access-FMPL.txt` | 336 | 3 | 7 |
@@ -105,7 +107,7 @@ corresponding full-config row from `_opencode-build/configs/IMPORT-ORDER.md`.
 | Done | # | Device | Full-set file | Lines | Parts | IMPORT-ORDER |
 |---|---|---|---|---|---|---|
 | [ ] | 12 | Tanjungpinang-Core-1 | `B/12-Tanjungpinang-Core-1.txt` + `B/12-Tanjungpinang-Core-1.0-sdm.txt` | 543 | 4 | 14–15 |
-| [ ] | 13 | Tanjungpinang-Core-2 | `B/13-Tanjungpinang-Core-2.txt` + `B/13-Tanjungpinang-Core-2.0-sdm.txt` | 556 | 4 | 16–17 |
+| [ ] | 13 | Tanjungpinang-Core-2 | `B/13-Tanjungpinang-Core-2.txt` + `B/13-Tanjungpinang-Core-2.0-sdm.txt` | 549 | 4 | 16–17 |
 | [ ] | 14 | Tanjungpinang-Access-FKP | `B/14-Tanjungpinang-Access-FKP.txt` | 336 | 3 | 18 |
 | [ ] | 15 | Tanjungpinang-Access-FPP | `B/15-Tanjungpinang-Access-FPP.txt` | 336 | 3 | 19 |
 | [ ] | 16 | Tanjungpinang-Access-FAPP | `B/16-Tanjungpinang-Access-FAPP.txt` | 336 | 3 | 20 |
@@ -169,10 +171,10 @@ These are expected and are **not** reasons to stop:
 
 If you see an unexpected error, stop and record it. Do not improvise a fix on the device.
 
-- **`option 150` / AP join:** the command is accepted but the 3702i may stay
-  `0.0.0.0` in the WLC. This is the documented PT limitation; use the
-  static-AP/controller fallback or move the AP to VLAN 99. Do not create a
-  duplicate VLAN 95 pool on the Server-PT.
+- **AP addressing:** baseline PT memakai AP static VLAN 99 dan controller static.
+  Tidak ada `option 150` dan tidak ada pool AP. Kalau AP tetap `0.0.0.0`, isi
+  `Config -> GigabitEthernet0` dan `Config -> WLC` di GUI AP; jangan membuat pool
+  VLAN 95 duplikat di Server-PT.
 
 ## 8. Final step: restore the console timeout (all 22 devices)
 
@@ -205,3 +207,11 @@ The following are GUI-only and remain in `playbook-batam.md` /
 - PCs and laptops
 
 This package is only for the 22 IOS CLI devices.
+
+## 10. Wireless baseline singkat
+
+- Port AP di semua access switch: `switchport mode access` + `switchport access vlan 99`.
+- AP 3702i: static `10.30.99.101-.107` (Batam) / `10.31.99.101-.108` (Tj), gateway `.99.1`, controller `.99.20`.
+- Client wireless: DHCP `WIFI-FLAT-VLAN99` di Core-2, range `.150-.199`.
+- WLC: management `VLAN Identifier 0`/untagged; semua WLAN interface `management`; satu SSID unik per AP.
+- Produksi tetap AP VLAN 95 dan VLAN Wi-Fi per gedung; baseline PT tidak memakai dynamic VLAN.

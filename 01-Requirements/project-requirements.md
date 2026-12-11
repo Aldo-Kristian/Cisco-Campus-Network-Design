@@ -240,13 +240,13 @@ Exact device models, interface counts, port assignments, and feature support mus
 | routing antar-VLAN | Inter-VLAN Routing | Implement inter-VLAN routing using Layer 3 SVIs or another justified supported method. |
 | STP | STP | Use redundant Layer 2 links; identify root bridge and port roles; verify the spanning-tree topology. Use Rapid PVST+ where supported. |
 | EtherChannel | EtherChannel | Configure at least one LACP or PAgP EtherChannel, verify the Port-Channel, and demonstrate member-link failure behavior. The Core-to-Core Port-Channel carries VLAN 100. |
-| DHCPv4 | DHCPv4 | Configure DHCPv4 server functionality, exclusions, pools, gateway information, verification, and DHCP relay using `ip helper-address` where required. Demonstrate exclusions with the Server-PT Start-IP method and with IOS `ip dhcp excluded-address` on Batam-Core-2 (pool `AP-UTAMA-VLAN95` for VLAN 95, which carries DHCP option 150 so the 3702i APs find the WLC; pool `AP-CADANGAN-VLAN99` is retained as a backup). |
+| DHCPv4 | DHCPv4 | Configure DHCPv4 server functionality, exclusions, pools, gateway information, verification, and DHCP relay using `ip helper-address` where required. Demonstrate exclusions with the Server-PT Start-IP method and with IOS `ip dhcp excluded-address` on Batam-Core-2. Production pool `AP-UTAMA-VLAN95` serves VLAN 95 with option 150; PT baseline pool `WIFI-FLAT-VLAN99` serves wireless clients, while APs are static VLAN 99. `AP-CADANGAN-VLAN99` is obsolete. |
 | SLAAC dan DHCPv6 | SLAAC and DHCPv6 | Implement IPv6 addressing; demonstrate SLAAC on VLAN 10 and VLAN 20 (mandatory demonstration); extend the same SLAAC method to VLAN 30, 40, 50 and 60 as a planned scope item; verify client addressing and Router Advertisement behavior. A local DHCPv6 pool is not accepted on Batam-Core-2, so DHCPv6 is not demonstrated and is recorded as limitasi DHCPv6 tidak didukung. Set SDM template `dual-ipv4-and-ipv6` on both cores. |
 | FHRP | FHRP | Provide first-hop gateway redundancy using HSRP or another supported FHRP; verify active/standby behavior and gateway continuity. Align Batam-Edge return routes with HSRP active groups and provide a floating backup per group. |
 | konsep keamanan LAN | LAN Security Concepts | Address MAC flooding, VLAN hopping, DHCP spoofing/starvation, and ARP spoofing in the design rationale. Include the inter-VLAN policy matrix rationale. |
 | keamanan switch | Switch Security | Implement port security and secure unused ports. Add PortFast, BPDU Guard, Root Guard, DTP disable, and DHCP snooping where supported. Add DAI or IPSG where supported; record unsupported features as limitations. |
 | konsep WLAN | WLAN Concepts | Document AP/WLC roles, SSID design, channel considerations, WLAN threats, and security selection. Use Cisco 3702i lightweight access points and a Cisco WLC 3504 per campus. AP management uses VLAN 95; the WLC management interface is untagged on native VLAN 99 (IP in the VLAN 99 subnet; WLC GUI VLAN Identifier `0`). Document local (central switching) as the baseline and FlexConnect as a production recommendation. |
-| konfigurasi WLAN | WLAN Configuration | Implement at least one secured WLAN per campus and verify client association and connectivity. Verify AP join (DHCP option 150), AP management in VLAN 95, WLC trunk tagging, WLC web GUI access from Batam-PC-Pengelola-Jaringan, and SSID-to-VLAN mapping for student, staff, guest, and dormitory users. |
+| konfigurasi WLAN | WLAN Configuration | Implement at least one secured WLAN per campus and verify client association and connectivity. Production verification: AP join via DHCP option 150, AP management in VLAN 95, WLC trunk tagging, WLC web GUI access from Batam-PC-Pengelola-Jaringan, and SSID-to-VLAN mapping. PT baseline: AP static VLAN 99, WLC management VLAN 0/untagged, all WLANs on `management`, client DHCP `WIFI-FLAT-VLAN99`. |
 | konsep routing | Routing Concepts | Explain path determination, routing-table entries, longest-prefix match, next hop, and packet forwarding. |
 | static routing | Static Routing | Use IPv4 static routes, a default route, and a floating static route for backup where the topology supports it. Use transit VLAN 100 for the floating default between cores. Document the TTL-expiry loop behavior if both Core-to-Edge links fail. |
 | troubleshooting static/default route | Troubleshooting Static/Default Routes | Include an intentionally introduced routing fault and demonstrate isolation, correction, and verification. Optionally add a services/ACL fault (FLT-06). |
@@ -320,7 +320,7 @@ VLAN 1 must not be used as a user VLAN or management VLAN.
 
 VLAN 100 is carried only on the Core-to-Core Port-Channel (Po1). It is not allowed on any access trunk.
 
-Student and dormitory Wi-Fi VLANs (11, 21, 31, 41, 61, 150, 151) exist only on the WLC-to-core path. They are not configured on ordinary access switches and are not allowed on access trunk uplinks. Ports to APs use access VLAN 95.
+Student and dormitory Wi-Fi VLANs (11, 21, 31, 41, 61, 150, 151) exist only on the WLC-to-core path. They are not configured on ordinary access switches and are not allowed on access trunk uplinks. Production AP ports use access VLAN 95; the PT baseline uses access VLAN 99.
 
 ### 7.2 IPv4 Address Assignment Requirements
 
@@ -376,7 +376,7 @@ The `2001:db8::/32` prefix is reserved for documentation and simulation, not pub
 4. A routed transit VLAN 100 (`10.30.100.8/30` and `10.31.100.8/30`) over Po1 carries the floating-default hop between the cores. It is not allowed on any access trunk.
 5. Core default routes: primary via the local Core-to-Edge link (AD 1); floating backup via the other core's transit SVI (AD 10).
 6. Each edge router has return routes for every campus subnet, grouped by HSRP Active core. Each group has a primary route (AD 1) and a floating backup via the other core (AD 5).
-7. Return route groups must include the new Wi-Fi VLANs, the AP management VLAN 95, and the campus-specific VLANs. Masks must match the subnet plan: /22, /23, or /24.
+7. Return route groups must include the new Wi-Fi VLANs, the production AP management VLAN 95 (PT baseline uses VLAN 99), and the campus-specific VLANs. Masks must match the subnet plan: /22, /23, or /24.
 8. Static and default routing must provide the intended campus-to-external path.
 9. A floating static route must have a higher administrative distance than the preferred route.
 10. PAT is configured on each edge router: inside interfaces toward the cores, outside interface toward the ISP, `ip nat inside source list 1 interface <outside> overload`.
@@ -401,7 +401,7 @@ Each campus has a Cisco WLC 3504: `10.30.99.20` on Batam and `10.31.99.20` on Ta
 
 APs are Cisco 3702i Aironet Lightweight APs. Each AP connects directly to a port on its building switch. The port is an access port in VLAN 95. The WLC trunk on `Batam-Access-Rektorat-IT` / `Tanjungpinang-Access-Rektorat-IT` uses native VLAN 99 and carries VLAN 80, 90, and all Wi-Fi client VLANs for that campus.
 
-AP addresses come from the IOS DHCP pool `AP-UTAMA-VLAN95` on Batam-Core-2 (`10.30.95.10–250` or `10.31.95.10–250`) with option 150 pointing to the WLC. The `AP-CADANGAN-VLAN99` pool on VLAN 99 is retained as a backup only. AP discovery uses option 150, not option 43 (limitasi AP discovery butuh DHCP option 150).
+Production AP addresses come from the IOS DHCP pool `AP-UTAMA-VLAN95` on Batam-Core-2 (`10.30.95.10-250` or `10.31.95.10-250`) with option 150 pointing to the WLC. PT baseline APs are static VLAN 99 (`10.30.99.101-107` / `10.31.99.101-108`) with a static controller; clients use `WIFI-FLAT-VLAN99` (`.150-.199`). AP discovery in production uses option 150, not option 43 (limitasi AP discovery butuh DHCP option 150).
 
 The wireless design must:
 
@@ -420,7 +420,7 @@ Wireless service depends on the WLC. If the WLC fails, all wireless access on th
 
 Two risks must be tested first:
 
-1. AP join across VLANs: APs in VLAN 95 must reach the WLC in VLAN 99 through option 150. If Packet Tracer cannot do this, APs fall back to VLAN 99, the pool is expanded to `.100–.199`, and the limitation is recorded.
+1. AP join across VLANs: production APs in VLAN 95 reach the WLC in VLAN 99 through option 150. PT 9.0.1 cannot do this reliably; the verified baseline uses AP static VLAN 99 and `WIFI-FLAT-VLAN99`, and records the limitation.
 2. Static NAT for the Batam DMZ: PT 9.0.1 rejects the `interface` form of the static NAT command; the explicit global-address form `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` is accepted and appears in `show ip nat translations`. End-to-end HTTPS reachability from Internet-Simulasi is verified live in PT 9.0.1 (`https://203.0.113.2` returns the DMZ portal page); the `interface` form remains rejected.
 
 ## 10. Security Requirements
@@ -496,7 +496,7 @@ The project must collect evidence appropriate to the implemented features, inclu
 - FHRP active/standby and gateway-failover evidence.
 - Port-security and supported Layer 2 security evidence.
 - WLAN client association and IP-address evidence.
-- WLC 3504 evidence: web GUI access from Batam-PC-Pengelola-Jaringan, AP join list (Wireless → Access Points), and `AP-UTAMA-VLAN95` showing option 150.
+- WLC 3504 evidence: web GUI access from Batam-PC-Pengelola-Jaringan, AP join list (Wireless -> Access Points), and either production `AP-UTAMA-VLAN95` option 150 or the PT baseline of static AP VLAN 99 plus `WIFI-FLAT-VLAN99`.
 - IPv4 and IPv6 end-to-end ping tests.
 - HTTPS portal access evidence (HTTPS success by name and IP; HTTP failure).
 - DNS resolution evidence (`nslookup` from wired and wireless clients).
@@ -506,7 +506,7 @@ The project must collect evidence appropriate to the implemented features, inclu
 - DHCP exclusion evidence (`show ip dhcp binding`, `show running-config | include excluded`).
 - IPv6 ACL evidence.
 - SPOF register reference.
-- VLAN 95 SVI, HSRP, `AP-UTAMA-VLAN95`, option 150, and ACL evidence.
+- VLAN 95 SVI, HSRP, and ACL evidence for production; PT baseline AP static VLAN 99, `WIFI-FLAT-VLAN99`, and VLAN 99 ACL/HSRP evidence.
 - AP join evidence for APs in VLAN 95, or the documented fallback.
 - WLC dynamic interface list and SSID-to-VLAN mapping.
 - New access switch evidence (`show vlan brief`, `show interfaces trunk`, management connectivity) for `Batam-Access-Perpustakaan`, `Batam-Access-Asrama`, `Tanjungpinang-Access-Asrama`, and `Tanjungpinang-Access-Stasiun-Laut`.
@@ -614,7 +614,7 @@ The project is ready for final review when:
 - [ ] Management access is restricted to `Batam-PC-Pengelola-Jaringan` over SSH.
 - [ ] IPv6 ACL parity is implemented or recorded as a limitation (VLAN 10, 20, 30, 40, 50, 60).
 - [ ] WLC 3504 and 3702i AP join, SSID-to-VLAN mapping and limitations limitasi platform WLC 3504 dan AP 3702i, limitasi WLC mengirim management untagged (native VLAN 99) and limitasi AP discovery butuh DHCP option 150 are documented.
-- [ ] AP management VLAN 95, `AP-UTAMA-VLAN95`, option 150, and VLAN 95 ACL are implemented and verified, or the fallback is documented.
+- [ ] Production AP management VLAN 95 and `AP-UTAMA-VLAN95` option 150 are implemented, or the PT baseline (AP static VLAN 99, `WIFI-FLAT-VLAN99`, VLAN 99 ACL/HSRP) is implemented and the fallback is documented.
 - [ ] New access switches `Batam-Access-Perpustakaan`, `Batam-Access-Asrama`, `Tanjungpinang-Access-Asrama`, and `Tanjungpinang-Access-Stasiun-Laut` are configured and verified.
 - [ ] SPOF register and expansion slots are documented.
 - [ ] Optional FLT-06 is completed or explicitly deferred.

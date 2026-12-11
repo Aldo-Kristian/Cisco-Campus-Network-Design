@@ -50,7 +50,7 @@ hanya karena sebuah command diterima.
 |---|---|---|
 | HTTPS from Internet-Simulasi to `203.0.113.2` | Verified | Live PT 9.0.1: portal DMZ tampil dari Internet-Simulasi. Static NAT translation terlihat. |
 | Po1 LACP operational (`Po1(SU)`, member `P`) | Verified | Live `Po1(SU)`/member `P` dengan `mode active` di kedua core; verifikasi memakai `show etherchannel summary` karena `show lacp neighbor` tidak didukung. |
-| AP join VLAN 95 -> WLC VLAN 99 | Pending | limitasi AP join VLAN 95 ke WLC VLAN 99. Bukan bagian checklist sintaks ini. |
+| AP join VLAN 95 -> WLC VLAN 99 | Verified fallback | PT 9.0.1 tidak meneruskan client ke dynamic VLAN. Baseline PT: AP static VLAN 99, client DHCP `WIFI-FLAT-VLAN99`. |
 | IPv6 SLAAC VLAN 30-60 | Pending | limitasi DHCPv6 tidak didukung/limitasi IPv6 ACL awalnya ditolak template desktop default. Command IPv6 sudah diterima, bukti klien belum ada. |
 
 ## 4. Aturan penulisan status

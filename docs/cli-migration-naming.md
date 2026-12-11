@@ -121,6 +121,8 @@ no ip dhcp pool AP_POOL
 ```
 Lakukan hal yang sama untuk `AP-CADANGAN-VLAN99`.
 
+> **Update 2026-12-12:** `AP-CADANGAN-VLAN99` sudah obsolete. Baseline PT memakai AP static VLAN 99 dan pool client `WIFI-FLAT-VLAN99`; pool AP produksi tetap `AP-UTAMA-VLAN95`.
+
 **Server-PT:** buat pool baru dengan nama baru, Start IP dan mask sama, lalu hapus pool lama. Pool `serverPool` bawaan tidak dipakai.
 
 ## 5. Objek GUI yang Tidak Bisa Lewat CLI

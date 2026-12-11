@@ -20,7 +20,7 @@ Batas “250 pengguna” adalah batas subnet /24, bukan batas VLAN. VLAN Wi-Fi k
 | Local (central switching) | Lewat WLC | Sederhana, kebijakan terpusat | Semua trafik lewat WLC; AP berhenti melayani kalau WLC putus | Baseline kedua kampus |
 | FlexConnect | Langsung di switch setempat | WLC tidak jadi hambatan; AP tetap melayani kalau WLC atau link putus | Konfigurasi lebih rumit; VLAN klien harus ada di port AP | Rekomendasi produksi untuk gedung ramai dan Stasiun Laut |
 
-Mode local adalah baseline. Di mode ini, AP membungkus trafik klien dalam terowongan CAPWAP menuju WLC. WLC melepasnya ke VLAN klien. Akibatnya VLAN Wi-Fi klien tidak ada di switch access. Port AP cukup access VLAN 95.
+Port AP produksi cukup access VLAN 95; baseline PT memakai access VLAN 99.
 
 FlexConnect hanya desain. Di Packet Tracer, VLAN klien tidak perlu ditambahkan ke port AP karena mode yang dipakai adalah local.
 
@@ -42,7 +42,7 @@ Port AP di tiap switch sama dengan jumlah AP di gedung itu, dan semuanya butuh P
 
 | Switch | Jumlah AP | Port AP |
 |---|---:|---|
-| Batam-Access-FTIM / Batam-Access-FTDS / Batam-Access-FMPL / Batam-Access-FBPI | 10 tiap switch | F0/1–F0/10, access VLAN 95 |
+| Batam-Access-FTIM / Batam-Access-FTDS / Batam-Access-FMPL / Batam-Access-FBPI | 10 tiap switch | F0/1-F0/10, access VLAN 95 (produksi) / VLAN 99 (PT baseline) |
 | Batam-Access-Rektorat-IT (Batam) | 4 | F0/5, F0/6, F0/10, F0/11 |
 | Batam-Access-Perpustakaan | 6 | F0/1–F0/6 |
 | Batam-Access-Asrama | 6 | F0/1–F0/6 |
@@ -53,7 +53,7 @@ Port AP di tiap switch sama dengan jumlah AP di gedung itu, dan semuanya butuh P
 
 Jumlah port AP di tabel ini harus sama dengan tabel jumlah AP. Kalau port kurang di dunia nyata, yang ditambah adalah anggota stack di gedung itu, bukan switch anak di bawah switch access.
 
-> **Baseline PT 2026-12-12:** WLC memakai flat VLAN 99 dan **satu SSID unik per AP** untuk pengujian. Tabel SSID role-based di bawah tetap menjadi desain produksi. Daftar SSID/AP Group PT ada di `07-Documentation/wlc-flat-ssid-plan.md`.
+> **Baseline PT 2026-12-12:** WLC memakai flat VLAN 99 dan **satu SSID unik per AP** untuk pengujian. AP memakai static VLAN 99 dan client DHCP `WIFI-FLAT-VLAN99`; tabel SSID role-based di bawah tetap menjadi desain produksi. Daftar SSID/AP Group PT ada di `07-Documentation/wlc-flat-ssid-plan.md`.
 
 ## SSID dan pemetaan VLAN
 
@@ -74,12 +74,12 @@ Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` dan satu `Kampus-Asrama` bisa di-
 
 Di PT 9.0.1, AP Group tetap dipakai untuk memilih WLAN per grup; yang tidak didukung adalah override interface. Berpindah gedung berarti mendapat IP baru. Itu diterima karena mahasiswa jarang berpindah gedung saat sesi panjang.
 
-## VLAN 95: manajemen AP
+## VLAN 95: manajemen AP (desain produksi)
 
 - Kampus Batam: `10.30.95.0/24`. Kampus Tanjungpinang: `10.31.95.0/24`.
 - HSRP Active: Batam-Core-1. Alamat virtual `.1`, Batam-Core-1 `.2`, Batam-Core-2 `.3`.
-- Pool DHCP `AP-UTAMA-VLAN95` di Batam-Core-2 membagikan `.10` sampai `.250`, dengan option 150 yang menunjuk WLC (`10.X.99.20`). Dengan paling banyak 72 AP, /24 cukup.
-- Pool lama `AP-CADANGAN-VLAN99` di VLAN 99 hanya 20 alamat (`.100`–`.119`). Pool ini dipertahankan sebagai cadangan.
+- Produksi: pool DHCP `AP-UTAMA-VLAN95` di Batam-Core-2 membagikan `.10` sampai `.250`, dengan option 150 yang menunjuk WLC (`10.X.99.20`). Dengan paling banyak 72 AP, /24 cukup.
+- Baseline PT: AP memakai static VLAN 99 (`10.30.99.101-.107` / `10.31.99.101-.108`), sehingga tidak ada pool AP. Client wireless memakai `WIFI-FLAT-VLAN99` `.150-.199`; pool lama `AP-CADANGAN-VLAN99` tidak dipakai lagi.
 - ACL VLAN 95 hanya mengizinkan DHCP, CAPWAP UDP 5246 dan 5247 ke WLC, dan ICMP diagnostik. Tolak yang lain.
 - VLAN 95 tidak butuh Internet, jadi tidak masuk ACL PAT dan tidak perlu route balik di Batam-Edge.
 - Kalau VLAN 99 punya ACL, balasan ke VLAN 95 harus diizinkan.

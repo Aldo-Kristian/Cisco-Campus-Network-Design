@@ -85,21 +85,14 @@ exit
 spanning-tree vlan 20,21,40,41,60,61,80,99,120,150 root primary
 spanning-tree vlan 10,11,30,31,50,70,71,90,95,110 root secondary
 
-! ================= DHCP AP POOL (GLOBAL) =================
-ip dhcp excluded-address 10.30.95.1 10.30.95.9
-ip dhcp excluded-address 10.30.95.251 10.30.95.254
-ip dhcp pool AP-UTAMA-VLAN95
- network 10.30.95.0 255.255.255.0
- default-router 10.30.95.1
- option 150 ip 10.30.99.20
- lease 0 8
-exit
-ip dhcp excluded-address 10.30.99.1 10.30.99.99
-ip dhcp excluded-address 10.30.99.120 10.30.99.254
-ip dhcp pool AP-CADANGAN-VLAN99
+! ================= DHCP CLIENT WIFI FLAT VLAN 99 =================
+! Baseline PT: AP memakai static VLAN 99; pool ini hanya untuk client wireless.
+ip dhcp excluded-address 10.30.99.1 10.30.99.149
+ip dhcp excluded-address 10.30.99.200 10.30.99.254
+ip dhcp pool WIFI-FLAT-VLAN99
  network 10.30.99.0 255.255.255.0
  default-router 10.30.99.1
- option 150 ip 10.30.99.20
+ dns-server 10.30.70.10
  lease 0 8
 exit
 

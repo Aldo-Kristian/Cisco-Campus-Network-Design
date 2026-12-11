@@ -19,7 +19,7 @@ Nama ACL kanonik memakai tanda hubung, bukan underscore. Pemetaan lama → baru 
 | `ACL_VTY_MGMT` | `ACL-AKSES-REMOTE-ADMIN` |
 | `V6_CLIENT_IN` | `ACL-IPV6-KLIEN-MASUK` |
 
-**Sumber rebuild IOS:** `04-Implementation/paste-package/`. Package ini sudah memakai nama kanonik, permit HSRP, dan pool AP `AP-UTAMA-VLAN95`.
+**Sumber rebuild IOS:** `04-Implementation/paste-package/`. Package ini memakai nama kanonik, permit HSRP, port AP **access VLAN 99**, dan DHCP client `WIFI-FLAT-VLAN99`; tidak ada pool AP karena AP static.
 
 **Penting:** rename VLAN/ACL live 2026-12-12 sempat selesai, tetapi insiden power cycle mengembalikan sebagian running-config ke startup-config lama. Jangan mengklaim live sudah memakai nama kanonik tanpa cek ulang `show vlan brief` dan `show running-config | include ^ip access-list`.
 
@@ -53,13 +53,13 @@ Konfigurasi fallback:
 - Semua WLAN: `General > Interface = management`.
 - AP management PT baseline: **juga VLAN 99**, static IP + static controller. Ini yang membuat AP, WLC, dan client berada di L2 yang sama. Produksi tetap VLAN 95.
 - Client DHCP: pool lokal `WIFI-FLAT-VLAN99` di Core-2, network `10.30.99.0/24` / `10.31.99.0/24`, gateway `.1`, DNS `10.30.70.10` / `10.31.70.10`.
-- `MGMT_AP` dihapus karena AP sudah static dan subnet VLAN 99 dipakai pool client.
+- Pool AP (`AP-UTAMA-VLAN95`, `AP-CADANGAN-VLAN99`, `MGMT_AP`) tidak dipakai di baseline PT karena AP sudah static. Subnet VLAN 99 dipakai pool client `WIFI-FLAT-VLAN99`. Pool AP VLAN 95 tetap referensi produksi.
 
 Hasil verifikasi Batam: laptop `Batam-Laptop-Mahasiswa` mendapat `10.30.99.116/24`, ping `10.30.99.1` dan `10.30.70.10` berhasil.
 
 Tanjungpinang belum diverifikasi end-to-end; laptop Tj yang diuji sempat associate ke AP Batam dan mendapat IP Batam. Jangan klaim Tj wireless verified sebelum dicek di WLC Tj.
 
-Desain produksi tetap VLAN per gedung. Flat VLAN 99 hanya baseline PT.
+Desain produksi tetap VLAN per gedung. Flat VLAN 99 hanya baseline PT. Karena client dan perangkat manajemen berada di VLAN yang sama, baseline PT tidak memisahkan trafik client dari perangkat; jangan klaim segmentasi produksi.
 
 ### Static IP AP management PT baseline (VLAN 99)
 
@@ -86,7 +86,7 @@ Mask `255.255.255.0`; gateway `10.30.99.1` / `10.31.99.1`; controller `10.30.99.
 | `Tanjungpinang-AP-Asrama-Putri-1` | `10.31.99.107` |
 | `Tanjungpinang-AP-Stasiun-Laut-1` | `10.31.99.108` |
 
-PT baseline memakai AP management VLAN 99 dengan `10.30.99.101?107` / `10.31.99.101?108`, gateway `.99.1`, dan port AP access VLAN 99. Produksi tetap memakai AP management VLAN 95.
+PT baseline memakai AP management VLAN 99 dengan `10.30.99.101-107` / `10.31.99.101-108`, gateway `.99.1`, dan port AP access VLAN 99. Produksi tetap memakai AP management VLAN 95.
 
 ## 4. Error “Duplicate IP Address” di management WLC
 

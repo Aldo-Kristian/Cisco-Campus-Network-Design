@@ -28,8 +28,8 @@ Semua perintah global (ACL, route, DHCP pool, `spanning-tree vlan`) ada di globa
 - Password lab `class` hanya untuk latihan. Jangan dipakai di jaringan sungguhan.
 - **ACL:** ACL client memakai pola yang sama di Batam-Core-1 dan Batam-Core-2. Jangan mengubah isi ACL di salah satu core saja.
 - **SDM:** 3560-24PS memakai `desktop default` secara bawaan. Ganti ke `dual-ipv4-and-ipv6 default` lalu reload sebelum konfigurasi IPv6.
-- **VLAN 95:** AP masuk ke access VLAN 95. VLAN Wi-Fi klien tidak ada di switch access biasa; VLAN itu hanya lewat trunk Batam-WLC ke core.
-- **AP join:** AP di VLAN 95 harus bergabung ke Batam-WLC di VLAN 99 lewat option 150. PT 9.0.1 menerima command option 150 tetapi tidak selalu menghormatinya; uji paling awal dan siapkan fallback IP statis/controller manual atau VLAN 99.
+- **VLAN 99 (PT baseline):** AP masuk ke access VLAN 99. Produksi memakai VLAN 95. VLAN Wi-Fi klien produksi tidak ada di switch access biasa; VLAN itu hanya lewat trunk Batam-WLC ke core.
+- **AP join:** AP memakai static IP VLAN 99 + controller static `10.30.99.20`. Baseline PT tidak memakai DHCP AP/option 150.
 - **Static NAT DMZ:** Batam-Edge memakai `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443`. PT 9.0.1 menolak bentuk port-forwarding; bentuk alamat global eksplisit diterima dan tampil di `show ip nat translations`. HTTPS end-to-end dari Internet-Simulasi terverifikasi live PT 9.0.1 (halaman portal DMZ tampil).
 
 ### Tabel kabel (wajib cocok)
@@ -58,7 +58,7 @@ Semua perintah global (ACL, route, DHCP pool, `spanning-tree vlan`) ada di globa
 |---|---|
 | VLAN 10-99, HSRP, dan DHCP relay yang tidak berubah | Validated dari pengujian Kampus Batam |
 | VLAN 11, 21, 31, 41, 61, 90 /23, 95, 71, 110, 120, 150 | Planned; belum diuji |
-| `AP-UTAMA-VLAN95` dan AP join VLAN 95 | Planned; uji paling awal |
+| AP static VLAN 99 + `WIFI-FLAT-VLAN99` | Baseline PT; produksi memakai VLAN 95 dan `AP-UTAMA-VLAN95` |
 | ACL VLAN tambahan dan ACL VLAN 95 | Planned; belum diuji |
 | Batam-Access-Perpustakaan dan Batam-Access-Asrama | Planned; belum diuji |
 | Static NAT DMZ | Sintaks terverifikasi live PT 9.0.1 (translasi tampil); HTTPS end-to-end terverifikasi live PT 9.0.1 (halaman portal DMZ tampil) |
@@ -173,7 +173,7 @@ exit
 spanning-tree vlan 10,11,30,31,50,70,71,90,95,110 root primary
 spanning-tree vlan 20,21,40,41,60,61,80,99,120,150 root secondary
 
-> **PT fallback flat VLAN99:** WLC 3504 PT tidak meneruskan client ke dynamic VLAN per gedung. Jika memakai fallback, jangan aktifkan `AP-CADANGAN-VLAN99` bersamaan dengan pool client; gunakan `WIFI-FLAT-VLAN99` di Core-2 dan map semua WLAN ke interface `management`. AP management tetap VLAN 95 static. Detail: `07-Documentation/session-decisions-20261212.md`.
+> **PT fallback flat VLAN99:** WLC 3504 PT tidak meneruskan client ke dynamic VLAN per gedung. Gunakan `WIFI-FLAT-VLAN99` di Core-2, map semua WLAN ke interface `management`, dan AP management PT baseline juga VLAN 99 static. Produksi tetap VLAN 95. Detail: `07-Documentation/session-decisions-20261212.md`.
 
 ! ================= ACL (GLOBAL) =================
 ip access-list extended ACL-FAKULTAS-MASUK
@@ -667,7 +667,7 @@ write memory
 
 ## 2. Batam-Core-2
 
-3560-24PS · HSRP active VLAN 20,21,40,41,60,61,80,99,120,150 · AP-UTAMA-VLAN95 di VLAN 95 · F0/24 ke Batam-Edge
+3560-24PS · HSRP active VLAN 20,21,40,41,60,61,80,99,120,150 · WIFI-FLAT-VLAN99 di VLAN 99 (PT baseline) · F0/24 ke Batam-Edge
 
 **Ganti template memori switch untuk IPv6 - SDM template (sekali saja, butuh reload)**
 
@@ -773,21 +773,14 @@ exit
 spanning-tree vlan 20,21,40,41,60,61,80,99,120,150 root primary
 spanning-tree vlan 10,11,30,31,50,70,71,90,95,110 root secondary
 
-! ================= DHCP AP POOL (GLOBAL) =================
-ip dhcp excluded-address 10.30.95.1 10.30.95.9
-ip dhcp excluded-address 10.30.95.251 10.30.95.254
-ip dhcp pool AP-UTAMA-VLAN95
- network 10.30.95.0 255.255.255.0
- default-router 10.30.95.1
- option 150 ip 10.30.99.20
- lease 0 8
-exit
-ip dhcp excluded-address 10.30.99.1 10.30.99.99
-ip dhcp excluded-address 10.30.99.120 10.30.99.254
-ip dhcp pool AP-CADANGAN-VLAN99
+! ================= DHCP CLIENT WIFI FLAT VLAN 99 =================
+! Baseline PT: AP memakai static VLAN 99; pool ini hanya untuk client wireless.
+ip dhcp excluded-address 10.30.99.1 10.30.99.149
+ip dhcp excluded-address 10.30.99.200 10.30.99.254
+ip dhcp pool WIFI-FLAT-VLAN99
  network 10.30.99.0 255.255.255.0
  default-router 10.30.99.1
- option 150 ip 10.30.99.20
+ dns-server 10.30.70.10
  lease 0 8
 exit
 
@@ -1370,92 +1363,92 @@ interface GigabitEthernet0/2
  no shutdown
 exit
 
-! ================= PORT AP (VLAN 95) =================
+! ================= PORT AP (VLAN 99 - PT BASELINE) =================
 interface FastEthernet0/1
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/2
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/3
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/4
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/5
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/6
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/7
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/8
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/9
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/10
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -1714,92 +1707,92 @@ interface GigabitEthernet0/2
  no shutdown
 exit
 
-! ================= PORT AP (VLAN 95) =================
+! ================= PORT AP (VLAN 99 - PT BASELINE) =================
 interface FastEthernet0/1
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/2
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/3
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/4
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/5
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/6
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/7
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/8
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/9
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/10
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -2056,92 +2049,92 @@ interface GigabitEthernet0/2
  no shutdown
 exit
 
-! ================= PORT AP (VLAN 95) =================
+! ================= PORT AP (VLAN 99 - PT BASELINE) =================
 interface FastEthernet0/1
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/2
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/3
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/4
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/5
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/6
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/7
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/8
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/9
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/10
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -2401,92 +2394,92 @@ interface GigabitEthernet0/2
  no shutdown
 exit
 
-! ================= PORT AP (VLAN 95) =================
+! ================= PORT AP (VLAN 99 - PT BASELINE) =================
 interface FastEthernet0/1
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/2
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/3
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/4
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/5
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/6
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/7
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/8
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/9
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/10
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -2779,38 +2772,38 @@ interface FastEthernet0/2
  no shutdown
 exit
 
-! ================= PORT AP (VLAN 95) =================
+! ================= PORT AP (VLAN 99 - PT BASELINE) =================
 interface FastEthernet0/5
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/6
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/10
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/11
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -3000,56 +2993,56 @@ interface GigabitEthernet0/2
  no shutdown
 exit
 
-! ================= PORT AP (VLAN 95) =================
+! ================= PORT AP (VLAN 99 - PT BASELINE) =================
 interface FastEthernet0/1
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/2
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/3
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/4
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/5
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/6
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -3363,56 +3356,56 @@ interface GigabitEthernet0/2
  no shutdown
 exit
 
-! ================= PORT AP (VLAN 95) =================
+! ================= PORT AP (VLAN 99 - PT BASELINE) =================
 interface FastEthernet0/1
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/2
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/3
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/4
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/5
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/6
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
@@ -3665,7 +3658,7 @@ show spanning-tree summary
 ```
 
 Periksa khusus:
-- Port AP harus access VLAN 95 dan tidak punya port-security.
+- Baseline PT: port AP harus access VLAN 99 dan tidak punya port-security. Produksi: access VLAN 95.
 - Trunk access biasa tidak boleh membawa VLAN 11, 21, 31, 41, 61, 150.
 - Batam-Access-Perpustakaan dan Batam-Access-Asrama harus reachable di `10.30.99.15` dan `10.30.99.16`.
 - `ip dhcp snooping`, `no ip dhcp snooping information option`, dan `show ip dhcp snooping` terverifikasi live PT 9.0.1.
@@ -3674,10 +3667,10 @@ Periksa khusus:
 **Batam-WLC dan AP**
 
 1. Dari Batam-PC-Pengelola-Jaringan, buka `https://10.30.99.20`.
-2. Cek Wireless > Access Points: AP harus joined.
-3. Cek dynamic interface untuk VLAN 11, 21, 31, 41, 61, 80, 90, 150.
-4. Dari klien Wi-Fi, cek `ipconfig`: alamat harus dari VLAN sesuai gedung, gateway `.1`.
-5. Kalau AP tidak joined, cek `AP-UTAMA-VLAN95`, option 150, dan trunk Batam-WLC. Catat limitasi limitasi AP join VLAN 95 ke WLC VLAN 99 bila AP join lintas VLAN gagal.
+2. Cek Wireless > Access Points: 7 AP harus joined dengan IP static `10.30.99.101-.107`.
+3. Cek Controller > Interfaces: hanya `management` (VLAN 0) dan `virtual`.
+4. Dari klien Wi-Fi, cek `ipconfig`: alamat harus `10.30.99.150-.199`, gateway `.99.1`, DNS `.70.10`.
+5. Kalau AP tidak joined, cek IP static/gateway/controller AP dan port AP access VLAN 99.
 
 **Batam-Edge dan Batam-ISP**
 
@@ -3722,11 +3715,11 @@ Kalau tes dari Batam-PC-FTIM masih berhasil, `access-class` VTY belum aktif.
 | `spanning-tree guard root` | Tidak tersedia di beberapa model | Hapus dan catat |
 | `errdisable recovery ...` | Ditolak PT 9.0.1 pada 2960-24TT; `show errdisable recovery` tidak memberi output | Pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat limitasi errdisable recovery ditolak |
 | `ip nat inside source list 1 ... overload` | NAT tidak didukung | Route statis di Batam-ISP dan catat |
-| `option 150 ip 10.30.99.20` | Diterima, tetapi tidak dihormati AP di PT 9.0.1 | Jangan hapus; tetap konfigurasi. Jika AP tetap `0.0.0.0`, pakai IP statis + controller address manual atau pindahkan AP ke VLAN 99; catat limitasi AP join VLAN 95 ke WLC VLAN 99 |
+| AP static VLAN 99 | Baseline PT | AP `10.30.99.101-.107`, gateway `.99.1`, controller `.99.20`; tidak ada pool AP/option 150 |
 | `crypto key generate ...` | Meminta ukuran modulus | Ketik `1024` lalu Enter |
 | Static NAT DMZ | Bentuk `interface` ditolak PT 9.0.1; bentuk alamat global `203.0.113.2` diterima | Pertahankan bentuk eksplisit; HTTPS end-to-end terverifikasi live PT 9.0.1 (halaman portal DMZ tampil) |
-| AP join VLAN 95 ke Batam-WLC VLAN 99 | PT bisa menolak lintas VLAN | Kembalikan AP ke VLAN 99, perluas `AP-CADANGAN-VLAN99` ke `.100-.199`, catat limitasi AP join VLAN 95 ke WLC VLAN 99 |
-| AP group | PT bisa tidak mendukung | SSID per gedung hanya untuk demo; catat limitasi AP group mungkin tidak didukung |
+| AP static VLAN 99 | Batam-WLC | Port AP access VLAN 99, AP static `10.30.99.101-.107`, controller `.99.20`; client DHCP `WIFI-FLAT-VLAN99` `.150-.199` |
+| AP group | PT bisa tidak mendukung | Satu SSID unik per AP; jika AP Group tidak menyaring, semua SSID dipancarkan semua AP. Catat limitasi |
 | FlexConnect | Hanya desain | Tidak disimulasikan; catat limitasi FlexConnect hanya desain |
 | PoE di 2960-24TT | Tidak ada | AP diberi daya terpisah; catat limitasi switch 2960-24TT tidak punya PoE |
 | Kapasitas Batam-WLC | 2.850 dari 3.000 klien | Batam-WLC HA atau model lebih besar; catat limitasi Batam dekat batas klien WLC |

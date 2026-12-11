@@ -64,7 +64,7 @@ If two documents conflict and the order above does not resolve it, record it in 
 ## Decisions already made
 
 - **One `.pkt` file** for both campuses, because there is an Batam-ISP G0/2 to Tanjungpinang-ISP G0/1 link.
-- **1 AP per building**, plugged into the first AP port on that building's switch according to the port table. Exception: Tanjungpinang-Access-Asrama gets 2 APs (boys and girls), because VLAN 150 and 151 each need their own AP to be proven. Other AP ports are still configured as access VLAN 95 per the documents, they just have no AP attached.
+- **1 AP per building**, plugged into the first AP port on that building's switch according to the port table. Exception: Tanjungpinang-Access-Asrama gets 2 APs (boys and girls), because VLAN 150 and 151 each need their own AP to be proven. Other AP ports are configured as access VLAN 99 in the PT baseline (produksi VLAN 95); they just have no AP attached.
 - **Core ports F0/6 and F0/7** for the new switches are approved (OPEN-QUESTIONS no. 3).
 
 ## Hard rules

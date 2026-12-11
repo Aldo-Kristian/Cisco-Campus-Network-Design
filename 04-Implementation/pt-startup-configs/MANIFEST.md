@@ -47,6 +47,7 @@ Answer **NO** to any Save prompt on the SDM reload as well; the SDM setting is a
 
 ## Notes
 
+- **Wireless baseline 2026-12-12:** access-switch AP ports are access VLAN 99; Core-2 runs `WIFI-FLAT-VLAN99` (`.150-.199`) and no AP DHCP pool. APs are static VLAN 99 (`10.30.99.101-.107` / `10.31.99.101-.108`). Production AP VLAN 95/`AP-UTAMA-VLAN95` is documented separately.
 - `exec-commands.txt` lists the same crypto-key command per device; it is intentionally not inside any startup file.
 - All startup files use only `!` comment lines. No other comment style was present in the source.
 - Every startup file ends with a single `end`; the intermediate core block boundary `end` was removed when joining the IPv4 and IPv6 blocks.

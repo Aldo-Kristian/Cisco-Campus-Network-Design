@@ -150,7 +150,7 @@ Port AP di tiap switch sama dengan jumlah AP di gedung itu, dan semuanya butuh P
 
 - Kampus Batam: `10.30.95.0/24`. Kampus Tanjungpinang: `10.31.95.0/24`. HSRP Active: Batam-Core-1.
 - Pool DHCP `AP-UTAMA-VLAN95` di Batam-Core-2 membagikan alamat .10 sampai .250, dengan option 150 yang menunjuk WLC (`10.X.99.20`). Dengan paling banyak 72 AP, /24 cukup.
-- Pool lama `AP-CADANGAN-VLAN99` (VLAN 99, hanya 20 alamat: .100 sampai .119) tidak cukup untuk 56 sampai 72 AP. Pool ini dipertahankan hanya sebagai cadangan.
+- Pool lama `AP-CADANGAN-VLAN99` (VLAN 99, hanya 20 alamat: .100 sampai .119) tidak cukup untuk 56 sampai 72 AP. Pool ini sudah obsolete; baseline PT memakai `WIFI-FLAT-VLAN99` untuk client dan AP static VLAN 99.
 - Kenapa dipisah dari VLAN 99: AP jumlahnya banyak dan tersebar di area publik, jadi tidak boleh satu VLAN dengan switch dan Batam-PC-Pengelola-Jaringan. WLC tetap di VLAN 99 (alasan limitasi WLC mengirim management untagged (native VLAN 99)).
 - ACL VLAN 95: izinkan DHCP, CAPWAP (UDP 5246 dan 5247) ke WLC, dan ICMP diagnostik. Tolak yang lain. VLAN 95 tidak butuh Internet, jadi tidak masuk ACL PAT dan tidak perlu route balik di Batam-Edge. Kalau VLAN 99 punya ACL, balasan ke VLAN 95 harus diizinkan.
 - **Risiko:** AP di VLAN 95 harus bergabung ke WLC di VLAN 99 lewat jalur Layer 3 (option 150). Belum tentu berjalan di PT. Uji paling awal. Kalau gagal, AP dikembalikan ke VLAN 99, pool diperluas menjadi .100 sampai .199 (cek tidak bentrok dengan expansion slot register), dan catat sebagai limitasi baru.
@@ -175,7 +175,7 @@ Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` dan satu `Kampus-Asrama` bisa di-
 **Yang harus ikut berubah di konfigurasi**
 
 1. SVI VLAN 95, HSRP, pool `AP-UTAMA-VLAN95`, dan ACL VLAN 95.
-2. Port AP di tiap access switch: access VLAN 95.
+2. Port AP di tiap access switch: access VLAN 95 untuk produksi; baseline PT memakai access VLAN 99.
 3. WLC: dynamic interface untuk tiap VLAN Wi-Fi klien dan pemetaan SSID.
 4. Trunk WLC dan trunk Batam-Access-Rektorat-IT ke core: tambahkan VLAN Wi-Fi klien ke allowed list.
 5. Trunk access biasa (Batam-Access-FTIM dan seterusnya): **tidak** membawa VLAN Wi-Fi klien.
@@ -366,7 +366,7 @@ Jalur ujian CBT (HTTPS dari VLAN Wi-Fi mahasiswa ke server ujian di VLAN 70) waj
 
 **Kenapa AP dicolok langsung ke switch gedung dan tidak lewat switch kecil lagi?** Switch bertingkat menambah titik gagal, membuat uplink padat, dan menyulitkan PoE. Kalau port kurang, tambah anggota stack di gedung itu.
 
-**Kenapa VLAN Wi-Fi tidak ada di switch access?** Di mode local, AP mengirim trafik klien lewat terowongan ke WLC. VLAN klien baru muncul saat keluar dari WLC menuju core. Port AP cukup access VLAN 95.
+**Kenapa VLAN Wi-Fi tidak ada di switch access?** Di mode local, AP mengirim trafik klien lewat terowongan ke WLC. VLAN klien baru muncul saat keluar dari WLC menuju core. Port AP produksi cukup access VLAN 95; baseline PT memakai access VLAN 99.
 
 **Kenapa AP punya VLAN sendiri (95)?** AP banyak dan tersebar di area publik, jadi dipisah dari VLAN manajemen switch. ACL VLAN 95 hanya mengizinkan DHCP dan CAPWAP ke WLC.
 

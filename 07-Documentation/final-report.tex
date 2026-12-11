@@ -141,8 +141,8 @@ under fault conditions.
 70 & SERVER-INTERNAL & 10.30.70.0/24 & 10.31.70.0/24 & DHCP/DNS .10; WEB .12 \\
 80 & WIFI-TAMU & 10.30.80.0/24 & 10.31.80.0/23 & Guest wireless \\
 90 & WIFI-STAF & 10.30.90.0/23 & 10.31.90.0/23 & Staff wireless \\
-95 & MANAJEMEN-AP & 10.30.95.0/24 & 10.31.95.0/24 & AP management; DHCP \texttt{AP-UTAMA-VLAN95} .10--.250 \\
-99 & MANAJEMEN-PERANGKAT & 10.30.99.0/24 & 10.31.99.0/24 & WLC .20; PC pengelola .30; \texttt{WIFI-FLAT-VLAN99} client fallback \\
+95 & MANAJEMEN-AP & 10.30.95.0/24 & 10.31.95.0/24 & AP management (production); DHCP \texttt{AP-UTAMA-VLAN95} .10--.250. PT baseline: AP static VLAN~99 \\
+99 & MANAJEMEN-PERANGKAT & 10.30.99.0/24 & 10.31.99.0/24 & WLC .20; PC pengelola .30; PT AP static .101--.107/.108; \texttt{WIFI-FLAT-VLAN99} client .150--.199 \\
 11 & WIFI-MAHASISWA-FTIM / WIFI-MAHASISWA-FKP & 10.30.128.0/22 & 10.31.128.0/22 & Student Wi-Fi, faculty 1 \\
 21 & WIFI-MAHASISWA-FTDS / WIFI-MAHASISWA-FPP & 10.30.132.0/22 & 10.31.132.0/22 & Student Wi-Fi, faculty 2 \\
 31 & WIFI-MAHASISWA-FMPL / WIFI-MAHASISWA-FAPP & 10.30.136.0/22 & 10.31.136.0/22 & Student Wi-Fi, faculty 3 \\
@@ -169,9 +169,9 @@ under fault conditions.
   \item HSRP group number equals the VLAN ID. The complete active sets are in
         Table~\ref{tab:hsrp}.
   \item DHCPv4 and DNS are centralized on Batam-Server-DHCP-DNS (10.30.70.10); client SVIs use
-        \texttt{ip helper-address 10.30.70.10}. The IOS pool \texttt{AP-UTAMA-VLAN95} on
-        Batam-Core-2 is the primary AP pool in VLAN~95 (option~150); \texttt{AP-CADANGAN-VLAN99}
-        in VLAN~99 is the fallback.
+        \texttt{ip helper-address 10.30.70.10}. The production IOS pool \texttt{AP-UTAMA-VLAN95}
+        on Batam-Core-2 serves APs in VLAN~95 (option~150). The PT baseline uses static AP
+        VLAN~99 and the client pool \texttt{WIFI-FLAT-VLAN99}; \texttt{AP-CADANGAN-VLAN99} is obsolete.
   \item IPv6 uses SLAAC on VLAN~10--60. The designated RA sender follows the HSRP
         Active core: Batam-Core-1 for 10/30/50, Batam-Core-2 for 20/40/60. DHCPv6 is not used
         because of limitasi DHCPv6 tidak didukung; client verification is pending evidence.
@@ -217,7 +217,7 @@ The live PT~9.0.1 baseline on 2026-12-12 shows \texttt{Po1(SU)} with members \te
   \item The inter-VLAN policy matrix is applied inbound on both cores; IPv6 ACL parity is
         configured for VLAN~10--60, with verification pending evidence.
   \item WLAN: Cisco WLC 3504 at 10.30.99.20. APs are Cisco 3702i on access ports in
-        VLAN~95 across the campus switches (128 AP ports configured; 15 AP devices
+        VLAN~95 in production / VLAN~99 in the PT baseline across the campus switches (128 AP ports configured; 15 AP devices
         installed in Packet Tracer [VERIFY live]). F0/2 is a trunk with native VLAN~99
         (management untagged) carrying VLAN~11,21,31,41,61,80,90,99,150 (and 151 on
         Tanjungpinang). AP discovery uses DHCP option~150.
@@ -337,7 +337,7 @@ the step-by-step tutorials are in \texttt{06-Troubleshooting/fault-01..06}. Comm
 marked \texttt{[VERIFY-PT]} remain in those tutorials.
 
 \subsection{FLT-01 --- Layer~2 Fault}
-\faultfield{Initial Condition}{Batam-PC-FTIM is on Batam-Access-FTIM F0/11 (VLAN~10); Batam-AP-FTIM-1 is on VLAN~95. Batam-Access-FTIM Gi0/1--Gi0/2 are trunks with allowed VLAN 10,95,99,110. HSRP and STP are normal.}
+\faultfield{Initial Condition}{Batam-PC-FTIM is on Batam-Access-FTIM F0/11 (VLAN~10); Batam-AP-FTIM-1 is on VLAN~99 (PT baseline). Batam-Access-FTIM Gi0/1--Gi0/2 are trunks with allowed VLAN 10,95,99,110. HSRP and STP are normal.}
 \faultfield{Symptom}{Batam-PC-FTIM and Batam-AP-FTIM-1 lose VLAN~10/95/99/110 connectivity; pings to the gateway and Batam-Server-Web-Portal fail.}
 \faultfield{Evidence Collected}{\pending{EV-FLT-01-01..08 under \texttt{06-Troubleshooting/evidence/FLT-01/}.}}
 \faultfield{Diagnostic Procedure}{From Batam-PC-FTIM run \texttt{ipconfig /all} and ping the gateway/Batam-Server-Web-Portal; on Batam-Access-FTIM run \texttt{show interfaces status} and \texttt{show interfaces trunk}; on Batam-Core-1 check \texttt{show ip interface brief} and CDP neighbors. The trunk allowed list contains only VLAN~20.}
@@ -377,8 +377,8 @@ marked \texttt{[VERIFY-PT]} remain in those tutorials.
 \faultfield{Lesson Learned}{IPv6 SLAAC depends on the SVI address and RA; WLAN is not part of FLT-04, so do not add a wireless fault to this scenario.}
 
 \subsection{FLT-05 --- Security / Port-Security Fault}
-\faultfield{Initial Condition}{Batam-PC-FTIM is on Batam-Access-FTIM F0/11 (VLAN~10). F0/11 has port-security \texttt{maximum 1}, sticky MAC, and \texttt{violation shutdown}. AP ports F0/1--F0/10 are VLAN~95 without port-security; HSRP VLAN~10 is normal.}
-\faultfield{Symptom}{Batam-PC-FTIM keeps its VLAN~10 lease but cannot ping the gateway/Batam-Server-Web-Portal. F0/11 is \texttt{err-disabled}; \texttt{show port-security interface} shows \texttt{Secure-shutdown} and a violation count; AP VLAN~95 remains normal.}
+\faultfield{Initial Condition}{Batam-PC-FTIM is on Batam-Access-FTIM F0/11 (VLAN~10). F0/11 has port-security \texttt{maximum 1}, sticky MAC, and \texttt{violation shutdown}. AP ports F0/1--F0/10 are VLAN~99 (PT baseline) without port-security; HSRP VLAN~10 is normal.}
+\faultfield{Symptom}{Batam-PC-FTIM keeps its VLAN~10 lease but cannot ping the gateway/Batam-Server-Web-Portal. F0/11 is \texttt{err-disabled}; \texttt{show port-security interface} shows \texttt{Secure-shutdown} and a violation count; AP VLAN~99 remains normal.}
 \faultfield{Evidence Collected}{\pending{EV-FLT-05-01..08 under \texttt{06-Troubleshooting/evidence/FLT-05/}.}}
 \faultfield{Diagnostic Procedure}{Run \texttt{show interfaces status}, \texttt{show port-security interface FastEthernet0/11}, and \texttt{show port-security address} on Batam-Access-FTIM. The secure table contains static MAC \texttt{dead.beef.0001}, not Batam-PC-FTIM's MAC.}
 \faultfield{Diagnostic Hypothesis}{A wrong static secure MAC is installed on F0/11, so the first packet from Batam-PC-FTIM triggers a port-security violation.}
@@ -400,7 +400,7 @@ limitasi DHCPv6 tidak didukung & DHCPv6 pools/relay are rejected on the 3560; VL
 limitasi platform WLC 3504 dan AP 3702i & WLC 3504 / AP 3702i behavior differs from real controllers. & Use a production WLC with CAPWAP, a management VLAN, and a trusted trunk; verify AP join and client VLAN mapping.\\
 limitasi WLC mengirim management untagged (native VLAN 99) & The WLC 3504 sends management untagged, so the F0/2 trunk uses native VLAN~99. & On hardware that supports tagged management, use native VLAN~999 and tag VLAN~99; document the controller's management mode.\\
 limitasi AP discovery butuh DHCP option 150 & The 3702i needs DHCP option~150, not option~43. & Configure option~150 in the AP management pool; provide a static controller address as fallback.\\
-limitasi WLC dynamic VLAN PT & WLC 3504 in PT~9.0.1 cannot pass wireless clients to the per-building dynamic VLANs. The PT baseline maps every WLAN to the \texttt{management} interface (VLAN~0/untagged, native VLAN~99), uses static AP management in VLAN~95, and serves clients from \texttt{WIFI-FLAT-VLAN99} on Core-2. Batam client \texttt{10.30.99.116} was verified with gateway/DNS reachability; Tj is pending. & Keep per-building VLANs as the production design. Do not claim dynamic VLAN client connectivity in PT; document flat VLAN~99 as the simulator fallback.\\
+limitasi WLC dynamic VLAN PT & WLC 3504 in PT~9.0.1 cannot pass wireless clients to the per-building dynamic VLANs. The PT baseline maps every WLAN to the \texttt{management} interface (VLAN~0/untagged, native VLAN~99), uses static AP management in VLAN~99, and serves clients from \texttt{WIFI-FLAT-VLAN99} on Core-2. Batam client \texttt{10.30.99.116} was verified with gateway/DNS reachability; Tj is pending. & Keep per-building VLANs as the production design. Do not claim dynamic VLAN client connectivity in PT; document flat VLAN~99 as the simulator fallback.\\
 limitasi static NAT bentuk interface ditolak PT & PT~9.0.1 rejects the \texttt{interface} form of static NAT for the DMZ; the explicit address form \texttt{ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443} is accepted and appears in \texttt{show ip nat translations}. External HTTPS reachability is verified live in PT~9.0.1 (DMZ portal page returned). & Keep the explicit outside address; HTTPS end-to-end from Internet-Simulasi verified live in PT~9.0.1 (DMZ portal page returned).\\
 limitasi errdisable recovery ditolak & \texttt{errdisable recovery} is rejected on the 2960-24TT and \texttt{show errdisable recovery} gives no usable output. & Recover err-disabled ports manually with \texttt{shutdown} then \texttt{no shutdown}; do not claim auto-recovery.\\
 limitasi show lacp neighbor ditolak PT & \texttt{show lacp neighbor} is rejected by PT~9.0.1, so LACP neighbour detail cannot be read directly. & Verify LACP with \texttt{show etherchannel summary} (\texttt{Po1(SU)}, members \texttt{P}); do not claim neighbour-level detail.\\

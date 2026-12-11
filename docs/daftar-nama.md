@@ -244,7 +244,7 @@
 | Lama | Baru | Kategori | Alasan |
 |---|---|---|---|
 | `AP_POOL` | `AP-UTAMA-VLAN95` | Pool | Pool AP utama di VLAN 95 |
-| `MGMT_AP` | `AP-CADANGAN-VLAN99` | Pool | Pool AP cadangan di VLAN 99 |
+| `MGMT_AP` | `AP-CADANGAN-VLAN99` | Pool | Obsolete 2026-12-12; digantikan `WIFI-FLAT-VLAN99` (client) di baseline PT |
 | `FTIM` (Batam) | `KABEL-FTIM` | Pool | Nama segmen VLAN |
 | `FTDS` | `KABEL-FTDS` | Pool | Nama segmen VLAN |
 | `FMPL` | `KABEL-FMPL` | Pool | Nama segmen VLAN |
@@ -378,7 +378,7 @@
 | V19 | WLC mengirim management untagged; native VLAN 99 |
 | V20 | AP discovery butuh DHCP option 150, bukan option 43 |
 | V21 | Static NAT bentuk interface ditolak PT; bentuk alamat global diterima |
-| V22 | AP join VLAN 95 ke WLC VLAN 99 bisa gagal |
+| V22 | AP join VLAN 95 ke WLC VLAN 99 gagal di PT; baseline memakai AP static VLAN 99 |
 | V23 | AP group mungkin tidak didukung |
 | V24 | FlexConnect hanya desain |
 | V25 | Switch 2960-24TT tidak punya PoE |

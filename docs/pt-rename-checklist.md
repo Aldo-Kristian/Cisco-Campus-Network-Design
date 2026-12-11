@@ -117,7 +117,7 @@ ip ssh version 2
 | Pool DHCP Server-PT Tanjungpinang | `FKP` | `KABEL-FKP` | **Selesai** (1 pool) |
 | Pool bawaan | `serverPool` | `serverPool` | Tidak dipakai |
 | Pool DHCP AP utama | `AP_POOL` | `AP-UTAMA-VLAN95` (di core) | Tidak diubah; butuh CLI |
-| Pool DHCP AP cadangan | `MGMT_AP` | `AP-CADANGAN-VLAN99` (di core) | Tidak diubah; butuh CLI |
+| Pool DHCP AP cadangan | `MGMT_AP` | `AP-CADANGAN-VLAN99` (di core) | Obsolete 2026-12-12; baseline PT memakai `WIFI-FLAT-VLAN99` |
 | Pool Wi-Fi WLC | `guest-int`, `corp-int`, `mhs-f1`..`f4`, `pustaka`, `asrama-int`, `asrama-putra`, `asrama-putri` | `wifi-tamu`, `wifi-staf`, `wifi-mahasiswa-*`, `wifi-perpustakaan`, `wifi-asrama*` | Tidak diubah; GUI WLC |
 | DNS record | `portal.3tima.test`, `www.3tima.test`, `dns.3tima.test`, `www.internet.test` | **tidak berubah** | Sesuai aturan |
 

@@ -75,20 +75,20 @@ interface GigabitEthernet0/2
  shutdown
 exit
 
-! ================= PORT AP (VLAN 95) =================
+! ================= PORT AP (VLAN 99 - PT BASELINE) =================
 interface FastEthernet0/2
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable
  no shutdown
 exit
 interface FastEthernet0/3
- description AP - access VLAN 95
+ description AP - access VLAN 99 (PT baseline)
  switchport mode access
- switchport access vlan 95
+ switchport access vlan 99
  switchport nonegotiate
  spanning-tree portfast
  spanning-tree bpduguard enable

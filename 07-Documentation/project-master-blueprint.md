@@ -207,7 +207,7 @@ The models are the ones checked in Packet Tracer 9.0.1 (`_opencode-build/MODEL-C
 
 ### 1.4 Requirements-Driven Topology Design & Alignment
 
-**Logical flow.** Access VLANs terminate on 802.1Q trunks to Batam-Core-1 and Batam-Core-2. The cores provide SVIs, HSRP virtual gateways, and the inter-VLAN policy. Po1 carries VLAN 100 for the floating default. The routed F0/24 links reach Batam-Edge, which applies PAT toward Batam-ISP and Internet-Simulasi. The WLC trunk on Batam-Access-Rektorat-IT F0/2 uses native VLAN 99 and carries the Wi-Fi client VLANs; APs use access VLAN 95. Tanjungpinang repeats the pattern with its own core, edge, ISP, and WLC, and reaches Batam's Internet-Simulasi through the ISP link. The DMZ on Batam is reached through static NAT on Batam-Edge. The flow is documented in `02-Architecture/logical-topology.md:23-134` and `02-Architecture/network-architecture.md:54-77,162-163`.
+**Logical flow.** Access VLANs terminate on 802.1Q trunks to Batam-Core-1 and Batam-Core-2. The cores provide SVIs, HSRP virtual gateways, and the inter-VLAN policy. Po1 carries VLAN 100 for the floating default. The routed F0/24 links reach Batam-Edge, which applies PAT toward Batam-ISP and Internet-Simulasi. The WLC trunk on Batam-Access-Rektorat-IT F0/2 uses native VLAN 99 and carries the Wi-Fi client VLANs; Production APs use access VLAN 95; the PT baseline uses VLAN 99. Tanjungpinang repeats the pattern with its own core, edge, ISP, and WLC, and reaches Batam's Internet-Simulasi through the ISP link. The DMZ on Batam is reached through static NAT on Batam-Edge. The flow is documented in `02-Architecture/logical-topology.md:23-134` and `02-Architecture/network-architecture.md:54-77,162-163`.
 
 **Zero unjustified components.** The baseline components map to the applicable baseline FRs; SLAAC dan DHCPv6 and paritas keamanan IPv6 are outside the IPv4 baseline. Batam-Server-Operasional, DNS-SRV, and Batam-Access-Rektorat-IT-2 are reserved expansion items and are excluded from the baseline tables; they appear only in the expansion note at the end. Scope-only controls appear only in Scope notes.
 
@@ -221,7 +221,7 @@ The models are the ones checked in Packet Tracer 9.0.1 (`_opencode-build/MODEL-C
 | routing antar-VLAN; Sec 1.2B, 1.2C | Inter-VLAN routing on core SVIs | not yet tested |
 | STP; Sec 1.2B | Rapid PVST+ and root placement | Batam-Access-FTIM: `A-Batam-Access-FTIM-verify-20261206-show-spanning-tree-summary.txt`; live 2026-12-12: all four cores verified for VLAN 11/60 root placement; other VLANs not re-tested |
 | EtherChannel; Sec 1.2B | LACP Po1 between Batam-Core-1 and Batam-Core-2 | Live 2026-12-12: `Po1(SU)`, members `P` on Batam and Tanjungpinang cores; `show lacp neighbor` rejected, verified with `show etherchannel summary` |
-| DHCPv4; Sec 1.2B | DHCPv4 pools, relay, AP-UTAMA-VLAN95, AP-CADANGAN-VLAN99 backup | not yet tested |
+| DHCPv4; Sec 1.2B | DHCPv4 pools, relay, production AP-UTAMA-VLAN95, PT client WIFI-FLAT-VLAN99 | not yet tested |
 | FHRP; Sec 1.2B, 1.2C | HSRP gateways and edge return routes | Live 2026-12-12: Batam VLAN 95/110 and Tanjungpinang VLAN 95 verified Active/Standby; other groups not re-tested |
 | konsep keamanan LAN; Sec 1.2B, 1.2C | ACL policy matrix and Layer 2 controls; threat rationale in Appendix A | Appendix A concept narrative; not yet tested |
 | keamanan switch; Sec 1.2B | Port security, DHCP snooping, PortFast, BPDU Guard, Root Guard, DTP disable | Batam-Access-FTIM: `A-Batam-Access-FTIM-verify-20261206-show-port-security.txt`, `A-Batam-Access-FTIM-verify-20261206-show-ip-dhcp-snooping.txt`; other devices not yet tested |
@@ -310,7 +310,7 @@ The logical and physical source diagrams are in `02-Architecture/logical-topolog
 | 80 | WIFI-TAMU | `10.30.80.0/24` | 254 | 150 (`00-Foundation/02-kapasitas.md:42`) | 188 | 66 | `.1` | DHCP `.21-.254`; reserve `.1-.20` | SUFFICIENT |
 | 90 | WIFI-STAF | `10.30.90.0/23` | 510 | 150 (`00-Foundation/02-kapasitas.md:44`) | 188 | 322 | `.1` | DHCP `10.30.90.21-10.30.91.254`; reserve `.1-.20` | SUFFICIENT |
 | 95 | MANAJEMEN-AP | `10.30.95.0/24` | 254 | 56 APs (`00-Foundation/04-wireless.md:37`) | 70 | 184 | `.1` | DHCP `.10-.250`; exclude `.1-.9`, `.251-.254` | SUFFICIENT |
-| 99 | MANAJEMEN-PERANGKAT | `10.30.99.0/24` | 254 | 11 managed devices (`03-Addressing/vlan-ip-plan.md:361-373`) | 14 | 240 | `.1` | Static `.2-.30`; AP-CADANGAN-VLAN99 `.100-.119`; exclude `.1-.99`, `.120-.254` | SUFFICIENT |
+| 99 | MANAJEMEN-PERANGKAT | `10.30.99.0/24` | 254 | 11 managed devices (`03-Addressing/vlan-ip-plan.md:361-373`) | 14 | 240 | `.1` | Static `.2-.30`; PT AP static `.101-.107`; client `WIFI-FLAT-VLAN99` `.150-.199`; exclude `.1-.149`, `.200-.254` | SUFFICIENT |
 | 11 | WIFI-MAHASISWA-FTIM | `10.30.128.0/22` | 1,022 | 250 (`00-Foundation/02-kapasitas.md:35`) | 313 | 709 | `.1` | DHCP `10.30.128.21-10.30.131.254`; reserve `.1-.20` | SUFFICIENT |
 | 21 | WIFI-MAHASISWA-FTDS | `10.30.132.0/22` | 1,022 | 250 (`00-Foundation/02-kapasitas.md:35`) | 313 | 709 | `.1` | DHCP `10.30.132.21-10.30.135.254`; reserve `.1-.20` | SUFFICIENT |
 | 31 | WIFI-MAHASISWA-FMPL | `10.30.136.0/22` | 1,022 | 250 (`00-Foundation/02-kapasitas.md:35`) | 313 | 709 | `.1` | DHCP `10.30.136.21-10.30.139.254`; reserve `.1-.20` | SUFFICIENT |
@@ -338,7 +338,7 @@ The logical and physical source diagrams are in `02-Architecture/logical-topolog
 | 80 | WIFI-TAMU | `10.31.80.0/23` | 510 | 250 (`00-Foundation/02-kapasitas.md:43`) | 313 | 197 | `.1` | DHCP `10.31.80.21-10.31.81.254`; reserve `.1-.20` | SUFFICIENT |
 | 90 | WIFI-STAF | `10.31.90.0/23` | 510 | 120 (`00-Foundation/02-kapasitas.md:45`) | 150 | 360 | `.1` | DHCP `10.31.90.21-10.31.91.254`; reserve `.1-.20` | SUFFICIENT |
 | 95 | MANAJEMEN-AP | `10.31.95.0/24` | 254 | 72 APs (`00-Foundation/04-wireless.md:37`) | 90 | 164 | `.1` | DHCP `.10-.250`; exclude `.1-.9`, `.251-.254` | SUFFICIENT |
-| 99 | MANAJEMEN-PERANGKAT | `10.31.99.0/24` | 254 | 11 managed devices (`03-Addressing/vlan-ip-plan.md:379-391`) | 14 | 240 | `.1` | Static `.2-.30`; AP-CADANGAN-VLAN99 `.100-.119`; exclude `.1-.99`, `.120-.254` | SUFFICIENT |
+| 99 | MANAJEMEN-PERANGKAT | `10.31.99.0/24` | 254 | 11 managed devices (`03-Addressing/vlan-ip-plan.md:379-391`) | 14 | 240 | `.1` | Static `.2-.30`; PT AP static `.101-.108`; client `WIFI-FLAT-VLAN99` `.150-.199`; exclude `.1-.149`, `.200-.254` | SUFFICIENT |
 | 11 | WIFI-MAHASISWA-FTIM | `10.31.128.0/22` | 1,022 | 250 (`00-Foundation/02-kapasitas.md:36`) | 313 | 709 | `.1` | DHCP `10.31.128.21-10.31.131.254`; reserve `.1-.20` | SUFFICIENT |
 | 21 | WIFI-MAHASISWA-FTDS | `10.31.132.0/22` | 1,022 | 250 (`00-Foundation/02-kapasitas.md:36`) | 313 | 709 | `.1` | DHCP `10.31.132.21-10.31.135.254`; reserve `.1-.20` | SUFFICIENT |
 | 31 | WIFI-MAHASISWA-FMPL | `10.31.136.0/22` | 1,022 | 250 (`00-Foundation/02-kapasitas.md:36`) | 313 | 709 | `.1` | DHCP `10.31.136.21-10.31.139.254`; reserve `.1-.20` | SUFFICIENT |

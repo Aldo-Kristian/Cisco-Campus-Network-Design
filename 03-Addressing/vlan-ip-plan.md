@@ -240,9 +240,9 @@ IPv4 client devices obtain their configuration from the campus DHCP server in VL
 | 151 | — | 10.31.152.0/22 | .1 | .70.10 |
 | 115 | — | 10.31.115.0/24 | .1 | .70.10 |
 
-VLAN 95 uses the IOS pool `AP-UTAMA-VLAN95` on Batam-Core-2, not the Server-PT. VLAN 110 uses static addresses and has no pool. VLAN 70 and VLAN 99 use static addresses.
+VLAN 95 uses the production IOS pool `AP-UTAMA-VLAN95` on Batam-Core-2, not the Server-PT. In the PT baseline APs are static VLAN 99 and clients use `WIFI-FLAT-VLAN99`; VLAN 110 uses static addresses and has no pool. VLAN 70 uses static addresses. VLAN 99 has static infrastructure plus the PT client pool.
 
-**IOS DHCP pool on Batam-Core-2 — `AP-UTAMA-VLAN95`** (AP autodiscovery via DHCP option 150):
+**Production IOS DHCP pool on Batam-Core-2 - `AP-UTAMA-VLAN95`** (AP autodiscovery via DHCP option 150; not used in the PT baseline):
 
 ```text
 ip dhcp excluded-address 10.30.95.1 10.30.95.9
@@ -256,19 +256,19 @@ ip dhcp pool AP-UTAMA-VLAN95
 
 On Tanjungpinang, replace `10.30.95` with `10.31.95` and the WLC address with `10.31.99.20`.
 
-The `AP-CADANGAN-VLAN99` pool on VLAN 99 is retained as a backup. It leases `.100–.119` and keeps option 150:
+The obsolete `AP-CADANGAN-VLAN99` backup is replaced in the PT baseline by the client pool `WIFI-FLAT-VLAN99`. It leases `.150-.199`; `.1-.149` covers infrastructure and static APs, `.200-.254` is reserved:
 
 ```text
-ip dhcp excluded-address 10.30.99.1 10.30.99.99
-ip dhcp excluded-address 10.30.99.120 10.30.99.254
-ip dhcp pool AP-CADANGAN-VLAN99
+ip dhcp excluded-address 10.30.99.1 10.30.99.149
+ip dhcp excluded-address 10.30.99.200 10.30.99.254
+ip dhcp pool WIFI-FLAT-VLAN99
  network 10.30.99.0 255.255.255.0
  default-router 10.30.99.1
- option 150 ip 10.30.99.20
+ dns-server 10.30.70.10
  lease 0 8
 ```
 
-On Tanjungpinang, use `10.31.99.0`, `10.31.99.1`, and `10.31.99.20`.
+On Tanjungpinang, use `10.31.99.0`, `10.31.99.1`, and `10.31.70.10`.
 
 **Lease policy:**
 
@@ -373,8 +373,9 @@ Batam:
 | Batam-Access-Asrama | 10.30.99.16 | Static |
 | WLC | 10.30.99.20 | Static; management untagged (native 99) |
 | Batam-PC-Pengelola-Jaringan | 10.30.99.30 | Static; authorized SSH source |
-| APs | 10.30.95.10–250 | DHCP `AP-UTAMA-VLAN95` in VLAN 95, option 150 |
-| AP fallback | 10.30.99.100–119 | DHCP `AP-CADANGAN-VLAN99` backup |
+| APs (production) | 10.30.95.10-250 | DHCP `AP-UTAMA-VLAN95` in VLAN 95, option 150 |
+| APs (PT baseline) | 10.30.99.101-107 | Static VLAN 99; gateway `.99.1`, controller `.99.20` |
+| Client Wi-Fi (PT baseline) | 10.30.99.150-199 | DHCP `WIFI-FLAT-VLAN99` |
 
 Tanjungpinang:
 
@@ -391,8 +392,9 @@ Tanjungpinang:
 | Tanjungpinang-Access-Stasiun-Laut | 10.31.99.16 | Static |
 | Tanjungpinang-WLC | 10.31.99.20 | Static; management untagged (native 99) |
 | Batam-PC-Pengelola-Jaringan | 10.31.99.30 | Static; authorized SSH source |
-| APs | 10.31.95.10–250 | DHCP `AP-UTAMA-VLAN95` in VLAN 95, option 150 |
-| AP fallback | 10.31.99.100–119 | DHCP `AP-CADANGAN-VLAN99` backup |
+| APs (production) | 10.31.95.10-250 | DHCP `AP-UTAMA-VLAN95` in VLAN 95, option 150 |
+| APs (PT baseline) | 10.31.99.101-108 | Static VLAN 99; gateway `.99.1`, controller `.99.20` |
+| Client Wi-Fi (PT baseline) | 10.31.99.150-199 | DHCP `WIFI-FLAT-VLAN99` |
 
 - **Batam-PC-Pengelola-Jaringan** is the only permitted VTY source (`access-class`). The policy matrix denies VLAN 99 from all other VLANs, so the WLC GUI is reachable from Batam-PC-Pengelola-Jaringan but not from Batam-PC-Administrasi-Kampus (by design).
 - EDGE routers are managed through their transit addresses from Batam-PC-Pengelola-Jaringan; the return path is the VLAN 99 route via the active core. ISP routers are console-only.
@@ -446,7 +448,7 @@ Tanjungpinang:
 
 > PT 9.0.1 mengunci satu WLAN ke satu interface; karena itu SSID mahasiswa dipecah per gedung dan SSID asrama dipecah putra/putri. Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` dan satu `Kampus-Asrama` bisa di-override per AP Group.
 
-AP management addresses come from `AP-UTAMA-VLAN95`, not from the WLC dynamic interfaces. The WLC management interface is **untagged on native VLAN 99** with IP `.20` (WLC VLAN Identifier `0`, not `99`).
+Production AP management addresses come from `AP-UTAMA-VLAN95`, not from the WLC dynamic interfaces. PT baseline APs are static VLAN 99 (`10.30.99.101-107` / `10.31.99.101-108`). The WLC management interface is **untagged on native VLAN 99** with IP `.20` (WLC VLAN Identifier `0`, not `99`).
 
 > **PT 9.0.1 fallback (2026-12-12):** wireless clients use flat VLAN 99 because WLC 3504 PT cannot pass clients to dynamic per-building VLANs. All WLANs map to `management`; client DHCP is `WIFI-FLAT-VLAN99` on Core-2 (`10.30.99.x` / `10.31.99.x`). PT baseline: AP management is also static VLAN 99; production remains VLAN 95. See `07-Documentation/session-decisions-20261212.md`.
 
@@ -506,7 +508,8 @@ All Batam IPv4 addresses follow `10.30.<VLAN>.x`; all Tanjungpinang addresses fo
 | Batam-Access-Perpustakaan / Batam-Access-Asrama | 10.30.99.15 / .16 | - | 99 | Static |
 | Tanjungpinang-Access-Asrama / Tanjungpinang-Access-Stasiun-Laut | - | 10.31.99.15 / .16 | 99 | Static |
 | WLC | 10.30.99.20 | 10.31.99.20 | 99 | Static |
-| APs | 10.30.95.10–250 | 10.31.95.10–250 | 95 | DHCP `AP-UTAMA-VLAN95`, option 150 |
+| APs (production) | 10.30.95.10-250 | DHCP `AP-UTAMA-VLAN95` in VLAN 95, option 150 |
+| APs (PT baseline) | 10.30.99.101-107 | Static VLAN 99; gateway `.99.1`, controller `.99.20` |
 | Batam-PC-Pengelola-Jaringan | 10.30.99.30 | 10.31.99.30 | 99 | Static |
 | Batam-PLC-Lab-Industri | 10.30.110.10 | - | 110 | Static |
 | Batam-PC-Lab-Siber | DHCP from 10.30.120.21 | - | 120 | DHCP |
@@ -544,7 +547,7 @@ All Batam IPv4 addresses follow `10.30.<VLAN>.x`; all Tanjungpinang addresses fo
 - The WLC trunk (`Batam-Access-Rektorat-IT` / `Tanjungpinang-Access-Rektorat-IT` F0/2) is a trunk with **native 99**. On Batam it allows 11, 21, 31, 41, 61, 80, 90, 99, 150. On Tanjungpinang it allows 11, 21, 31, 41, 61, 80, 90, 99, 150, 151.
 - The `Batam-Access-Rektorat-IT` trunk to the core carries the same Wi-Fi VLANs, plus 50, 60, 70, 71 (A only), 80, 90, 95, 99. The `Tanjungpinang-Access-Rektorat-IT` trunk carries 50, 60, 70, 80, 90, 95, 99, plus the B Wi-Fi VLANs.
 - Ordinary access trunks (`Batam-Access-FTIM` to `Batam-Access-FBPI`, `Batam-Access-Perpustakaan`, `Batam-Access-Asrama`, `Tanjungpinang-Access-FKP` to `Tanjungpinang-Access-FKBM`, `Tanjungpinang-Access-Asrama`, `Tanjungpinang-Access-Stasiun-Laut`) carry only their local wired VLANs, VLAN 95, and VLAN 99. On Batam, that includes VLAN 110 on `Batam-Access-FTIM` and VLAN 120 on `Batam-Access-FTDS`. They never carry Wi-Fi client VLANs.
-- AP ports are access VLAN 95. `Tanjungpinang-Access-Stasiun-Laut` has a single uplink to `Tanjungpinang-Core-1`; all other access switches have one uplink to each core.
+- Production AP ports are access VLAN 95; the PT baseline uses access VLAN 99. `Tanjungpinang-Access-Stasiun-Laut` has a single uplink to `Tanjungpinang-Core-1`; all other access switches have one uplink to each core.
 - The VLANs allowed on each trunk must be restricted to those required by the connected devices.
 
 ## 8. Addressing and Security Standards
@@ -553,7 +556,7 @@ All Batam IPv4 addresses follow `10.30.<VLAN>.x`; all Tanjungpinang addresses fo
 2. Do not assign duplicate IP addresses.
 3. Reserve gateway and infrastructure addresses.
 4. Use static addressing for network infrastructure and servers.
-5. Use centralized DHCPv4 for designated client VLANs; Server-PT Start-IP `.21`; IOS `AP-UTAMA-VLAN95` for APs, with `AP-CADANGAN-VLAN99` as backup.
+5. Use centralized DHCPv4 for designated client VLANs; Server-PT Start-IP `.21`; production IOS `AP-UTAMA-VLAN95` for APs; PT baseline `WIFI-FLAT-VLAN99` for wireless clients.
 6. Configure DHCP relay on the appropriate Layer 3 interfaces (not on VLAN 70, VLAN 95, VLAN 99, or VLAN 110).
 7. Use `/64` prefixes for IPv6 LAN segments. Only VLAN 10-60 have IPv6.
 8. Verify IPv6 RA and SLAAC behavior on actual clients; only the designated core sends RA.
@@ -564,7 +567,7 @@ All Batam IPv4 addresses follow `10.30.<VLAN>.x`; all Tanjungpinang addresses fo
 13. Restrict guest network access to internal campus resources through the inter-VLAN policy matrix (identical ACLs inbound on both cores).
 14. Apply PAT on each edge router so the campus supernet does not leak to the ISP; verify with `show ip nat translations`.
 15. Apply IPv6 ACL parity (`ACL-IPV6-KLIEN-MASUK`) on VLAN 10-60, or record the limitation.
-16. Put APs in VLAN 95 and use access VLAN 95 on their switch ports. Never put Wi-Fi client VLANs on access trunks.
+16. Production: put APs in VLAN 95 and use access VLAN 95 on their switch ports. PT baseline: APs and AP ports use VLAN 99. Never put Wi-Fi client VLANs on access trunks.
 17. Use /23 for VLAN 90 and for Tanjungpinang guest. Use /22 for student Wi-Fi per building and Tanjungpinang dormitory VLANs.
 18. Use static addresses from `.10` to `.200` in VLAN 110; the gateway stays `.1`.
 19. Apply the campus-specific ACLs for VLAN 71, 110, 120, and 115.
@@ -586,14 +589,14 @@ All Batam IPv4 addresses follow `10.30.<VLAN>.x`; all Tanjungpinang addresses fo
 | tes konektivitas manajemen | Management connectivity | Ping management addresses | Authorized management endpoints reachable |
 | tes isolasi tamu | Guest isolation | Guest-to-internal test | Restricted access blocked per matrix |
 | tes transit VLAN 100 | VLAN 100 transit | `show interfaces trunk` on Po1 | VLAN 100 carried on Po1; not on any access trunk |
-| tes pool AP | AP pool and VLAN 95 | `show ip dhcp binding`, `show running-config \| include excluded` | APs lease from `AP-UTAMA-VLAN95` (.10-.250) in VLAN 95; option 150 points to the WLC |
+| tes pool AP | AP pool and VLAN 95 | `show ip dhcp binding`, `show running-config \| include excluded` | Production: APs lease from `AP-UTAMA-VLAN95` (.10-.250) in VLAN 95; option 150 points to the WLC. PT baseline: APs static VLAN 99; clients lease from `WIFI-FLAT-VLAN99` (.150-.199) |
 | tes PAT | PAT | `show ip nat translations` during external ping | Translations to the campus edge public address on both campuses |
 | tes tujuan eksternal | External test destination | Browser/ping `198.51.100.10` | Internet-Simulasi reachable through PAT from both campuses |
 | tes SSH dari PC pengelola jaringan | Batam-PC-Pengelola-Jaringan SSH | SSH from Batam-PC-Pengelola-Jaringan; SSH from another VLAN | Succeeds from Batam-PC-Pengelola-Jaringan; fails from a non-management VLAN |
 | tes SLAAC VLAN 30-60 | SLAAC (VLAN 30, 40, 50, 60) | Inspect sample clients; ping the designated core SVI | Client address within its VLAN /64; one default router |
 | tes manajemen WLC dan join AP | WLC management and AP join | WLC GUI from Batam-PC-Pengelola-Jaringan; Wireless > Access Points | Opens from Batam-PC-Pengelola-Jaringan, denied from Batam-PC-Administrasi-Kampus; APs joined |
 | tes manajemen switch baru | New switch management | Ping `10.30.99.15`, `.16`, `10.31.99.15`, `.16` from Batam-PC-Pengelola-Jaringan | All new access switches reachable |
-| tes VLAN port AP | AP port VLAN | `show vlan brief` and `show interfaces status` on access switches | AP ports are access VLAN 95; no Wi-Fi client VLAN on access trunks |
+| tes VLAN port AP | AP port VLAN | `show vlan brief` and `show interfaces status` on access switches | Production AP ports are access VLAN 95; PT baseline AP ports are access VLAN 99; no Wi-Fi client VLAN on access trunks |
 | tes kebijakan Wi-Fi mahasiswa | Student Wi-Fi policy | Ping campus VLANs and Internet from a student client | DNS, portal, CBT HTTPS, and Internet work; other campus VLANs and VLAN 99 are denied |
 | tes kebijakan asrama | Dormitory policy | Same test from a dormitory client | Internet and portal work; VLAN 50, 99, and other servers are denied |
 | tes VLAN khusus Batam | Batam special VLANs | Test VLAN 110, 120, 71 | 110 only pings gateway; 120 has Internet but no campus; 71 serves portal and cannot initiate to clients |
@@ -610,11 +613,11 @@ All Batam IPv4 addresses follow `10.30.<VLAN>.x`; all Tanjungpinang addresses fo
 - IPv6 on VLAN 30-60 is planned and must not be reported as operational until a client obtains a SLAAC address and `ACL-IPV6-KLIEN-MASUK` is evidenced on each SVI.
 - IPv6 is not configured on VLAN 11, 21, 31, 41, 61, 71, 80, 90, 95, 110, 115, 120, 150 or 151.
 - Wireless uses Cisco WLC 3504 and Cisco 3702i APs (limitasi platform WLC 3504 dan AP 3702i). If the WLC cannot manage the APs, fall back to standalone AccessPoint-PT with WPA2-PSK and record the limitation.
-- Server-PT has no exclusion list; Start-IP `.21` is used. IOS `AP-UTAMA-VLAN95` and `AP-CADANGAN-VLAN99` demonstrate `ip dhcp excluded-address`.
+- Server-PT has no exclusion list; Start-IP `.21` is used. IOS `WIFI-FLAT-VLAN99` demonstrates `ip dhcp excluded-address` in the PT baseline.
 - PT HTTPS is simulated without certificates; do not claim TLS security.
 - PT ACLs are not stateful; the Guest ACL deliberately has no `established` line.
 - Static NAT for the DMZ uses the explicit global-address form because PT 9.0.1 rejects the `interface` form (limitasi static NAT bentuk interface ditolak PT). The explicit form is accepted and appears in `show ip nat translations`; end-to-end HTTPS testing is verified live in PT 9.0.1 from Internet-Simulasi (`https://203.0.113.2` returns the DMZ portal page).
-- AP join from VLAN 95 to the WLC in VLAN 99 may not work in PT (limitasi AP join VLAN 95 ke WLC VLAN 99). If it fails, APs return to VLAN 99 and `AP-CADANGAN-VLAN99` is expanded to `.100`-`.199`. [VERIFY]
+- AP join from VLAN 95 to the WLC in VLAN 99 does not work in PT 9.0.1 (limitasi AP join VLAN 95 ke WLC VLAN 99). The PT baseline therefore uses AP static VLAN 99 and `WIFI-FLAT-VLAN99`; production remains AP VLAN 95.
 - The 2960-24TT does not provide PoE (limitasi switch 2960-24TT tidak punya PoE). APs need a separate power source in PT.
 - The transit links to the edge router do not eliminate the edge router as a single point of failure. If both Core-to-Edge links fail, the floating defaults loop to TTL expiry (documented).
 - Batam is at about 95% of the WLC 3504 client capacity (limitasi Batam dekat batas klien WLC). A second WLC or a larger model is a production recommendation.
