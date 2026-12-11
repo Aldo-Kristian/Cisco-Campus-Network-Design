@@ -48,7 +48,7 @@ Alasan: WLC 3504 di PT 9.0.1 tidak meneruskan client wireless ke dynamic VLAN 11
 
 Konfigurasi fallback:
 
-- WLC management: `VLAN Identifier 0` (untagged), IP `10.30.99.20` / `10.31.99.20`, gateway `10.30.99.1` / `10.31.99.1`, port 1.
+- WLC management: `VLAN Identifier 0` (untagged), IP `10.30.99.20` / `10.31.99.20`, gateway `10.30.99.1` / `10.31.99.1`, port 1. **WLC PT tidak bisa management VLAN 99; hanya untagged.**
 - Switch port WLC: trunk, native VLAN 99.
 - Semua WLAN: `General > Interface = management`.
 - AP management: **tetap VLAN 95, static IP + static controller**. AP tidak perlu DHCP.

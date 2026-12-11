@@ -169,7 +169,7 @@ Batam network: `10.30.99.0/24`. Tanjungpinang network: `10.31.99.0/24`.
 | .100–.119 | AP fallback `AP-CADANGAN-VLAN99` | AP fallback `AP-CADANGAN-VLAN99` | DHCP backup |
 
 - **Batam-PC-Pengelola-Jaringan `.30`** is the authorized management source on each campus. The policy matrix denies VLAN 99 from all other VLANs; VTY `access-class` permits only the campus Batam-PC-Pengelola-Jaringan.
-- AP management addresses come from `AP-UTAMA-VLAN95` in VLAN 95 (`.10–.250`), which advertises the WLC with DHCP **option 150**; the 3702i does not join with option 43 (limitasi AP discovery butuh DHCP option 150). The `AP-CADANGAN-VLAN99` pool on VLAN 99 (`.100–.119`) is retained as a fallback.
+- AP management addresses come from `AP-UTAMA-VLAN95` in VLAN 95 (`.10–.250`), which advertises the WLC with DHCP **option 150**; the 3702i does not join with option 43 (limitasi AP discovery butuh DHCP option 150). The `AP-CADANGAN-VLAN99` pool on VLAN 99 (`.100–.119`) is retained as a fallback. **PT flat VLAN 99 fallback:** WLC management is untagged native 99, all WLANs map to `management`, and clients use `WIFI-FLAT-VLAN99`; see `07-Documentation/session-decisions-20261212.md`.
 - The WLC GUI is reached from Batam-PC-Pengelola-Jaringan. Batam-PC-Administrasi-Kampus and other VLANs are denied by the policy matrix (by design, not an error).
 - Edge routers are managed through their transit interfaces from Batam-PC-Pengelola-Jaringan. ISP routers are console-only.
 

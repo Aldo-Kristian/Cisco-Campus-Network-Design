@@ -44,7 +44,7 @@ Before building the full topology, validate the following in your Packet Tracer 
 | limitasi DHCPv6 tidak didukung | `3560-24PS` supports SDM `dual-ipv4-and-ipv6`, `ipv6 unicast-routing`, IPv6 SVI addresses, `ipv6 nd ra suppress`, and a local DHCPv6 pool (`ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig`) | Core IPv6 unsupported: record limitation. DHCPv6 pool unsupported: VLAN 20 uses SLAAC; record limitation |
 | V6 | `PC-PT` supports IPv6 Automatic (SLAAC) | Use static IPv6; record limitation |
 | V7 | Cisco 3702i joins WLC 3504 (DHCP option 150) and obtains an address in VLAN 95 | Standalone AccessPoint-PT; record limitation |
-| V8 | WLC 3504 carries VLAN 80, 90 and Wi-Fi client VLANs tagged, with management VLAN 99 untagged (native 99) on the F0/2 trunk; DHCP Offers reach wireless clients (F0/2 is DHCP-snooping trusted) | Standalone AP; record limitation |
+| V8 | WLC 3504 carries VLAN 80, 90 and Wi-Fi client VLANs tagged, with management untagged (native VLAN 99) on the F0/2 trunk; DHCP Offers reach wireless clients (F0/2 is DHCP-snooping trusted) | Standalone AP; record limitation |
 | **V9** | **Server-PT: HTTP off and HTTPS on independently; client browser opens `https://`** | **HTTP only; record limitation** |
 | **V10** | **Server-PT DHCP selects pool by relay address (`giaddr`) and returns the DNS option** | **One pool per VLAN not feasible; document workaround** |
 | **V11** | **Server-PT DNS answers A and CNAME queries** | **Use IP addresses in tests; record** |

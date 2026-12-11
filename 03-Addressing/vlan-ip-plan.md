@@ -446,7 +446,7 @@ Tanjungpinang:
 
 > PT 9.0.1 mengunci satu WLAN ke satu interface; karena itu SSID mahasiswa dipecah per gedung dan SSID asrama dipecah putra/putri. Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` dan satu `Kampus-Asrama` bisa di-override per AP Group.
 
-AP management addresses come from `AP-UTAMA-VLAN95`, not from the WLC dynamic interfaces. The WLC itself stays in VLAN 99 at `.20`.
+AP management addresses come from `AP-UTAMA-VLAN95`, not from the WLC dynamic interfaces. The WLC management interface is **untagged on native VLAN 99** with IP `.20` (WLC VLAN Identifier `0`, not `99`).
 
 > **PT 9.0.1 fallback (2026-12-12):** wireless clients use flat VLAN 99 because WLC 3504 PT cannot pass clients to dynamic per-building VLANs. All WLANs map to `management`; client DHCP is `WIFI-FLAT-VLAN99` on Core-2 (`10.30.99.x` / `10.31.99.x`). AP management remains static VLAN 95. See `07-Documentation/session-decisions-20261212.md`.
 
