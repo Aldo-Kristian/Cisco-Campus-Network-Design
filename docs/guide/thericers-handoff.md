@@ -44,7 +44,8 @@ If the answer is 1, the report is ready; the rest is optional handoff material. 
 
 - Use Cisco Packet Tracer **9.0.1**.
 - Obtain `3TIMA-REWORK.pkt` or the checkpoint set from the author. These are distributed separately and are not in Git.
-- Read `docs/daftar-nama.md` before touching names. The current names are `Batam-Core-1`, `Batam-Access-FTIM`, `Tanjungpinang-Access-FKP`, and so on. Do not reintroduce `Kampus A/B`, `CORE-SW`, `ACC-`, or `F1`–`F4`.
+- Read `docs/daftar-nama.md` before touching names. The current device names are `Batam-Core-1`, `Batam-Access-FTIM`, `Tanjungpinang-Access-FKP`, and so on. Do not reintroduce `Kampus A/B`, `CORE-SW`, `ACC-`, or `F1`–`F4`.
+- The latest `main` uses the campus-neutral SSIDs `Kampus-Mahasiswa`, `Kampus-Staf`, `Kampus-Tamu`, and `Kampus-Asrama`; the city-prefixed SSIDs in the historical `docs/daftar-nama.md` mapping were rolled back. Use `04-Implementation/playbook-*.md` and `03-Addressing/vlan-ip-plan.md` for current WLAN interface/AP-group names.
 - Read `03-Addressing/vlan-ip-plan.md` and `04-Implementation/` for the expected configuration.
 
 ### 3.3 Run the 80 checks

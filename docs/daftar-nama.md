@@ -309,6 +309,8 @@
 | `3TIMA-Corporate` | `Batam-Staf` | SSID lama | Samakan dengan SSID baru |
 | `3TIMA-Guest` | `Batam-Tamu` | SSID lama | Samakan dengan SSID baru |
 
+> **WLAN status (2026-12-11):** the latest `main` restored the campus-neutral SSIDs `Kampus-Mahasiswa`, `Kampus-Staf`, `Kampus-Tamu`, and `Kampus-Asrama`, along with the old WLC interface and AP Group names. The `Batam-*`/`Tanjungpinang-*` WLAN names in the table above are historical. Use `04-Implementation/playbook-*.md` and `03-Addressing/vlan-ip-plan.md` for current WLAN objects.
+
 **Batas panjang SSID:** 32 karakter. Diperiksa di tabel panjang nama.
 
 ### 2.10 Nama File
