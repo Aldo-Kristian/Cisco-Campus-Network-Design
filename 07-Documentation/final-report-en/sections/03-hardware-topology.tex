@@ -130,8 +130,43 @@ Tanjungpinang mirrors the same roles.
   {fig:logical}
   {02-Architecture/diagrams/rendered/logical-topology.pdf}
 
-\clearpage
+Two walks show how a packet uses this topology. A wired request starts at a PC
+in the FTIM building (VLAN~10) and ends at the CBT server in VLAN~70. The
+access switch has one uplink to each core, and the spanning tree forwards the
+frame over the uplink to the core that is active for VLAN~10. HSRP makes that
+core the gateway for the VLAN. The core removes the frame from VLAN~10, routes
+it to its VLAN~70 interface, and forwards it to the server. The reply follows
+the same core pair, because both cores hold an interface in every routed
+client VLAN.
+
+Wireless traffic takes a tunnel instead. A laptop in FTIM joins
+\texttt{\mbox{Kampus-Mahasiswa-F1}}, and the AP that serves it carries the client
+traffic to the WLC inside a CAPWAP (Control and Provisioning of Wireless
+Access Points) tunnel. The WLC places the client on VLAN~11 and sends the
+traffic to the core, which applies the student policy. The AP itself is not a
+routed device: its own address sits in VLAN~95, the access-point management
+segment, and only its tunneled client traffic appears in VLAN~11.
+
+\needspace{6\baselineskip}
+Packet Tracer 9.0.1 locks each WLAN to one interface, so student SSIDs are per
+building: \texttt{\mbox{Kampus-Mahasiswa-F1}} through
+\texttt{\mbox{Kampus-Mahasiswa-F4}}, plus
+\texttt{\mbox{Kampus-Mahasiswa-Pustaka}} for the library. A production
+controller can use one \texttt{\mbox{Kampus-Mahasiswa}} SSID with
+per-AP-group interface overrides, but that override is not simulated.
+
+\needspace{6\baselineskip}
 \subsection{Physical topology}
+
+Physically, each campus is one main distribution frame (MDF) and a set of
+intermediate distribution frames (IDFs). The MDF and server room hold the two
+cores and the edge router. Each building IDF holds one access switch with two
+fibre uplinks, one to each core; the sea station is the exception, with a
+single uplink to \texttt{Tanjungpinang-Core-1} because it has one building and
+one service. The WLC and the shared servers sit in the Rektorat/IT IDF, close
+to the core pair. One switch per building is a design simplification for the
+simulator and the diagram, not a claim that a real building needs no floor
+switches; the fibre plant, racks, and floor wiring are documented only.
 
 Figure~\ref{fig:physical} places the same equipment on the floor: the MDF and
 server room, the seven building IDFs, the shared services rack in the

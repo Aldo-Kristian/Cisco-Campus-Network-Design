@@ -7,9 +7,24 @@ and Batam, the primary site, also holds the DMZ. Tanjungpinang is a second
 campus reached through the ISP, not a branch of Batam. Faculties and services
 are grouped into security zones, a design construct for access policy.
 
-The report states requirements and zones, hardware and topology, the VLAN and
-IPv4 plan, implementation, verification status, limitations, a conclusion, and
-the master VLSM table in Appendix~A.
+The report states requirements and zones, hardware and topology, the virtual
+LAN (VLAN) and IPv4 plan, implementation, verification status, limitations, a
+conclusion, and the master variable-length subnet mask (VLSM) table in
+Appendix~A.
+
+One teaching day shows how these parts work together. A student in the FTIM
+building opens the computer-based test (CBT) portal on a laptop. The laptop
+joins the \texttt{\mbox{Kampus-Mahasiswa-F1}} network. The access point (AP) that serves
+the room tunnels the session to the wireless LAN controller (WLC), the device
+that manages every AP on the campus. The WLC
+places the client on VLAN~11, the student segment for that building. The
+collapsed core, a pair of Layer~3 switches that share the routing and gateway
+work, forwards the request to the CBT server in VLAN~70. The student access
+control list (ACL) at the gateway permits HTTPS to the portal and denies the
+finance and management networks. A finance officer on wired VLAN~50 reaches
+the same server under a different rule set, and a guest on
+\texttt{\mbox{Kampus-Tamu}} receives DNS, the public portal, and Internet access
+only.
 
 \begin{table}[H]
   \centering
@@ -40,16 +55,28 @@ but within capacity.
 
 \begin{enumerate}[leftmargin=*,itemsep=1pt]
   \item \textbf{Collapsed core with HSRP:} two cores per campus, one gateway
-        per routed client VLAN.
+        per routed client VLAN. Hot Standby Router Protocol (HSRP) gives each
+        VLAN a virtual gateway address, so a client keeps the same default
+        gateway when one core stops answering.
   \item \textbf{One VLAN per faculty, service, and zone:} separation follows
-        the fifteen-zone matrix.
+        the fifteen-zone matrix. A broadcast or a fault in one faculty
+        therefore stays inside that faculty, and the gateway rules decide what
+        may leave it.
   \item \textbf{\mbox{/22} student Wi-Fi per building with WLC local mode:}
         client traffic is tunneled to the WLC and placed on the client VLAN,
-        so client Wi-Fi VLANs do not exist on access switches.
+        so client Wi-Fi VLANs do not exist on access switches. An ordinary
+        access switch carries its local wired VLAN, AP management, and device
+        management; FTIM and FTDS also carry their laboratory VLAN, so the
+        configuration stays short.
   \item \textbf{Static routing with a floating default through VLAN~100 and
-        PAT at the edge.}
+        PAT at the edge.} The floating default is a second route with a higher
+        administrative distance (AD~10), so it is used only when the primary
+        path is unavailable, and Port Address Translation (PAT) lets every
+        campus client share one edge address.
   \item \textbf{Security zones, ACLs, Layer~2 hardening, and a DMZ:} external
-        access uses explicit static NAT.
+        access uses explicit static NAT. A student, a guest, and a finance
+        officer reach the same server through three different rule sets, and
+        the DMZ is the only place where the Internet may start a conversation.
 \end{enumerate}
 
 This report documents a design, not verification: all 80 checks in 13 areas

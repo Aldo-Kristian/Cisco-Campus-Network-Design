@@ -3,13 +3,23 @@
 
 The following limits bound what this report can state.
 
-\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
   \item \textbf{No radio model:} propagation, interference, and roaming are
         not simulated.
   \item \textbf{No PoE:} the 2960-24TT cannot power access points, and the
         power budget is unknown.
-  \item \textbf{Single controller:} one 3504 per campus; WLC HA is not
-        simulated, and support ends on 31 January 2027.
+  \item \textbf{Single controller:} one 3504 per campus; controller high
+        availability (HA) is not simulated, and support ends on 31 January
+        2027. If \texttt{Batam-WLC} fails, every Wi-Fi client in Batam loses
+        service, because the access points have no second controller to join;
+        the design accepts this single point of failure and recommends a
+        second controller in production.
+  \item \textbf{Per-building student SSIDs:} Packet Tracer 9.0.1 locks each
+        WLAN to one interface, so each campus uses one student SSID per
+        faculty building and library: FTIM, FTDS, FMPL, FBPI, and the library
+        in Batam; FKP, FPP, FAPP, FKBM, and the library in Tanjungpinang. A
+        production WLC can map one \texttt{\mbox{Kampus-Mahasiswa}} SSID to an
+        interface per AP group, but the override is not simulated.
   \item \textbf{No DHCPv6:} the core rejects the pool and relay commands, so
         IPv6 uses SLAAC only.
   \item \textbf{Static NAT:} the interface form is rejected; the DMZ uses an

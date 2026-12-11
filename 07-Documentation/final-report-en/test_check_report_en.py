@@ -35,6 +35,17 @@ class ForbiddenCodeTest(unittest.TestCase):
         errors = self.scan("F0/1 and VLAN 95 are current names.")
         self.assertEqual(errors, [])
 
+    def test_building_ssid_passes_but_bare_label_fails(self) -> None:
+        errors = self.scan("Kampus-Mahasiswa-F1 and Kampus-Mahasiswa-F4.")
+        self.assertEqual(errors, [])
+        for line in ("F1", "F4"):
+            with self.subTest(line=line):
+                errors = self.scan(line)
+                self.assertTrue(
+                    any("old faculty label" in error for error in errors),
+                    msg=f"expected an old faculty label in {errors!r}",
+                )
+
 
 class FigureCountTest(unittest.TestCase):
     def scan(self, count: int) -> list[str]:
@@ -57,14 +68,14 @@ class FigureCountTest(unittest.TestCase):
 
 
 class PageRangeTest(unittest.TestCase):
-    def test_bounds_are_ten_to_fourteen(self) -> None:
-        self.assertEqual((checker.MIN_PAGES, checker.MAX_PAGES), (10, 14))
+    def test_bounds_are_ten_to_seventeen(self) -> None:
+        self.assertEqual((checker.MIN_PAGES, checker.MAX_PAGES), (10, 17))
 
     def test_page_range_accepts_and_rejects(self) -> None:
-        for pages in (10, 12, 14):
+        for pages in (10, 14, 17):
             with self.subTest(pages=pages):
                 self.assertIsNone(checker.page_count_error(pages))
-        for pages in (9, 15):
+        for pages in (9, 18):
             with self.subTest(pages=pages):
                 self.assertIsNotNone(checker.page_count_error(pages))
 
@@ -94,6 +105,33 @@ class CampusNameTest(unittest.TestCase):
         for line, expected in cases.items():
             with self.subTest(line=line):
                 errors = self.scan(line)
+                self.assertTrue(
+                    any(expected in error for error in errors),
+                    msg=f"expected {expected!r} in {errors!r}",
+                )
+
+    def test_current_ssids_pass(self) -> None:
+        errors = self.scan(
+            "The laptop joins Kampus-Mahasiswa.",
+            "A guest on Kampus-Tamu reaches the public portal.",
+            "Kampus-Staf and Kampus-Asrama are current SSIDs.",
+        )
+        self.assertEqual(errors, [])
+
+    def test_historical_city_prefixed_ssids_fail(self) -> None:
+        for ssid in (
+            "Batam-Mahasiswa",
+            "Tanjungpinang-Mahasiswa",
+            "Batam-Staf",
+            "Tanjungpinang-Staf",
+            "Batam-Tamu",
+            "Tanjungpinang-Tamu",
+            "Batam-Asrama",
+            "Tanjungpinang-Asrama",
+        ):
+            with self.subTest(ssid=ssid):
+                errors = self.scan(f"The laptop joins {ssid}.")
+                expected = f"forbidden string {ssid!r}"
                 self.assertTrue(
                     any(expected in error for error in errors),
                     msg=f"expected {expected!r} in {errors!r}",
