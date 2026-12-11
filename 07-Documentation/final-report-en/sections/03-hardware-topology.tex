@@ -96,6 +96,11 @@ last column names planned evidence; no check has been run.
   \end{tabularx}
 \end{table}
 
+Table~\ref{tab:alignment} names where each answer lives, not that the answer
+was observed. The sea station keeps one uplink and each campus one ISP link;
+both are recorded exceptions to the no-single-point rule and pass to the
+limitations section.
+
 \subsection{Topology diagrams}
 
 Figure~\ref{fig:logical} shows the routed and switched domains of the design;
@@ -103,11 +108,7 @@ Figure~\ref{fig:physical} places the same devices in buildings. Both are
 design diagrams, not Packet Tracer screenshots, and neither records a state
 observed on a device.
 
-\begingroup
-% sidewaysfigure sizes the rotated box from \textheight; at full height this
-% 1600x1363 diagram and its caption overrun the page edges.
-\setlength{\textheight}{180mm}
-\topologysidewaysfigure
+\topologyfigure
   {assets/figures/logical-topology.png}
   {Logical topology of both campuses: routed edge, collapsed core with HSRP
    and a port channel, 802.1Q trunks, wireless control, and the inter-campus
@@ -116,7 +117,6 @@ observed on a device.
    the VLAN table.}
   {fig:logical}
   {Project architecture documentation, 2026}
-\endgroup
 
 \topologyfigure
   {assets/figures/physical-topology.png}
@@ -125,8 +125,3 @@ observed on a device.
    Packet Tracer screenshot.}
   {fig:physical}
   {Project architecture documentation, 2026}
-
-Table~\ref{tab:alignment} names where each answer lives, not that the answer
-was observed. The sea station keeps one uplink and each campus one ISP link;
-both are recorded exceptions to the no-single-point rule and pass to the
-limitations section.
