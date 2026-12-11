@@ -1767,7 +1767,7 @@ Klik **Next**. Selesaikan wizard dengan Next/Apply pada layar berikutnya.
 **Tujuan:** memastikan hanya ada interface `management` dan `virtual`; tidak ada dynamic interface yang bisa membuat client salah VLAN.
 **Prasyarat:** 12.1 selesai.
 
-1. Buka **WLANs**. Hapus `TEMP-WLAN` dan semua WLAN lama (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-F1`..`F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama-Putra`, `Kampus-Asrama-Putri`, dst.). WLAN lama tidak dipakai di baseline ini.
+1. Buka **WLANs**. Hapus `TEMP-WLAN` dan semua WLAN lama (`Kampus-Staf`, `Kampus-Tamu`, `Kampus-Mahasiswa-F1`..`F4`, `Kampus-Mahasiswa-Pustaka`, `Kampus-Asrama-Putra`, `Kampus-Asrama-Putri`, dst.). WLAN lama tidak dipakai di baseline ini. Setelah itu buka **WLANs -> Advanced -> AP Groups** dan hapus grup lama (`AG-F1`, `AG-F2`, dst.) supaya tidak ada AP yang masih terikat ke WLAN lama.
 2. Buka **Controller -> Interfaces**. Sisakan hanya:
    - `management`
    - `virtual`
