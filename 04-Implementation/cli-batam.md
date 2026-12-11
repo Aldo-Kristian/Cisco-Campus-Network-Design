@@ -241,11 +241,14 @@ ip access-list extended ACL-ASRAMA-MASUK
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
+! HSRP: permit UDP 1985 + multicast 224.0.0.0/24; tanpa ini kedua core Active
 ip access-list extended ACL-AP-MASUK
  permit udp any eq 68 any eq 67
  permit udp any host 10.30.99.20 eq 5246
  permit udp any host 10.30.99.20 eq 5247
  permit icmp any any
+ permit udp any any eq 1985
+ permit ip any 224.0.0.0 0.0.0.255
  deny ip any any
 exit
 ip access-list extended ACL-DMZ-MASUK
@@ -258,6 +261,8 @@ ip access-list extended ACL-DMZ-MASUK
 exit
 ip access-list extended ACL-LAB-INDUSTRI-MASUK
  permit icmp any host 10.30.110.1
+ permit udp any any eq 1985
+ permit ip any 224.0.0.0 0.0.0.255
  deny ip any any
 exit
 ip access-list extended ACL-LAB-SIBER-MASUK
@@ -852,11 +857,14 @@ ip access-list extended ACL-ASRAMA-MASUK
  deny   ip any 10.30.0.0 0.0.255.255
  permit ip any any
 exit
+! HSRP: permit UDP 1985 + multicast 224.0.0.0/24; tanpa ini kedua core Active
 ip access-list extended ACL-AP-MASUK
  permit udp any eq 68 any eq 67
  permit udp any host 10.30.99.20 eq 5246
  permit udp any host 10.30.99.20 eq 5247
  permit icmp any any
+ permit udp any any eq 1985
+ permit ip any 224.0.0.0 0.0.0.255
  deny ip any any
 exit
 ip access-list extended ACL-DMZ-MASUK
@@ -869,6 +877,8 @@ ip access-list extended ACL-DMZ-MASUK
 exit
 ip access-list extended ACL-LAB-INDUSTRI-MASUK
  permit icmp any host 10.30.110.1
+ permit udp any any eq 1985
+ permit ip any 224.0.0.0 0.0.0.255
  deny ip any any
 exit
 ip access-list extended ACL-LAB-SIBER-MASUK
@@ -3618,15 +3628,16 @@ show standby brief
 show ip interface brief
 show ip route
 show interfaces trunk
-show spanning-tree root
-show spanning-tree inconsistentports
+show spanning-tree vlan 11
+show spanning-tree vlan 60
+show spanning-tree interface Port-channel1
 show ip access-lists
 show ip dhcp pool
 show ip dhcp binding
 show sdm prefer
 ```
 
-Yang diharapkan: Po1 `SU` dengan Gi0/1 dan Gi0/2 `P`; native VLAN 999 di Po1, F0/1-F0/7 core, dan Gi0/1-Gi0/2 access switch. `show etherchannel port-channel` harus menampilkan Po1 dan member yang sama. Status live 2026-12-10: Po1 masih `SD` (member `I`); selesaikan limitasi Po1 LACP tetap SD sebelum klaim baseline lulus. `show cdp neighbors` menampilkan uplink di port Gig access switch. `show spanning-tree inconsistentports` kosong. HSRP Active/Standby sesuai tabel: Batam-Core-1 aktif untuk 10, 11, 30, 31, 50, 70, 71, 90, 95, 110; Batam-Core-2 aktif untuk 20, 21, 40, 41, 60, 61, 80, 99, 120, 150. Default route AD 1 via EDGE dan AD 10 via peer core.
+Yang diharapkan: Po1 `SU` dengan Gi0/1 dan Gi0/2 `P`; native VLAN 999 di Po1, F0/1-F0/7 core, dan Gi0/1-Gi0/2 access switch. `show etherchannel port-channel` harus menampilkan Po1 dan member yang sama. Status live 2026-12-12: Po1 `SU` dengan Gi0/1 dan Gi0/2 `P` (LACP `channel-group 1 mode active`) di kedua core; STP VLAN 11 root Batam-Core-1 dan VLAN 60 root Batam-Core-2. `show lacp neighbor` tidak didukung PT 9.0.1; verifikasi LACP memakai `show etherchannel summary`. `show cdp neighbors` menampilkan uplink di port Gig access switch. `show spanning-tree vlan 11` dan `vlan 60` menunjukkan root Batam-Core-1 dan Batam-Core-2; `show spanning-tree interface Port-channel1` menampilkan `Root`/`Desg` `FWD` (bukan `LIS`/`LRN`). HSRP Active/Standby sesuai tabel: Batam-Core-1 aktif untuk 10, 11, 30, 31, 50, 70, 71, 90, 95, 110; Batam-Core-2 aktif untuk 20, 21, 40, 41, 60, 61, 80, 99, 120, 150. Default route AD 1 via EDGE dan AD 10 via peer core.
 
 **IPv6 (setelah SDM dual dan reload)**
 
@@ -3704,7 +3715,7 @@ Kalau tes dari Batam-PC-FTIM masih berhasil, `access-class` VTY belum aktif.
 | `ipv6 dhcp pool`, `ipv6 nd prefix ... no-autoconfig` | Ditolak di core walau SDM dual | VLAN IPv6 memakai SLAAC. Catat limitasi DHCPv6 tidak didukung |
 | `ipv6 access-list` dan `ipv6 traffic-filter` | Diterima setelah SDM `dual-ipv4-and-ipv6`; terverifikasi live PT 9.0.1 untuk VLAN 10/20 | Untuk VLAN 30-60, uji ulang. Kalau ditolak, catat limitasi |
 | `ipv6 unicast-routing` setelah reload | Image PT tidak mendukung | Lewati baris IPv6 dan catat limitasi |
-| `channel-group 1 mode active` | Live 2026-12-10: Po1 tetap `SD` dengan member `I` walau config kedua core identik; dicurigai bug LACP PT 9.0.1 atau kabel/port | Re-seat Gi0/1-2, reset T1, reload kedua core. Jika tetap `SD`, `mode on` hanya fallback terakhir (bukan LACP); catat limitasi Po1 LACP tetap SD |
+| `channel-group 1 mode active` | Live 2026-12-12: diterima dan operational; Po1 `SU` dengan member `P` di kedua core | Jangan ganti ke `mode on` kecuali recovery darurat; `show lacp neighbor` tidak didukung, verifikasi dengan `show etherchannel summary` |
 | `ip dhcp snooping ...` | Terverifikasi live PT 9.0.1 pada Batam-Access-FTIM (2960-24TT) | Jangan hapus; jika model lain menolak, catat limitasi |
 | `spanning-tree guard root` | Tidak tersedia di beberapa model | Hapus dan catat |
 | `errdisable recovery ...` | Ditolak PT 9.0.1 pada 2960-24TT; `show errdisable recovery` tidak memberi output | Pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat limitasi errdisable recovery ditolak |
@@ -3814,11 +3825,11 @@ Untuk memasangnya lagi, ganti `no access-class` dengan `access-class`.
 
 ## 13. Troubleshooting: Po1 SD, Native VLAN Mismatch, Root Guard, HSRP Flapping
 
-Tiga gejala ini biasanya muncul bersamaan. Perbaiki berurutan: T1, T2, T3.
+Perbaiki berurutan: T1, T2, T3. Jika root STP VLAN 11/60 masih terbelah, lanjut ke T4.
 
-### T1. `Po1(SD)` dan Gi0/1-2 berstatus `s`
+### T1. Po1 turun ke `SD` dan Gi0/1-2 berstatus `I`
 
-`show etherchannel summary` harus menampilkan `Po1(SU)` dengan Gi0/1 dan Gi0/2 `(P)`; `show etherchannel port-channel` harus menampilkan Po1 dan member yang sama. `SD` berarti Po1 down dan member di-suspend.
+`show etherchannel summary` harus menampilkan `Po1(SU)` dengan Gi0/1 dan Gi0/2 `(P)`; `show etherchannel port-channel` harus menampilkan Po1 dan member yang sama. `SD` berarti Po1 down dan member di-suspend. Status live 2026-12-12: Po1 `SU` dengan LACP `mode active`; prosedur ini untuk recovery jika turun lagi.
 
 1. Pastikan kedua core sudah dipaste dan kabel cocok (Gi0/1 ke Gi0/1, Gi0/2 ke Gi0/2).
 2. Pastikan konfigurasi Po1 dan member identik: encapsulation, mode, native VLAN 999, allowed VLAN `10-99,100,110,120,150`.
@@ -3852,7 +3863,7 @@ exit
 end
 ```
 
-Kalau `no interface Port-channel1` ditolak, lewati. Kalau masih `SD`, gunakan `channel-group 1 mode on` di kedua core dan catat bahwa itu bukan LACP.
+Kalau `no interface Port-channel1` ditolak, lewati. Live 2026-12-12: Po1 `SU/P` dengan `channel-group 1 mode active` di kedua core (LACP terverifikasi). `mode on` hanya fallback darurat dan bukan LACP.
 
 ### T2. `%CDP-4-NATIVE-TRUNK_VLAN_MISMATCH` pada F0/1 sampai F0/7
 
@@ -3860,7 +3871,7 @@ Log ini berarti sisi core memakai native VLAN 999, sedangkan perangkat seberang 
 
 ### T3. Root Guard `root-inconsistent` dan HSRP flapping
 
-Biasanya akibat T1 dan T2. Selesaikan keduanya dulu. Cek `show spanning-tree inconsistentports`; kalau port masih root-inconsistent, bounce F0/1-F0/7 di kedua core:
+Biasanya akibat T1 dan T2. Selesaikan keduanya dulu. PT 9.0.1 tidak menerima `show spanning-tree inconsistentports`; cek dengan `show spanning-tree vlan 11`, `show spanning-tree vlan 60`, dan `show spanning-tree interface Port-channel1`. Kalau port masih root-inconsistent, bounce F0/1-F0/7 di kedua core:
 
 ```text
 configure terminal
@@ -3872,6 +3883,14 @@ end
 ```
 
 Tunggu 30-50 detik, lalu `show standby brief` harus stabil.
+
+### T4. STP root split VLAN 11/60 (kedua core sama-sama root)
+
+Gejala: `show spanning-tree vlan 11` di Batam-Core-1 dan Batam-Core-2 sama-sama menampilkan `This bridge is the root`; idem VLAN 60. Prioritas sudah benar dan Po1 `SU/P`, tetapi BPDU tidak dihitung ulang setelah Po1 dibangun ulang. Ini bug RSTP PT 9.0.1, bukan kesalahan prioritas.
+
+1. Pastikan prioritas: `show running-config | include ^spanning-tree`. Batam-Core-1 memakai 24576 untuk VLAN 10-11,30-31,50,70-71,90,95,110 dan 28672 untuk 20-21,40-41,60-61,80,99,120,150; Batam-Core-2 kebalikannya.
+2. Paksa STP menghitung ulang: `configure terminal`, `spanning-tree mode pvst`, `end`; tunggu sampai `show spanning-tree vlan 11` dan `vlan 60` menunjukkan `FWD`. Lalu `configure terminal`, `spanning-tree mode rapid-pvst`, `end`; tunggu 30-50 detik.
+3. Verifikasi: VLAN 11 root Batam-Core-1, VLAN 60 root Batam-Core-2; core satunya menampilkan `Root ... Port-channel1`. `show spanning-tree interface Port-channel1` harus `Root` atau `Desg` `FWD`, bukan `LIS`/`LRN`.
 
 ---
 

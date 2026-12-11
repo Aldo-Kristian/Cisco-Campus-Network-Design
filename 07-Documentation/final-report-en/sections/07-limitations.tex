@@ -26,8 +26,9 @@ The following limits bound what this report can state.
         explicit global address.
   \item \textbf{Manual recovery:} \texttt{errdisable recovery} is rejected, so
         err-disabled ports are restored by hand.
-  \item \textbf{Open LACP baseline:} the port channel stayed down
-        (\texttt{SD}, members \texttt{I}) in the last live baseline.
+  \item \textbf{LACP verification scope:} LACP formed
+        (\texttt{Po1(SU)}, members \texttt{P}), but \texttt{show lacp neighbor}
+        is rejected, so neighbour-level detail is unavailable.
   \item \textbf{No load test:} 15 sample access points and a few clients cannot
         represent thousands of users; WAN capacity is calculated, not measured.
 \end{itemize}

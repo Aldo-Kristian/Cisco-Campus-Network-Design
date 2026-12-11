@@ -375,6 +375,8 @@ Aturan akses antar-jaringan (ACL IPv4) di playbook adalah ACL dasar per-VLAN; ve
 | `ACL-AP-MASUK` | VLAN 95 | `cli-tanjungpinang.md` bagian 1-2 (Tanjungpinang-Core-1/Tanjungpinang-Core-2), blok ACL global |
 | `ACL-STASIUN-LAUT-MASUK` | VLAN 115 | `cli-tanjungpinang.md` bagian 1-2 (Tanjungpinang-Core-1/Tanjungpinang-Core-2), blok ACL global |
 
+> **HSRP 95:** ACL `ACL-AP-MASUK` (live: `ACL_AP_IN`) harus mengizinkan HSRP (`permit udp any any eq 1985` dan `permit ip any 224.0.0.0 0.0.0.255`) sebelum `deny ip any any`. Tanpa itu kedua core tetap Active. **Live 2026-12-12:** VLAN 95 Tanjungpinang-Core-1 Active, Tanjungpinang-Core-2 Standby; STP VLAN 11 root Tanjungpinang-Core-1, VLAN 60 root Tanjungpinang-Core-2; Po1 LACP `SU/P`.
+
 ### Aturan akses antar-jaringan (ACL IPv6) — IPv6 ACL (validated, pasang di kedua core)
 
 **Status: validated** di Tanjungpinang-Core-1 dan Tanjungpinang-Core-2. `ipv6 access-list` dan `ipv6 traffic-filter` diterima setelah Ganti template memori switch untuk IPv6 (SDM `dual-ipv4-and-ipv6`). Penolakan awal hanya karena template `desktop default`, bukan kurangnya dukungan ACL IPv6. Jalankan **hanya setelah** Ganti template memori switch untuk IPv6 dan bagian 5.4 / 6.4 berhasil. Isi identik di kedua core. Blok ini dipaste di config mode, sesudah Aturan akses antar-jaringan (ACL IPv4) dan sebelum Batasi remote login hanya dari PC pengelola jaringan.
@@ -536,7 +538,7 @@ spanning-tree vlan 10,30,50,70,90 root primary
 spanning-tree vlan 20,40,60,80,99 root secondary
 ```
 
-> Setelah ini jalankan `show etherchannel summary` dan `show etherchannel port-channel`. Po1 harus berstatus **SU** dengan Gi0/1 dan Gi0/2 berstatus **P**. Status live 2026-12-10: Po1 masih **SD** dengan member **I** walau config identik; lihat limitasi Po1 LACP tetap SD dan urutan pemulihan T1 di CLI. Jangan langsung memakai `mode on`.
+> Setelah ini jalankan `show etherchannel summary` dan `show etherchannel port-channel`. Po1 harus berstatus **SU** dengan Gi0/1 dan Gi0/2 berstatus **P**. Status live 2026-12-12: Po1 **SU** dengan Gi0/1 dan Gi0/2 **P** (LACP `mode active`). `show lacp neighbor` tidak didukung PT 9.0.1; verifikasi memakai `show etherchannel summary`. Lihat T1 untuk recovery.
 
 ### 5.2 Layer 3: SVI, HSRP, routed port, routing (Tahap 4 (Layer 3) dan E)
 
@@ -2034,8 +2036,9 @@ show vlan brief
 show interfaces trunk
 show etherchannel summary
 show etherchannel port-channel
-show spanning-tree root
 show spanning-tree vlan 10
+show spanning-tree vlan 11
+show spanning-tree vlan 60
 show standby brief
 show ip interface brief
 show ip route
@@ -2151,7 +2154,7 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | AP outdoor dan fiber | Dokumentasi | Tidak ada di PT; catat limitasi AP outdoor dan fiber hanya dokumentasi |
 | Kapasitas 1.000+ pengguna | Dokumen | Dihitung, bukan ribuan klien PT; catat limitasi kapasitas dibuktikan lewat perhitungan |
 | `errdisable recovery` | Tanjungpinang-Access-* | Ditolak PT 9.0.1; pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat limitasi errdisable recovery ditolak |
-| Po1 LACP | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | Live 2026-12-10: `Po1(SD)`, member `I`; re-seat, reset T1, reload; `mode on` hanya fallback terakhir; catat limitasi Po1 LACP tetap SD |
+| Po1 LACP | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | Live 2026-12-12: Po1 `SU` dengan `mode active` (LACP); member `P`; terverifikasi lewat `show etherchannel summary` |
 | Wizard WLC | Tanjungpinang-WLC | Wizard WLC tidak membuat interface dinamis maupun WLAN Guest; interface dan WLAN dibuat manual setelah wizard (12.2-12.3). Catat limitasi wizard WLC tidak membuat interface dinamis |
 | Jumlah AP di PT | Topologi / WLC | PT memuat 15 AP total: 7 di Kampus Batam dan 8 di Kampus Tanjungpinang, bukan 56/72 unit desain; kapasitas dan coverage tidak diuji. Catat limitasi PT memuat 15 AP total |
 | `standby` group number | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | HSRP v1 (grup 0-255), VLAN ID dipakai sebagai nomor grup |

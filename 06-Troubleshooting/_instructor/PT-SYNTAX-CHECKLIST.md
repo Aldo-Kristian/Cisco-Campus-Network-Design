@@ -26,7 +26,7 @@ hanya karena sebuah command diterima.
 | `errdisable recovery cause bpduguard` | Rejected | `% Unrecognized command` pada 2960-24TT. |
 | `errdisable recovery cause psecure-violation` | Rejected | `% Unrecognized command` pada 2960-24TT. |
 | `errdisable recovery interval 300` | Rejected | `% Unrecognized command` pada 2960-24TT. |
-| `channel-group 1 mode active` | Syntax only | Diterima secara sintaks, tetapi Po1 tetap `SD` dengan member `I` pada kedua core. Jangan klaim LACP berhasil (limitasi Po1 LACP tetap SD). |
+| `channel-group 1 mode active` | Accepted | Diterima dan operational; live `Po1(SU)` dengan member `P` di kedua core. `show lacp neighbor` tidak didukung PT 9.0.1, jadi verifikasi memakai `show etherchannel summary`. |
 
 ## 2. Show / verification commands
 
@@ -35,13 +35,13 @@ hanya karena sebuah command diterima.
 | `show ip nat translations` | Accepted | Menampilkan translasi PAT dan static NAT; dipakai sebagai bukti. |
 | `show ip nat statistics` | Accepted | Diterima dan output dapat dipakai. Tidak perlu lagi ditandai `[VERIFY-PT]`. |
 | `show ip dhcp snooping` | Accepted | Diterima pada Batam-Access-FTIM; output dapat dipakai. |
-| `show etherchannel summary` | Accepted | Diterima; live baseline menampilkan `Po1(SD)` dan member `I`. |
+| `show etherchannel summary` | Accepted | Diterima; live baseline menampilkan `Po1(SU)` dan member `P` dengan LACP `mode active`. |
 | `show etherchannel port-channel` | Untested | Wajib dipakai bersama `show etherchannel summary` pada verifikasi. Belum ada bukti live terpisah; jika ditolak, gunakan `show etherchannel summary` dan catat hasilnya. |
 | `show etherchannel detail` | Rejected | Tidak didukung PT 9.0.1. Hanya boleh disebut sebagai command yang tidak didukung. |
 | `show lacp neighbor` | Rejected | Tidak didukung PT 9.0.1. Hanya boleh disebut sebagai command yang tidak didukung. |
 | `show lacp internal` | Rejected | Tidak didukung PT 9.0.1. Hanya boleh disebut sebagai command yang tidak didukung. |
 | `show errdisable recovery` | Rejected | Output kosong/tidak dapat dipakai pada 2960-24TT. |
-| `show spanning-tree inconsistentports` | Untested | Alternatif `show spanning-tree vlan 10` tetap dicantumkan. |
+| `show spanning-tree inconsistentports` | Rejected | PT 9.0.1 menolak command ini; gunakan `show spanning-tree vlan <id>` dan `show spanning-tree interface Port-channel1`. |
 | `show running-config \| section ...` | MCP limitation | `pt_run_show` menolak pipe `\|`. Ini batasan MCP, belum tentu batasan CLI PT. Jangan memakai pipe untuk evidence. |
 
 ## 3. End-to-end tests that remain Pending
@@ -49,7 +49,7 @@ hanya karena sebuah command diterima.
 | Test | Status | Catatan |
 |---|---|---|
 | HTTPS from Internet-Simulasi to `203.0.113.2` | Verified | Live PT 9.0.1: portal DMZ tampil dari Internet-Simulasi. Static NAT translation terlihat. |
-| Po1 LACP operational (`Po1(SU)`, member `P`) | Pending / Open | limitasi Po1 LACP tetap SD. Live baseline masih `SD`; urutan pemulihan ada di CLI T1 dan `BASELINE-GATE.md`. `mode on` bukan LACP dan hanya fallback terakhir. |
+| Po1 LACP operational (`Po1(SU)`, member `P`) | Verified | Live `Po1(SU)`/member `P` dengan `mode active` di kedua core; verifikasi memakai `show etherchannel summary` karena `show lacp neighbor` tidak didukung. |
 | AP join VLAN 95 -> WLC VLAN 99 | Pending | limitasi AP join VLAN 95 ke WLC VLAN 99. Bukan bagian checklist sintaks ini. |
 | IPv6 SLAAC VLAN 30-60 | Pending | limitasi DHCPv6 tidak didukung/limitasi IPv6 ACL awalnya ditolak template desktop default. Command IPv6 sudah diterima, bukti klien belum ada. |
 

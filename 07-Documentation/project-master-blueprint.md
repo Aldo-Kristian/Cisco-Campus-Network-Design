@@ -219,10 +219,10 @@ The models are the ones checked in Packet Tracer 9.0.1 (`_opencode-build/MODEL-C
 | konsep switching; Sec 1.2A | Access-layer switching and MAC learning (Appendix A) | Appendix A concept narrative; not yet tested |
 | VLAN; Sec 1.2B | VLANs, access ports, static trunks, native 999, VLAN 100 on Po1 | Batam-Access-FTIM: `A-Batam-Access-FTIM-verify-20261206-show-vlan-brief.txt`, `A-Batam-Access-FTIM-verify-20261206-show-interfaces-trunk.txt`; other devices not yet tested |
 | routing antar-VLAN; Sec 1.2B, 1.2C | Inter-VLAN routing on core SVIs | not yet tested |
-| STP; Sec 1.2B | Rapid PVST+ and root placement | Batam-Access-FTIM: `A-Batam-Access-FTIM-verify-20261206-show-spanning-tree-summary.txt`; cores not yet tested |
-| EtherChannel; Sec 1.2B | LACP Po1 between Batam-Core-1 and Batam-Core-2 | not yet tested |
+| STP; Sec 1.2B | Rapid PVST+ and root placement | Batam-Access-FTIM: `A-Batam-Access-FTIM-verify-20261206-show-spanning-tree-summary.txt`; live 2026-12-12: all four cores verified for VLAN 11/60 root placement; other VLANs not re-tested |
+| EtherChannel; Sec 1.2B | LACP Po1 between Batam-Core-1 and Batam-Core-2 | Live 2026-12-12: `Po1(SU)`, members `P` on Batam and Tanjungpinang cores; `show lacp neighbor` rejected, verified with `show etherchannel summary` |
 | DHCPv4; Sec 1.2B | DHCPv4 pools, relay, AP-UTAMA-VLAN95, AP-CADANGAN-VLAN99 backup | not yet tested |
-| FHRP; Sec 1.2B, 1.2C | HSRP gateways and edge return routes | not yet tested |
+| FHRP; Sec 1.2B, 1.2C | HSRP gateways and edge return routes | Live 2026-12-12: Batam VLAN 95/110 and Tanjungpinang VLAN 95 verified Active/Standby; other groups not re-tested |
 | konsep keamanan LAN; Sec 1.2B, 1.2C | ACL policy matrix and Layer 2 controls; threat rationale in Appendix A | Appendix A concept narrative; not yet tested |
 | keamanan switch; Sec 1.2B | Port security, DHCP snooping, PortFast, BPDU Guard, Root Guard, DTP disable | Batam-Access-FTIM: `A-Batam-Access-FTIM-verify-20261206-show-port-security.txt`, `A-Batam-Access-FTIM-verify-20261206-show-ip-dhcp-snooping.txt`; other devices not yet tested |
 | konsep WLAN; Sec 1.2A, 1.2B | WLC 3504 and 3702i roles, SSID design, local mode | not yet tested |
@@ -384,7 +384,7 @@ The source for the routed links is `03-Addressing/vlan-ip-plan.md:331-342`; the 
 
 **Evidence boundary.** The only current read-back evidence is for Batam-Access-FTIM: `A-Batam-Access-FTIM-verify-20261206-show-running-config.txt`, `...show-vlan-brief.txt`, `...show-interfaces-trunk.txt`, `...show-port-security.txt`, and `...show-ip-dhcp-snooping.txt` (`_opencode-build/evidence/INDEX.md:77-86`). The Batam-Core-1 files are superseded and are not current proof (`_opencode-build/evidence/INDEX.md:51-66`). Every other operational-proof cell says "not yet tested."
 
-**Live syntax findings (PT 9.0.1).** The DMZ static NAT must use the explicit global address `203.0.113.2`; the `interface` form is rejected. The explicit form is accepted and appears in `show ip nat translations`; end-to-end HTTPS from Internet-Simulasi is verified live in PT 9.0.1 (DMZ portal page returned). The `interface` form remains rejected. `errdisable recovery` is rejected on the 2960-24TT, so err-disabled ports are recovered manually (limitasi errdisable recovery ditolak). The live baseline still shows Po1(SD) with members `I` on both cores despite functionally identical configuration; LACP formation is tracked as limitasi Po1 LACP tetap SD and is not claimed as verified.
+**Live syntax findings (PT 9.0.1).** The DMZ static NAT must use the explicit global address `203.0.113.2`; the `interface` form is rejected. The explicit form is accepted and appears in `show ip nat translations`; end-to-end HTTPS from Internet-Simulasi is verified live in PT 9.0.1 (DMZ portal page returned). The `interface` form remains rejected. `errdisable recovery` is rejected on the 2960-24TT, so err-disabled ports are recovered manually (limitasi errdisable recovery ditolak). The live baseline shows `Po1(SU)` with members `P` using LACP (`channel-group 1 mode active`); `show lacp neighbor` is rejected by PT 9.0.1, so verification uses `show etherchannel summary` (limitasi show lacp neighbor ditolak PT).
 
 **CBT host.** Batam-Server-Web-Portal (`10.30.70.12` / `10.31.70.12`) is the portal and CBT exam host. No separate CBT server exists in the documents.
 

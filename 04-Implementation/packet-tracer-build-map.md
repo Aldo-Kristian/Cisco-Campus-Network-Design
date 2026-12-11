@@ -59,7 +59,7 @@ If a feature is unsupported, record it as a limitation and document the producti
 
 **Validation items pemeriksaan fitur Packet Tracer 1-17** are the Packet Tracer feature checks. Results are recorded in the test matrix. New items for the expanded design (VLAN 95, AP join, DMZ static NAT, new switches) are tracked as tes ekspansi in the test matrix and as limitations limitasi platform dan desain in the playbook.
 
-Live PT 9.0.1 syntax findings (2026-12-10): the DMZ static NAT `interface` form is rejected, while `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` is accepted (limitasi static NAT bentuk interface ditolak PT); `errdisable recovery` is rejected on the 2960-24TT (limitasi errdisable recovery ditolak); Po1 LACP remains `SD` with members `I` in the live baseline despite identical configuration (limitasi Po1 LACP tetap SD). These are syntax/baseline findings, not end-to-end test evidence.
+Live PT 9.0.1 syntax findings (2026-12-12): the DMZ static NAT `interface` form is rejected, while `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` is accepted (limitasi static NAT bentuk interface ditolak PT); `errdisable recovery` is rejected on the 2960-24TT (limitasi errdisable recovery ditolak); Po1 LACP is `SU` with members `P`; `show lacp neighbor` is rejected by PT 9.0.1, so verification uses `show etherchannel summary` (limitasi show lacp neighbor ditolak PT). These are syntax/baseline findings, not end-to-end test evidence.
 
 ## 3. Device Inventory — Packet Tracer Models
 

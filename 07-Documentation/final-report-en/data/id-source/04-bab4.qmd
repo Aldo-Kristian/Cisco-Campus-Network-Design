@@ -61,11 +61,11 @@ Keterlacakan disusun pada tingkat desain. Setiap kebutuhan FR-01 sampai FR-27 di
 | FR-02 | Konsep switching | Access port, trunk 802.1Q, pembelajaran MAC | Terpenuhi | Belum diuji |
 | FR-03 | VLAN | VLAN pengguna, layanan, native 999, VLAN 100 di Po1 | Terpenuhi | Belum diuji |
 | FR-04 | Routing antarvlan | SVI Layer 3 pada kedua core | Terpenuhi | Belum diuji |
-| FR-05 | STP | Rapid PVST+, root per VLAN pada core aktif | Terpenuhi | Belum diuji |
-| FR-06 | EtherChannel | LACP Po1, VLAN 100, uji anggota tautan | Terpenuhi | Belum diuji |
+| FR-05 | STP | Rapid PVST+, root per VLAN pada core aktif | Terpenuhi | Terverifikasi live VLAN 11/60 di 4 core; VLAN lain belum diuji |
+| FR-06 | EtherChannel | LACP Po1, VLAN 100, uji anggota tautan | Terpenuhi | Terverifikasi live: Po1(SU), member P di 4 core; `show lacp neighbor` tidak didukung |
 | FR-07 | DHCPv4 | Pool per VLAN, relay, `AP_POOL`, `MGMT_AP`, pengecualian | Terpenuhi | Belum diuji |
 | FR-08 | SLAAC dan DHCPv6 | SLAAC VLAN 10-60, SDM dual, DHCPv6 tidak dijalankan | Terpenuhi sebagian | Belum diuji |
-| FR-09 | FHRP | HSRP grup per VLAN, VIP `.1`, preemption, rute balik | Terpenuhi | Belum diuji |
+| FR-09 | FHRP | HSRP grup per VLAN, VIP `.1`, preemption, rute balik | Terpenuhi | Terverifikasi live VLAN 95/110 Batam dan 95 Tj; grup lain belum diuji |
 | FR-10 | Konsep keamanan LAN | Matriks kebijakan, ACL antarvlan, kontrol Layer 2 | Terpenuhi | Belum diuji |
 | FR-11 | Keamanan switch | Port security, DHCP snooping, PortFast, BPDU Guard | Terpenuhi | Belum diuji |
 | FR-12 | Konsep WLAN | WLC 3504, AP 3702i, SSID, mode local | Terpenuhi | Belum diuji |

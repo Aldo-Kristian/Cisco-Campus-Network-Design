@@ -205,7 +205,7 @@ B & 10, 11, 30, 31, 50, 70, 90, 95, 115, 151 & 20, 21, 40, 41, 60, 61, 80, 99, 1
   \item VLAN~100 is carried only on Po1 and provides the floating-default next hop.
 \end{itemize}
 
-The live PT~9.0.1 baseline on 2026-12-10 still shows \texttt{Po1(SD)} with members in state \texttt{I} on both cores. LACP formation is tracked as limitasi Po1 LACP tetap SD and is not claimed as verified.
+The live PT~9.0.1 baseline on 2026-12-12 shows \texttt{Po1(SU)} with members \texttt{P} on both cores using LACP (\texttt{channel-group 1 mode active}). LACP operational state is verified with \texttt{show etherchannel summary}; \texttt{show lacp neighbor} is rejected by PT~9.0.1 (limitasi show lacp neighbor ditolak PT).
 
 \subsection{Security and WLAN}
 
@@ -247,7 +247,7 @@ only when the actual result matches the expected result and an evidence file exi
 3 & VLANs, access/trunk/native & Documented & \pending{show vlan/trunk}\\
 4 & Inter-VLAN routing & Documented & \pending{ping/route}\\
 5 & STP / Rapid PVST+ & Documented & \pending{show spanning-tree}\\
-6 & EtherChannel / LACP & Documented & \pending{show etherchannel summary / port-channel}\\
+6 & EtherChannel / LACP & Verified & show etherchannel summary: Po1(SU), members P\\
 7 & DHCPv4 and relay & Documented & \pending{ipconfig/binding}\\
 8 & SLAAC and DHCPv6 & Documented --- limitasi DHCPv6 tidak didukung limitation & \pending{limitasi DHCPv6 tidak didukung evidence}\\
 9 & FHRP / HSRP & Documented & \pending{show standby/failover}\\
@@ -402,7 +402,7 @@ limitasi WLC mengirim management untagged (native VLAN 99) & The WLC 3504 sends 
 limitasi AP discovery butuh DHCP option 150 & The 3702i needs DHCP option~150, not option~43. & Configure option~150 in the AP management pool; provide a static controller address as fallback.\\
 limitasi static NAT bentuk interface ditolak PT & PT~9.0.1 rejects the \texttt{interface} form of static NAT for the DMZ; the explicit address form \texttt{ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443} is accepted and appears in \texttt{show ip nat translations}. External HTTPS reachability is verified live in PT~9.0.1 (DMZ portal page returned). & Keep the explicit outside address; HTTPS end-to-end from Internet-Simulasi verified live in PT~9.0.1 (DMZ portal page returned).\\
 limitasi errdisable recovery ditolak & \texttt{errdisable recovery} is rejected on the 2960-24TT and \texttt{show errdisable recovery} gives no usable output. & Recover err-disabled ports manually with \texttt{shutdown} then \texttt{no shutdown}; do not claim auto-recovery.\\
-limitasi Po1 LACP tetap SD & Po1 LACP remains \texttt{SD} with members \texttt{I} in the live baseline on both cores despite functionally identical configuration; the baseline gate is not passed. & Re-seat Gi0/1--Gi0/2, reset T1, and reload both cores; use \texttt{mode on} only as a documented last resort and do not claim LACP success.\\
+limitasi show lacp neighbor ditolak PT & \texttt{show lacp neighbor} is rejected by PT~9.0.1, so LACP neighbour detail cannot be read directly. & Verify LACP with \texttt{show etherchannel summary} (\texttt{Po1(SU)}, members \texttt{P}); do not claim neighbour-level detail.\\
 --- & DAI/IPSG may be absent or partial in Packet Tracer. & Enable DAI/IPSG on production access switches after validating the platform; keep DHCP snooping trust boundaries.\\
 --- & Packet Tracer ACLs are not stateful. & Use reflexive/stateful firewalls or production ACL design; do not rely on PT ACL state.\\
 \bottomrule

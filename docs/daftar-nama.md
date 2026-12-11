@@ -391,7 +391,7 @@
 | V32 | AP outdoor dan fiber hanya dokumentasi |
 | V33 | Kapasitas dibuktikan lewat perhitungan, bukan ribuan klien PT |
 | V34 | errdisable recovery ditolak di 2960-24TT |
-| V35 | Po1 LACP tetap SD dengan member I |
+| V35 | `show lacp neighbor` ditolak PT 9.0.1; verifikasi LACP memakai `show etherchannel summary` (Po1 SU/P) |
 | V36 | Wizard WLC tidak membuat interface dinamis maupun WLAN Guest |
 | V37 | PT memuat 15 AP total, bukan 56/72 desain |
 
