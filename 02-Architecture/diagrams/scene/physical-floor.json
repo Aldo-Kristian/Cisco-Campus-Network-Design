@@ -157,7 +157,7 @@
       "icon": "l3-switch.svg",
       "room": "mdf",
       "plan": [
-        130,
+        140,
         150
       ],
       "w": 70,
@@ -188,7 +188,7 @@
       ],
       "w": 70,
       "h": 70,
-      "label_text": "Batam-Edge \u00b7 2911",
+      "label_text": "Batam-Edge",
       "label_pref": "below"
     },
     {
@@ -196,13 +196,13 @@
       "icon": "l2-switch.svg",
       "room": "shared",
       "plan": [
-        550,
-        260
+        575,
+        325
       ],
       "w": 64,
       "h": 64,
       "label_text": "Rektorat/IT",
-      "label_pref": "left"
+      "label_pref": "below"
     },
     {
       "id": "Batam-Server-DHCP-DNS",
@@ -210,7 +210,7 @@
       "room": "shared",
       "plan": [
         620,
-        90
+        140
       ],
       "w": 56,
       "h": 56,
@@ -223,7 +223,7 @@
       "room": "shared",
       "plan": [
         730,
-        90
+        140
       ],
       "w": 56,
       "h": 56,
@@ -236,7 +236,7 @@
       "room": "shared",
       "plan": [
         840,
-        90
+        140
       ],
       "w": 46,
       "h": 46,
@@ -249,7 +249,7 @@
       "room": "shared",
       "plan": [
         950,
-        90
+        140
       ],
       "w": 46,
       "h": 46,
@@ -262,7 +262,7 @@
       "room": "shared",
       "plan": [
         680,
-        260
+        325
       ],
       "w": 56,
       "h": 56,
@@ -275,7 +275,7 @@
       "room": "shared",
       "plan": [
         800,
-        260
+        325
       ],
       "w": 44,
       "h": 44,
@@ -288,7 +288,7 @@
       "room": "shared",
       "plan": [
         910,
-        260
+        325
       ],
       "w": 44,
       "h": 44,
@@ -300,7 +300,7 @@
       "icon": "l2-switch.svg",
       "room": "ftim",
       "plan": [
-        115,
+        121,
         700
       ],
       "w": 64,
@@ -313,7 +313,7 @@
       "icon": "pc.svg",
       "room": "ftim",
       "plan": [
-        70,
+        84,
         880
       ],
       "w": 46,
@@ -352,7 +352,7 @@
       "icon": "pc.svg",
       "room": "ftds",
       "plan": [
-        222.5,
+        234.5,
         880
       ],
       "w": 46,
@@ -391,7 +391,7 @@
       "icon": "pc.svg",
       "room": "fmpl",
       "plan": [
-        380,
+        394,
         880
       ],
       "w": 46,
@@ -430,7 +430,7 @@
       "icon": "pc.svg",
       "room": "fbpi",
       "plan": [
-        535,
+        549,
         880
       ],
       "w": 46,
@@ -443,7 +443,7 @@
       "icon": "pc.svg",
       "room": "fbpi",
       "plan": [
-        615,
+        600,
         880
       ],
       "w": 46,
@@ -456,7 +456,7 @@
       "icon": "l2-switch.svg",
       "room": "library",
       "plan": [
-        788,
+        745,
         700
       ],
       "w": 64,
@@ -495,7 +495,7 @@
       "icon": "ap.svg",
       "room": "asrama",
       "plan": [
-        950,
+        965,
         880
       ],
       "w": 44,
@@ -508,12 +508,12 @@
       "icon": "laptop.svg",
       "room": "asrama",
       "plan": [
-        1000,
+        1020,
         880
       ],
       "w": 46,
       "h": 46,
-      "label_text": "Asrama-1",
+      "label_text": "Laptop",
       "label_pref": "below"
     },
     {
@@ -726,7 +726,7 @@
       "kind": "backbone",
       "label": "",
       "from_anchor": "bottom-right",
-      "to_anchor": "bottom-left",
+      "to_anchor": "left",
       "route": {
         "conduits": [
           "shared-backbone"
@@ -860,7 +860,7 @@
       "to": "Batam-PC-Perpustakaan",
       "kind": "cable",
       "label": "",
-      "from_anchor": "bottom",
+      "from_anchor": "right",
       "to_anchor": "top",
       "route": {
         "conduits": [
@@ -954,7 +954,7 @@
     },
     {
       "id": "legend",
-      "text": "Green = Cat6 backbone (PT build; fibre = production recommendation) \u00b7 orange = routed / ISP \u00b7 dashed orange = overhead WAN conduit\nGray = local Cat6 \u00b7 blue = Po1 \u00b7 2\u00d7 backbone to every IDF (one link per core) \u00b7 IPv4-only.\nTanjungpinang mirrors with FKP, FPP, FAPP, FKBM, Rektorat/IT/Library, Asrama, Stasiun-Laut \u00b7 10.31.0.0/16.\nNot to scale; rack elevations are separate figures. Illustrative floor plan, not a surveyed building layout.",
+      "text": "Green = Cat6 backbone (PT build; fibre = production recommendation) \u00b7 orange = routed / ISP \u00b7 dashed orange = overhead WAN conduit\nGray = local Cat6 \u00b7 blue = Po1 \u00b7 2\u00d7 backbone in the build; one link per core drawn \u00b7 IPv4-only.\nTanjungpinang mirrors with FKP, FPP, FAPP, FKBM, Rektorat/IT/Library, Asrama, Stasiun-Laut \u00b7 10.31.0.0/16.\nNot to scale; rack elevations are separate figures. Illustrative floor plan, not a surveyed building layout.",
       "pos": [
         80,
         760
@@ -977,11 +977,11 @@
     "backbone": {
       "points": [
         [
-          339.5,
+          349.5,
           247
         ],
         [
-          339.5,
+          349.5,
           409.4
         ],
         [
@@ -1007,12 +1007,16 @@
           409.4
         ],
         [
-          801,
+          790,
           409.4
         ],
         [
-          801,
-          310.8
+          790,
+          316.5
+        ],
+        [
+          836.75,
+          316.5
         ]
       ],
       "width": 20,
@@ -1047,19 +1051,19 @@
     "idf-ftim": {
       "points": [
         [
-          536,
+          542,
           409.4
         ],
         [
-          536,
+          542,
           500
         ],
         [
-          520,
+          526,
           500
         ],
         [
-          520,
+          526,
           502
         ]
       ],
@@ -1159,11 +1163,11 @@
           500
         ],
         [
-          1193,
+          1150,
           500
         ],
         [
-          1193,
+          1150,
           502
         ]
       ],
@@ -1203,19 +1207,19 @@
     "cat6-ftim-1": {
       "points": [
         [
-          540,
+          546,
           566
         ],
         [
-          540,
+          546,
           590
         ],
         [
-          558,
+          572,
           590
         ],
         [
-          558,
+          572,
           624.4
         ]
       ],
@@ -1229,11 +1233,11 @@
     "cat6-ftim-2": {
       "points": [
         [
-          540,
+          546,
           566
         ],
         [
-          540,
+          546,
           590
         ],
         [
@@ -1263,11 +1267,11 @@
           590
         ],
         [
-          710.5,
+          722.5,
           590
         ],
         [
-          710.5,
+          722.5,
           624.4
         ]
       ],
@@ -1315,11 +1319,11 @@
           590
         ],
         [
-          868,
+          882,
           590
         ],
         [
-          868,
+          882,
           624.4
         ]
       ],
@@ -1367,11 +1371,11 @@
           590
         ],
         [
-          1023,
+          1037,
           590
         ],
         [
-          1023,
+          1037,
           624.4
         ]
       ],
@@ -1393,11 +1397,11 @@
           590
         ],
         [
-          1103,
+          1088,
           590
         ],
         [
-          1103,
+          1088,
           624.4
         ]
       ],
@@ -1411,16 +1415,20 @@
     "cat6-library": {
       "points": [
         [
-          1213,
-          566
+          1202,
+          534
         ],
         [
-          1213,
-          590
+          1245,
+          534
+        ],
+        [
+          1245,
+          610
         ],
         [
           1255.5,
-          590
+          610
         ],
         [
           1255.5,
@@ -1445,11 +1453,11 @@
           600
         ],
         [
-          1438,
+          1453,
           600
         ],
         [
-          1438,
+          1453,
           626.4
         ]
       ],
@@ -1471,11 +1479,11 @@
           610
         ],
         [
-          1488,
+          1508,
           610
         ],
         [
-          1488,
+          1508,
           624.4
         ]
       ],
@@ -1515,20 +1523,20 @@
     "shared-dhcp": {
       "points": [
         [
-          821,
-          246.8
+          868.75,
+          284.5
         ],
         [
-          821,
-          230
+          920,
+          284.5
         ],
         [
-          831.5,
-          230
+          920,
+          241.2
         ],
         [
-          831.5,
-          212.2
+          849,
+          241.2
         ]
       ],
       "width": 12,
@@ -1541,12 +1549,20 @@
     "shared-wlc": {
       "points": [
         [
-          853,
-          278.8
+          900.75,
+          316.5
         ],
         [
-          923.5,
-          278.8
+          920,
+          316.5
+        ],
+        [
+          920,
+          320.5
+        ],
+        [
+          945.75,
+          320.5
         ]
       ],
       "width": 12,

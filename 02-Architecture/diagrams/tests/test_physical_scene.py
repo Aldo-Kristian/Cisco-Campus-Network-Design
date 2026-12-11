@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from topology_scene.checks import check_scene
+from topology_scene.checks import check_layout, check_scene
 from topology_scene.cli import load_scene
 from topology_scene.conduits import validate_scene_routes
 
@@ -97,6 +97,7 @@ def test_physical_labels_use_current_names():
     assert "IPv4-only" in labels
     assert "Tanjungpinang mirrors with" in labels
     assert "FKP, FPP, FAPP, FKBM" in labels
+    assert "Rektorat/IT/Library" in labels
     assert "Stasiun-Laut" in labels
     assert "IPv6" not in labels and "SLAAC" not in labels and "DHCPv6" not in labels
     assert "CORE-SW" not in labels and "EDGE-R1" not in labels
@@ -189,11 +190,20 @@ def test_physical_unrelated_links_do_not_cross():
         )
 
 
-def test_physical_backbone_note_mentions_dual_links():
+def test_physical_backbone_note_matches_drawn_links():
     scene = load_scene("physical-floor")
     texts = [label.text for label in scene.labels]
     texts += [link.label for link in scene.links if link.label]
-    assert any("2× backbone" in text for text in texts)
+    assert any(
+        "2× backbone in the build; one link per core drawn" in text
+        for text in texts
+    )
+    assert not any("2× backbone to every IDF" in text for text in texts)
+
+
+def test_physical_device_labels_stay_inside_owner_rooms():
+    issues = check_layout(load_scene("physical-floor"))
+    assert not [issue for issue in issues if "inside room" in issue]
 
 
 def test_physical_link_labels_clear_all_links():
