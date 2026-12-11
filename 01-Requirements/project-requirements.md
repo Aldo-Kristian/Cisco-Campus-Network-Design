@@ -405,7 +405,7 @@ AP addresses come from the IOS DHCP pool `AP-UTAMA-VLAN95` on Batam-Core-2 (`10.
 
 The wireless design must:
 
-- Provide SSIDs `Batam-Mahasiswa / Tanjungpinang-Mahasiswa`, `Batam-Staf / Tanjungpinang-Staf`, `Batam-Tamu / Tanjungpinang-Tamu`, and `Batam-Asrama / Tanjungpinang-Asrama`.
+- Provide SSIDs `Kampus-Mahasiswa`, `Kampus-Staf`, `Kampus-Tamu`, and `Kampus-Asrama`.
 - Map each SSID to its designated client VLAN through WLC dynamic interfaces.
 - Use local (central switching) mode as the baseline.
 - Document FlexConnect as a production recommendation for busy buildings and the Tanjungpinang sea station.

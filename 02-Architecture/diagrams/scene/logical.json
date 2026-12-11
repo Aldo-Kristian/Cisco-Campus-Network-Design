@@ -1025,7 +1025,7 @@
     },
     {
       "id": "wlan",
-      "text": "WLAN: WLC 3504 10.30.99.20 \u00b7 SSIDs Batam-Mahasiswa 11/21/31/41/61 \u00b7 Batam-Staf 90 \u00b7 Batam-Tamu 80 \u00b7 Batam-Asrama 150.",
+      "text": "WLAN: WLC 3504 10.30.99.20 \u00b7 SSIDs Kampus-Mahasiswa 11/21/31/41/61 \u00b7 Kampus-Staf 90 \u00b7 Kampus-Tamu 80 \u00b7 Kampus-Asrama 150.",
       "pos": [
         80,
         1166
