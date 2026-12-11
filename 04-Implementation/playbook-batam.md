@@ -1722,8 +1722,8 @@ Jalankan wizard saat Batam-WLC pertama kali dibuka. Isi field satu per satu:
 | Default Gateway | `10.30.99.1` (VIP HSRP VLAN 99) |
 | Management VLAN | Untagged (native VLAN 99 di Batam-Access-Rektorat-IT F0/2) |
 | Admin Username | `admin` |
-| Admin Password | `3TimaBatam-WLC!` |
-| Confirm Password | `3TimaBatam-WLC!` |
+| Admin Password | `3TimaWLC!` |
+| Confirm Password | `3TimaWLC!` |
 
 Password ini hanya untuk lab. Jangan dipakai di jaringan sungguhan.
 
