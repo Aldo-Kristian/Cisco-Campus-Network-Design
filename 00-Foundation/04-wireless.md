@@ -57,10 +57,10 @@ Jumlah port AP di tabel ini harus sama dengan tabel jumlah AP. Kalau port kurang
 
 | SSID | Pengguna | VLAN klien | Catatan |
 |---|---|---|---|
-| Batam-Mahasiswa / Tanjungpinang-Mahasiswa | Mahasiswa | 11, 21, 31, 41, atau 61 sesuai gedung | Satu nama, VLAN mengikuti gedung (AP group) |
-| Batam-Staf / Tanjungpinang-Staf | Dosen dan staf | 90 | |
-| Batam-Tamu / Tanjungpinang-Tamu | Tamu | 80 | |
-| Batam-Asrama / Tanjungpinang-Asrama | Penghuni asrama | A: 150. B: 150 dan 151 | |
+| Kampus-Mahasiswa | Mahasiswa | 11, 21, 31, 41, atau 61 sesuai gedung | Satu nama, VLAN mengikuti gedung (AP group) |
+| Kampus-Staf | Dosen dan staf | 90 | |
+| Kampus-Tamu | Tamu | 80 | |
+| Kampus-Asrama | Penghuni asrama | A: 150. B: 150 dan 151 | |
 
 Kalau Packet Tracer tidak mendukung AP group, buat SSID terpisah per gedung hanya untuk demo dan catat sebagai limitasi. Berpindah gedung berarti mendapat IP baru. Itu diterima karena mahasiswa jarang berpindah gedung saat sesi panjang.
 

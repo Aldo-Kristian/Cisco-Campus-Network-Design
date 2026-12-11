@@ -836,7 +836,7 @@
     },
     {
       "id": "wlan-pat",
-      "text": "WLAN: WLC 3504 10.30.99.20 · Batam-AP-FTIM-1/Batam-AP-FTDS-1 3702i VLAN 99 · SSIDs Batam-Staf 90 / Batam-Tamu 80 · PAT on EDGE G0/2.",
+      "text": "WLAN: WLC 3504 10.30.99.20 · Batam-AP-FTIM-1/Batam-AP-FTDS-1 3702i VLAN 99 · SSIDs Kampus-Staf 90 / Kampus-Tamu 80 · PAT on EDGE G0/2.",
       "pos": [
         80,
         1144
