@@ -375,7 +375,7 @@ Aturan akses antar-jaringan (ACL IPv4) di playbook adalah ACL dasar per-VLAN; ve
 | `ACL-AP-MASUK` | VLAN 95 | `cli-tanjungpinang.md` bagian 1-2 (Tanjungpinang-Core-1/Tanjungpinang-Core-2), blok ACL global |
 | `ACL-STASIUN-LAUT-MASUK` | VLAN 115 | `cli-tanjungpinang.md` bagian 1-2 (Tanjungpinang-Core-1/Tanjungpinang-Core-2), blok ACL global |
 
-> **HSRP 95:** ACL `ACL-AP-MASUK` (live: `ACL_AP_IN`) harus mengizinkan HSRP (`permit udp any any eq 1985` dan `permit ip any 224.0.0.0 0.0.0.255`) sebelum `deny ip any any`. Tanpa itu kedua core tetap Active. **Live 2026-12-12:** VLAN 95 Tanjungpinang-Core-1 Active, Tanjungpinang-Core-2 Standby; STP VLAN 11 root Tanjungpinang-Core-1, VLAN 60 root Tanjungpinang-Core-2; Po1 LACP `SU/P`.
+> **HSRP 95:** ACL `ACL-AP-MASUK` harus mengizinkan HSRP (`permit udp any any eq 1985` dan `permit ip any 224.0.0.0 0.0.0.255`) sebelum `deny ip any any`. Tanpa itu kedua core tetap Active. **Live 2026-12-12:** VLAN 95 Tanjungpinang-Core-1 Active, Tanjungpinang-Core-2 Standby; STP VLAN 11 root Tanjungpinang-Core-1, VLAN 60 root Tanjungpinang-Core-2; Po1 LACP `SU/P`.
 
 ### Aturan akses antar-jaringan (ACL IPv6) — IPv6 ACL (validated, pasang di kedua core)
 
@@ -1032,7 +1032,7 @@ ip dhcp pool AP-CADANGAN-VLAN99
  lease 0 8
 ```
 
-> **Catatan:** `option 43` diganti **`option 150`**. AP Cisco 3702i di PT menemukan WLC 3504 lewat option 150, bukan option 43. Cek dengan `show running-config | section dhcp pool`.
+> **Catatan:** `option 43` diganti **`option 150`**. PT 9.0.1 menerima command ini, tetapi AP 3702i bisa tetap tidak join. Verifikasi di WLC; jika AP tetap `0.0.0.0`, gunakan fallback IP statis/controller manual atau pindahkan AP ke VLAN 99.
 
 ### 6.4 IPv6 (Tahap 7 (IPv6))
 
@@ -1843,7 +1843,7 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 
 1. AP sudah terpasang di PT: 8 AP (Tanjungpinang-AP-FKP-1, Tanjungpinang-AP-FPP-1, Tanjungpinang-AP-FAPP-1, Tanjungpinang-AP-FKBM-1, Tanjungpinang-AP-Rektorat-IT-1, Tanjungpinang-AP-Asrama-Putra-1, Tanjungpinang-AP-Asrama-Putri-1, Tanjungpinang-AP-Stasiun-Laut-1). Jangan menambah AP baru di luar daftar ini.
 2. Kalau tidak ada link light, cek tab Physical: 2960-24TT bukan PoE, jadi AP butuh sumber daya terpisah (limitasi limitasi switch 2960-24TT tidak punya PoE).
-3. Pastikan Tanjungpinang-Core-2 punya pool `AP-UTAMA-VLAN95` di VLAN 95 dengan option 150 (lihat CLI Tanjungpinang-Core-2; `AP-CADANGAN-VLAN99` adalah pool cadangan VLAN 99). AP harus dapat IP `10.31.95.10-.250` dan menemukan WLC `10.31.99.20`.
+3. Pastikan Tanjungpinang-Core-2 punya pool `AP-UTAMA-VLAN95` di VLAN 95 dengan option 150 (lihat CLI Tanjungpinang-Core-2; `AP-CADANGAN-VLAN99` adalah pool cadangan VLAN 99). AP harus dapat IP `10.31.95.10-.250` dan menemukan WLC `10.31.99.20`. Jika AP tetap `0.0.0.0` di WLC, option 150 tidak dihormati PT; gunakan fallback IP statis/controller manual atau VLAN 99.
 4. Buka GUI WLC dari Tanjungpinang-PC-Pengelola-Jaringan, lalu cek **Wireless -> Access Points**. AP harus joined.
 5. Kalau AP tidak join, cek trunk WLC, VLAN 95, option 150, dan ACL `ACL-AP-MASUK` (lihat tabel "ACL yang hanya ada di CLI" setelah Aturan akses antar-jaringan (ACL IPv4)). Kalau join lintas VLAN tetap gagal, pindahkan AP ke VLAN 99, perluas `AP-CADANGAN-VLAN99` ke `.100-.199`, dan catat limitasi limitasi AP join VLAN 95 ke WLC VLAN 99.
 6. Kalau WLC 3504 tetap tidak bisa mengelola AP 3702i di versimu, pakai AccessPoint-PT standalone dengan WPA2-PSK dan catat limitasinya.

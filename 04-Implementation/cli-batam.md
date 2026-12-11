@@ -29,7 +29,7 @@ Semua perintah global (ACL, route, DHCP pool, `spanning-tree vlan`) ada di globa
 - **ACL:** ACL client memakai pola yang sama di Batam-Core-1 dan Batam-Core-2. Jangan mengubah isi ACL di salah satu core saja.
 - **SDM:** 3560-24PS memakai `desktop default` secara bawaan. Ganti ke `dual-ipv4-and-ipv6 default` lalu reload sebelum konfigurasi IPv6.
 - **VLAN 95:** AP masuk ke access VLAN 95. VLAN Wi-Fi klien tidak ada di switch access biasa; VLAN itu hanya lewat trunk Batam-WLC ke core.
-- **AP join:** AP di VLAN 95 harus bergabung ke Batam-WLC di VLAN 99 lewat option 150. Ini risiko utama di PT; uji paling awal.
+- **AP join:** AP di VLAN 95 harus bergabung ke Batam-WLC di VLAN 99 lewat option 150. PT 9.0.1 menerima command option 150 tetapi tidak selalu menghormatinya; uji paling awal dan siapkan fallback IP statis/controller manual atau VLAN 99.
 - **Static NAT DMZ:** Batam-Edge memakai `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443`. PT 9.0.1 menolak bentuk port-forwarding; bentuk alamat global eksplisit diterima dan tampil di `show ip nat translations`. HTTPS end-to-end dari Internet-Simulasi terverifikasi live PT 9.0.1 (halaman portal DMZ tampil).
 
 ### Tabel kabel (wajib cocok)
@@ -3720,7 +3720,7 @@ Kalau tes dari Batam-PC-FTIM masih berhasil, `access-class` VTY belum aktif.
 | `spanning-tree guard root` | Tidak tersedia di beberapa model | Hapus dan catat |
 | `errdisable recovery ...` | Ditolak PT 9.0.1 pada 2960-24TT; `show errdisable recovery` tidak memberi output | Pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat limitasi errdisable recovery ditolak |
 | `ip nat inside source list 1 ... overload` | NAT tidak didukung | Route statis di Batam-ISP dan catat |
-| `option 150 ip 10.30.99.20` | Tidak didukung | IP statis AP dan controller address manual |
+| `option 150 ip 10.30.99.20` | Diterima, tetapi tidak dihormati AP di PT 9.0.1 | Jangan hapus; tetap konfigurasi. Jika AP tetap `0.0.0.0`, pakai IP statis + controller address manual atau pindahkan AP ke VLAN 99; catat limitasi AP join VLAN 95 ke WLC VLAN 99 |
 | `crypto key generate ...` | Meminta ukuran modulus | Ketik `1024` lalu Enter |
 | Static NAT DMZ | Bentuk `interface` ditolak PT 9.0.1; bentuk alamat global `203.0.113.2` diterima | Pertahankan bentuk eksplisit; HTTPS end-to-end terverifikasi live PT 9.0.1 (halaman portal DMZ tampil) |
 | AP join VLAN 95 ke Batam-WLC VLAN 99 | PT bisa menolak lintas VLAN | Kembalikan AP ke VLAN 99, perluas `AP-CADANGAN-VLAN99` ke `.100-.199`, catat limitasi AP join VLAN 95 ke WLC VLAN 99 |

@@ -377,7 +377,7 @@ Aturan akses antar-jaringan (ACL IPv4) di playbook adalah ACL dasar per-VLAN; ve
 | `ACL-LAB-INDUSTRI-MASUK` | VLAN 110 | `cli-batam.md` bagian 1-2 (Batam-Core-1/Batam-Core-2), blok ACL global |
 | `ACL-LAB-SIBER-MASUK` | VLAN 120 | `cli-batam.md` bagian 1-2 (Batam-Core-1/Batam-Core-2), blok ACL global |
 
-> **HSRP 95/110:** ACL `ACL-AP-MASUK` (live: `ACL_AP_IN`) dan `ACL-LAB-INDUSTRI-MASUK` (live: `ACL_LAB_INDUSTRI_IN`) harus mengizinkan HSRP (`permit udp any any eq 1985` dan `permit ip any 224.0.0.0 0.0.0.255`) sebelum `deny ip any any`. Tanpa itu kedua core tetap Active. **Live 2026-12-12:** VLAN 95/110 Batam-Core-1 Active, Batam-Core-2 Standby; STP VLAN 11 root Batam-Core-1, VLAN 60 root Batam-Core-2; Po1 LACP `SU/P`.
+> **HSRP 95/110:** ACL `ACL-AP-MASUK` dan `ACL-LAB-INDUSTRI-MASUK` harus mengizinkan HSRP (`permit udp any any eq 1985` dan `permit ip any 224.0.0.0 0.0.0.255`) sebelum `deny ip any any`. Tanpa itu kedua core tetap Active. **Live 2026-12-12:** VLAN 95/110 Batam-Core-1 Active, Batam-Core-2 Standby; STP VLAN 11 root Batam-Core-1, VLAN 60 root Batam-Core-2; Po1 LACP `SU/P`.
 
 ### Aturan akses antar-jaringan (ACL IPv6) — IPv6 ACL (validated, pasang di kedua core)
 
@@ -1034,7 +1034,7 @@ ip dhcp pool AP-CADANGAN-VLAN99
  lease 0 8
 ```
 
-> **Catatan:** `option 43` diganti **`option 150`**. AP Cisco 3702i di PT menemukan Batam-WLC 3504 lewat option 150, bukan option 43. Cek dengan `show running-config | section dhcp pool`.
+> **Catatan:** `option 43` diganti **`option 150`**. PT 9.0.1 menerima command ini, tetapi AP 3702i bisa tetap tidak join. Verifikasi di WLC; jika AP tetap `0.0.0.0`, gunakan fallback IP statis/controller manual atau pindahkan AP ke VLAN 99.
 
 ### 6.4 IPv6 (Tahap 7 (IPv6))
 
@@ -1874,7 +1874,7 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 
 1. AP sudah terpasang di PT: 7 AP (Batam-AP-FTIM-1, Batam-AP-FTDS-1, Batam-AP-FMPL-1, Batam-AP-FBPI-1, Batam-AP-Rektorat-IT-1, Batam-AP-Perpustakaan-1, Batam-AP-Asrama-1). Jangan menambah AP baru di luar daftar ini.
 2. Kalau tidak ada link light, cek tab Physical: 2960-24TT bukan PoE, jadi AP butuh sumber daya terpisah (limitasi limitasi switch 2960-24TT tidak punya PoE).
-3. Pastikan Batam-Core-2 punya pool `AP-UTAMA-VLAN95` di VLAN 95 dengan option 150 (lihat CLI Batam-Core-2; `AP-CADANGAN-VLAN99` adalah pool cadangan VLAN 99). AP harus dapat IP `10.30.95.10-.250` dan menemukan Batam-WLC `10.30.99.20`.
+3. Pastikan Batam-Core-2 punya pool `AP-UTAMA-VLAN95` di VLAN 95 dengan option 150 (lihat CLI Batam-Core-2; `AP-CADANGAN-VLAN99` adalah pool cadangan VLAN 99). AP harus dapat IP `10.30.95.10-.250` dan menemukan Batam-WLC `10.30.99.20`. Jika AP tetap `0.0.0.0` di WLC, option 150 tidak dihormati PT; gunakan fallback IP statis/controller manual atau VLAN 99.
 4. Buka GUI Batam-WLC dari Batam-PC-Pengelola-Jaringan, lalu cek **Wireless -> Access Points**. AP harus joined.
 5. Kalau AP tidak join, cek trunk Batam-WLC, VLAN 95, option 150, dan ACL `ACL-AP-MASUK` (lihat tabel "ACL yang hanya ada di CLI" setelah Aturan akses antar-jaringan (ACL IPv4)). Kalau join lintas VLAN tetap gagal, pindahkan AP ke VLAN 99, perluas `AP-CADANGAN-VLAN99` ke `.100-.199`, dan catat limitasi limitasi AP join VLAN 95 ke WLC VLAN 99.
 6. Kalau Batam-WLC 3504 tetap tidak bisa mengelola AP 3702i di versimu, pakai AccessPoint-PT standalone dengan WPA2-PSK dan catat limitasinya.
