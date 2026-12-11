@@ -39,6 +39,8 @@ reload
 
 Do not paste a new configuration on top of an old one.
 
+> **Power-cycle warning:** `reload`/power cycle loads `startup-config`, not unsaved `running-config`. Run `write memory` on every IOS device, save the PT project, and verify `show startup-config` before power cycling. An unsaved WLC can reset to `192.168.1.1/28`; see `07-Documentation/session-decisions-20261212.md`.
+
 ## 2. Paste order
 
 Paste **all of Batam first**, then **all of Tanjungpinang**. Inside each campus the

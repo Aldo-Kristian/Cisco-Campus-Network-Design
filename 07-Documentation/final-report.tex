@@ -142,7 +142,7 @@ under fault conditions.
 80 & WIFI-TAMU & 10.30.80.0/24 & 10.31.80.0/23 & Guest wireless \\
 90 & WIFI-STAF & 10.30.90.0/23 & 10.31.90.0/23 & Staff wireless \\
 95 & MANAJEMEN-AP & 10.30.95.0/24 & 10.31.95.0/24 & AP management; DHCP \texttt{AP-UTAMA-VLAN95} .10--.250 \\
-99 & MANAJEMEN-PERANGKAT & 10.30.99.0/24 & 10.31.99.0/24 & WLC .20; Batam-PC-Pengelola-Jaringan .30; \texttt{AP-CADANGAN-VLAN99} fallback \\
+99 & MANAJEMEN-PERANGKAT & 10.30.99.0/24 & 10.31.99.0/24 & WLC .20; PC pengelola .30; \texttt{WIFI-FLAT-VLAN99} client fallback \\
 11 & WIFI-MAHASISWA-FTIM / WIFI-MAHASISWA-FKP & 10.30.128.0/22 & 10.31.128.0/22 & Student Wi-Fi, faculty 1 \\
 21 & WIFI-MAHASISWA-FTDS / WIFI-MAHASISWA-FPP & 10.30.132.0/22 & 10.31.132.0/22 & Student Wi-Fi, faculty 2 \\
 31 & WIFI-MAHASISWA-FMPL / WIFI-MAHASISWA-FAPP & 10.30.136.0/22 & 10.31.136.0/22 & Student Wi-Fi, faculty 3 \\
@@ -254,7 +254,7 @@ only when the actual result matches the expected result and an evidence file exi
 10 & LAN security concepts & Documented & \pending{design/evidence}\\
 11 & Switch security configuration & Documented & \pending{port-security/snooping}\\
 12 & WLAN concepts & Documented & \pending{design}\\
-13 & WLAN configuration & Documented (WLC 3504 / 3702i) & \pending{association}\\
+13 & WLAN configuration & Documented (WLC 3504 / 3702i) & Batam association + DHCP verified; Tj pending\\
 14 & Routing concepts & Documented & \pending{show ip route}\\
 15 & Static/default/floating routing & Documented & \pending{route failover}\\
 16 & Troubleshoot static/default routes & Documented (FLT-02 tutorial) & \pending{FLT-02 evidence}\\
@@ -400,6 +400,7 @@ limitasi DHCPv6 tidak didukung & DHCPv6 pools/relay are rejected on the 3560; VL
 limitasi platform WLC 3504 dan AP 3702i & WLC 3504 / AP 3702i behavior differs from real controllers. & Use a production WLC with CAPWAP, a management VLAN, and a trusted trunk; verify AP join and client VLAN mapping.\\
 limitasi WLC mengirim management untagged (native VLAN 99) & The WLC 3504 sends management untagged, so the F0/2 trunk uses native VLAN~99. & On hardware that supports tagged management, use native VLAN~999 and tag VLAN~99; document the controller's management mode.\\
 limitasi AP discovery butuh DHCP option 150 & The 3702i needs DHCP option~150, not option~43. & Configure option~150 in the AP management pool; provide a static controller address as fallback.\\
+limitasi WLC dynamic VLAN PT & WLC 3504 in PT~9.0.1 cannot pass wireless clients to the per-building dynamic VLANs. The PT baseline maps every WLAN to the \texttt{management} interface (VLAN~0/untagged, native VLAN~99), uses static AP management in VLAN~95, and serves clients from \texttt{WIFI-FLAT-VLAN99} on Core-2. Batam client \texttt{10.30.99.116} was verified with gateway/DNS reachability; Tj is pending. & Keep per-building VLANs as the production design. Do not claim dynamic VLAN client connectivity in PT; document flat VLAN~99 as the simulator fallback.\\
 limitasi static NAT bentuk interface ditolak PT & PT~9.0.1 rejects the \texttt{interface} form of static NAT for the DMZ; the explicit address form \texttt{ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443} is accepted and appears in \texttt{show ip nat translations}. External HTTPS reachability is verified live in PT~9.0.1 (DMZ portal page returned). & Keep the explicit outside address; HTTPS end-to-end from Internet-Simulasi verified live in PT~9.0.1 (DMZ portal page returned).\\
 limitasi errdisable recovery ditolak & \texttt{errdisable recovery} is rejected on the 2960-24TT and \texttt{show errdisable recovery} gives no usable output. & Recover err-disabled ports manually with \texttt{shutdown} then \texttt{no shutdown}; do not claim auto-recovery.\\
 limitasi show lacp neighbor ditolak PT & \texttt{show lacp neighbor} is rejected by PT~9.0.1, so LACP neighbour detail cannot be read directly. & Verify LACP with \texttt{show etherchannel summary} (\texttt{Po1(SU)}, members \texttt{P}); do not claim neighbour-level detail.\\

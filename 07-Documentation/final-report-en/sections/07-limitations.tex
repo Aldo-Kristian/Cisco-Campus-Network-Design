@@ -29,6 +29,12 @@ The following limits bound what this report can state.
   \item \textbf{LACP verification scope:} LACP formed
         (\texttt{Po1(SU)}, members \texttt{P}), but \texttt{show lacp neighbor}
         is rejected, so neighbour-level detail is unavailable.
+  \item \textbf{PT WLC dynamic VLAN:} WLC~3504 in PT~9.0.1 cannot pass
+        wireless clients to the per-building dynamic VLANs. The PT baseline
+        maps every WLAN to the \texttt{management} interface (VLAN~0/untagged,
+        native VLAN~99), keeps AP management static in VLAN~95, and serves
+        clients from \texttt{WIFI-FLAT-VLAN99} on Core-2. Production keeps the
+        per-building VLAN design.
   \item \textbf{No load test:} 15 sample access points and a few clients cannot
         represent thousands of users; WAN capacity is calculated, not measured.
 \end{itemize}

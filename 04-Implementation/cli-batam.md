@@ -173,6 +173,8 @@ exit
 spanning-tree vlan 10,11,30,31,50,70,71,90,95,110 root primary
 spanning-tree vlan 20,21,40,41,60,61,80,99,120,150 root secondary
 
+> **PT fallback flat VLAN99:** WLC 3504 PT tidak meneruskan client ke dynamic VLAN per gedung. Jika memakai fallback, jangan aktifkan `AP-CADANGAN-VLAN99` bersamaan dengan pool client; gunakan `WIFI-FLAT-VLAN99` di Core-2 dan map semua WLAN ke interface `management`. AP management tetap VLAN 95 static. Detail: `07-Documentation/session-decisions-20261212.md`.
+
 ! ================= ACL (GLOBAL) =================
 ip access-list extended ACL-FAKULTAS-MASUK
  permit udp any eq 68 any eq 67

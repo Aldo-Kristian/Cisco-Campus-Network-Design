@@ -448,6 +448,8 @@ Tanjungpinang:
 
 AP management addresses come from `AP-UTAMA-VLAN95`, not from the WLC dynamic interfaces. The WLC itself stays in VLAN 99 at `.20`.
 
+> **PT 9.0.1 fallback (2026-12-12):** wireless clients use flat VLAN 99 because WLC 3504 PT cannot pass clients to dynamic per-building VLANs. All WLANs map to `management`; client DHCP is `WIFI-FLAT-VLAN99` on Core-2 (`10.30.99.x` / `10.31.99.x`). AP management remains static VLAN 95. See `07-Documentation/session-decisions-20261212.md`.
+
 ## 6. Complete Address Register
 
 ### 6.1 Routed Links

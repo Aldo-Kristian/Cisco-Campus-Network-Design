@@ -142,3 +142,12 @@ Lakukan hal yang sama untuk `AP-CADANGAN-VLAN99`.
 4. Urutan paste: definisi ACL/pool sebelum pemasangan; `no` lama setelah baru terpasang.
 5. SSH dari PC pengelola jaringan berhasil; SSH dari PC fakultas ditolak.
 6. `show running-config` menampilkan hostname baru dan kunci RSA baru.
+
+## 7. Status eksekusi dan peringatan power cycle
+
+Rename VLAN/ACL live 2026-12-12 sempat selesai dan diverifikasi, termasuk permit HSRP dan Po1 `SU/P`. Namun power cycle tanpa `write memory` mengembalikan sebagian device ke startup-config lama; WLC juga kembali ke default `192.168.1.1/28`. Karena itu:
+
+- Jangan mengklaim rename live selesai tanpa cek ulang `show vlan brief` dan `show running-config | include ^ip access-list`.
+- Sebelum power cycle: `write memory` di semua IOS device, terapkan config WLC, simpan project PT, dan cek `show startup-config`.
+- Untuk rebuild, gunakan `04-Implementation/paste-package/` yang sudah memakai nama kanonik dan permit HSRP.
+- Keputusan fallback wireless flat VLAN 99 dan status recovery ada di `07-Documentation/session-decisions-20261212.md`.
