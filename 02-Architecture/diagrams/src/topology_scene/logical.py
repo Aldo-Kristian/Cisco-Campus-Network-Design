@@ -114,7 +114,7 @@ def build_scene() -> Scene:
             item["icon"] in {"l3-switch.svg", "l2-switch.svg"}
             or item["id"] == "EDGE-R1"
         )
-        text = facts_item["name"]
+        text = facts_item.get("short_name") or facts_item["name"]
         if show_model:
             text = f"{text}\n{model}"
         preferred = item.get("label_pref", "auto")
