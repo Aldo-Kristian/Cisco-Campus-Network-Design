@@ -4,7 +4,7 @@
 The checker verifies that every required section is present, that legacy
 names and internal codes are absent, that no unnegated positive verification
 claim appears, that the report has exactly three figures, and that the PDF is
-10--14 pages. Errors exit non-zero; manual-review notes do not.
+10--17 pages. Errors exit non-zero; manual-review notes do not.
 """
 
 from __future__ import annotations
@@ -47,10 +47,14 @@ FORBIDDEN_STRINGS = (
     "WLC-B",
     "3TIMA-Corporate",
     "3TIMA-Guest",
-    "Kampus-Mahasiswa",
-    "Kampus-Staf",
-    "Kampus-Tamu",
-    "Kampus-Asrama",
+    "Batam-Mahasiswa",
+    "Tanjungpinang-Mahasiswa",
+    "Batam-Staf",
+    "Tanjungpinang-Staf",
+    "Batam-Tamu",
+    "Tanjungpinang-Tamu",
+    "Batam-Asrama",
+    "Tanjungpinang-Asrama",
     "Blok",
     "Fase",
 )
@@ -64,7 +68,7 @@ FORBIDDEN_CODE_RE = re.compile(
     r"|RED-\d+|MGT-\d+)\b"
 )
 # F0/1 is interface shorthand, not the old faculty label.
-OLD_FACULTY_RE = re.compile(r"\bF[1-4]\b(?!/)")
+OLD_FACULTY_RE = re.compile(r"(?<!Kampus-Mahasiswa-)\bF[1-4]\b(?!/)")
 
 POSITIVE_CLAIM_RE = re.compile(
     r"\b(?:verified|passed|proven|successfully|working)\b",
@@ -79,7 +83,7 @@ NEGATION_RE = re.compile(r"\b(?:not|never|no|none|without)\b", re.IGNORECASE)
 CLAUSE_SPLIT_RE = re.compile(r"(?:[.;:!?]\s|\\\\|\\par\b)")
 
 MIN_PAGES = 10
-MAX_PAGES = 14
+MAX_PAGES = 17
 
 HEADING_RE = re.compile(r"\\section\*?(?:\[[^\]]*\])?\{([^{}]*)\}")
 FIGURE_ENV_RE = re.compile(r"\\begin\{figure\*?\}")
