@@ -6,7 +6,7 @@ Dokumen ini adalah acuan build WLC dari nol untuk baseline Packet Tracer 9.0.1. 
 - semua WLAN memakai interface `management` (VLAN 0/untagged, switch native VLAN 99);
 - setiap AP punya satu SSID unik, tidak ada SSID yang sama antar-AP;
 - client wireless memakai DHCP `WIFI-FLAT-VLAN99` di Core-2;
-- AP management tetap VLAN 95 static.
+- AP management PT baseline **juga VLAN 99** static; produksi tetap VLAN 95.
 
 ## 1. WLC management
 
@@ -22,7 +22,7 @@ Dokumen ini adalah acuan build WLC dari nol untuk baseline Packet Tracer 9.0.1. 
 | Port Number | `1` | `1` |
 | Enable Dynamic AP Management | ✅ | ✅ |
 
-Switch port WLC: trunk, native VLAN 99. Port AP: access VLAN 95.
+Switch port WLC: trunk, native VLAN 99. Port AP: access **VLAN 99** (PT baseline).
 
 **Jangan set `VLAN Identifier = 99` di management WLC PT.** Yang didukung hanya `0`/untagged; memaksa 99 memunculkan error ?Duplicate IP Address! Primary and secondary DHCP servers have the same IP Address?.
 
@@ -111,30 +111,30 @@ ip dhcp pool WIFI-FLAT-VLAN99
  dns-server 10.31.70.10
 ```
 
-AP static management tetap VLAN 95:
+AP static management PT baseline VLAN 99:
 
 | Batam AP | IP |
 |---|---|
-| FTIM-1 | `10.30.95.12` |
-| FTDS-1 | `10.30.95.13` |
-| FMPL-1 | `10.30.95.14` |
-| FBPI-1 | `10.30.95.11` |
-| Rektorat-IT-1 | `10.30.95.16` |
-| Perpustakaan-1 | `10.30.95.15` |
-| Asrama-1 | `10.30.95.10` |
+| FTIM-1 | `10.30.99.101` |
+| FTDS-1 | `10.30.99.102` |
+| FMPL-1 | `10.30.99.103` |
+| FBPI-1 | `10.30.99.104` |
+| Rektorat-IT-1 | `10.30.99.105` |
+| Perpustakaan-1 | `10.30.99.106` |
+| Asrama-1 | `10.30.99.107` |
 
 | Tj AP | IP |
 |---|---|
-| FKP-1 | `10.31.95.12` |
-| FPP-1 | `10.31.95.17` |
-| FAPP-1 | `10.31.95.16` |
-| FKBM-1 | `10.31.95.13` |
-| Rektorat-IT-1 | `10.31.95.15` |
-| Asrama-Putra-1 | `10.31.95.11` |
-| Asrama-Putri-1 | `10.31.95.10` |
-| Stasiun-Laut-1 | `10.31.95.14` |
+| FKP-1 | `10.31.99.101` |
+| FPP-1 | `10.31.99.102` |
+| FAPP-1 | `10.31.99.103` |
+| FKBM-1 | `10.31.99.104` |
+| Rektorat-IT-1 | `10.31.99.105` |
+| Asrama-Putra-1 | `10.31.99.106` |
+| Asrama-Putri-1 | `10.31.99.107` |
+| Stasiun-Laut-1 | `10.31.99.108` |
 
-Gateway AP: `10.30.95.1` / `10.31.95.1`; controller: `10.30.99.20` / `10.31.99.20`.
+Gateway AP: `10.30.99.1` / `10.31.99.1`; controller: `10.30.99.20` / `10.31.99.20`.
 
 ## 5. Tes per AP
 

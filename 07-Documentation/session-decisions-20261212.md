@@ -51,7 +51,7 @@ Konfigurasi fallback:
 - WLC management: `VLAN Identifier 0` (untagged), IP `10.30.99.20` / `10.31.99.20`, gateway `10.30.99.1` / `10.31.99.1`, port 1. **WLC PT tidak bisa management VLAN 99; hanya untagged.**
 - Switch port WLC: trunk, native VLAN 99.
 - Semua WLAN: `General > Interface = management`.
-- AP management: **tetap VLAN 95, static IP + static controller**. AP tidak perlu DHCP.
+- AP management PT baseline: **juga VLAN 99**, static IP + static controller. Ini yang membuat AP, WLC, dan client berada di L2 yang sama. Produksi tetap VLAN 95.
 - Client DHCP: pool lokal `WIFI-FLAT-VLAN99` di Core-2, network `10.30.99.0/24` / `10.31.99.0/24`, gateway `.1`, DNS `10.30.70.10` / `10.31.70.10`.
 - `MGMT_AP` dihapus karena AP sudah static dan subnet VLAN 99 dipakai pool client.
 
@@ -61,32 +61,32 @@ Tanjungpinang belum diverifikasi end-to-end; laptop Tj yang diuji sempat associa
 
 Desain produksi tetap VLAN per gedung. Flat VLAN 99 hanya baseline PT.
 
-### Static IP AP management (VLAN 95)
+### Static IP AP management PT baseline (VLAN 99)
 
-Mask `255.255.255.0`; gateway `10.30.95.1` / `10.31.95.1`; controller `10.30.99.20` / `10.31.99.20`.
+Mask `255.255.255.0`; gateway `10.30.99.1` / `10.31.99.1`; controller `10.30.99.20` / `10.31.99.20`.
 
 | Batam AP | IP |
 |---|---|
-| `Batam-AP-FTIM-1` | `10.30.95.12` |
-| `Batam-AP-FTDS-1` | `10.30.95.13` |
-| `Batam-AP-FMPL-1` | `10.30.95.14` |
-| `Batam-AP-FBPI-1` | `10.30.95.11` |
-| `Batam-AP-Rektorat-IT-1` | `10.30.95.16` |
-| `Batam-AP-Perpustakaan-1` | `10.30.95.15` |
-| `Batam-AP-Asrama-1` | `10.30.95.10` |
+| `Batam-AP-FTIM-1` | `10.30.99.101` |
+| `Batam-AP-FTDS-1` | `10.30.99.102` |
+| `Batam-AP-FMPL-1` | `10.30.99.103` |
+| `Batam-AP-FBPI-1` | `10.30.99.104` |
+| `Batam-AP-Rektorat-IT-1` | `10.30.99.105` |
+| `Batam-AP-Perpustakaan-1` | `10.30.99.106` |
+| `Batam-AP-Asrama-1` | `10.30.99.107` |
 
 | Tanjungpinang AP | IP |
 |---|---|
-| `Tanjungpinang-AP-FKP-1` | `10.31.95.12` |
-| `Tanjungpinang-AP-FPP-1` | `10.31.95.17` |
-| `Tanjungpinang-AP-FAPP-1` | `10.31.95.16` |
-| `Tanjungpinang-AP-FKBM-1` | `10.31.95.13` |
-| `Tanjungpinang-AP-Rektorat-IT-1` | `10.31.95.15` |
-| `Tanjungpinang-AP-Asrama-Putra-1` | `10.31.95.11` |
-| `Tanjungpinang-AP-Asrama-Putri-1` | `10.31.95.10` |
-| `Tanjungpinang-AP-Stasiun-Laut-1` | `10.31.95.14` |
+| `Tanjungpinang-AP-FKP-1` | `10.31.99.101` |
+| `Tanjungpinang-AP-FPP-1` | `10.31.99.102` |
+| `Tanjungpinang-AP-FAPP-1` | `10.31.99.103` |
+| `Tanjungpinang-AP-FKBM-1` | `10.31.99.104` |
+| `Tanjungpinang-AP-Rektorat-IT-1` | `10.31.99.105` |
+| `Tanjungpinang-AP-Asrama-Putra-1` | `10.31.99.106` |
+| `Tanjungpinang-AP-Asrama-Putri-1` | `10.31.99.107` |
+| `Tanjungpinang-AP-Stasiun-Laut-1` | `10.31.99.108` |
 
-Jika AP management ikut dipindah ke VLAN 99, gunakan `10.30.99.101–107` / `10.31.99.101–108`, gateway `.99.1`, dan port AP harus access VLAN 99. Ini bukan default; default tetap VLAN 95.
+PT baseline memakai AP management VLAN 99 dengan `10.30.99.101?107` / `10.31.99.101?108`, gateway `.99.1`, dan port AP access VLAN 99. Produksi tetap memakai AP management VLAN 95.
 
 ## 4. Error “Duplicate IP Address” di management WLC
 

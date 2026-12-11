@@ -1883,7 +1883,7 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 
 **Hasil yang benar:** 7 AP terdaftar joined di **Wireless -> Access Points** dan sudah mendapat IP `AP-UTAMA-VLAN95`; AP belum dipindah ke grup khusus.
 
-> **Fallback PT 9.0.1 (verified 2026-12-12):** WLC 3504 tidak meneruskan client wireless ke dynamic VLAN 11/21/31/41/61/80/90/150/151. Semua WLAN dipetakan ke interface `management` (VLAN 0/untagged, switch native VLAN 99). AP memakai IP static + controller static. AP management tetap VLAN 95 static; hanya client wireless yang flat VLAN 99. Client wireless memakai DHCP lokal `WIFI-FLAT-VLAN99` di Core-2; client mendapat `10.30.99.x` / `10.31.99.x` dan bisa ping gateway. VLAN per gedung tetap desain produksi, bukan baseline PT. Lihat `07-Documentation/session-decisions-20261212.md`.
+> **Fallback PT 9.0.1 (verified 2026-12-12):** WLC 3504 tidak meneruskan client wireless ke dynamic VLAN 11/21/31/41/61/80/90/150/151. Semua WLAN dipetakan ke interface `management` (VLAN 0/untagged, switch native VLAN 99). AP memakai IP static + controller static. PT baseline: AP management juga VLAN 99 static; produksi tetap VLAN 95. Client wireless memakai DHCP lokal `WIFI-FLAT-VLAN99` di Core-2; client mendapat `10.30.99.x` / `10.31.99.x` dan bisa ping gateway. VLAN per gedung tetap desain produksi, bukan baseline PT. Lihat `07-Documentation/session-decisions-20261212.md`.
 
 ### 12.5 AP Group per Gedung
 
