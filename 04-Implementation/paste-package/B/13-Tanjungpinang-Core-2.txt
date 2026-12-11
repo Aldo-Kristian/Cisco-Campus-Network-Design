@@ -177,6 +177,8 @@ ip access-list extended ACL-AP-MASUK
  permit udp any host 10.31.99.20 eq 5246
  permit udp any host 10.31.99.20 eq 5247
  permit icmp any any
+ permit udp any any eq 1985
+ permit ip any 224.0.0.0 0.0.0.255
  deny ip any any
 exit
 ip access-list extended ACL-STASIUN-LAUT-MASUK
