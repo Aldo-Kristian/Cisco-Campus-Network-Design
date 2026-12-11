@@ -1,18 +1,19 @@
 \needspace{6\baselineskip}
 \section{Master IPv4 VLSM Table}
 
-The table lists every VLAN on both campuses, including infrastructure rows
-that serve no user hosts. Current devices are planned peak-load counts; wired,
-laboratory, and sea-station rows use one device per documented port as a lower
-bound, not a census. Year~3 applies 25\% growth and rounds up; headroom is
-usable hosts minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
+The table lists every VLAN on both campuses, including infrastructure rows.
+Current devices are planned peak-load counts; wired, laboratory, and
+sea-station rows use one device per port as a lower bound, not a census.
+Year~3 grows the population by 25\%, rounds up, then multiplies by devices per
+person (250 students become 313, times two is 626); headroom is usable hosts
+minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
 \texttt{.1--.20}. \textbf{SUFFICIENT} marks the 36 assessed segments;
 \textbf{N/A} marks an infrastructure row.
 
 \begingroup
 \scriptsize
 \setlength{\tabcolsep}{1.6pt}
-\renewcommand{\arraystretch}{0.82}
+\renewcommand{\arraystretch}{0.80}
 \begin{longtable}{@{}>{\raggedleft\arraybackslash}p{0.9cm}
     >{\raggedright\arraybackslash}p{2.8cm}
     >{\raggedright\arraybackslash}p{2.15cm}
@@ -35,7 +36,8 @@ usable hosts minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
     & \textbf{Status} \\
   \midrule
   \endfirsthead
-  \multicolumn{10}{@{}l}{\scriptsize\itshape continued} \\
+  \multicolumn{10}{@{}l}{\scriptsize\itshape
+    Table~\ref{tab:vlsm-batam} (continued)} \\
   \toprule
   \textbf{VLAN} & \textbf{Name} & \textbf{Subnet}
     & \makecell[r]{\textbf{Usable}\\\textbf{hosts}}
@@ -62,7 +64,7 @@ usable hosts minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
     & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
   60 & KABEL-PERPUSTAKAAN & \texttt{10.30.60.0/24} & 254 & 14 & 18 & 236
     & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
-  70 & SERVER-INTERNAL & \texttt{10.30.70.0/24} & 254 & n/a & n/a & n/a
+  70 & SERVER-INTERNAL & \texttt{10.30.70.0/24} & 254 & N/A & N/A & N/A
     & \texttt{.1} & Static \texttt{.10}, \texttt{.12}; no DHCP & N/A \\
   80 & WIFI-TAMU & \texttt{10.30.80.0/24} & 254 & 150 & 188 & 66
     & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
@@ -84,7 +86,7 @@ usable hosts minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
     & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
   61 & WIFI-PERPUSTAKAAN & \texttt{10.30.144.0/22} & 1,022 & 500 & 626
     & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
-  71 & SERVER-DMZ & \texttt{10.30.71.0/24} & 254 & n/a & n/a & n/a
+  71 & SERVER-DMZ & \texttt{10.30.71.0/24} & 254 & N/A & N/A & N/A
     & \texttt{.1} & DHCP \texttt{.21--.254}; \texttt{.10} static & N/A \\
   110 & LAB-INDUSTRI & \texttt{10.30.110.0/24} & 254 & 1 & 2 & 252
     & \texttt{.1} & Static \texttt{.10--.200}; no DHCP & SUFFICIENT \\
@@ -92,11 +94,11 @@ usable hosts minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
     & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
   150 & WIFI-ASRAMA & \texttt{10.30.148.0/23} & 510 & 300 & 376 & 134
     & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
-  100 & TRANSIT-INTI & \texttt{10.30.100.8/30} & 2 & n/a & n/a & n/a
+  100 & TRANSIT-INTI & \texttt{10.30.100.8/30} & 2 & N/A & N/A & N/A
     & none & No DHCP; \texttt{.9}, \texttt{.10} core & N/A \\
-  998 & TIDAK-DIPAKAI & No subnet & 0 & n/a & n/a & n/a & none
+  998 & TIDAK-DIPAKAI & No subnet & 0 & N/A & N/A & N/A & none
     & No DHCP & N/A \\
-  999 & NATIVE-TRUNK & No subnet & 0 & n/a & n/a & n/a & none
+  999 & NATIVE-TRUNK & No subnet & 0 & N/A & N/A & N/A & none
     & No DHCP & N/A \\
 \end{longtable}
 \endgroup
@@ -104,7 +106,7 @@ usable hosts minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
 \begingroup
 \scriptsize
 \setlength{\tabcolsep}{1.6pt}
-\renewcommand{\arraystretch}{0.82}
+\renewcommand{\arraystretch}{0.80}
 \begin{longtable}{@{}>{\raggedleft\arraybackslash}p{0.9cm}
     >{\raggedright\arraybackslash}p{2.8cm}
     >{\raggedright\arraybackslash}p{2.15cm}
@@ -127,7 +129,8 @@ usable hosts minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
     & \textbf{Status} \\
   \midrule
   \endfirsthead
-  \multicolumn{10}{@{}l}{\scriptsize\itshape continued} \\
+  \multicolumn{10}{@{}l}{\scriptsize\itshape
+    Table~\ref{tab:vlsm-tanjungpinang} (continued)} \\
   \toprule
   \textbf{VLAN} & \textbf{Name} & \textbf{Subnet}
     & \makecell[r]{\textbf{Usable}\\\textbf{hosts}}
@@ -154,7 +157,7 @@ usable hosts minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
     & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
   60 & KABEL-PERPUSTAKAAN & \texttt{10.31.60.0/24} & 254 & 1 & 2 & 252
     & \texttt{.1} & DHCP \texttt{.21--.254} & SUFFICIENT \\
-  70 & SERVER-INTERNAL & \texttt{10.31.70.0/24} & 254 & n/a & n/a & n/a
+  70 & SERVER-INTERNAL & \texttt{10.31.70.0/24} & 254 & N/A & N/A & N/A
     & \texttt{.1} & Static \texttt{.10}, \texttt{.12}; no DHCP & N/A \\
   80 & WIFI-TAMU & \texttt{10.31.80.0/23} & 510 & 250 & 313 & 197
     & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
@@ -182,11 +185,11 @@ usable hosts minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
     & 397 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
   151 & WIFI-ASRAMA-PUTRI & \texttt{10.31.152.0/22} & 1,022 & 500 & 625
     & 397 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
-  100 & TRANSIT-INTI & \texttt{10.31.100.8/30} & 2 & n/a & n/a & n/a
+  100 & TRANSIT-INTI & \texttt{10.31.100.8/30} & 2 & N/A & N/A & N/A
     & none & No DHCP; \texttt{.9}, \texttt{.10} core & N/A \\
-  998 & TIDAK-DIPAKAI & No subnet & 0 & n/a & n/a & n/a & none
+  998 & TIDAK-DIPAKAI & No subnet & 0 & N/A & N/A & N/A & none
     & No DHCP & N/A \\
-  999 & NATIVE-TRUNK & No subnet & 0 & n/a & n/a & n/a & none
+  999 & NATIVE-TRUNK & No subnet & 0 & N/A & N/A & N/A & none
     & No DHCP & N/A \\
 \end{longtable}
 \endgroup
