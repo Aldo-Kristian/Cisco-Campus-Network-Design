@@ -1623,6 +1623,8 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 | `dns.3tima.test` | A Record | `10.31.70.10` |
 | `www.internet.test` | A Record | `198.51.100.10` |
 
+> Verifikasi PT 9.0.1: `nslookup portal.3tima.test` → `10.31.70.12`; `www.3tima.test` → CNAME `portal.3tima.test`; `dns.3tima.test` → `10.31.70.10`; `www.internet.test` → `198.51.100.10`.
+
 ### 11.2 Tanjungpinang-Server-Web-Portal — 10.31.70.12
 
 **Desktop → IP Configuration (Static)**
