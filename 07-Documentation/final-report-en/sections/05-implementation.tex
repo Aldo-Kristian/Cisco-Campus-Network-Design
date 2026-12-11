@@ -1,0 +1,60 @@
+\needspace{6\baselineskip}
+\section{Implementation Summary}
+
+Table~\ref{tab:implementation} separates configuration written in the build
+package from observed behaviour. Configured does not mean the feature behaves
+as intended; no check has run, so the observation column is empty.
+
+\begingroup
+\setlength{\intextsep}{2pt}
+\begin{table}[H]
+  \centering
+  \scriptsize
+  \renewcommand{\arraystretch}{0.95}
+  \setlength{\tabcolsep}{2.5pt}
+  \captionsetup{skip=3pt}
+  \caption{Implementation status by area: configured, observed, planned, and
+    outside the simulation}
+  \label{tab:implementation}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.45cm}
+      >{\raggedright\arraybackslash}p{3.65cm}
+      >{\centering\arraybackslash}p{1.4cm}
+      >{\raggedright\arraybackslash}p{3.9cm}
+      >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Area} & \textbf{Configured in Packet Tracer}
+      & \textbf{Observed working} & \textbf{Planned for production}
+      & \textbf{Not simulated} \\
+    \midrule
+    VLANs and trunks & 25 VLANs, static 802.1Q trunks, native 999
+      & None & Same plan; fibre uplinks
+      & Fibre plant, IDF, hardware \\
+    HSRP and dual core & HSRP per routed VLAN; two cores per campus
+      & None & Add edge redundancy, path tracking
+      & Edge failure, failover under load \\
+    DHCP and relay & Per-VLAN pools; relay on both cores
+      & None & Central DHCP with failover
+      & DHCP failover, relay latency \\
+    Static routing & Default, floating default, return routes
+      & None & Add path tracking
+      & WAN capacity, ISP behaviour \\
+    NAT and PAT & PAT at each edge; static NAT for the DMZ
+      & None & Stateful firewall and TLS
+      & Stateful inspection, HTTPS \\
+    WLAN, SSIDs, AP groups & SSIDs, dynamic interfaces; AP join design-only
+      & None & 128 APs, site survey, AP groups, WLC HA
+      & Radio, interference, PoE, WLC HA \\
+    ACLs, Layer~2 controls & Client ACLs, port security, DHCP snooping
+      & None & Stateful firewall, 802.1X, server-farm ACL
+      & Live attack traffic, stateful inspection \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+\endgroup
+
+All 80 checks are \textit{Not Started} and no evidence file exists; the five
+Batam-Access-FTIM read-back files named in the blueprint are absent. The build
+has 15 sample access points, 7 at Batam and 8 at Tanjungpinang, against 128
+design access points (56 and 72), with one Cisco 3504 controller per campus.
+SSIDs and dynamic interfaces are written, but AP join, AP groups, and
+client-to-VLAN mapping remain design-only and unverified.
