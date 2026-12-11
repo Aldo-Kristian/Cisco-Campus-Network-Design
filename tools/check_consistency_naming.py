@@ -39,13 +39,13 @@ OLD_NAMES = [
     "ACL_FACULTY_IN", "ACL_ADMIN_IN", "ACL_LIBRARY_IN", "ACL_GUEST_IN", "ACL_CORP_IN",
     "ACL_MGMT_IN", "ACL_VTY_MGMT", "V6_CLIENT_IN", "ACL_AP_IN", "ACL_WIFI_MHS_IN",
     "ACL_ASRAMA_IN", "ACL_DMZ_IN", "ACL_LAB_INDUSTRI_IN", "ACL_CYBER_IN", "ACL_LAUT_IN",
-    # pool/interface lama
-    "AP_POOL", "MGMT_AP", "mhs-f1", "mhs-f2", "mhs-f3", "mhs-f4",
-    "pustaka", "corp-int", "guest-int", "asrama-int", "asrama-putra", "asrama-putri",
-    # AP group/SSID lama
-    "AG-F1", "AG-F2", "AG-F3", "AG-F4", "AG-LIB", "AG-SHARED", "AG-ASRAMA",
-    "AG-ASRAMA-PUTRA", "AG-ASRAMA-PUTRI", "AG-LAUT",
-    "Kampus-Mahasiswa", "Kampus-Staf", "Kampus-Tamu", "Kampus-Asrama",
+    # pool lama
+    "AP_POOL", "MGMT_AP",
+    # SSID historis (nama kota)
+    "Batam-Mahasiswa", "Tanjungpinang-Mahasiswa",
+    "Batam-Staf", "Tanjungpinang-Staf",
+    "Batam-Tamu", "Tanjungpinang-Tamu",
+    "Batam-Asrama", "Tanjungpinang-Asrama",
     "3TIMA-Corporate", "3TIMA-Guest",
     # nama file lama
     "campus-network-device-playbook.md", "campus-network-device-playbook-KampusB.md",
@@ -66,8 +66,10 @@ REQUIRED_NEW = [
     "KABEL-FTIM", "KABEL-FKP", "WIFI-MAHASISWA-FTIM", "WIFI-MAHASISWA-FKP",
     "ACL-FAKULTAS-MASUK", "ACL-AKSES-REMOTE-ADMIN", "ACL-IPV6-KLIEN-MASUK",
     "AP-UTAMA-VLAN95", "AP-CADANGAN-VLAN99",
-    "wifi-mahasiswa-ftim", "wifi-perpustakaan", "grup-ap-ftim",
-    "Batam-Mahasiswa", "Tanjungpinang-Mahasiswa",
+    "mhs-f1", "pustaka", "AG-F1",
+    "Kampus-Mahasiswa-F1", "Kampus-Mahasiswa-Pustaka",
+    "Kampus-Staf", "Kampus-Tamu", "Kampus-Asrama",
+    "Kampus-Asrama-Putra", "Kampus-Asrama-Putri",
 ]
 
 TEXT_SUFFIXES = {".md", ".txt", ".tex", ".json", ".svg", ".d2"}
@@ -80,6 +82,8 @@ def active_files():
         if not p.is_file() or p.suffix.lower() not in TEXT_SUFFIXES:
             continue
         if set(p.parts) & SKIP_DIRS:
+            continue
+        if p.name == "NOTES.txt":
             continue
         if p.as_posix() in ("docs/naming-audit.md", "docs/daftar-nama.md", "docs/cli-migration-naming.md", "docs/pt-rename-checklist.md", "docs/naming-audit-sesudah.md"):
             continue
