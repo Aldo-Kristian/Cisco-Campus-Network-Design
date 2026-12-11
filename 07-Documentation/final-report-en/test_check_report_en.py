@@ -36,6 +36,39 @@ class ForbiddenCodeTest(unittest.TestCase):
         self.assertEqual(errors, [])
 
 
+class FigureCountTest(unittest.TestCase):
+    def scan(self, count: int) -> list[str]:
+        errors: list[str] = []
+        lines = [r"\topologyfigure{path}{caption}{label}{source}"] * count
+        checker.check_figure_count(make_records(*lines), errors)
+        return errors
+
+    def test_three_figures_accepted(self) -> None:
+        self.assertEqual(self.scan(3), [])
+
+    def test_other_figure_counts_rejected(self) -> None:
+        for count in (0, 1, 2, 4):
+            with self.subTest(count=count):
+                errors = self.scan(count)
+                self.assertTrue(
+                    any("expected exactly 3 figures" in error for error in errors),
+                    msg=f"expected a figure-count error for {count}, got {errors!r}",
+                )
+
+
+class PageRangeTest(unittest.TestCase):
+    def test_bounds_are_ten_to_fourteen(self) -> None:
+        self.assertEqual((checker.MIN_PAGES, checker.MAX_PAGES), (10, 14))
+
+    def test_page_range_accepts_and_rejects(self) -> None:
+        for pages in (10, 12, 14):
+            with self.subTest(pages=pages):
+                self.assertIsNone(checker.page_count_error(pages))
+        for pages in (9, 15):
+            with self.subTest(pages=pages):
+                self.assertIsNotNone(checker.page_count_error(pages))
+
+
 class CampusNameTest(unittest.TestCase):
     def scan(self, *lines: str) -> list[str]:
         errors: list[str] = []

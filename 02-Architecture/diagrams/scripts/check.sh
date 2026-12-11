@@ -105,6 +105,18 @@ for a3 in 02-Architecture/logical-topology-a3.pdf 02-Architecture/physical-floor
 done
 pass "A3 landscape print masters exist"
 
+REPORT="07-Documentation/final-report-en/final-report.pdf"
+test -s "$REPORT" || fail "missing final report: $REPORT"
+pdfinfo "$REPORT" | grep -Eq 'Page size:[[:space:]]+595\.276 x 841\.89' \
+  || fail "$REPORT is not A4 portrait"
+REPORT_LOG="${REPORT%.pdf}.log"
+if test -f "$REPORT_LOG"; then
+  overfull="$( { grep -oE '\([0-9.]+pt too wide' "$REPORT_LOG" 2>/dev/null || true; } \
+    | sed 's/[^0-9.]//g' | awk '$1 > 20' | wc -l)"
+  test "$overfull" -eq 0 || fail "$overfull overfull hbox(es) wider than 20pt in $REPORT_LOG"
+fi
+pass "final report is A4 with no overfull boxes above 20pt"
+
 # 5. Text sentinels.
 pdftotext "$LOGICAL" "$TMP/logical.txt"
 pdftotext "$PHYSICAL" "$TMP/physical.txt"

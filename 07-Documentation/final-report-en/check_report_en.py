@@ -229,6 +229,12 @@ def check_figure_count(
         errors.append(f"expected exactly 3 figures, found {count}")
 
 
+def page_count_error(pages: int) -> str | None:
+    if not MIN_PAGES <= pages <= MAX_PAGES:
+        return f"page count {pages} is outside {MIN_PAGES}--{MAX_PAGES}"
+    return None
+
+
 def check_page_count(
     errors: list[str],
     notes: list[str],
@@ -259,8 +265,9 @@ def check_page_count(
         return
 
     pages = int(match.group(1))
-    if not MIN_PAGES <= pages <= MAX_PAGES:
-        errors.append(f"page count {pages} is outside {MIN_PAGES}--{MAX_PAGES}")
+    error = page_count_error(pages)
+    if error:
+        errors.append(error)
     else:
         notes.append(f"page count {pages} is within {MIN_PAGES}--{MAX_PAGES}")
 

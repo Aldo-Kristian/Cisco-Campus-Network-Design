@@ -16,6 +16,7 @@ a Packet Tracer screenshot, and it records no state observed on a device.
   {fig:overview}
   {02-Architecture/diagrams/rendered/inter-campus.pdf}
 
+\clearpage
 \subsection{Devices and requirements}
 
 Both campuses use the same device roles. Table~\ref{tab:devices} gives model,
@@ -111,41 +112,37 @@ names intent, not observed state.
 \end{table}
 \endgroup
 
+\clearpage
 \subsection{Logical topology}
 
 Figure~\ref{fig:logical} expands the Batam campus into its access switches,
 their VLAN buses, the wireless controller, and sample access points;
 Tanjungpinang mirrors the same roles.
 
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]
-    {../../02-Architecture/diagrams/rendered/logical-topology.pdf}
-  \caption{Logical topology of Kampus Batam: seven access switches on their
-    VLAN buses, the collapsed core with HSRP and a port channel, the
-    wireless controller, and sample access points. Kampus Tanjungpinang
-    mirrors the same roles; the per-switch VLAN roles are in the VLAN and
-    IPv4 table. Design diagram, not a Packet Tracer screenshot.}
-  \label{fig:logical}
-  \diagramsource{02-Architecture/diagrams/rendered/logical-topology.pdf}
-\end{figure}
+\topologyportraitfigure
+  {../../02-Architecture/diagrams/rendered/logical-topology.pdf}
+  {Logical topology of Kampus Batam: seven access switches on their
+   VLAN buses, the collapsed core with HSRP and a port channel, the
+   wireless controller, and sample access points. Kampus Tanjungpinang
+   mirrors the same roles; the per-switch VLAN roles are in the VLAN and
+   IPv4 table. Design diagram, not a Packet Tracer screenshot.}
+  {fig:logical}
+  {02-Architecture/diagrams/rendered/logical-topology.pdf}
 
+\clearpage
 \subsection{Physical topology}
 
 Figure~\ref{fig:physical} places the same equipment on the floor: the MDF and
 server room, the seven building IDFs, the shared services rack in the
 Rektorat/IT IDF, and the ISP/Internet zone; Tanjungpinang mirrors the layout.
 
-\begin{figure}[p]
-  \centering
-  \includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]
-    {../../02-Architecture/diagrams/rendered/physical-floor.pdf}
-  \caption{Physical topology: MDF and server room, seven building IDFs with
-    the shared services rack in the Rektorat/IT IDF, and the ISP/Internet
-    zone. Kampus Tanjungpinang mirrors the layout; the plan is not to scale,
-    and rack elevations are separate figures. Design figure, not a Packet
-    Tracer screenshot.}
-  \label{fig:physical}
-  \diagramsource{02-Architecture/diagrams/rendered/physical-floor.pdf}
-\end{figure}
+\topologyportraitfigure
+  {../../02-Architecture/diagrams/rendered/physical-floor.pdf}
+  {Physical topology: MDF and server room, seven building IDFs with
+   the shared services rack in the Rektorat/IT IDF, and the ISP/Internet
+   zone. Kampus Tanjungpinang mirrors the layout; the plan is not to scale,
+   and rack elevations are separate figures. Design diagram, not a Packet
+   Tracer screenshot.}
+  {fig:physical}
+  {02-Architecture/diagrams/rendered/physical-floor.pdf}
 \clearpage
