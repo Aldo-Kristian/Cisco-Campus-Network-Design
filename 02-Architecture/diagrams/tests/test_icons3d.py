@@ -8,6 +8,7 @@ EXPECTED = {
     "l2-switch.svg",
     "server.svg",
     "pc.svg",
+    "laptop.svg",
     "wlc.svg",
     "ap.svg",
     "cloud.svg",

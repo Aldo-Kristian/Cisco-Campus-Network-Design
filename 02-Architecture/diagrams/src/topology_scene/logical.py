@@ -160,6 +160,7 @@ def build_scene() -> Scene:
             label=item.get("label", ""),
             label_box=None,
             font_size=float(item.get("font_size", 22)),
+            label_background=bool(item.get("label_background", False)),
         )
         for item in layout.get("pipes", [])
     ]

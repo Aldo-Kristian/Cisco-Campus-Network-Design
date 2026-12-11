@@ -13,6 +13,7 @@ TARGET_MM = {"a4": (247.0, 170.0), "a3": (400.0, 260.0)}
 MIN_FONT_PT = {"a4": 8.0, "a3": 12.0}
 MM_PER_INCH = 25.4
 POINTS_PER_INCH = 72.0
+PIPE_STROKE_WIDTH = 24.0
 
 
 def _effective_font_pt(scene: Scene, font_size: float, target: str) -> float:
@@ -106,6 +107,24 @@ def _label_issues(scene: Scene, target: str) -> list[str]:
         for device in scene.devices:
             if label.box.overlaps(device.box, gap=1.0):
                 issues.append(f"{label_id}: label covers device {device.id}")
+    return issues
+
+
+def _pipe_bounds_issues(scene: Scene) -> list[str]:
+    issues: list[str] = []
+    half = PIPE_STROKE_WIDTH / 2
+    for pipe in scene.pipes:
+        if not pipe.points:
+            continue
+        xs = [point[0] for point in pipe.points]
+        ys = [point[1] for point in pipe.points]
+        if (
+            min(xs) - half < 0
+            or min(ys) - half < 0
+            or max(xs) + half > scene.width
+            or max(ys) + half > scene.height
+        ):
+            issues.append(f"pipe:{pipe.id}: pipe extends past the canvas")
     return issues
 
 
@@ -279,6 +298,7 @@ def scene_hash(scene: Scene) -> str:
                 pipe.label,
                 _box_signature(pipe.label_box),
                 _rounded(pipe.font_size),
+                pipe.label_background,
             )
             for pipe in scene.pipes
         ],
@@ -307,6 +327,7 @@ def check_scene(scene: Scene, target: str = "a4") -> list[str]:
     )
     duplicates = sorted(key for key, count in Counter(ids).items() if count > 1)
     issues.extend(f"{key}: duplicate id" for key in duplicates)
+    issues.extend(_pipe_bounds_issues(scene))
     issues.extend(_label_issues(scene, target))
     issues.extend(_room_issues(scene))
     issues.extend(_link_issues(scene))

@@ -87,6 +87,7 @@ def scene_from_dict(data: dict) -> Scene:
             label=item.get("label", ""),
             label_box=_box(item.get("label_box")),
             font_size=float(item.get("font_size", 20)),
+            label_background=bool(item.get("label_background", False)),
         )
         for item in data.get("pipes", [])
     ]

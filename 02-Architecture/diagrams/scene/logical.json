@@ -235,9 +235,9 @@
     },
     {
       "id": "Batam-Laptop-Asrama",
-      "icon": "pc.svg",
+      "icon": "laptop.svg",
       "screen": [
-        1250,
+        1235,
         900
       ],
       "w": 46,
@@ -737,16 +737,16 @@
       }
     },
     {
-      "id": "cat6-dorm1",
+      "id": "wifi-dorm1",
       "from": "Batam-Access-Asrama",
       "to": "Batam-Laptop-Asrama",
-      "kind": "cable",
+      "kind": "wireless",
       "label": "",
       "from_anchor": "bottom",
       "to_anchor": "top",
       "route": {
         "conduits": [
-          "cat6-dorm-1"
+          "wifi-dorm-1"
         ],
         "lane": 0
       }
@@ -860,6 +860,7 @@
     },
     {
       "id": "vlan-f1",
+      "label_background": true,
       "points": [
         [
           100,
@@ -875,6 +876,7 @@
     },
     {
       "id": "vlan-f2",
+      "label_background": true,
       "points": [
         [
           325,
@@ -890,6 +892,7 @@
     },
     {
       "id": "vlan-f3",
+      "label_background": true,
       "points": [
         [
           550,
@@ -905,6 +908,7 @@
     },
     {
       "id": "vlan-f4",
+      "label_background": true,
       "points": [
         [
           775,
@@ -920,6 +924,7 @@
     },
     {
       "id": "vlan-lib",
+      "label_background": true,
       "points": [
         [
           980,
@@ -935,13 +940,14 @@
     },
     {
       "id": "vlan-dorm",
+      "label_background": true,
       "points": [
         [
-          1190,
+          1180,
           840
         ],
         [
-          1310,
+          1290,
           840
         ]
       ],
@@ -952,16 +958,17 @@
       "id": "vlan-shared",
       "points": [
         [
-          1330,
+          1340,
           840
         ],
         [
-          1690,
+          1676,
           840
         ]
       ],
-      "label": "Shared services\nVLAN 50/60/70/71/80/90/95/99",
-      "font_size": 22
+      "label": "Shared services\nVLAN 50/70/71/80/90/95/99",
+      "font_size": 22,
+      "label_background": true
     }
   ],
   "annotations": [
@@ -988,7 +995,7 @@
     },
     {
       "id": "hsrp",
-      "text": "HSRP Active: Core-1 10,30,50,70,71,90,95,110 \u00b7 Core-2 20,40,60,80,99,120,150 \u00b7 STP root = HSRP Active.",
+      "text": "HSRP Active (wired VLANs): Core-1 10,30,50,70,71,90,95,110 \u00b7 Core-2 20,40,60,80,99,120,150 \u00b7 STP root = HSRP Active.",
       "pos": [
         80,
         1110
@@ -1008,7 +1015,7 @@
     },
     {
       "id": "wlan",
-      "text": "WLAN: WLC 3504 10.30.99.20 \u00b7 SSIDs Batam-Mahasiswa 11/21/31/41 \u00b7 Batam-Staf 90 \u00b7 Batam-Tamu 80 \u00b7 Batam-Asrama 150.",
+      "text": "WLAN: WLC 3504 10.30.99.20 \u00b7 SSIDs Batam-Mahasiswa 11/21/31/41/61 \u00b7 Batam-Staf 90 \u00b7 Batam-Tamu 80 \u00b7 Batam-Asrama 150.",
       "pos": [
         80,
         1166
@@ -1028,7 +1035,7 @@
     },
     {
       "id": "legend",
-      "text": "Legend: blue = 802.1Q trunk (native 999) \u00b7 teal pipe = L2 segment/bus \u00b7 orange = routed \u00b7 gray = access.",
+      "text": "Legend: blue = 802.1Q trunk (native 999) \u00b7 teal pipe = L2 segment/bus \u00b7 orange = routed \u00b7 gray = access \u00b7 purple dashed = wireless.",
       "pos": [
         80,
         1222
@@ -1393,11 +1400,11 @@
     "vlan-dorm": {
       "points": [
         [
-          1190,
+          1180,
           840
         ],
         [
-          1310,
+          1290,
           840
         ]
       ],
@@ -1411,11 +1418,11 @@
     "vlan-shared": {
       "points": [
         [
-          1330,
+          1340,
           840
         ],
         [
-          1690,
+          1676,
           840
         ]
       ],
@@ -1660,7 +1667,7 @@
         "cable"
       ]
     },
-    "cat6-dorm-1": {
+    "wifi-dorm-1": {
       "points": [
         [
           1295,
@@ -1671,11 +1678,11 @@
           840
         ],
         [
-          1250,
+          1235,
           840
         ],
         [
-          1250,
+          1235,
           854
         ]
       ],
@@ -1683,7 +1690,7 @@
       "lane_count": 1,
       "lane_spacing": 8,
       "allowed_kinds": [
-        "cable"
+        "wireless"
       ]
     },
     "cat6-dhcp": {

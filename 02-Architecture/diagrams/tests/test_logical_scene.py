@@ -52,6 +52,16 @@ def test_logical_has_conduits():
     } <= set(scene.conduits)
 
 
+def test_logical_has_seven_access_switches_and_service_buses():
+    scene = load_scene("logical")
+    access = [
+        device.id for device in scene.devices if device.id.startswith("Batam-Access-")
+    ]
+    assert len(access) == 7
+    assert {"Batam-Access-Perpustakaan", "Batam-Access-Asrama"} <= set(access)
+    assert {"vlan-lib", "vlan-dorm"} <= set(scene.conduits)
+
+
 def test_logical_routes_are_inside_conduits():
     assert validate_scene_routes(load_scene("logical")) == []
 
