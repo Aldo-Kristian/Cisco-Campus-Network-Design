@@ -53,6 +53,8 @@ Port AP di tiap switch sama dengan jumlah AP di gedung itu, dan semuanya butuh P
 
 Jumlah port AP di tabel ini harus sama dengan tabel jumlah AP. Kalau port kurang di dunia nyata, yang ditambah adalah anggota stack di gedung itu, bukan switch anak di bawah switch access.
 
+> **Baseline PT 2026-12-12:** WLC memakai flat VLAN 99 dan **satu SSID unik per AP** untuk pengujian. Tabel SSID role-based di bawah tetap menjadi desain produksi. Daftar SSID/AP Group PT ada di `07-Documentation/wlc-flat-ssid-plan.md`.
+
 ## SSID dan pemetaan VLAN
 
 | SSID | Pengguna | VLAN klien | Catatan |

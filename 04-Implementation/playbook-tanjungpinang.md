@@ -1653,6 +1653,8 @@ Kampus Tanjungpinang memakai Internet-Simulasi Kampus Batam (`198.51.100.10`) le
 
 ---
 
+> **Baseline PT 2026-12-12:** WLC memakai flat VLAN 99 dan satu SSID unik per AP. Daftar `3TIMA-BTM-*` / `3TIMA-TJP-*` ada di `07-Documentation/wlc-flat-ssid-plan.md`; tabel role-based di bawah adalah desain produksi.
+
 ## 12. Tanjungpinang-WLC 3504 + AP 3702i (GUI)
 
 WLC-PT dan LAP-PT tidak dipakai. Wireless Kampus Tanjungpinang memakai Cisco WLC 3504 dan Cisco 3702i. Nama menu bisa sedikit berbeda antar versi PT; prinsipnya sama.
