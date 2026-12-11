@@ -1588,7 +1588,7 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 | Default Gateway | `10.31.70.1` |
 | DNS Server | `10.31.70.10` |
 
-**Services -> DHCP -> Service: On.** Lengkapi sampai 15 pool: `KABEL-FKP` sampai `KABEL-PERPUSTAKAAN`, `guest-int`, `corp-int`, `mhs-f1` sampai `mhs-f4`, `pustaka`, `asrama-putra`, dan `asrama-putri`. `serverPool` bawaan dipertahankan (jangan dihapus); total pool di server menjadi 16, tetapi tabel target tetap 15 pool yang dikelola. Pastikan tidak ada klien DHCP di VLAN 70/71 agar `serverPool` tidak memberi alamat yang salah.
+**Services -> DHCP -> Service: On.** Lengkapi sampai 16 pool: `KABEL-FKP` sampai `KABEL-PERPUSTAKAAN`, `guest-int`, `corp-int`, `STASIUN-LAUT`, `mhs-f1` sampai `mhs-f4`, `pustaka`, `asrama-putra`, dan `asrama-putri`. `serverPool` bawaan dipertahankan (jangan dihapus); total pool di server menjadi 17, tetapi tabel target tetap 16 pool yang dikelola. Pastikan tidak ada klien DHCP di VLAN 70/71 agar `serverPool` tidak memberi alamat yang salah.
 
 | Pool Name | Default Gateway | DNS Server | Start IP | Subnet Mask | Max Users |
 |---|---|---|---|---|---:|
@@ -1600,6 +1600,7 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 | KABEL-PERPUSTAKAAN | 10.31.60.1 | 10.31.70.10 | 10.31.60.21 | 255.255.255.0 | 234 |
 | guest-int | 10.31.80.1 | 10.31.70.10 | 10.31.80.21 | 255.255.254.0 | 490 |
 | corp-int | 10.31.90.1 | 10.31.70.10 | 10.31.90.21 | 255.255.254.0 | 490 |
+| STASIUN-LAUT | 10.31.115.1 | 10.31.70.10 | 10.31.115.21 | 255.255.255.0 | 234 |
 | mhs-f1 | 10.31.128.1 | 10.31.70.10 | 10.31.128.21 | 255.255.252.0 | 1002 |
 | mhs-f2 | 10.31.132.1 | 10.31.70.10 | 10.31.132.21 | 255.255.252.0 | 1002 |
 | mhs-f3 | 10.31.136.1 | 10.31.70.10 | 10.31.136.21 | 255.255.252.0 | 1002 |
@@ -1612,7 +1613,7 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 >
 > `guest-int` memakai mask `/23` (`255.255.254.0`) agar `10.31.81.0/24` ikut terlayani. Nilai Max Users `490` sudah diverifikasi di PT 9.0.1 (10.31.80.21–10.31.81.254).
 >
-> Nama pool mengikuti nama interface WLC di 12.2. Setiap interface WLC yang memakai DHCP server `10.31.70.10` punya pool padanan; pool wired (`KABEL-FKP`, `KABEL-FPP`, `KABEL-FAPP`, `KABEL-FKBM`, `KABEL-ADMINISTRASI`, `KABEL-PERPUSTAKAAN`) tetap terpisah.
+> Nama pool mengikuti nama interface WLC di 12.2. Setiap interface WLC yang memakai DHCP server `10.31.70.10` punya pool padanan; pool wired (`KABEL-FKP`, `KABEL-FPP`, `KABEL-FAPP`, `KABEL-FKBM`, `KABEL-ADMINISTRASI`, `KABEL-PERPUSTAKAAN`, `STASIUN-LAUT`) tetap terpisah.
 
 **Services → DNS → Service: On.** Tambahkan record:
 
@@ -1964,6 +1965,7 @@ Set **Desktop → IP Configuration → DHCP** pada:
 | Tanjungpinang-PC-FKBM | Tanjungpinang-Access-FKBM F0/1 | VLAN 40, `10.31.40.21+` |
 | Tanjungpinang-PC-Administrasi-Kampus | Tanjungpinang-Access-Rektorat-IT F0/3 | VLAN 50, `10.31.50.21+` |
 | Tanjungpinang-PC-Perpustakaan | Tanjungpinang-Access-Rektorat-IT F0/4 | VLAN 60, `10.31.60.21+` |
+| Tanjungpinang-Sensor-Stasiun-Laut | Tanjungpinang-Access-Stasiun-Laut F0/1 | VLAN 115, `10.31.115.21+` |
 | Tanjungpinang-Laptop-Staf | Wireless | VLAN 90, `10.31.90.21+` |
 | Tanjungpinang-Laptop-Tamu | Wireless | VLAN 80, `10.31.80.21+` |
 | Tanjungpinang-Laptop-Asrama | Wireless | VLAN 150, `10.31.148.21+` |
@@ -2001,6 +2003,24 @@ Kalau langkah 2 masih berhasil, filter belum terpasang di SVI sumber klien — u
 3. **Desktop -> IP Configuration -> DHCP**.
 
 Passphrase di atas hanya untuk lab.
+
+### 13.4 Tanjungpinang-Sensor-Stasiun-Laut (DHCP)
+
+**Koneksi:** `Tanjungpinang-Access-Stasiun-Laut F0/1`, access VLAN 115.
+
+**Desktop → IP Configuration → DHCP**
+
+| Field | Nilai yang diharapkan |
+|---|---|
+| IP Address | `10.31.115.21+` |
+| Subnet Mask | `255.255.255.0` |
+| Default Gateway | `10.31.115.1` (VIP HSRP VLAN 115) |
+| DNS Server | `10.31.70.10` |
+| DHCP Server | `10.31.70.10` |
+
+**Hasil uji live PT 9.0.1:** sensor mendapat `10.31.115.22` dari pool `STASIUN-LAUT`, gateway `10.31.115.1`, DNS `10.31.70.10`.
+
+> Stasiun Laut hanya punya satu uplink ke `Tanjungpinang-Core-1`; kalau link putus, sensor dan AP stasiun terisolasi. VLAN 115 mengizinkan DHCP, DNS, portal, HTTPS ke VLAN 70, dan Internet; VLAN kampus lain ditolak.
 
 ---
 
@@ -2257,7 +2277,7 @@ Blok final kedua switch ada di `cli-tanjungpinang.md` bagian 7A dan 7B.
 **Tahap 11 (perluasan Batam) - Perluasan Kampus Batam:** lihat playbook Kampus Batam bagian 19.
 
 **Tahap 12 (perluasan Tanjungpinang) - Perluasan Kampus Tanjungpinang:**
-1. Tambah Tanjungpinang-Access-Asrama dan Tanjungpinang-Access-Stasiun-Laut (AP dan sensor), kabel uplink ke F0/6 dan F0/7. Jumlah AP aktual ada di tabel 12.5.
+1. Tambah Tanjungpinang-Access-Asrama dan Tanjungpinang-Access-Stasiun-Laut (AP dan sensor), kabel uplink ke F0/6 dan F0/7. Jumlah AP aktual ada di tabel 12.5. Konfigurasi sensor Stasiun Laut ada di 13.4.
 2. Tambah VLAN 115, 150, 151 dan SVI/HSRP; ubah guest 80 menjadi /23.
 3. Tambah AP di setiap gedung dan AP outdoor (10 port di Tanjungpinang-Access-Rektorat-IT).
 4. Uji single uplink Tanjungpinang-Access-Stasiun-Laut: link putus hanya mengisolasi stasiun.
