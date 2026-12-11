@@ -185,7 +185,7 @@ Access switch functions:
 
 - DHCP service: one pool per client VLAN on each DHCP server (Server-PT Start-IP method; Start IP `.21`). IOS pool `AP-UTAMA-VLAN95` on Batam-Core-2 serves APs in VLAN 95; `AP-CADANGAN-VLAN99` is a backup.
 - DNS service: per campus portal and external test records.
-- Batam-WLC / Tanjungpinang-WLC manage the 3702i APs. SSIDs are `Kampus-Mahasiswa` (VLAN 11/21/31/41/61 by building), `Kampus-Staf` (VLAN 90), `Kampus-Tamu` (VLAN 80), and `Kampus-Asrama` (VLAN 150; B also 151). WPA2-PSK is the baseline; WPA2-Enterprise is the production recommendation.
+- Batam-WLC / Tanjungpinang-WLC manage the 3702i APs. SSIDs are `Kampus-Mahasiswa-F1`..`F4` and `Kampus-Mahasiswa-Pustaka` (VLAN 11/21/31/41/61 by building), `Kampus-Staf` (VLAN 90), `Kampus-Tamu` (VLAN 80), `Kampus-Asrama` (Batam, VLAN 150), and `Kampus-Asrama-Putra`/`Kampus-Asrama-Putri` (Tanjungpinang, VLAN 150/151). PT 9.0.1 locks a WLAN to one interface, so student SSIDs are per building; a production WLC can use one SSID with AP-group interface overrides. WPA2-PSK is the baseline; WPA2-Enterprise is the production recommendation.
 - WLC management is in VLAN 99; AP management is in VLAN 95. The WLC trunk uses native 99 and carries 80, 90, 99 and all campus Wi-Fi client VLANs.
 - The WLC GUI is reached from Batam-PC-Pengelola-Jaringan. Batam-PC-Administrasi-Kampus is denied by the policy matrix; this is by design, not an error.
 - Packet Tracer limitation: HTTPS is simulated without certificates/cipher negotiation; do not claim TLS security.
@@ -398,10 +398,13 @@ VLAN 100 and all new VLANs have no IPv6 configuration.
 
 | SSID | Client VLAN | Purpose |
 |---|---|---|
-| Kampus-Mahasiswa | 11, 21, 31, 41, 61 by building | Student Wi-Fi |
-| Kampus-Staf | 90 | Staff Wi-Fi |
-| Kampus-Tamu | 80 | Guest Wi-Fi |
-| Kampus-Asrama | A: 150. B: 150 and 151 | Dormitory Wi-Fi |
+| `Kampus-Mahasiswa-F1`..`F4`, `Kampus-Mahasiswa-Pustaka` | 11, 21, 31, 41, 61 by building | Student Wi-Fi |
+| `Kampus-Staf` | 90 | Staff Wi-Fi |
+| `Kampus-Tamu` | 80 | Guest Wi-Fi |
+| `Kampus-Asrama` (Batam) | 150 | Dormitory Wi-Fi |
+| `Kampus-Asrama-Putra` / `Kampus-Asrama-Putri` (Tanjungpinang) | 150 / 151 | Dormitory Wi-Fi |
+
+PT 9.0.1 locks each WLAN to one interface; the student SSID is therefore per building. A production WLC can use one `Kampus-Mahasiswa` SSID with per-AP-group interface overrides.
 
 Each campus has a Cisco WLC 3504: `10.30.99.20` on Batam and `10.31.99.20` on Tanjungpinang. APs are Cisco 3702i lightweight APs. Each AP connects directly to a port on its building switch; the port is an access port in VLAN 95.
 

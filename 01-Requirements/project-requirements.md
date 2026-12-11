@@ -405,7 +405,8 @@ AP addresses come from the IOS DHCP pool `AP-UTAMA-VLAN95` on Batam-Core-2 (`10.
 
 The wireless design must:
 
-- Provide SSIDs `Kampus-Mahasiswa`, `Kampus-Staf`, `Kampus-Tamu`, and `Kampus-Asrama`.
+- Provide SSIDs `Kampus-Mahasiswa-F1`..`F4` and `Kampus-Mahasiswa-Pustaka`, `Kampus-Staf`, `Kampus-Tamu`, `Kampus-Asrama` (Batam), and `Kampus-Asrama-Putra`/`Kampus-Asrama-Putri` (Tanjungpinang).
+- Document the PT 9.0.1 limitation: a WLAN is locked to one interface, so student SSIDs are per building; a production WLC can use one SSID with AP-group interface overrides.
 - Map each SSID to its designated client VLAN through WLC dynamic interfaces.
 - Use local (central switching) mode as the baseline.
 - Document FlexConnect as a production recommendation for busy buildings and the Tanjungpinang sea station.
@@ -420,7 +421,7 @@ Wireless service depends on the WLC. If the WLC fails, all wireless access on th
 Two risks must be tested first:
 
 1. AP join across VLANs: APs in VLAN 95 must reach the WLC in VLAN 99 through option 150. If Packet Tracer cannot do this, APs fall back to VLAN 99, the pool is expanded to `.100–.199`, and the limitation is recorded.
-2. Static NAT for the Batam DMZ: PT 9.0.1 rejects the `interface` form of the static NAT command; the explicit global-address form `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` is accepted and appears in `show ip nat translations`. End-to-end HTTPS reachability from Internet-Simulasi remains Pending (tes HTTPS DMZ dari Internet-Simulasi, limitasi static NAT bentuk interface ditolak PT).
+2. Static NAT for the Batam DMZ: PT 9.0.1 rejects the `interface` form of the static NAT command; the explicit global-address form `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` is accepted and appears in `show ip nat translations`. End-to-end HTTPS reachability from Internet-Simulasi is verified live in PT 9.0.1 (`https://203.0.113.2` returns the DMZ portal page); the `interface` form remains rejected.
 
 ## 10. Security Requirements
 

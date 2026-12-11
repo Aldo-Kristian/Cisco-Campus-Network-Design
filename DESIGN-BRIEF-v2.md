@@ -159,12 +159,18 @@ Port AP di tiap switch sama dengan jumlah AP di gedung itu, dan semuanya butuh P
 
 | SSID | Pengguna | VLAN klien | Catatan |
 |---|---|---|---|
-| Kampus-Mahasiswa | Mahasiswa | 11, 21, 31, 41, atau 61 sesuai gedung | Satu nama, VLAN mengikuti gedung (AP group) |
-| Kampus-Staf | Dosen dan staf | 90 | |
-| Kampus-Tamu | Tamu | 80 | |
-| Kampus-Asrama | Penghuni asrama | A: 150. B: 150 dan 151 | |
+| `Kampus-Mahasiswa-F1` | Mahasiswa FTIM | 11 | SSID per gedung; PT 9.0.1 tidak mendukung override interface AP Group |
+| `Kampus-Mahasiswa-F2` | Mahasiswa FTDS | 21 | SSID per gedung |
+| `Kampus-Mahasiswa-F3` | Mahasiswa FMPL | 31 | SSID per gedung |
+| `Kampus-Mahasiswa-F4` | Mahasiswa FBPI | 41 | SSID per gedung |
+| `Kampus-Mahasiswa-Pustaka` | Mahasiswa perpustakaan | 61 | SSID per gedung |
+| `Kampus-Staf` | Dosen dan staf | 90 | |
+| `Kampus-Tamu` | Tamu | 80 | |
+| `Kampus-Asrama` | Penghuni asrama Batam | 150 | |
+| `Kampus-Asrama-Putra` | Penghuni asrama putra Tanjungpinang | 150 | |
+| `Kampus-Asrama-Putri` | Penghuni asrama putri Tanjungpinang | 151 | |
 
-Kalau PT tidak mendukung AP group, buat SSID terpisah per gedung hanya untuk demo dan catat sebagai limitasi. Berpindah gedung berarti mendapat IP baru, dan itu diterima karena mahasiswa jarang berpindah gedung saat sesi panjang.
+Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` dan satu `Kampus-Asrama` bisa di-override per AP Group. PT 9.0.1 mengunci interface per WLAN, jadi SSID dipecah per gedung/putra-putri. Berpindah gedung berarti mendapat IP baru; itu diterima karena mahasiswa jarang berpindah gedung saat sesi panjang.
 
 **Yang harus ikut berubah di konfigurasi**
 
@@ -272,7 +278,7 @@ Yang wajib ikut diperbarui untuk setiap VLAN baru: SVI dan HSRP di kedua core, `
 |---|---|---|---|---|
 | R-A1 | VLAN 110 Lab Industri/IoT, terisolasi total | FTIM mengajarkan PLC dan robotika. Perangkat otomasi jarang di-patch, tidak boleh terjangkau dari jaringan lain maupun Internet | 1 VLAN baru di Batam-Access-FTIM, ACL deny semua keluar | PC di VLAN 110 hanya bisa ping gateway. Ping ke VLAN lain dan Internet gagal |
 | R-A2 | VLAN 120 Cyber Lab, Internet saja | FTDS melatih serangan dan pertahanan. Alat serangan tidak boleh mengenai jaringan kampus sungguhan | 1 VLAN baru di Batam-Access-FTDS, ACL boleh Internet, deny VLAN kampus | Internet berhasil, ping ke VLAN 10–99 gagal |
-| R-A3 | VLAN 71 DMZ dengan static NAT | Portal riset dan mitra industri harus bisa dibuka dari luar, tapi tidak boleh berada di jaringan dalam | VLAN baru di Batam-Access-Rektorat-IT, static NAT di Batam-Edge | Internet-Simulasi membuka portal DMZ. DMZ tidak bisa memulai koneksi ke VLAN klien. **Hasil uji:** PT 9.0.1 menolak bentuk `interface`; bentuk alamat global eksplisit `203.0.113.2` diterima dan tampil di `show ip nat translations`. Uji HTTPS end-to-end masih Pending (limitasi static NAT bentuk interface ditolak PT) |
+| R-A3 | VLAN 71 DMZ dengan static NAT | Portal riset dan mitra industri harus bisa dibuka dari luar, tapi tidak boleh berada di jaringan dalam | VLAN baru di Batam-Access-Rektorat-IT, static NAT di Batam-Edge | Internet-Simulasi membuka portal DMZ. DMZ tidak bisa memulai koneksi ke VLAN klien. **Hasil uji:** PT 9.0.1 menolak bentuk `interface`; bentuk alamat global eksplisit `203.0.113.2` diterima dan tampil di `show ip nat translations`. Uji HTTPS end-to-end dari Internet-Simulasi terverifikasi live PT 9.0.1 (halaman portal DMZ tampil) |
 | R-A4 | Batam-Access-Perwifi-perpustakaanan terpisah | Perwifi-perpustakaanan adalah gedung sendiri dengan ratusan pengguna bersamaan | 1 switch baru, pakai slot cadangan. Batam-Access-Perwifi-perpustakaanan membawa VLAN 60 dan 95. VLAN 61 hanya lewat WLC | Ping dan DHCP VLAN 60 dari PC kabel di Batam-Access-Perwifi-perpustakaanan, dan VLAN 61 dari klien Wi-Fi lewat AP di Batam-Access-Perwifi-perpustakaanan |
 | R-A5 | WLC dan Internet berlapis (hanya desain) | Hampir di batas 3.000 klien. Industri dan riset butuh uptime tinggi | Tidak diubah di PT, dicatat sebagai rekomendasi produksi dan SPOF | Dokumen saja |
 | R-A6 | VLAN 150 Asrama internasional + Batam-Access-Asrama | Mahasiswa internasional dan penerima beasiswa tinggal di asrama kecil di kampus | 1 switch baru dan VLAN /23 | Klien asrama dapat Internet dan portal, ditolak ke VLAN 50, 99, dan server selain portal |
@@ -335,7 +341,7 @@ Jalur ujian CBT (HTTPS dari VLAN Wi-Fi mahasiswa ke server ujian di VLAN 70) waj
 
 - PT tidak mensimulasikan ribuan klien. Kapasitas dibuktikan dengan perhitungan, tabel, dan klien contoh.
 - WLC HA, dual-ISP, rate limit, dan wireless bridge tidak disimulasikan.
-- Static NAT untuk DMZ memakai alamat global eksplisit karena PT 9.0.1 menolak bentuk `interface`; uji HTTPS end-to-end masih Pending (limitasi static NAT bentuk interface ditolak PT).
+- Static NAT untuk DMZ memakai alamat global eksplisit karena PT 9.0.1 menolak bentuk `interface`; HTTPS end-to-end dari Internet-Simulasi terverifikasi live PT 9.0.1 (halaman portal DMZ tampil).
 - Lantai, ruang IDF, jenis fiber, dan AP outdoor tidak ada di PT. Hanya dokumentasi.
 - Di PT belum tentu didukung: AP join lintas VLAN (VLAN 95 ke WLC di VLAN 99), AP group, FlexConnect, dan PoE pada 2960-24TT. Uji yang pertama lebih awal, catat sisanya sebagai limitasi.
 - Semua hal baru berstatus Planned sampai ada screenshot atau output perintah.

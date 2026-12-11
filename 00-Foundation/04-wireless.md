@@ -57,12 +57,20 @@ Jumlah port AP di tabel ini harus sama dengan tabel jumlah AP. Kalau port kurang
 
 | SSID | Pengguna | VLAN klien | Catatan |
 |---|---|---|---|
-| Kampus-Mahasiswa | Mahasiswa | 11, 21, 31, 41, atau 61 sesuai gedung | Satu nama, VLAN mengikuti gedung (AP group) |
-| Kampus-Staf | Dosen dan staf | 90 | |
-| Kampus-Tamu | Tamu | 80 | |
-| Kampus-Asrama | Penghuni asrama | A: 150. B: 150 dan 151 | |
+| `Kampus-Mahasiswa-F1` | Mahasiswa FTIM | 11 | SSID per gedung; PT 9.0.1 tidak mendukung override interface AP Group |
+| `Kampus-Mahasiswa-F2` | Mahasiswa FTDS | 21 | SSID per gedung |
+| `Kampus-Mahasiswa-F3` | Mahasiswa FMPL | 31 | SSID per gedung |
+| `Kampus-Mahasiswa-F4` | Mahasiswa FBPI | 41 | SSID per gedung |
+| `Kampus-Mahasiswa-Pustaka` | Mahasiswa perpustakaan | 61 | SSID per gedung |
+| `Kampus-Staf` | Dosen dan staf | 90 | |
+| `Kampus-Tamu` | Tamu | 80 | |
+| `Kampus-Asrama` | Penghuni asrama Batam | 150 | |
+| `Kampus-Asrama-Putra` | Penghuni asrama putra Tanjungpinang | 150 | |
+| `Kampus-Asrama-Putri` | Penghuni asrama putri Tanjungpinang | 151 | |
 
-Kalau Packet Tracer tidak mendukung AP group, buat SSID terpisah per gedung hanya untuk demo dan catat sebagai limitasi. Berpindah gedung berarti mendapat IP baru. Itu diterima karena mahasiswa jarang berpindah gedung saat sesi panjang.
+Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` dan satu `Kampus-Asrama` bisa di-override per AP Group. PT 9.0.1 mengunci interface per WLAN, jadi SSID dipecah per gedung/putra-putri.
+
+Di PT 9.0.1, AP Group tetap dipakai untuk memilih WLAN per grup; yang tidak didukung adalah override interface. Berpindah gedung berarti mendapat IP baru. Itu diterima karena mahasiswa jarang berpindah gedung saat sesi panjang.
 
 ## VLAN 95: manajemen AP
 
@@ -97,7 +105,7 @@ WLC HA tidak disimulasikan. Kalau WLC gagal, seluruh Wi-Fi di kampus itu hilang.
 ## Risiko yang harus diuji paling awal
 
 1. **AP join lintas VLAN.** AP di VLAN 95 harus bergabung ke WLC di VLAN 99 lewat jalur Layer 3 dengan option 150. Ini belum tentu berjalan di Packet Tracer. Uji paling awal. Kalau gagal, AP dikembalikan ke VLAN 99, pool diperluas menjadi `.100`–`.199`, dan dicatat sebagai limitasi.
-2. **Static NAT DMZ.** Batam-Edge harus meneruskan HTTPS dari luar ke server DMZ. PT 9.0.1 menolak bentuk `interface`; bentuk alamat global eksplisit `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` diterima dan tampil di `show ip nat translations`. Uji HTTPS end-to-end dari Internet-Simulasi masih Pending (limitasi static NAT bentuk interface ditolak PT).
+2. **Static NAT DMZ.** Batam-Edge harus meneruskan HTTPS dari luar ke server DMZ. PT 9.0.1 menolak bentuk `interface`; bentuk alamat global eksplisit `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` diterima dan tampil di `show ip nat translations`. Uji HTTPS end-to-end dari Internet-Simulasi terverifikasi live PT 9.0.1: `https://203.0.113.2` menampilkan halaman portal DMZ.
 
 ## Keputusan desain
 

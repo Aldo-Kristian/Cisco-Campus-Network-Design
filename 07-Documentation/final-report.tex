@@ -70,8 +70,8 @@ production recommendations that follow from the Packet Tracer implementation.
 
 The design provides VLAN segmentation, 802.1Q trunks, LACP EtherChannel, Rapid PVST+,
 HSRP, DHCPv4 with relay, IPv6 SLAAC configured on VLAN~10--60, static/default/floating routing,
-PAT, and a WLC-based WLAN with the Kampus-Mahasiswa, Kampus-Staf, Kampus-Tamu, and
-Kampus-Asrama SSIDs. The network is designed so a failure of one core or one Core-to-Edge link
+PAT, and a WLC-based WLAN with the Kampus-Mahasiswa-F1..F4/Pustaka, Kampus-Staf, Kampus-Tamu, Kampus-Asrama, and
+Kampus-Asrama-Putra/Putri SSIDs. The network is designed so a failure of one core or one Core-to-Edge link
 does not remove IPv4 gateway service from the VLAN group owned by the surviving core.
 
 \pending{Verification status: no test is marked Verified until a real screenshot or command log
@@ -97,9 +97,11 @@ under fault conditions.
         design is documented in Section~\ref{sec:limitations}.
   \item Security: port security, unused-port shutdown, native VLAN~999, DHCP snooping,
         DTP off, Root Guard, BPDU Guard, and the inter-VLAN policy matrix.
-  \item WLAN: Cisco WLC 3504 and Cisco 3702i APs; SSIDs \texttt{Kampus-Mahasiswa},
-        \texttt{Kampus-Staf} (VLAN~90), \texttt{Kampus-Tamu} (VLAN~80), and
-        \texttt{Kampus-Asrama} (VLAN~150; Tanjungpinang also VLAN~151). AP management uses
+  \item WLAN: Cisco WLC 3504 and Cisco 3702i APs; SSIDs \texttt{Kampus-Mahasiswa-F1}--\texttt{F4},
+        \texttt{Kampus-Mahasiswa-Pustaka}, \texttt{Kampus-Staf} (VLAN~90), \texttt{Kampus-Tamu} (VLAN~80),
+        \texttt{Kampus-Asrama} (Batam, VLAN~150), and
+        \texttt{Kampus-Asrama-Putra}/\texttt{Kampus-Asrama-Putri} (Tanjungpinang, VLAN~150/151).
+        PT 9.0.1 locks a WLAN to one interface, so student SSIDs are per building. AP management uses
         VLAN~95.
 \end{itemize}
 
@@ -398,7 +400,7 @@ limitasi DHCPv6 tidak didukung & DHCPv6 pools/relay are rejected on the 3560; VL
 limitasi platform WLC 3504 dan AP 3702i & WLC 3504 / AP 3702i behavior differs from real controllers. & Use a production WLC with CAPWAP, a management VLAN, and a trusted trunk; verify AP join and client VLAN mapping.\\
 limitasi WLC mengirim management untagged (native VLAN 99) & The WLC 3504 sends management untagged, so the F0/2 trunk uses native VLAN~99. & On hardware that supports tagged management, use native VLAN~999 and tag VLAN~99; document the controller's management mode.\\
 limitasi AP discovery butuh DHCP option 150 & The 3702i needs DHCP option~150, not option~43. & Configure option~150 in the AP management pool; provide a static controller address as fallback.\\
-limitasi static NAT bentuk interface ditolak PT & PT~9.0.1 rejects the \texttt{interface} form of static NAT for the DMZ; the explicit address form \texttt{ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443} is accepted and appears in \texttt{show ip nat translations}. External HTTPS reachability is still Pending. & Keep the explicit outside address; verify end-to-end HTTPS from Internet-Simulasi (tes HTTPS DMZ dari Internet-Simulasi).\\
+limitasi static NAT bentuk interface ditolak PT & PT~9.0.1 rejects the \texttt{interface} form of static NAT for the DMZ; the explicit address form \texttt{ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443} is accepted and appears in \texttt{show ip nat translations}. External HTTPS reachability is verified live in PT~9.0.1 (DMZ portal page returned). & Keep the explicit outside address; HTTPS end-to-end from Internet-Simulasi verified live in PT~9.0.1 (DMZ portal page returned).\\
 limitasi errdisable recovery ditolak & \texttt{errdisable recovery} is rejected on the 2960-24TT and \texttt{show errdisable recovery} gives no usable output. & Recover err-disabled ports manually with \texttt{shutdown} then \texttt{no shutdown}; do not claim auto-recovery.\\
 limitasi Po1 LACP tetap SD & Po1 LACP remains \texttt{SD} with members \texttt{I} in the live baseline on both cores despite functionally identical configuration; the baseline gate is not passed. & Re-seat Gi0/1--Gi0/2, reset T1, and reload both cores; use \texttt{mode on} only as a documented last resort and do not claim LACP success.\\
 --- & DAI/IPSG may be absent or partial in Packet Tracer. & Enable DAI/IPSG on production access switches after validating the platform; keep DHCP snooping trust boundaries.\\

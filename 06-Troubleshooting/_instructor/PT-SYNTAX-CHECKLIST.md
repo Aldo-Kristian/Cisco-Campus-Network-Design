@@ -48,7 +48,7 @@ hanya karena sebuah command diterima.
 
 | Test | Status | Catatan |
 |---|---|---|
-| HTTPS from Internet-Simulasi to `203.0.113.2` | Pending | tes HTTPS DMZ dari Internet-Simulasi / EV-037. Static NAT translation sudah terlihat, tetapi portal belum diuji dari luar. |
+| HTTPS from Internet-Simulasi to `203.0.113.2` | Verified | Live PT 9.0.1: portal DMZ tampil dari Internet-Simulasi. Static NAT translation terlihat. |
 | Po1 LACP operational (`Po1(SU)`, member `P`) | Pending / Open | limitasi Po1 LACP tetap SD. Live baseline masih `SD`; urutan pemulihan ada di CLI T1 dan `BASELINE-GATE.md`. `mode on` bukan LACP dan hanya fallback terakhir. |
 | AP join VLAN 95 -> WLC VLAN 99 | Pending | limitasi AP join VLAN 95 ke WLC VLAN 99. Bukan bagian checklist sintaks ini. |
 | IPv6 SLAAC VLAN 30-60 | Pending | limitasi DHCPv6 tidak didukung/limitasi IPv6 ACL awalnya ditolak template desktop default. Command IPv6 sudah diterima, bukti klien belum ada. |

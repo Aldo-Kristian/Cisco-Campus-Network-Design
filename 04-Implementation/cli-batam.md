@@ -30,7 +30,7 @@ Semua perintah global (ACL, route, DHCP pool, `spanning-tree vlan`) ada di globa
 - **SDM:** 3560-24PS memakai `desktop default` secara bawaan. Ganti ke `dual-ipv4-and-ipv6 default` lalu reload sebelum konfigurasi IPv6.
 - **VLAN 95:** AP masuk ke access VLAN 95. VLAN Wi-Fi klien tidak ada di switch access biasa; VLAN itu hanya lewat trunk Batam-WLC ke core.
 - **AP join:** AP di VLAN 95 harus bergabung ke Batam-WLC di VLAN 99 lewat option 150. Ini risiko utama di PT; uji paling awal.
-- **Static NAT DMZ:** Batam-Edge memakai `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443`. PT 9.0.1 menolak bentuk port-forwarding; bentuk alamat global eksplisit diterima dan tampil di `show ip nat translations`. Uji HTTPS end-to-end tetap Pending.
+- **Static NAT DMZ:** Batam-Edge memakai `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443`. PT 9.0.1 menolak bentuk port-forwarding; bentuk alamat global eksplisit diterima dan tampil di `show ip nat translations`. HTTPS end-to-end dari Internet-Simulasi terverifikasi live PT 9.0.1 (halaman portal DMZ tampil).
 
 ### Tabel kabel (wajib cocok)
 
@@ -61,7 +61,7 @@ Semua perintah global (ACL, route, DHCP pool, `spanning-tree vlan`) ada di globa
 | `AP-UTAMA-VLAN95` dan AP join VLAN 95 | Planned; uji paling awal |
 | ACL VLAN tambahan dan ACL VLAN 95 | Planned; belum diuji |
 | Batam-Access-Perpustakaan dan Batam-Access-Asrama | Planned; belum diuji |
-| Static NAT DMZ | Sintaks terverifikasi live PT 9.0.1 (translasi tampil); HTTPS end-to-end Pending |
+| Static NAT DMZ | Sintaks terverifikasi live PT 9.0.1 (translasi tampil); HTTPS end-to-end terverifikasi live PT 9.0.1 (halaman portal DMZ tampil) |
 
 ---
 
@@ -3675,7 +3675,7 @@ show ip nat translations
 show ip nat statistics
 ```
 
-Jalankan `show ip nat translations` sambil ping `198.51.100.10` dari klien kampus. `show ip nat statistics` terverifikasi live PT 9.0.1. Untuk DMZ, bentuk eksplisit `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` diterima dan tampil sebagai `tcp 203.0.113.2:443 10.30.71.10:443`; uji HTTPS end-to-end dari Internet-Simulasi masih Pending (tes HTTPS DMZ dari Internet-Simulasi).
+Jalankan `show ip nat translations` sambil ping `198.51.100.10` dari klien kampus. `show ip nat statistics` terverifikasi live PT 9.0.1. Untuk DMZ, bentuk eksplisit `ip nat inside source static tcp 10.30.71.10 443 203.0.113.2 443` diterima dan tampil sebagai `tcp 203.0.113.2:443 10.30.71.10:443`; HTTPS end-to-end dari Internet-Simulasi terverifikasi live PT 9.0.1 (halaman portal DMZ tampil).
 
 **Tes SSH**
 
@@ -3711,7 +3711,7 @@ Kalau tes dari Batam-PC-FTIM masih berhasil, `access-class` VTY belum aktif.
 | `ip nat inside source list 1 ... overload` | NAT tidak didukung | Route statis di Batam-ISP dan catat |
 | `option 150 ip 10.30.99.20` | Tidak didukung | IP statis AP dan controller address manual |
 | `crypto key generate ...` | Meminta ukuran modulus | Ketik `1024` lalu Enter |
-| Static NAT DMZ | Bentuk `interface` ditolak PT 9.0.1; bentuk alamat global `203.0.113.2` diterima | Pertahankan bentuk eksplisit; uji HTTPS end-to-end; catat limitasi static NAT bentuk interface ditolak PT |
+| Static NAT DMZ | Bentuk `interface` ditolak PT 9.0.1; bentuk alamat global `203.0.113.2` diterima | Pertahankan bentuk eksplisit; HTTPS end-to-end terverifikasi live PT 9.0.1 (halaman portal DMZ tampil) |
 | AP join VLAN 95 ke Batam-WLC VLAN 99 | PT bisa menolak lintas VLAN | Kembalikan AP ke VLAN 99, perluas `AP-CADANGAN-VLAN99` ke `.100-.199`, catat limitasi AP join VLAN 95 ke WLC VLAN 99 |
 | AP group | PT bisa tidak mendukung | SSID per gedung hanya untuk demo; catat limitasi AP group mungkin tidak didukung |
 | FlexConnect | Hanya desain | Tidak disimulasikan; catat limitasi FlexConnect hanya desain |
