@@ -1591,7 +1591,7 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 | Default Gateway | `10.30.70.1` |
 | DNS Server | `10.30.70.10` |
 
-**Services -> DHCP -> Service: On.** Buat 15 pool: 9 pool yang sudah ada ditambah `mhs-f1` sampai `mhs-f4`, `pustaka`, dan `asrama-int` untuk interface Batam-WLC. Hapus atau ubah `serverPool` bawaan supaya tidak bentrok.
+**Services -> DHCP -> Service: On.** Buat 15 pool: 9 pool yang sudah ada ditambah `mhs-f1` sampai `mhs-f4`, `pustaka`, dan `asrama-int` untuk interface Batam-WLC. `serverPool` bawaan dipertahankan (jangan dihapus); total pool di server menjadi 16, tetapi tabel target tetap 15 pool yang dikelola. Pastikan tidak ada klien DHCP di VLAN 70/71 agar `serverPool` tidak memberi alamat yang salah.
 
 | Pool Name | Default Gateway | DNS Server | Start IP | Subnet Mask | Max Users |
 |---|---|---|---|---|---:|
