@@ -112,12 +112,18 @@ def load_scene(name: str) -> Scene:
         from .logical import build_scene
 
         return solve_labels(build_scene())
+    if name == "inter-campus":
+        from .intercampus import build_scene
+        from .labels import solve_labels
+
+        return solve_labels(build_scene())
     path = _package_root() / "scene" / f"{name}.json"
     return scene_from_dict(json.loads(path.read_text()))
 
 
 PNG_WIDTH = {"a4": 3508, "a3": 4961}
-OUTPUT_NAMES = {"logical": "logical-topology"}
+OUTPUT_NAMES = {"logical": "logical-topology", "inter-campus": "inter-campus"}
+SCENE_CHOICES = ("logical", "physical-floor", "inter-campus")
 
 
 def _convert(svg_path: Path, formats: list[str], target: str) -> None:
@@ -175,14 +181,14 @@ def main(argv: list[str] | None = None) -> int:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     render_parser = subparsers.add_parser("render")
-    render_parser.add_argument("--scene", required=True)
+    render_parser.add_argument("--scene", required=True, choices=SCENE_CHOICES)
     render_parser.add_argument("--formats", default="svg,pdf,png")
     render_parser.add_argument("--out")
     render_parser.add_argument("--target", default="a4", choices=["a4", "a3"])
     render_parser.set_defaults(func=_render)
 
     check_parser = subparsers.add_parser("check")
-    check_parser.add_argument("--scene", required=True)
+    check_parser.add_argument("--scene", required=True, choices=SCENE_CHOICES)
     check_parser.add_argument("--target", default="a4", choices=["a4", "a3"])
     check_parser.set_defaults(func=_check)
 

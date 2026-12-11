@@ -1,0 +1,183 @@
+{
+  "width": 1700,
+  "height": 1000,
+  "title": "INTER-CAMPUS NETWORK OVERVIEW",
+  "subtitle": "Kampus Batam · Kampus Tanjungpinang · IPv4 provider link",
+  "notes": [
+    {
+      "id": "note-link",
+      "text": "Inter-campus link: single 203.0.113.8/30 provider handover between Batam-ISP and Tanjungpinang-ISP."
+    },
+    {
+      "id": "note-no-private-routing",
+      "text": "No private Batam↔Tanjungpinang routing: neither ISP router carries a route for 10.30.0.0/16 or 10.31.0.0/16."
+    },
+    {
+      "id": "note-endpoints",
+      "text": "Link endpoints: Batam-ISP G0/2 203.0.113.9 ↔ Tanjungpinang-ISP G0/1 203.0.113.10."
+    },
+    {
+      "id": "note-pat",
+      "text": "PAT: Batam-Edge 203.0.113.2 · Tanjungpinang-Edge 203.0.113.6 · Internet-Simulasi 198.51.100.10."
+    },
+    {
+      "id": "note-b-path",
+      "text": "Tanjungpinang internet path: Tanjungpinang-Edge PAT to 203.0.113.6, then Tanjungpinang-ISP, the link, Batam-ISP, and Internet-Simulasi."
+    }
+  ],
+  "rooms": [
+    {
+      "id": "campus-batam",
+      "label": "Kampus Batam",
+      "polygon": [
+        [
+          60,
+          150
+        ],
+        [
+          740,
+          150
+        ],
+        [
+          740,
+          790
+        ],
+        [
+          60,
+          790
+        ]
+      ],
+      "fill": "#EEF7F6",
+      "stroke": "#6BB7B3"
+    },
+    {
+      "id": "campus-tanjungpinang",
+      "label": "Kampus Tanjungpinang",
+      "polygon": [
+        [
+          960,
+          150
+        ],
+        [
+          1640,
+          150
+        ],
+        [
+          1640,
+          790
+        ],
+        [
+          960,
+          790
+        ]
+      ],
+      "fill": "#F3F1FA",
+      "stroke": "#8B7FC7"
+    }
+  ],
+  "devices": [
+    {
+      "id": "Batam-Edge",
+      "icon": "router.svg",
+      "room": "campus-batam",
+      "screen": [
+        400,
+        350
+      ],
+      "w": 80,
+      "h": 80,
+      "label": "Batam-Edge\n2911",
+      "label_pref": "right"
+    },
+    {
+      "id": "Batam-ISP",
+      "icon": "router.svg",
+      "room": "campus-batam",
+      "screen": [
+        400,
+        580
+      ],
+      "w": 80,
+      "h": 80,
+      "label": "Batam-ISP\n2911",
+      "label_pref": "left"
+    },
+    {
+      "id": "Internet-Simulasi",
+      "icon": "server.svg",
+      "room": "campus-batam",
+      "screen": [
+        400,
+        760
+      ],
+      "w": 64,
+      "h": 64,
+      "label": "Internet-Simulasi\n198.51.100.10",
+      "label_pref": "right"
+    },
+    {
+      "id": "Tanjungpinang-Edge",
+      "icon": "router.svg",
+      "room": "campus-tanjungpinang",
+      "screen": [
+        1300,
+        350
+      ],
+      "w": 80,
+      "h": 80,
+      "label": "Tanjungpinang-Edge\n2911",
+      "label_pref": "right"
+    },
+    {
+      "id": "Tanjungpinang-ISP",
+      "icon": "router.svg",
+      "room": "campus-tanjungpinang",
+      "screen": [
+        1300,
+        580
+      ],
+      "w": 80,
+      "h": 80,
+      "label": "Tanjungpinang-ISP\n2911",
+      "label_pref": "right"
+    }
+  ],
+  "links": [
+    {
+      "id": "batam-edge-isp",
+      "from": "Batam-Edge",
+      "to": "Batam-ISP",
+      "kind": "routed",
+      "label": "203.0.113.0/30",
+      "from_anchor": "bottom",
+      "to_anchor": "top"
+    },
+    {
+      "id": "batam-isp-internet",
+      "from": "Batam-ISP",
+      "to": "Internet-Simulasi",
+      "kind": "cable",
+      "label": "198.51.100.0/24",
+      "from_anchor": "bottom",
+      "to_anchor": "top"
+    },
+    {
+      "id": "tanjungpinang-edge-isp",
+      "from": "Tanjungpinang-Edge",
+      "to": "Tanjungpinang-ISP",
+      "kind": "routed",
+      "label": "203.0.113.4/30",
+      "from_anchor": "bottom",
+      "to_anchor": "top"
+    },
+    {
+      "id": "batam-tanjungpinang-isp",
+      "from": "Batam-ISP",
+      "to": "Tanjungpinang-ISP",
+      "kind": "wan",
+      "label": "203.0.113.8/30",
+      "from_anchor": "right",
+      "to_anchor": "left"
+    }
+  ]
+}
