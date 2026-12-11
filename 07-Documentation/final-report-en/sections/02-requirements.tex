@@ -2,17 +2,22 @@
 
 \subsection{Organisation and operations}
 
-Universitas Internasional Batam (UIB) is a private university with two
-campuses: Kampus Batam and Kampus Tanjungpinang. Batam is the primary site and
-holds the main distribution frame, the primary server room, and the DMZ.
-Tanjungpinang is an independent campus with its own core switches, edge router,
-ISP link, and wireless controller, reached through the ISP and not a branch of
-Batam. The university has eight faculties, four at each campus, each in its own
-building with one access switch. Both campuses have a shared-services building
-and a dormitory; Batam also has a library building, while Tanjungpinang's
-library sits in its shared-services building. Batam holds the industrial and
-cyber laboratories in the FTIM and FTDS buildings; Tanjungpinang holds the sea
-station.
+Universitas Internasional Batam (UIB) has two campuses: Kampus Batam and
+Kampus Tanjungpinang. Both campuses have a
+main-building MDF and server room; Batam hosts the primary server room and
+the DMZ. Tanjungpinang is an independent campus with
+its own core switches, edge router, ISP link, and wireless controller, reached
+through the ISP, not a branch of Batam. Eight faculties, four per
+campus, each occupy a building with one access switch:
+{\footnotesize FTIM (Fakultas Teknik Industri dan Manufaktur Cerdas), FTDS
+(Fakultas Teknologi Digital dan Siber), FMPL (Fakultas Maritim, Perkapalan dan
+Logistik), and FBPI (Fakultas Bisnis dan Perdagangan Internasional) at Batam;
+FKP (Fakultas Kelautan dan Perikanan), FPP (Fakultas Pariwisata dan
+Perhotelan), FAPP (Fakultas Administrasi Publik dan Pemerintahan), and FKBM
+(Fakultas Keguruan dan Budaya Melayu) at Tanjungpinang.} Both campuses have a
+shared-services building and a dormitory; Batam also has a library building,
+while Tanjungpinang's library sits in its shared-services building. Batam's
+industrial and cyber laboratories sit in the FTIM and FTDS buildings.
 
 The network carries teaching and computer-based examinations, student
 administration and finance, library services, and dormitory life. The
@@ -35,10 +40,13 @@ with uniform 25\% growth to Year~3 that renumbers no subnet.
 Twelve groups depend on the network; Table~\ref{tab:user-groups} covers each
 group.
 
+\begingroup
+\setlength{\intextsep}{2pt}
 \begin{table}[H]
   \centering
   \scriptsize
-  \renewcommand{\arraystretch}{1.05}
+  \renewcommand{\arraystretch}{0.95}
+  \captionsetup{skip=3pt}
   \caption{User groups and why each group is separated}
   \label{tab:user-groups}
   \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.55cm}
@@ -88,6 +96,7 @@ group.
     \bottomrule
   \end{tabularx}
 \end{table}
+\endgroup
 
 \subsection{Security zones}
 
