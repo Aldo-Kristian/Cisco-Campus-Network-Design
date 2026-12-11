@@ -421,28 +421,28 @@ Batam:
 
 | Interface | VLAN | Address | Gateway | DHCP Server | SSID |
 |---|---:|---|---|---|---|
-| `wifi-mahasiswa-ftim` | 11 | 10.30.128.20/22 | 10.30.128.1 | 10.30.70.10 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
-| `wifi-mahasiswa-ftds` | 21 | 10.30.132.20/22 | 10.30.132.1 | 10.30.70.10 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
-| `wifi-mahasiswa-fmpl` | 31 | 10.30.136.20/22 | 10.30.136.1 | 10.30.70.10 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
-| `wifi-mahasiswa-fbpi` | 41 | 10.30.140.20/22 | 10.30.140.1 | 10.30.70.10 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
-| `wifi-perpustakaan` | 61 | 10.30.144.20/22 | 10.30.144.1 | 10.30.70.10 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
-| `wifi-staf` | 90 | 10.30.90.20/23 | 10.30.90.1 | 10.30.70.10 | Batam-Staf / Tanjungpinang-Staf |
-| `wifi-tamu` | 80 | 10.30.80.20/24 | 10.30.80.1 | 10.30.70.10 | Batam-Tamu / Tanjungpinang-Tamu |
-| `wifi-asrama` | 150 | 10.30.148.20/23 | 10.30.148.1 | 10.30.70.10 | Batam-Asrama / Tanjungpinang-Asrama |
+| `mhs-f1` | 11 | 10.30.128.20/22 | 10.30.128.1 | 10.30.70.10 | Kampus-Mahasiswa |
+| `mhs-f2` | 21 | 10.30.132.20/22 | 10.30.132.1 | 10.30.70.10 | Kampus-Mahasiswa |
+| `mhs-f3` | 31 | 10.30.136.20/22 | 10.30.136.1 | 10.30.70.10 | Kampus-Mahasiswa |
+| `mhs-f4` | 41 | 10.30.140.20/22 | 10.30.140.1 | 10.30.70.10 | Kampus-Mahasiswa |
+| `pustaka` | 61 | 10.30.144.20/22 | 10.30.144.1 | 10.30.70.10 | Kampus-Mahasiswa |
+| `corp-int` | 90 | 10.30.90.20/23 | 10.30.90.1 | 10.30.70.10 | Kampus-Staf |
+| `guest-int` | 80 | 10.30.80.20/24 | 10.30.80.1 | 10.30.70.10 | Kampus-Tamu |
+| `asrama-int` | 150 | 10.30.148.20/23 | 10.30.148.1 | 10.30.70.10 | Kampus-Asrama |
 
 Tanjungpinang:
 
 | Interface | VLAN | Address | Gateway | DHCP Server | SSID |
 |---|---:|---|---|---|---|
-| `wifi-mahasiswa-fkp` | 11 | 10.31.128.20/22 | 10.31.128.1 | 10.31.70.10 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
-| `wifi-mahasiswa-fpp` | 21 | 10.31.132.20/22 | 10.31.132.1 | 10.31.70.10 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
-| `wifi-mahasiswa-fapp` | 31 | 10.31.136.20/22 | 10.31.136.1 | 10.31.70.10 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
-| `wifi-mahasiswa-fkbm` | 41 | 10.31.140.20/22 | 10.31.140.1 | 10.31.70.10 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
-| `wifi-perpustakaan` | 61 | 10.31.144.20/23 | 10.31.144.1 | 10.31.70.10 | Batam-Mahasiswa / Tanjungpinang-Mahasiswa |
-| `wifi-staf` | 90 | 10.31.90.20/23 | 10.31.90.1 | 10.31.70.10 | Batam-Staf / Tanjungpinang-Staf |
-| `wifi-tamu` | 80 | 10.31.80.20/23 | 10.31.80.1 | 10.31.70.10 | Batam-Tamu / Tanjungpinang-Tamu |
-| `wifi-asrama-putra` | 150 | 10.31.148.20/22 | 10.31.148.1 | 10.31.70.10 | Batam-Asrama / Tanjungpinang-Asrama |
-| `wifi-asrama-putri` | 151 | 10.31.152.20/22 | 10.31.152.1 | 10.31.70.10 | Batam-Asrama / Tanjungpinang-Asrama |
+| `mhs-f1` | 11 | 10.31.128.20/22 | 10.31.128.1 | 10.31.70.10 | Kampus-Mahasiswa |
+| `mhs-f2` | 21 | 10.31.132.20/22 | 10.31.132.1 | 10.31.70.10 | Kampus-Mahasiswa |
+| `mhs-f3` | 31 | 10.31.136.20/22 | 10.31.136.1 | 10.31.70.10 | Kampus-Mahasiswa |
+| `mhs-f4` | 41 | 10.31.140.20/22 | 10.31.140.1 | 10.31.70.10 | Kampus-Mahasiswa |
+| `pustaka` | 61 | 10.31.144.20/23 | 10.31.144.1 | 10.31.70.10 | Kampus-Mahasiswa |
+| `corp-int` | 90 | 10.31.90.20/23 | 10.31.90.1 | 10.31.70.10 | Kampus-Staf |
+| `guest-int` | 80 | 10.31.80.20/23 | 10.31.80.1 | 10.31.70.10 | Kampus-Tamu |
+| `asrama-putra` | 150 | 10.31.148.20/22 | 10.31.148.1 | 10.31.70.10 | Kampus-Asrama |
+| `asrama-putri` | 151 | 10.31.152.20/22 | 10.31.152.1 | 10.31.70.10 | Kampus-Asrama |
 
 AP management addresses come from `AP-UTAMA-VLAN95`, not from the WLC dynamic interfaces. The WLC itself stays in VLAN 99 at `.20`.
 
