@@ -1881,6 +1881,8 @@ Setelah **Apply** di tab Security, kolom **Security Policies** pada daftar WLANs
 
 **Hasil yang benar:** 7 AP terdaftar joined di **Wireless -> Access Points** dan sudah mendapat IP `AP-UTAMA-VLAN95`; AP belum dipindah ke grup khusus.
 
+> **Fallback PT 9.0.1 (verified 2026-12-12):** WLC 3504 tidak meneruskan client wireless ke dynamic VLAN 11/21/31/41/61/80/90/150/151. Semua WLAN dipetakan ke interface `management` (VLAN 0/untagged, switch native VLAN 99). AP memakai IP static + controller static. Client wireless memakai DHCP lokal `WIFI-FLAT-VLAN99` di Core-2; client mendapat `10.30.99.x` / `10.31.99.x` dan bisa ping gateway. VLAN per gedung tetap desain produksi, bukan baseline PT.
+
 ### 12.5 AP Group per Gedung
 
 **Status: hasil uji GUI PT 9.0.1.** Di **AP Groups -> Add New**, beberapa WLAN bisa dipilih, tetapi interface mengikuti interface default WLAN dan tidak bisa diubah. Override interface per AP Group tidak tersedia. Penyaringan WLAN per grup masih perlu diuji dengan klien.

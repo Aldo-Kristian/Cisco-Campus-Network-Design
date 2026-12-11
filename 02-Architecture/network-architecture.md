@@ -420,7 +420,7 @@ WPA2-PSK is the baseline target. WPA2-Enterprise with WLC/RADIUS is the producti
 
 Guest traffic is restricted from unauthorized internal campus resources by the policy matrix (section 11.2). Student and dormitory traffic is restricted in the same way.
 
-**Packet Tracer limitation:** if WLC 3504 cannot manage AP 3702i or tag VLANs in the selected PT version, fall back to standalone AccessPoint-PT with WPA2-PSK and record the limitation. If AP join from VLAN 95 to the WLC in VLAN 99 fails, return APs to VLAN 99, expand `AP-CADANGAN-VLAN99` to `.100-.199`, and record the limitation.
+**Packet Tracer limitation:** if WLC 3504 cannot manage AP 3702i or tag VLANs in the selected PT version, fall back to standalone AccessPoint-PT with WPA2-PSK and record the limitation. **Verified PT 9.0.1 fallback (2026-12-12):** WLC 3504 could not pass wireless clients to the dynamic per-building VLANs. Every WLAN is mapped to the `management` interface (VLAN 0/untagged, switch native VLAN 99); APs use static management IPs and a static controller; wireless clients use the local `WIFI-FLAT-VLAN99` pool on Core-2 (`10.30.99.0/24` / `10.31.99.0/24`). A client obtained `10.30.99.116`, pinged the gateway and DNS successfully. Per-building VLANs remain the production design, not the PT baseline.
 
 ## 11. Security Architecture
 
