@@ -99,6 +99,33 @@ class CampusNameTest(unittest.TestCase):
                     msg=f"expected {expected!r} in {errors!r}",
                 )
 
+    def test_current_ssids_pass(self) -> None:
+        errors = self.scan(
+            "The laptop joins Kampus-Mahasiswa.",
+            "A guest on Kampus-Tamu reaches the public portal.",
+            "Kampus-Staf and Kampus-Asrama are current SSIDs.",
+        )
+        self.assertEqual(errors, [])
+
+    def test_historical_city_prefixed_ssids_fail(self) -> None:
+        for ssid in (
+            "Batam-Mahasiswa",
+            "Tanjungpinang-Mahasiswa",
+            "Batam-Staf",
+            "Tanjungpinang-Staf",
+            "Batam-Tamu",
+            "Tanjungpinang-Tamu",
+            "Batam-Asrama",
+            "Tanjungpinang-Asrama",
+        ):
+            with self.subTest(ssid=ssid):
+                errors = self.scan(f"The laptop joins {ssid}.")
+                expected = f"forbidden string {ssid!r}"
+                self.assertTrue(
+                    any(expected in error for error in errors),
+                    msg=f"expected {expected!r} in {errors!r}",
+                )
+
     def test_report_sources_pass_forbidden_checks(self) -> None:
         records = checker.read_records(checker.source_files())
         errors: list[str] = []
