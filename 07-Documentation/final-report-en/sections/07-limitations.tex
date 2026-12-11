@@ -14,6 +14,11 @@ The following limits bound what this report can state.
         service, because the access points have no second controller to join;
         the design accepts this single point of failure and recommends a
         second controller in production.
+  \item \textbf{Per-building student SSIDs:} Packet Tracer 9.0.1 locks each
+        WLAN to one interface, so FTIM, FTDS, FMPL, FBPI, and the library use
+        separate student SSIDs. A production WLC can map one
+        \texttt{Kampus-Mahasiswa} SSID to an interface per AP group, but the
+        override is not simulated.
   \item \textbf{No DHCPv6:} the core rejects the pool and relay commands, so
         IPv6 uses SLAAC only.
   \item \textbf{Static NAT:} the interface form is rejected; the DMZ uses an

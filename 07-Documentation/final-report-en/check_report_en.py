@@ -68,7 +68,7 @@ FORBIDDEN_CODE_RE = re.compile(
     r"|RED-\d+|MGT-\d+)\b"
 )
 # F0/1 is interface shorthand, not the old faculty label.
-OLD_FACULTY_RE = re.compile(r"\bF[1-4]\b(?!/)")
+OLD_FACULTY_RE = re.compile(r"(?<!Kampus-Mahasiswa-)\bF[1-4]\b(?!/)")
 
 POSITIVE_CLAIM_RE = re.compile(
     r"\b(?:verified|passed|proven|successfully|working)\b",

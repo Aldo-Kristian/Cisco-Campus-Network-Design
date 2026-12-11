@@ -35,6 +35,17 @@ class ForbiddenCodeTest(unittest.TestCase):
         errors = self.scan("F0/1 and VLAN 95 are current names.")
         self.assertEqual(errors, [])
 
+    def test_building_ssid_passes_but_bare_label_fails(self) -> None:
+        errors = self.scan("Kampus-Mahasiswa-F1 and Kampus-Mahasiswa-F4.")
+        self.assertEqual(errors, [])
+        for line in ("F1", "F4"):
+            with self.subTest(line=line):
+                errors = self.scan(line)
+                self.assertTrue(
+                    any("old faculty label" in error for error in errors),
+                    msg=f"expected an old faculty label in {errors!r}",
+                )
+
 
 class FigureCountTest(unittest.TestCase):
     def scan(self, count: int) -> list[str]:
