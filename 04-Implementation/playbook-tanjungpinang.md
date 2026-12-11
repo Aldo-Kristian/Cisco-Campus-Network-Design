@@ -1588,7 +1588,7 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 | Default Gateway | `10.31.70.1` |
 | DNS Server | `10.31.70.10` |
 
-**Services -> DHCP -> Service: On.** Buat 15 pool: 8 pool yang sudah ada ditambah `mhs-f1` sampai `mhs-f4`, `pustaka`, `asrama-putra`, dan `asrama-putri` untuk interface WLC. Hapus atau ubah `serverPool` bawaan supaya tidak bentrok.
+**Services -> DHCP -> Service: On.** Lengkapi sampai 15 pool: `KABEL-FKP` sampai `KABEL-PERPUSTAKAAN`, `guest-int`, `corp-int`, `mhs-f1` sampai `mhs-f4`, `pustaka`, `asrama-putra`, dan `asrama-putri`. `serverPool` bawaan dipertahankan (jangan dihapus); total pool di server menjadi 16, tetapi tabel target tetap 15 pool yang dikelola. Pastikan tidak ada klien DHCP di VLAN 70/71 agar `serverPool` tidak memberi alamat yang salah.
 
 | Pool Name | Default Gateway | DNS Server | Start IP | Subnet Mask | Max Users |
 |---|---|---|---|---|---:|
@@ -1598,7 +1598,7 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 | KABEL-FKBM | 10.31.40.1 | 10.31.70.10 | 10.31.40.21 | 255.255.255.0 | 234 |
 | KABEL-ADMINISTRASI | 10.31.50.1 | 10.31.70.10 | 10.31.50.21 | 255.255.255.0 | 234 |
 | KABEL-PERPUSTAKAAN | 10.31.60.1 | 10.31.70.10 | 10.31.60.21 | 255.255.255.0 | 234 |
-| guest-int | 10.31.80.1 | 10.31.70.10 | 10.31.80.21 | 255.255.254.0 | 490 [VERIFY-PT] |
+| guest-int | 10.31.80.1 | 10.31.70.10 | 10.31.80.21 | 255.255.254.0 | 490 |
 | corp-int | 10.31.90.1 | 10.31.70.10 | 10.31.90.21 | 255.255.254.0 | 490 |
 | mhs-f1 | 10.31.128.1 | 10.31.70.10 | 10.31.128.21 | 255.255.252.0 | 1002 |
 | mhs-f2 | 10.31.132.1 | 10.31.70.10 | 10.31.132.21 | 255.255.252.0 | 1002 |
@@ -1610,7 +1610,7 @@ Server-PT tidak punya CLI yang bisa dipakai. Semua diatur lewat tab **Desktop** 
 
 > Server-PT tidak punya exclusion list. Start IP `.21` yang melindungi alamat `.1–.20` (VIP, SVI, dan cadangan). Server memilih pool berdasarkan alamat relay (`giaddr`), yaitu validasi V10.
 >
-> `guest-int` memakai mask `/23` (`255.255.254.0`) agar `10.31.81.0/24` ikut terlayani. Nilai Max Users `490` perlu diverifikasi di PT 9.0.1.
+> `guest-int` memakai mask `/23` (`255.255.254.0`) agar `10.31.81.0/24` ikut terlayani. Nilai Max Users `490` sudah diverifikasi di PT 9.0.1 (10.31.80.21–10.31.81.254).
 >
 > Nama pool mengikuti nama interface WLC di 12.2. Setiap interface WLC yang memakai DHCP server `10.31.70.10` punya pool padanan; pool wired (`KABEL-FKP`, `KABEL-FPP`, `KABEL-FAPP`, `KABEL-FKBM`, `KABEL-ADMINISTRASI`, `KABEL-PERPUSTAKAAN`) tetap terpisah.
 
