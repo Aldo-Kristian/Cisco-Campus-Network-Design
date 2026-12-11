@@ -173,6 +173,17 @@ full allocation, including the infrastructure rows, is Appendix~A.
 \end{table}
 \endgroup
 
+A worked example sizes one building. FTIM has 250 students at peak and two
+devices each, so the building needs 500 addresses today. A \mbox{/22} holds
+1,022 usable addresses, so 500 is about 49\% of the segment. In Year~3 the same
+building holds 313 students, or 626 devices, which is about 61\% of the
+\mbox{/22} and below the 70\% target. A \mbox{/23} holds 510 addresses: it
+would cover today's 500 with almost nothing left and would be oversubscribed
+at 626 in Year~3. The design therefore uses a \mbox{/22} for each faculty
+building. The planned check is the count of active leases in the segment and
+the WLC client list for that building; until those are captured, 500 and 626
+are design values, not measurements.
+
 \subsection{Capacity verdict}
 
 Thirty-six segments were assessed against the Year~3 device load; all fit.

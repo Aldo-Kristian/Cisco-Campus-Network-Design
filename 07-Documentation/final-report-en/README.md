@@ -1,8 +1,10 @@
 # English Final Report
 
-The 13–14 page English final report for the 3TIMA two-campus network
+The 16–17 page English final report for the 3TIMA two-campus network
 design. It replaces the removed Indonesian UIB/skripsi report with a
-formal article built from LaTeX.
+formal article built from LaTeX. The prose edition adds one worked example
+per key decision, plain-language reasons, and explicit planned checks around
+the existing tables and figures.
 
 ## Build
 
@@ -35,7 +37,7 @@ Build the PDF first, because the page-count check reads `final-report.pdf`.
 The checker reads `final-report.tex` and every `sections/*.tex`. It fails
 when a required section is missing, a legacy name or internal code is
 present, an unnegated positive verification claim appears, the report does
-not contain exactly three figures, or the built PDF is outside the 10–14
+not contain exactly three figures, or the built PDF is outside the 10–17
 page range. Negated claims and table headers are reported as manual-review
 notes instead of failures.
 

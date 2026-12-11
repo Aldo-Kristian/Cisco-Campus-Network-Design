@@ -57,14 +57,14 @@ class FigureCountTest(unittest.TestCase):
 
 
 class PageRangeTest(unittest.TestCase):
-    def test_bounds_are_ten_to_fourteen(self) -> None:
-        self.assertEqual((checker.MIN_PAGES, checker.MAX_PAGES), (10, 14))
+    def test_bounds_are_ten_to_seventeen(self) -> None:
+        self.assertEqual((checker.MIN_PAGES, checker.MAX_PAGES), (10, 17))
 
     def test_page_range_accepts_and_rejects(self) -> None:
-        for pages in (10, 12, 14):
+        for pages in (10, 14, 17):
             with self.subTest(pages=pages):
                 self.assertIsNone(checker.page_count_error(pages))
-        for pages in (9, 15):
+        for pages in (9, 18):
             with self.subTest(pages=pages):
                 self.assertIsNotNone(checker.page_count_error(pages))
 

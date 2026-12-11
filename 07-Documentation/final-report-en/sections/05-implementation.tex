@@ -6,6 +6,16 @@ Packet Tracer build from observed behaviour. Configured does not mean the
 feature behaves as intended; no verification result is recorded or attached,
 so the observation column is empty.
 
+The table reads in four directions. \emph{Configured} means the startup
+configuration records the feature, nothing more. \emph{Observed working} is
+the column that would hold a measured result; every cell says \emph{None}
+because no check has run. \emph{Planned for production} is a recommendation
+for a real deployment, not a description of the build. \emph{Not simulated}
+names what Packet Tracer cannot represent. Take the first row: 25 VLANs and
+static trunks are configured, the observed cell stays empty, and the planned
+check is \texttt{show vlan brief} and \texttt{show interfaces trunk} on the
+switches.
+
 \begingroup
 \setlength{\intextsep}{2pt}
 \begin{table}[H]

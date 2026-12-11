@@ -176,13 +176,24 @@ equipment; medium zones still need restriction; guest is low because it
 reaches only the Internet and the portal. These counts size the subnets, and
 Year~3 device load leaves 52.27\% of usable addresses free.
 
+Two cases show what the zone table means at the desk. A student in Zone~2 who
+tries to open a finance share in Zone~5 is denied at the student gateway: the
+student rules allow the portal and the Internet, not the administration
+network. A guest in Zone~8 receives an address, DNS, the public portal, and
+Internet access, and nothing else on campus. The industrial laboratory in
+Zone~12 can reach only its own gateway, so a controller on a bench is isolated
+from the campus and the Internet.
+
 \subsection{Inter-zone policy}
 
 Table~\ref{tab:interzone} summarises the policy between zone groups; rows are
-sources and columns destinations. \textbf{P} permits; \textbf{L} limits to a
-named service (DNS, HTTPS to the server farm or portal, or the published DMZ
-service); and \textbf{D} denies, with ICMP diagnostics where the zone matrix
-allows them. Where member zones differ, the cell records the least restrictive
+sources and columns destinations. The table is deliberately coarse: its eight
+rows and eight columns stand for the fifteen zones, so the shape of the policy
+fits on one page, while the rules that are configured act on each zone
+separately. \textbf{P} permits; \textbf{L} limits to a named service (DNS,
+HTTPS to the server farm or portal, or the published DMZ service); and
+\textbf{D} denies, with ICMP diagnostics where the zone matrix allows them.
+Where member zones differ, the cell records the least restrictive
 outcome: a P or L cell means at least one member zone has that access, and the
 full matrix gives the per-zone result. The diagonal covers traffic between
 member zones, not within a single VLAN; single-zone groups show same-VLAN

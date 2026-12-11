@@ -8,8 +8,12 @@ The following limits bound what this report can state.
         not simulated.
   \item \textbf{No PoE:} the 2960-24TT cannot power access points, and the
         power budget is unknown.
-  \item \textbf{Single controller:} one 3504 per campus; WLC HA is not
-        simulated, and support ends on 31 January 2027.
+  \item \textbf{Single controller:} one 3504 per campus; controller high
+        availability (HA) is not simulated, and support ends on 31 January
+        2027. If \texttt{Batam-WLC} fails, every Wi-Fi client in Batam loses
+        service, because the access points have no second controller to join;
+        the design accepts this single point of failure and recommends a
+        second controller in production.
   \item \textbf{No DHCPv6:} the core rejects the pool and relay commands, so
         IPv6 uses SLAAC only.
   \item \textbf{Static NAT:} the interface form is rejected; the DMZ uses an

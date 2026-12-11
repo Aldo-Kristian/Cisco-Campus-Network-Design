@@ -4,7 +4,7 @@
 The checker verifies that every required section is present, that legacy
 names and internal codes are absent, that no unnegated positive verification
 claim appears, that the report has exactly three figures, and that the PDF is
-10--14 pages. Errors exit non-zero; manual-review notes do not.
+10--17 pages. Errors exit non-zero; manual-review notes do not.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ NEGATION_RE = re.compile(r"\b(?:not|never|no|none|without)\b", re.IGNORECASE)
 CLAUSE_SPLIT_RE = re.compile(r"(?:[.;:!?]\s|\\\\|\\par\b)")
 
 MIN_PAGES = 10
-MAX_PAGES = 14
+MAX_PAGES = 17
 
 HEADING_RE = re.compile(r"\\section\*?(?:\[[^\]]*\])?\{([^{}]*)\}")
 FIGURE_ENV_RE = re.compile(r"\\begin\{figure\*?\}")
