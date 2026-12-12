@@ -1,9 +1,0 @@
-Batam-Core-1# show ip interface Vlan10
-Vlan10 is up, line protocol is up
-  Internet address is 10.30.10.2/24
-  Helper address is not set
-
-Batam-Core-2# show ip interface Vlan10
-Vlan10 is up, line protocol is up
-  Internet address is 10.30.10.3/24
-  Helper address is not set

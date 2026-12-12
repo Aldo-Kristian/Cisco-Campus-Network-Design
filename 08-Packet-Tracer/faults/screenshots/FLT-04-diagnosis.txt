@@ -1,8 +1,0 @@
-Batam-Core-1# show ipv6 interface brief
-Vlan10                     [up/up]
-    unassigned
-Vlan20                     [up/up]
-    FE80::203:E4FF:FE5C:4503
-    2001:DB8:3000:20::1
-
-Vlan10 has no global IPv6 address; no RA is sent for the prefix.
