@@ -1,0 +1,9 @@
+Batam-Core-1# configure terminal
+Batam-Core-1(config)# interface Vlan10
+Batam-Core-1(config-if)# ipv6 address 2001:DB8:3000:10::1/64
+Batam-Core-1(config-if)# end
+Batam-Core-1# show ipv6 interface Vlan10
+  Global unicast address(es):
+    2001:DB8:3000:10::1, subnet is 2001:DB8:3000:10::/64
+  ND router advertisements are sent every 200 seconds
+  Hosts use stateless autoconfig for addresses.

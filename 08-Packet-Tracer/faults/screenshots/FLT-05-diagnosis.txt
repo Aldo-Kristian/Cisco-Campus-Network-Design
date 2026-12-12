@@ -1,0 +1,12 @@
+Batam-Access-FTIM# show port-security interface FastEthernet0/11
+Port Security              : Enabled
+Port Status                : Secure-shutdown
+Violation Mode             : Shutdown
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 1
+Security Violation Count   : 1
+
+Batam-Access-FTIM# show port-security address
+Vlan    Mac Address       Type                          Ports
+  10    DEAD.BEEF.0001    SecureConfigured              Fa0/11

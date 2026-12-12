@@ -1,0 +1,12 @@
+Batam-PC-FTIM — Command Prompt
+
+C:\> ipconfig /all
+FastEthernet0 Connection:
+   IPv4 Address....................: 10.30.10.21
+   Subnet Mask.....................: 255.255.255.0
+   Default Gateway.................: 10.30.10.1
+   Link-local IPv6 Address.........: FE80::240:BFF:FEDB:334
+   IPv6 Address....................: ::
+   IPv6 Default Gateway............: (none)
+
+IPv4 works; IPv6 has only a link-local address.
