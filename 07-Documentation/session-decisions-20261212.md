@@ -33,6 +33,15 @@ Status live yang terverifikasi sebelum insiden power cycle:
 - STP VLAN 60: root `Batam-Core-2` dan `Tanjungpinang-Core-2`.
 - Po1: `Po1(SU)`, LACP `channel-group 1 mode active`, member `Gi0/1(P) Gi0/2(P)`.
 
+**Status Tj live 2026-12-12:** ditemukan STP root split pada VLAN 20/40/60. `Tanjungpinang-Core-1` dan `Tanjungpinang-Core-2` sama-sama mengaku root, `Po1` terblokir di salah satu core, dan HSRP sempat sama-sama Active/Speak. Ini bug RSTP PT 9.0.1 setelah Po1 dibangun ulang, bukan salah prioritas.
+
+Perbaikan yang dimasukkan ke package:
+
+- VLAN 999 ditambahkan ke root-primary `Core-1` dan root-secondary `Core-2` agar root guard tidak memblokir native VLAN.
+- `FINAL-STP-PVST.txt` lalu `FINAL-STP-RAPID.txt` dijalankan di keempat core setelah semua device up, untuk memaksa RSTP menghitung ulang.
+
+Jangan klaim STP Tj stabil sebelum prosedur ini dijalankan dan `show spanning-tree vlan 20/40/60` menunjukkan root yang benar.
+
 Akar HSRP 95/110 adalah ACL SVI yang memblokir HSRP hello. Permit yang wajib ada sebelum `deny ip any any`:
 
 ```text

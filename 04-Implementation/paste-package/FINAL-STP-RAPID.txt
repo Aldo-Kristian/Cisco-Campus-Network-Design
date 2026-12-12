@@ -1,0 +1,10 @@
+! ============================================================
+! 3TIMA - STP root split fix, step 2 of 2
+! Run on ALL FOUR CORES after FINAL-STP-PVST.txt and a 30-50
+! second wait. This restores and saves Rapid PVST+.
+! ============================================================
+enable
+configure terminal
+spanning-tree mode rapid-pvst
+end
+write memory

@@ -1,0 +1,15 @@
+! ============================================================
+! 3TIMA - STP root split fix, step 1 of 2
+! Run on ALL FOUR CORES (Batam + Tanjungpinang), after all 22
+! IOS devices are pasted, all links are up, and STP has settled.
+!
+! Purpose: force Packet Tracer 9.0.1 to recalculate RSTP after the
+! Port-channel and access links are rebuilt. Without this, both
+! cores can claim to be root for VLAN 20/40/60 and HSRP flaps.
+!
+! Do NOT run `write memory` in this step.
+! ============================================================
+enable
+configure terminal
+spanning-tree mode pvst
+end

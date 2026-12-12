@@ -534,7 +534,7 @@ interface range FastEthernet0/8 - 23
  shutdown
 
 ! ---- STP root: primary untuk VLAN 10,30,50,70,90 ----
-spanning-tree vlan 10,30,50,70,90 root primary
+spanning-tree vlan 10,30,50,70,90,999 root primary
 spanning-tree vlan 20,40,60,80,99 root secondary
 ```
 
@@ -912,7 +912,7 @@ interface range FastEthernet0/7 - 23
 
 ! ---- STP root: primary untuk VLAN 20,40,60,80,99 ----
 spanning-tree vlan 20,40,60,80,99 root primary
-spanning-tree vlan 10,30,50,70,90 root secondary
+spanning-tree vlan 10,30,50,70,90,999 root secondary
 ```
 
 ### 6.2 Layer 3: SVI, HSRP, routed port, routing (Tahap 4 (Layer 3) dan E)
@@ -2178,6 +2178,7 @@ Catat setiap item sebagai implemented, unsupported (+fallback), atau limitation.
 | Kapasitas 1.000+ pengguna | Dokumen | Dihitung, bukan ribuan klien PT; catat limitasi kapasitas dibuktikan lewat perhitungan |
 | `errdisable recovery` | Tanjungpinang-Access-* | Ditolak PT 9.0.1; pulihkan port manual dengan `shutdown` lalu `no shutdown`; catat limitasi errdisable recovery ditolak |
 | Po1 LACP | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | Live 2026-12-12: Po1 `SU` dengan `mode active` (LACP); member `P`; terverifikasi lewat `show etherchannel summary` |
+| STP root split VLAN 20/40/60 | Tanjungpinang-Core-1/2 | Live 2026-12-12: kedua core sama-sama root, `ROOTGUARDBLOCK`, HSRP sempat dobel Active. Jalankan `FINAL-STP-PVST.txt` lalu `FINAL-STP-RAPID.txt` di keempat core setelah semua device up; VLAN 999 sudah masuk root list |
 | Wizard WLC | Tanjungpinang-WLC | Wizard PT mewajibkan Employee Network. Isi dengan SSID AP pertama, lalu rapikan Interface ke `management` di 12.3; Guest/TEMP dihapus. Wizard tidak dipakai untuk dynamic interface |
 | Jumlah AP di PT | Topologi / WLC | PT memuat 15 AP total: 7 di Kampus Batam dan 8 di Kampus Tanjungpinang, bukan 56/72 unit desain; kapasitas dan coverage tidak diuji. Catat limitasi PT memuat 15 AP total |
 | `standby` group number | Tanjungpinang-Core-1/Tanjungpinang-Core-2 | HSRP v1 (grup 0-255), VLAN ID dipakai sebagai nomor grup |

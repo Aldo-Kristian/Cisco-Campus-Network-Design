@@ -83,7 +83,7 @@ exit
 
 ! ================= STP ROOT (GLOBAL) =================
 spanning-tree vlan 20,21,40,41,60,61,80,99,120,150 root primary
-spanning-tree vlan 10,11,30,31,50,70,71,90,95,110 root secondary
+spanning-tree vlan 10,11,30,31,50,70,71,90,95,110,999 root secondary
 
 ! ================= DHCP CLIENT WIFI FLAT VLAN 99 =================
 ! Baseline PT: AP memakai static VLAN 99; pool ini hanya untuk client wireless.

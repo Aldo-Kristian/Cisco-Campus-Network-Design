@@ -80,7 +80,7 @@ vlan 999
 exit
 
 ! ================= STP ROOT (GLOBAL) =================
-spanning-tree vlan 10,11,30,31,50,70,90,95,115,151 root primary
+spanning-tree vlan 10,11,30,31,50,70,90,95,115,151,999 root primary
 spanning-tree vlan 20,21,40,41,60,61,80,99,150 root secondary
 
 ! ================= ACL (GLOBAL) =================

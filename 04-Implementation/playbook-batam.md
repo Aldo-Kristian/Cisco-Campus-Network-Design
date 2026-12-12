@@ -536,7 +536,7 @@ interface range FastEthernet0/8 - 23
  shutdown
 
 ! ---- STP root: primary untuk VLAN 10,30,50,70,90 ----
-spanning-tree vlan 10,30,50,70,90 root primary
+spanning-tree vlan 10,30,50,70,90,999 root primary
 spanning-tree vlan 20,40,60,80,99 root secondary
 ```
 
@@ -914,7 +914,7 @@ interface range FastEthernet0/8 - 23
 
 ! ---- STP root: primary untuk VLAN 20,40,60,80,99 ----
 spanning-tree vlan 20,40,60,80,99 root primary
-spanning-tree vlan 10,30,50,70,90 root secondary
+spanning-tree vlan 10,30,50,70,90,999 root secondary
 ```
 
 ### 6.2 Layer 3: SVI, HSRP, routed port, routing (Tahap 4 (Layer 3) dan E)

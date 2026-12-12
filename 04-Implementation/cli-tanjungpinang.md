@@ -166,7 +166,7 @@ vlan 999
 exit
 
 ! ================= STP ROOT (GLOBAL) =================
-spanning-tree vlan 10,11,30,31,50,70,90,95,115,151 root primary
+spanning-tree vlan 10,11,30,31,50,70,90,95,115,151,999 root primary
 spanning-tree vlan 20,21,40,41,60,61,80,99,150 root secondary
 
 > **PT fallback flat VLAN99:** WLC 3504 PT tidak meneruskan client ke dynamic VLAN per gedung. Gunakan `WIFI-FLAT-VLAN99` di Core-2, map semua WLAN ke interface `management`, dan AP management PT baseline juga VLAN 99 static. Produksi tetap VLAN 95. Detail: `07-Documentation/session-decisions-20261212.md`.
@@ -743,7 +743,7 @@ exit
 
 ! ================= STP ROOT (GLOBAL) =================
 spanning-tree vlan 20,21,40,41,60,61,80,99,150 root primary
-spanning-tree vlan 10,11,30,31,50,70,90,95,115,151 root secondary
+spanning-tree vlan 10,11,30,31,50,70,90,95,115,151,999 root secondary
 
 ! ================= DHCP CLIENT WIFI FLAT VLAN 99 =================
 ! Baseline PT: AP memakai static VLAN 99; pool ini hanya untuk client wireless.
@@ -3753,7 +3753,7 @@ Log ini berarti sisi core memakai native VLAN 999, sedangkan perangkat seberang 
 
 ### T3. Root Guard `root-inconsistent` dan HSRP flapping
 
-Biasanya akibat T1 dan T2. Selesaikan keduanya dulu. PT 9.0.1 tidak menerima `show spanning-tree inconsistentports`; cek dengan `show spanning-tree vlan 11`, `show spanning-tree vlan 60`, dan `show spanning-tree interface Port-channel1`. Kalau port masih root-inconsistent, bounce F0/1-F0/7 di kedua core:
+Biasanya akibat T1, T2, dan STP root split T4. Selesaikan T1/T2 dulu, lalu jalankan prosedur T4. PT 9.0.1 tidak menerima `show spanning-tree inconsistentports`; cek dengan `show spanning-tree vlan 11`, `show spanning-tree vlan 60`, dan `show spanning-tree interface Port-channel1`. Kalau port masih root-inconsistent setelah T4, bounce F0/1-F0/7 di kedua core:
 
 ```text
 configure terminal
@@ -3766,13 +3766,15 @@ end
 
 Tunggu 30-50 detik, lalu `show standby brief` harus stabil.
 
-### T4. STP root split VLAN 11/60 (kedua core sama-sama root)
+### T4. STP root split VLAN 20/40/60 (kedua core sama-sama root)
 
-Gejala: `show spanning-tree vlan 11` di Tanjungpinang-Core-1 dan Tanjungpinang-Core-2 sama-sama menampilkan `This bridge is the root`; idem VLAN 60. Prioritas sudah benar dan Po1 `SU/P`, tetapi BPDU tidak dihitung ulang setelah Po1 dibangun ulang. Ini bug RSTP PT 9.0.1, bukan kesalahan prioritas.
+Gejala: `show spanning-tree vlan 20`, `vlan 40`, atau `vlan 60` di Tanjungpinang-Core-1 dan Tanjungpinang-Core-2 sama-sama menampilkan `This bridge is the root`; idem VLAN 11/60. Prioritas sudah benar dan Po1 `SU/P`, tetapi BPDU tidak dihitung ulang setelah Po1 dibangun ulang. Ini bug RSTP PT 9.0.1, bukan kesalahan prioritas.
 
-1. Pastikan prioritas: `show running-config | include ^spanning-tree`. Tanjungpinang-Core-1 memakai 24576 untuk VLAN 10-11,30-31,50,70,90,95,115,151 dan 28672 untuk 20-21,40-41,60-61,80,99,150; Tanjungpinang-Core-2 kebalikannya.
+Package menyediakan `paste-package/FINAL-STP-PVST.txt` dan `paste-package/FINAL-STP-RAPID.txt`. Jalankan keduanya pada keempat core setelah semua device up; ini adalah prosedur T4 yang dipakai untuk mencegah/memperbaiki root split. Langkah manualnya:
+
+1. Pastikan prioritas: `show running-config | include ^spanning-tree`. Tanjungpinang-Core-1 memakai 24576 untuk VLAN 10-11,30-31,50,70,90,95,115,151,999 dan 28672 untuk 20-21,40-41,60-61,80,99,150; Tanjungpinang-Core-2 kebalikannya.
 2. Paksa STP menghitung ulang: `configure terminal`, `spanning-tree mode pvst`, `end`; tunggu sampai `show spanning-tree vlan 11` dan `vlan 60` menunjukkan `FWD`. Lalu `configure terminal`, `spanning-tree mode rapid-pvst`, `end`; tunggu 30-50 detik.
-3. Verifikasi: VLAN 11 root Tanjungpinang-Core-1, VLAN 60 root Tanjungpinang-Core-2; core satunya menampilkan `Root ... Port-channel1`. `show spanning-tree interface Port-channel1` harus `Root` atau `Desg` `FWD`, bukan `LIS`/`LRN`.
+3. Verifikasi: VLAN 10/30/50 root Tanjungpinang-Core-1; VLAN 20/40/60 root Tanjungpinang-Core-2; core satunya menampilkan `Root ... Port-channel1`. `show spanning-tree interface Port-channel1` harus `Root` atau `Desg` `FWD`, bukan `LIS`/`LRN`.
 
 ---
 

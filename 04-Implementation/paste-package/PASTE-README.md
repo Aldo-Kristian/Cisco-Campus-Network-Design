@@ -176,7 +176,44 @@ If you see an unexpected error, stop and record it. Do not improvise a fix on th
   `Config -> GigabitEthernet0` dan `Config -> WLC` di GUI AP; jangan membuat pool
   VLAN 95 duplikat di Server-PT.
 
-## 8. Final step: restore the console timeout (all 22 devices)
+## 8. STP root split fix (four cores)
+
+Run this **after all 22 IOS devices are pasted, all links are up, and STP has settled**. It fixes the Packet Tracer 9.0.1 bug where both cores claim to be root for VLAN 20/40/60, root guard logs `ROOTGUARDBLOCK`, and HSRP flaps or both sides become Active.
+
+Symptoms:
+
+- `show spanning-tree vlan 20`, `vlan 40`, or `vlan 60` says `This bridge is the root` on **both** cores.
+- `%SPANTREE-2-ROOTGUARDBLOCK` appears in the log.
+- `show standby brief` shows both cores Active/Speak for the same VLAN.
+
+Procedure:
+
+1. Paste `FINAL-STP-PVST.txt` on all four cores:
+   `Batam-Core-1`, `Batam-Core-2`, `Tanjungpinang-Core-1`, `Tanjungpinang-Core-2`.
+2. Wait **30-50 seconds**.
+3. Paste `FINAL-STP-RAPID.txt` on the same four cores.
+4. Wait **30-50 seconds**.
+
+Verify:
+
+```text
+show spanning-tree vlan 20
+show spanning-tree vlan 40
+show spanning-tree vlan 60
+show standby brief
+show etherchannel summary
+```
+
+Expected:
+
+- VLAN 10/30/50: root `Batam-Core-1` / `Tanjungpinang-Core-1`.
+- VLAN 20/40/60: root `Batam-Core-2` / `Tanjungpinang-Core-2`.
+- `Po1(SU)` with `Gig0/1(P) Gig0/2(P)`.
+- One Active and one Standby per HSRP group; no duplicate Active.
+
+> VLAN 999 is now included in the Core-1 root-primary list and Core-2 root-secondary list. This stops root guard from blocking the native VLAN 999 on access-facing core ports.
+
+## 9. Final step: restore the console timeout (all 22 devices)
 
 Do this **only after all devices have been pasted and verified**. It is the last
 step of the build.
@@ -196,7 +233,7 @@ write memory
 This restores the console idle timeout to 5 minutes and saves it. It is not part
 of any device full-set file, and it must not be pasted earlier.
 
-## 9. Not in this package
+## 10. Not in this package
 
 The following are GUI-only and remain in `playbook-batam.md` /
 `playbook-tanjungpinang.md`:
@@ -206,9 +243,9 @@ The following are GUI-only and remain in `playbook-batam.md` /
 - APs (3702i)
 - PCs and laptops
 
-This package is only for the 22 IOS CLI devices.
+This package is only for the 22 IOS CLI devices. `FINAL-STP-PVST.txt` and `FINAL-STP-RAPID.txt` are exec scripts for the four cores, not full-set configs.
 
-## 10. Wireless baseline singkat
+## 11. Wireless baseline singkat
 
 - Port AP di semua access switch: `switchport mode access` + `switchport access vlan 99`.
 - AP 3702i: static `10.30.99.101-.107` (Batam) / `10.31.99.101-.108` (Tj), gateway `.99.1`, controller `.99.20`.
