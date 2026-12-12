@@ -12,7 +12,7 @@ enable secret class
 username admin privilege 15 secret class
 banner motd # 3TIMA Kampus Tanjungpinang - Authorized Access Only #
 vtp mode transparent
-spanning-tree mode rapid-pvst
+spanning-tree mode pvst
 ip routing
 
 ! ================= SSH + LINES =================

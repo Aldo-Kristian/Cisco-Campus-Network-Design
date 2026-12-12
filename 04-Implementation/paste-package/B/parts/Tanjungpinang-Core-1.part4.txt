@@ -130,5 +130,10 @@ interface Vlan60
  ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 exit
 
+! ---- STP REASSERT AFTER PO1 AND ACCESS PORTS ----
+spanning-tree vlan 10,11,30,31,50,70,90,95,115,151,999 root primary
+spanning-tree vlan 20,21,40,41,60,61,80,99,150 root secondary
+spanning-tree mode rapid-pvst
+
 end
 write memory

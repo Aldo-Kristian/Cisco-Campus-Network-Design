@@ -80,6 +80,8 @@ reload
 
 Setelah reload, buka lagi CLI dan jalankan `show sdm prefer`. Kalau sudah `dual-ipv4-and-ipv6 default`, paste konfigurasi utama di bawah.
 
+> **STP:** config utama sengaja mulai di `spanning-tree mode pvst`; blok IPv6 di akhir mengembalikan ke `rapid-pvst` untuk memaksa RSTP menghitung ulang. Jangan berhenti di PVST.
+
 ```text
 enable
 configure terminal
@@ -95,7 +97,7 @@ enable secret class
 username admin privilege 15 secret class
 banner motd # 3TIMA Kampus Tanjungpinang - Authorized Access Only #
 vtp mode transparent
-spanning-tree mode rapid-pvst
+spanning-tree mode pvst
 ip routing
 
 ! ================= SSH + LINES =================
@@ -632,6 +634,11 @@ interface Vlan60
  ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 exit
 
+! ---- STP REASSERT AFTER PO1 AND ACCESS PORTS ----
+spanning-tree vlan 10,11,30,31,50,70,90,95,115,151,999 root primary
+spanning-tree vlan 20,21,40,41,60,61,80,99,150 root secondary
+spanning-tree mode rapid-pvst
+
 end
 write memory
 ```
@@ -656,6 +663,8 @@ reload
 
 Setelah reload, buka lagi CLI dan jalankan `show sdm prefer`. Kalau sudah `dual-ipv4-and-ipv6 default`, paste konfigurasi utama di bawah.
 
+> **STP:** config utama sengaja mulai di `spanning-tree mode pvst`; blok IPv6 di akhir mengembalikan ke `rapid-pvst` untuk memaksa RSTP menghitung ulang. Jangan berhenti di PVST.
+
 ```text
 enable
 configure terminal
@@ -671,7 +680,7 @@ enable secret class
 username admin privilege 15 secret class
 banner motd # 3TIMA Kampus Tanjungpinang - Authorized Access Only #
 vtp mode transparent
-spanning-tree mode rapid-pvst
+spanning-tree mode pvst
 ip routing
 
 ! ================= SSH + LINES =================
@@ -1211,6 +1220,11 @@ exit
 interface Vlan60
  ipv6 traffic-filter ACL-IPV6-KLIEN-MASUK in
 exit
+
+! ---- STP REASSERT AFTER PO1 AND ACCESS PORTS ----
+spanning-tree vlan 20,21,40,41,60,61,80,99,150 root primary
+spanning-tree vlan 10,11,30,31,50,70,90,95,115,151,999 root secondary
+spanning-tree mode rapid-pvst
 
 end
 write memory
@@ -3770,7 +3784,7 @@ Tunggu 30-50 detik, lalu `show standby brief` harus stabil.
 
 Gejala: `show spanning-tree vlan 20`, `vlan 40`, atau `vlan 60` di Tanjungpinang-Core-1 dan Tanjungpinang-Core-2 sama-sama menampilkan `This bridge is the root`; idem VLAN 11/60. Prioritas sudah benar dan Po1 `SU/P`, tetapi BPDU tidak dihitung ulang setelah Po1 dibangun ulang. Ini bug RSTP PT 9.0.1, bukan kesalahan prioritas.
 
-Package menyediakan `paste-package/FINAL-STP-PVST.txt` dan `paste-package/FINAL-STP-RAPID.txt`. Jalankan keduanya pada keempat core setelah semua device up; ini adalah prosedur T4 yang dipakai untuk mencegah/memperbaiki root split. Langkah manualnya:
+Core Tanjungpinang di package sekarang sudah memuat blok reassert STP di akhir config: mulai PVST, lalu kembali ke Rapid PVST setelah Po1/port access selesai. Paste full-set core sekali jadi. `FINAL-STP-PVST.txt` + `FINAL-STP-RAPID.txt` hanya fallback untuk project lama. Langkah manualnya:
 
 1. Pastikan prioritas: `show running-config | include ^spanning-tree`. Tanjungpinang-Core-1 memakai 24576 untuk VLAN 10-11,30-31,50,70,90,95,115,151,999 dan 28672 untuk 20-21,40-41,60-61,80,99,150; Tanjungpinang-Core-2 kebalikannya.
 2. Paksa STP menghitung ulang: `configure terminal`, `spanning-tree mode pvst`, `end`; tunggu sampai `show spanning-tree vlan 11` dan `vlan 60` menunjukkan `FWD`. Lalu `configure terminal`, `spanning-tree mode rapid-pvst`, `end`; tunggu 30-50 detik.

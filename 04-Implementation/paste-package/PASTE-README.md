@@ -106,8 +106,8 @@ corresponding full-config row from `_opencode-build/configs/IMPORT-ORDER.md`.
 
 | Done | # | Device | Full-set file | Lines | Parts | IMPORT-ORDER |
 |---|---|---|---|---|---|---|
-| [ ] | 12 | Tanjungpinang-Core-1 | `B/12-Tanjungpinang-Core-1.txt` + `B/12-Tanjungpinang-Core-1.0-sdm.txt` | 543 | 4 | 14–15 |
-| [ ] | 13 | Tanjungpinang-Core-2 | `B/13-Tanjungpinang-Core-2.txt` + `B/13-Tanjungpinang-Core-2.0-sdm.txt` | 549 | 4 | 16–17 |
+| [ ] | 12 | Tanjungpinang-Core-1 | `B/12-Tanjungpinang-Core-1.txt` + `B/12-Tanjungpinang-Core-1.0-sdm.txt` | 548 | 4 | 14–15 |
+| [ ] | 13 | Tanjungpinang-Core-2 | `B/13-Tanjungpinang-Core-2.txt` + `B/13-Tanjungpinang-Core-2.0-sdm.txt` | 554 | 4 | 16–17 |
 | [ ] | 14 | Tanjungpinang-Access-FKP | `B/14-Tanjungpinang-Access-FKP.txt` | 336 | 3 | 18 |
 | [ ] | 15 | Tanjungpinang-Access-FPP | `B/15-Tanjungpinang-Access-FPP.txt` | 336 | 3 | 19 |
 | [ ] | 16 | Tanjungpinang-Access-FAPP | `B/16-Tanjungpinang-Access-FAPP.txt` | 336 | 3 | 20 |
@@ -176,20 +176,25 @@ If you see an unexpected error, stop and record it. Do not improvise a fix on th
   `Config -> GigabitEthernet0` dan `Config -> WLC` di GUI AP; jangan membuat pool
   VLAN 95 duplikat di Server-PT.
 
-## 8. STP root split fix (four cores)
+## 8. STP root split fix
 
-Run this **after all 22 IOS devices are pasted, all links are up, and STP has settled**. It fixes the Packet Tracer 9.0.1 bug where both cores claim to be root for VLAN 20/40/60, root guard logs `ROOTGUARDBLOCK`, and HSRP flaps or both sides become Active.
+The Tanjungpinang core full-set files `B/12-Tanjungpinang-Core-1.txt` and `B/13-Tanjungpinang-Core-2.txt` now include the fix in the same paste:
 
-Symptoms:
+- start in `spanning-tree mode pvst`;
+- configure all VLANs, SVIs, Po1, and access ports;
+- reassert the root priorities and switch to `spanning-tree mode rapid-pvst` at the end.
+
+This forces PT 9.0.1 to recalculate RSTP after Po1 and the access links exist, and prevents both cores from claiming to be root for VLAN 20/40/60.
+
+Symptoms if it still happens:
 
 - `show spanning-tree vlan 20`, `vlan 40`, or `vlan 60` says `This bridge is the root` on **both** cores.
 - `%SPANTREE-2-ROOTGUARDBLOCK` appears in the log.
 - `show standby brief` shows both cores Active/Speak for the same VLAN.
 
-Procedure:
+Fallback for a project built before this update:
 
-1. Paste `FINAL-STP-PVST.txt` on all four cores:
-   `Batam-Core-1`, `Batam-Core-2`, `Tanjungpinang-Core-1`, `Tanjungpinang-Core-2`.
+1. Paste `FINAL-STP-PVST.txt` on all four cores.
 2. Wait **30-50 seconds**.
 3. Paste `FINAL-STP-RAPID.txt` on the same four cores.
 4. Wait **30-50 seconds**.
@@ -206,12 +211,12 @@ show etherchannel summary
 
 Expected:
 
-- VLAN 10/30/50: root `Batam-Core-1` / `Tanjungpinang-Core-1`.
-- VLAN 20/40/60: root `Batam-Core-2` / `Tanjungpinang-Core-2`.
+- VLAN 10/30/50: root `Tanjungpinang-Core-1` (Batam: `Batam-Core-1`).
+- VLAN 20/40/60: root `Tanjungpinang-Core-2` (Batam: `Batam-Core-2`).
 - `Po1(SU)` with `Gig0/1(P) Gig0/2(P)`.
 - One Active and one Standby per HSRP group; no duplicate Active.
 
-> VLAN 999 is now included in the Core-1 root-primary list and Core-2 root-secondary list. This stops root guard from blocking the native VLAN 999 on access-facing core ports.
+> VLAN 999 is included in the Core-1 root-primary list and Core-2 root-secondary list. This stops root guard from blocking native VLAN 999 on access-facing core ports.
 
 ## 9. Final step: restore the console timeout (all 22 devices)
 

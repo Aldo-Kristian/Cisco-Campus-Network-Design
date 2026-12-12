@@ -38,7 +38,7 @@ Status live yang terverifikasi sebelum insiden power cycle:
 Perbaikan yang dimasukkan ke package:
 
 - VLAN 999 ditambahkan ke root-primary `Core-1` dan root-secondary `Core-2` agar root guard tidak memblokir native VLAN.
-- `FINAL-STP-PVST.txt` lalu `FINAL-STP-RAPID.txt` dijalankan di keempat core setelah semua device up, untuk memaksa RSTP menghitung ulang.
+- Core Tj di package sekarang **mulai PVST dan kembali ke Rapid PVST di akhir config**, jadi satu kali paste sudah memaksa RSTP menghitung ulang. `FINAL-STP-PVST.txt` + `FINAL-STP-RAPID.txt` hanya fallback untuk project lama.
 
 Jangan klaim STP Tj stabil sebelum prosedur ini dijalankan dan `show spanning-tree vlan 20/40/60` menunjukkan root yang benar.
 

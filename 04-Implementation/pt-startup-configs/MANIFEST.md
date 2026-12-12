@@ -47,7 +47,7 @@ Answer **NO** to any Save prompt on the SDM reload as well; the SDM setting is a
 
 ## Notes
 
-- **STP root split fix 2026-12-12:** after all 22 devices are up, run `paste-package/FINAL-STP-PVST.txt` on all four cores, wait 30-50 s, then `paste-package/FINAL-STP-RAPID.txt` on all four cores. This is required by PT 9.0.1 when both cores claim root for VLAN 20/40/60 and HSRP flaps. VLAN 999 is now in the Core-1 root-primary / Core-2 root-secondary lists.
+- **STP root split fix 2026-12-12:** Tanjungpinang core files now start in PVST and switch back to Rapid PVST at the end, so the fix is in the same paste. `FINAL-STP-PVST.txt` + `FINAL-STP-RAPID.txt` remain only as fallback for projects built before this update. VLAN 999 is in the Core-1 root-primary / Core-2 root-secondary lists.
 - **Wireless baseline 2026-12-12:** access-switch AP ports are access VLAN 99; Core-2 runs `WIFI-FLAT-VLAN99` (`.150-.199`) and no AP DHCP pool. APs are static VLAN 99 (`10.30.99.101-.107` / `10.31.99.101-.108`). Production AP VLAN 95/`AP-UTAMA-VLAN95` is documented separately.
 - `exec-commands.txt` lists the same crypto-key command per device; it is intentionally not inside any startup file.
 - All startup files use only `!` comment lines. No other comment style was present in the source.
