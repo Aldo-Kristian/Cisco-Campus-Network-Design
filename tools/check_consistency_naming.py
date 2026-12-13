@@ -3,7 +3,8 @@
 
 Dipakai pada Tahap 1 refactor/naming. Cakupan: dokumen aktif di 00-07,
 docs/daftar-nama.md, dan diagram teks. File historis docs/naming-audit.md,
-_opencode/, _arsip/, dev-test/, dan biner XLSX/PDF/PNG tidak diperiksa.
+_opencode/, _arsip/, dev-test/, peta historis session-decisions-20261212.md, dan
+biner XLSX/PDF/PNG tidak diperiksa.
 """
 from pathlib import Path
 import re
@@ -65,11 +66,13 @@ REQUIRED_NEW = [
     "Tanjungpinang-Access-Rektorat-IT", "Tanjungpinang-WLC",
     "KABEL-FTIM", "KABEL-FKP", "WIFI-MAHASISWA-FTIM", "WIFI-MAHASISWA-FKP",
     "ACL-FAKULTAS-MASUK", "ACL-AKSES-REMOTE-ADMIN", "ACL-IPV6-KLIEN-MASUK",
-    "AP-UTAMA-VLAN95", "AP-CADANGAN-VLAN99",
+    "AP-UTAMA-VLAN95",
     "mhs-f1", "pustaka", "AG-F1",
     "Kampus-Mahasiswa-F1", "Kampus-Mahasiswa-Pustaka",
     "Kampus-Staf", "Kampus-Tamu", "Kampus-Asrama",
     "Kampus-Asrama-Putra", "Kampus-Asrama-Putri",
+    "3TIMA-BTM-FTIM", "3TIMA-TJP-FKP", "WIFI-FLAT-VLAN99",
+    "AG-BTM-FTIM", "AG-TJP-FKP",
 ]
 
 TEXT_SUFFIXES = {".md", ".txt", ".tex", ".json", ".svg", ".d2"}
@@ -87,7 +90,7 @@ def active_files():
             continue
         if p.as_posix() in ("docs/naming-audit.md", "docs/daftar-nama.md", "docs/cli-migration-naming.md", "docs/pt-rename-checklist.md", "docs/naming-audit-sesudah.md"):
             continue
-        if p.name in {"naming-audit.md", "daftar-nama.md", "cli-migration-naming.md", "pt-rename-checklist.md", "naming-audit-sesudah.md"}:
+        if p.name in {"naming-audit.md", "daftar-nama.md", "cli-migration-naming.md", "pt-rename-checklist.md", "naming-audit-sesudah.md", "session-decisions-20261212.md"}:
             continue
         yield p
 
@@ -127,7 +130,7 @@ def main():
     # nama file yang dirujuk harus ada
     for ref in ["playbook-batam.md", "playbook-tanjungpinang.md",
                 "cli-batam.md", "cli-tanjungpinang.md",
-                "01-pemasangan-kabel.pkt"]:
+                "Aldo_Intelligence_Complete.pkt"]:
         if not list(ROOT.rglob(ref)):
             errors.append(f"file rujukan tidak ditemukan: {ref}")
 

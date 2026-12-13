@@ -18,8 +18,11 @@ def test_logical_contains_current_facts():
     assert "15 (7 Batam + 8 Tanjungpinang)" in labels
     assert "128 APs (56 Batam + 72 Tanjungpinang)" in labels
     assert "WLC 3504" in labels
-    assert "Batam-Mahasiswa" in labels and "Batam-Staf" in labels
-    assert "Batam-Tamu" in labels and "Batam-Asrama" in labels
+    assert "Kampus-Mahasiswa per AP group" in labels
+    assert "Kampus-Staf" in labels and "Kampus-Tamu" in labels
+    assert "Kampus-Asrama" in labels
+    assert "Batam-Mahasiswa" not in labels and "Batam-Staf" not in labels
+    assert "Batam-Tamu" not in labels and "Batam-Asrama" not in labels
     assert "IPv6" not in labels and "SLAAC" not in labels and "DHCPv6" not in labels
     assert "3TIMA-Corporate" not in labels and "3TIMA-Guest" not in labels
     assert "Po1" in labels and "VLAN 100" in labels

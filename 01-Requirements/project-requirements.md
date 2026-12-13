@@ -405,8 +405,8 @@ Production AP addresses come from the IOS DHCP pool `AP-UTAMA-VLAN95` on Batam-C
 
 The wireless design must:
 
-- Provide SSIDs `Kampus-Mahasiswa-F1`..`F4` and `Kampus-Mahasiswa-Pustaka`, `Kampus-Staf`, `Kampus-Tamu`, `Kampus-Asrama` (Batam), and `Kampus-Asrama-Putra`/`Kampus-Asrama-Putri` (Tanjungpinang).
-- Document the PT 9.0.1 limitation: a WLAN is locked to one interface, so student SSIDs are per building; a production WLC can use one SSID with AP-group interface overrides.
+- Provide production SSIDs `Kampus-Mahasiswa` (mapped to per-building VLANs through AP groups), `Kampus-Staf`, `Kampus-Tamu`, `Kampus-Asrama` (Batam), and `Kampus-Asrama-Putra`/`Kampus-Asrama-Putri` (Tanjungpinang). The PT baseline uses flat VLAN 99 and one SSID per AP (`3TIMA-BTM-*`/`3TIMA-TJP-*`); the per-building `Kampus-Mahasiswa-F1`..`F4`/`Pustaka` names are compatibility names.
+- Document the PT 9.0.1 limitation: the WLC cannot pass wireless clients to dynamic VLANs; the baseline uses flat VLAN 99 and one SSID per AP, while production uses AP-group interface overrides.
 - Map each SSID to its designated client VLAN through WLC dynamic interfaces.
 - Use local (central switching) mode as the baseline.
 - Document FlexConnect as a production recommendation for busy buildings and the Tanjungpinang sea station.

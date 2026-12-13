@@ -9,7 +9,11 @@ shared-services and trunk ports are not counted as endpoint devices.
 Year~3 grows the population by 25\%, rounds up, then multiplies by devices per
 person (250 students become 313, times two is 626); headroom is usable hosts
 minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
-\texttt{.1--.20}. \textbf{SUFFICIENT} marks the 36 assessed segments;
+\texttt{.1--.20}. VLAN~99 also carries the Packet Tracer baseline: static AP
+addresses \texttt{.101--.107} (Batam) and \texttt{.101--.108}
+(Tanjungpinang), plus the \texttt{WIFI-FLAT-VLAN99} client pool
+\texttt{.150--.199}; the production device counts below exclude those
+simulator addresses. \textbf{SUFFICIENT} marks the 36 assessed segments;
 \textbf{N/A} marks an infrastructure row.
 
 \begingroup
@@ -76,7 +80,7 @@ minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
     & \texttt{.1} & DHCP \texttt{.10--.250}; exclude \texttt{.1--.9}
     and \texttt{.251--.254} & SUFFICIENT \\
   99 & MANAJEMEN-PERANGKAT & \texttt{10.30.99.0/24} & 254 & 11 & 14 & 240
-    & \texttt{.1} & Static \texttt{.2--.30}; \texttt{.100--.119} (AP)
+    & \texttt{.1} & Static \texttt{.2--.30}; \texttt{.101--.107} AP
     & SUFFICIENT \\
   11 & WIFI-MAHASISWA-FTIM & \texttt{10.30.128.0/22} & 1,022 & 500 & 626
     & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\
@@ -169,7 +173,7 @@ minus Year~3 devices. Rows using DHCP from \texttt{.21} exclude
     & \texttt{.1} & DHCP \texttt{.10--.250}; exclude \texttt{.1--.9}
     and \texttt{.251--.254} & SUFFICIENT \\
   99 & MANAJEMEN-PERANGKAT & \texttt{10.31.99.0/24} & 254 & 11 & 14 & 240
-    & \texttt{.1} & Static \texttt{.2--.30}; \texttt{.100--.119} (AP)
+    & \texttt{.1} & Static \texttt{.2--.30}; \texttt{.101--.108} AP
     & SUFFICIENT \\
   11 & WIFI-MAHASISWA-FKP & \texttt{10.31.128.0/22} & 1,022 & 500 & 626
     & 396 & \texttt{.1} & DHCP \texttt{.21--end} & SUFFICIENT \\

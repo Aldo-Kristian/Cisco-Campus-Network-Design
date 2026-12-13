@@ -98,6 +98,10 @@ kept only as history.
 - `03-Addressing/vlan-ip-plan.md` — VLAN and IPv4 plan.
 - `07-Documentation/final-report-en/data/id-source/` — reviewed
   device-based VLSM, zone, and capacity tables from the removed report.
+- `07-Documentation/wlc-flat-ssid-plan.md` — PT flat VLAN 99 and
+  one-SSID-per-AP baseline.
+- `07-Documentation/session-decisions-20261212.md` — WLAN, STP, and LACP
+  decisions.
 - `05-Verification/test-matrix.xlsx` — 80 checks in 13 areas.
 
 ## Evidence boundary
@@ -109,4 +113,6 @@ verification transcripts expected for Batam-Access-FTIM are absent from
 the repository. The report must not state or imply that a check was
 verified, passed, or proven. Live observations that appear in the
 limitations section describe the build baseline; they are not matrix
-results.
+results. The report separates the production WLAN design (per-building
+VLANs and role-based `Kampus-*` SSIDs) from the Packet Tracer fallback
+(flat VLAN 99, one SSID per AP, `WIFI-FLAT-VLAN99`).

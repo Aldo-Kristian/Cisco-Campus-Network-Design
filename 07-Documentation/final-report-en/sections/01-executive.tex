@@ -14,10 +14,10 @@ Appendix~A.
 
 One teaching day shows how these parts work together. A student in the FTIM
 building opens the computer-based test (CBT) portal on a laptop. The laptop
-joins the \texttt{\mbox{Kampus-Mahasiswa-F1}} network. The access point (AP) that serves
+joins the \texttt{\mbox{Kampus-Mahasiswa}} network. The access point (AP) that serves
 the room tunnels the session to the wireless LAN controller (WLC), the device
-that manages every AP on the campus. The WLC
-places the client on VLAN~11, the student segment for that building. The
+that manages every AP on the campus. The WLC uses the FTIM AP group to
+place the client on VLAN~11, the student segment for that building. The
 collapsed core, a pair of Layer~3 switches that share the routing and gateway
 work, forwards the request to the CBT server in VLAN~70. The student access
 control list (ACL) at the gateway permits HTTPS to the portal and denies the
@@ -25,6 +25,11 @@ finance and management networks. A finance officer on wired VLAN~50 reaches
 the same server under a different rule set, and a guest on
 \texttt{\mbox{Kampus-Tamu}} receives DNS, the public portal, and Internet access
 only.
+
+That walk follows the production design. The Packet Tracer baseline cannot
+pass a wireless client to a dynamic VLAN, so it keeps wireless clients in
+VLAN~99 and gives each access point its own SSID; the topology section
+explains the fallback, and the production VLANs remain the target design.
 
 \begin{table}[H]
   \centering
