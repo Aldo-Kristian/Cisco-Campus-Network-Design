@@ -12,9 +12,9 @@ carried only on the port channel; it is never allowed on an access trunk.
 Wi-Fi client VLANs 11, 21, 31, 41, 61, 80, 90, 150, and 151 are not
 configured on ordinary access switches: in local mode the access point tunnels
 client traffic to the controller, so those VLANs appear only on the
-WLC-to-core path. Table~\ref{tab:vlan-plan} lists the 25 VLANs, their zone as
-defined in Table~\ref{tab:zones}, their access ports, and their trunk
-policy.
+WLC-to-core path. Table~\ref{tab:vlan-plan} lists the production allocation
+of the 25 VLANs, their zone as defined in Table~\ref{tab:zones}, their access
+ports, and their trunk policy.
 
 \begingroup
 \setlength{\intextsep}{2pt}
@@ -107,14 +107,22 @@ policy.
 \end{table}
 \endgroup
 
+The table describes the production design. In the Packet Tracer baseline,
+AP ports and AP addresses move to VLAN~99, and wireless clients lease from
+\texttt{WIFI-FLAT-VLAN99}; VLAN~95 remains the production AP-management
+segment. VLAN~99 therefore carries management, access-point, and client
+addresses in the simulator, so the fallback does not reproduce the production
+separation.
+
 The allowed lists follow the same rule. At Batam the port channel allows
 VLANs 10--99, 100, 110, 120, and 150; at Tanjungpinang it allows 10--99, 100,
 115, 150, and 151. An ordinary access trunk carries its local wired VLAN,
 VLAN~95, and VLAN~99, with VLAN~110 added on FTIM and VLAN~120 on FTDS. The
 shared-services trunk carries the service VLANs and every campus Wi-Fi client
-VLAN. The WLC trunk allows 11, 21, 31, 41, 61, 80, 90, 99, and 150, plus 151
-at Tanjungpinang. VLANs 998 and 999 carry no user traffic: 998 parks unused
-ports and 999 is the native VLAN.
+VLAN. The production WLC trunk allows 11, 21, 31, 41, 61, 80, 90, 99, and
+150, plus 151 at Tanjungpinang; in the PT baseline the controller port is a
+trunk with native VLAN~99 and carries no dynamic client VLANs. VLANs 998 and
+999 carry no user traffic: 998 parks unused ports and 999 is the native VLAN.
 
 \subsection{Address pattern and VLSM summary}
 
@@ -129,8 +137,10 @@ which is \texttt{10.30.100.8/30} or \texttt{10.31.100.8/30}; and VLAN~61 at
 Tanjungpinang, which is a \mbox{/23} rather than a \mbox{/22}. VLANs~71 and
 115 follow the third-octet rule. The HSRP gateway is \texttt{.1},
 with \texttt{.2} and \texttt{.3} on the two cores; DHCP starts at
-\texttt{.21} on ordinary client VLANs, VLAN~95 uses \texttt{.10--.250}, and
-the static ranges are listed in Appendix~A.
+\texttt{.21} on ordinary client VLANs. In production VLAN~95 uses
+\texttt{.10--.250}; the PT baseline instead gives APs static addresses and
+leases wireless clients from \texttt{WIFI-FLAT-VLAN99}
+(\texttt{.150--.199}). Appendix~A lists the production allocation.
 
 Table~\ref{tab:segment-families} summarises the five segment families. The
 full allocation, including the infrastructure rows, is Appendix~A.

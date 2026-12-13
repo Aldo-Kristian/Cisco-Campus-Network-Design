@@ -1025,7 +1025,7 @@
     },
     {
       "id": "wlan",
-      "text": "WLAN: WLC 3504 10.30.99.20 \u00b7 student SSIDs per building (F1\u2013F4, Pustaka) \u00b7 Kampus-Staf 90 \u00b7 Kampus-Tamu 80 \u00b7 Kampus-Asrama 150.",
+      "text": "WLAN: WLC 3504 10.30.99.20 \u00b7 Kampus-Mahasiswa per AP group (VLAN 11\u201361) \u00b7 Kampus-Staf 90 \u00b7 Kampus-Tamu 80 \u00b7 Kampus-Asrama 150.",
       "pos": [
         80,
         1166

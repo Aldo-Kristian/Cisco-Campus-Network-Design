@@ -140,20 +140,26 @@ the same core pair, because both cores hold an interface in every routed
 client VLAN.
 
 Wireless traffic takes a tunnel instead. A laptop in FTIM joins
-\texttt{\mbox{Kampus-Mahasiswa-F1}}, and the AP that serves it carries the client
+\texttt{\mbox{Kampus-Mahasiswa}}, and the AP that serves it carries the client
 traffic to the WLC inside a CAPWAP (Control and Provisioning of Wireless
-Access Points) tunnel. The WLC places the client on VLAN~11 and sends the
-traffic to the core, which applies the student policy. The AP itself is not a
-routed device: its own address sits in VLAN~95, the access-point management
-segment, and only its tunneled client traffic appears in VLAN~11.
+Access Points) tunnel. The WLC uses the FTIM AP group to place the client on
+VLAN~11 and sends the traffic to the core, which applies the student policy.
+The AP itself is not a routed device: in production its own address sits in
+VLAN~95, the access-point management segment, and only its tunneled client
+traffic appears in VLAN~11.
 
 \needspace{6\baselineskip}
-Packet Tracer 9.0.1 locks each WLAN to one interface, so student SSIDs are per
-building: \texttt{\mbox{Kampus-Mahasiswa-F1}} through
-\texttt{\mbox{Kampus-Mahasiswa-F4}}, plus
-\texttt{\mbox{Kampus-Mahasiswa-Pustaka}} for the library. A production
-controller can use one \texttt{\mbox{Kampus-Mahasiswa}} SSID with
-per-AP-group interface overrides, but that override is not simulated.
+That walk follows the production design. Packet Tracer 9.0.1 cannot pass a
+wireless client to a dynamic VLAN, so the simulator baseline uses a flat
+VLAN~99 instead: every WLAN maps to the controller's \texttt{management}
+interface (VLAN Identifier~0, untagged, native VLAN~99), APs use static
+addresses in VLAN~99, and clients lease from \texttt{WIFI-FLAT-VLAN99} on the
+core. Each AP also carries its own SSID, such as
+\texttt{\mbox{3TIMA-BTM-FTIM}} at Batam or \texttt{\mbox{3TIMA-TJP-FKP}} at
+Tanjungpinang, so a client can select the AP it needs even if AP-group
+isolation is unavailable. Production keeps the per-building VLANs and the
+role-based \texttt{Kampus-*} SSIDs; the flat baseline is a simulator fallback,
+not the target design.
 
 \needspace{6\baselineskip}
 \subsection{Physical topology}

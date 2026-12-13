@@ -9,7 +9,7 @@ so the observation column is empty.
 The table reads in four data columns. \emph{Configured} means the startup
 configuration records the feature, nothing more. \emph{Observed working} is
 the column that would hold a measured result; every cell says \emph{None}
-because no check has run. \emph{Planned for production} is a recommendation
+because no matrix check has run. \emph{Planned for production} is a recommendation
 for a real deployment, not a description of the build. \emph{Not simulated}
 names what Packet Tracer cannot represent. Take the first row: 25 VLANs and
 static trunks are configured, the observed cell stays empty, and the
@@ -44,7 +44,8 @@ verification check for the VLAN row would be \texttt{show vlan brief} and
     HSRP and dual core & HSRP per routed VLAN; two cores per campus
       & None & Add edge redundancy, path tracking
       & Edge failure, failover under load \\
-    DHCP and relay & Per-VLAN pools; relay on both cores
+    DHCP and relay & Per-VLAN pools; relay on both cores;
+      PT client pool \texttt{WIFI-FLAT-VLAN99}
       & None & Central DHCP with failover
       & DHCP failover, relay latency \\
     Static routing & Default, floating default, return routes
@@ -53,7 +54,7 @@ verification check for the VLAN row would be \texttt{show vlan brief} and
     NAT and PAT & PAT at each edge; static NAT for the DMZ
       & None & Stateful firewall and TLS
       & Stateful inspection, HTTPS \\
-    WLAN, SSIDs, AP groups & SSIDs, dynamic interfaces; AP join design-only
+    WLAN, SSIDs, AP groups & PT flat VLAN~99, one SSID per AP
       & None & 128 APs, site survey, AP groups, WLC HA
       & Radio, interference, PoE, WLC HA \\
     ACLs, Layer~2 controls & Client ACLs, port security, DHCP snooping
@@ -68,5 +69,7 @@ All 80 checks are \textit{Not Started} and no evidence file is attached; the
 five verification transcripts expected for Batam-Access-FTIM are absent. The
 build has 15 sample access points, 7 at Batam and 8 at Tanjungpinang, against
 design access points (56 and 72), with one Cisco 3504 controller per campus.
-SSIDs and dynamic interfaces are written, but AP join, AP groups, and
-client-to-VLAN mapping remain design-only and unverified.
+SSIDs are documented for both the production and PT baseline. The PT
+baseline maps every WLAN to the management interface and uses one SSID per
+AP; the production per-building VLAN mapping, AP groups, and controller high
+availability remain design-only. No matrix result is recorded.

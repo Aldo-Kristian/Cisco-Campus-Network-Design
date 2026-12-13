@@ -59,20 +59,14 @@ Jumlah port AP di tabel ini harus sama dengan tabel jumlah AP. Kalau port kurang
 
 | SSID | Pengguna | VLAN klien | Catatan |
 |---|---|---|---|
-| `Kampus-Mahasiswa-F1` | Mahasiswa FTIM | 11 | SSID per gedung; PT 9.0.1 tidak mendukung override interface AP Group |
-| `Kampus-Mahasiswa-F2` | Mahasiswa FTDS | 21 | SSID per gedung |
-| `Kampus-Mahasiswa-F3` | Mahasiswa FMPL | 31 | SSID per gedung |
-| `Kampus-Mahasiswa-F4` | Mahasiswa FBPI | 41 | SSID per gedung |
-| `Kampus-Mahasiswa-Pustaka` | Mahasiswa perpustakaan | 61 | SSID per gedung |
+| `Kampus-Mahasiswa` | Mahasiswa | 11, 21, 31, 41, atau 61 sesuai AP group | Produksi; AP Group memilih VLAN |
 | `Kampus-Staf` | Dosen dan staf | 90 | |
 | `Kampus-Tamu` | Tamu | 80 | |
 | `Kampus-Asrama` | Penghuni asrama Batam | 150 | |
 | `Kampus-Asrama-Putra` | Penghuni asrama putra Tanjungpinang | 150 | |
 | `Kampus-Asrama-Putri` | Penghuni asrama putri Tanjungpinang | 151 | |
 
-Di WLC 3504 asli, satu SSID `Kampus-Mahasiswa` dan satu `Kampus-Asrama` bisa di-override per AP Group. PT 9.0.1 mengunci interface per WLAN, jadi SSID dipecah per gedung/putra-putri.
-
-Di PT 9.0.1, AP Group tetap dipakai untuk memilih WLAN per grup; yang tidak didukung adalah override interface. Berpindah gedung berarti mendapat IP baru. Itu diterima karena mahasiswa jarang berpindah gedung saat sesi panjang.
+Nama kompatibilitas per gedung: `Kampus-Mahasiswa-F1`..`F4`/`Pustaka` didokumentasikan untuk kasus satu WLAN per interface, bukan target produksi. Baseline PT 2026-12-12 memakai flat VLAN 99 dan SSID unik per AP (`3TIMA-BTM-*` / `3TIMA-TJP-*`), dengan AP static VLAN 99 dan client `WIFI-FLAT-VLAN99` (lihat `07-Documentation/wlc-flat-ssid-plan.md`).
 
 ## VLAN 95: manajemen AP (desain produksi)
 

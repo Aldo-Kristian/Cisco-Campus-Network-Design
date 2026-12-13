@@ -14,27 +14,30 @@ The following limits bound what this report can state.
         service, because the access points have no second controller to join;
         the design accepts this single point of failure and recommends a
         second controller in production.
-  \item \textbf{Per-building student SSIDs:} Packet Tracer 9.0.1 locks each
-        WLAN to one interface, so each campus uses one student SSID per
-        faculty building and library: FTIM, FTDS, FMPL, FBPI, and the library
-        in Batam; FKP, FPP, FAPP, FKBM, and the library in Tanjungpinang. A
-        production WLC can map one \texttt{\mbox{Kampus-Mahasiswa}} SSID to an
-        interface per AP group, but the override is not simulated.
+  \item \textbf{Production Wi-Fi design:} the production design keeps one
+        student VLAN per faculty building and library: FTIM, FTDS, FMPL,
+        FBPI, and the library in Batam; FKP, FPP, FAPP, FKBM, and the library
+        in Tanjungpinang. The role-based \texttt{\mbox{Kampus-Mahasiswa}} SSID
+        maps to those VLANs through AP groups; \texttt{Kampus-Staf},
+        \texttt{Kampus-Tamu}, and the dormitory SSIDs cover the other user
+        groups.
   \item \textbf{No DHCPv6:} the core rejects the pool and relay commands, so
         IPv6 uses SLAAC only.
   \item \textbf{Static NAT:} the interface form is rejected; the DMZ uses an
         explicit global address.
   \item \textbf{Manual recovery:} \texttt{errdisable recovery} is rejected, so
         err-disabled ports are restored by hand.
-  \item \textbf{LACP verification scope:} LACP formed
+  \item \textbf{LACP verification scope:} in the build baseline LACP formed
         (\texttt{Po1(SU)}, members \texttt{P}), but \texttt{show lacp neighbor}
         is rejected, so neighbour-level detail is unavailable.
-  \item \textbf{PT WLC dynamic VLAN:} WLC~3504 in PT~9.0.1 cannot pass
+  \item \textbf{PT wireless fallback:} WLC~3504 in PT~9.0.1 cannot pass
         wireless clients to the per-building dynamic VLANs. The PT baseline
         maps every WLAN to the \texttt{management} interface (VLAN~0/untagged,
-        native VLAN~99), keeps AP management static in VLAN~99, and serves
-        clients from \texttt{WIFI-FLAT-VLAN99} on Core-2. Production keeps AP
-        management VLAN~95 and the per-building VLAN design.
+        native VLAN~99), gives each AP its own SSID, such as
+        \texttt{\mbox{3TIMA-BTM-FTIM}} or \texttt{\mbox{3TIMA-TJP-FKP}}, keeps
+        AP management static in VLAN~99, and uses \texttt{WIFI-FLAT-VLAN99}
+        on Core-2 for wireless clients. Production keeps AP management VLAN~95
+        and the per-building VLAN design.
   \item \textbf{No load test:} 15 sample access points and a few clients cannot
         represent thousands of users; WAN capacity is calculated, not measured.
 \end{itemize}

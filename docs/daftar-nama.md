@@ -296,7 +296,9 @@
 | `AG-LAUT` | `grup-ap-stasiun-laut` | AP Group | Stasiun Laut |
 | `default-group` | `default-group` | AP Group | Bawaan Packet Tracer |
 
-> **WLAN status (2026-12-11):** student Wi-Fi uses one SSID per building because Packet Tracer 9.0.1 locks a WLAN to one interface: `Kampus-Mahasiswa-F1` (FTIM, VLAN 11), `Kampus-Mahasiswa-F2` (FTDS, 21), `Kampus-Mahasiswa-F3` (FMPL, 31), `Kampus-Mahasiswa-F4` (FBPI, 41), and `Kampus-Mahasiswa-Pustaka` (61). `Kampus-Staf` (90) and `Kampus-Tamu` (80) stay campus-wide; Batam uses `Kampus-Asrama` (150), and Tanjungpinang uses `Kampus-Asrama-Putra` (150) and `Kampus-Asrama-Putri` (151). A production WLC can use one `Kampus-Mahasiswa` SSID with per-AP-group interface overrides. The `Batam-*`/`Tanjungpinang-*` names in the table below are historical; the active names are the `Kampus-*` names in the left column. Use `04-Implementation/playbook-*.md` and `03-Addressing/vlan-ip-plan.md` for current WLAN objects.
+> **WLAN status (2026-12-12):** production uses role-based SSIDs: `Kampus-Mahasiswa` (mapped to the per-building student VLANs through AP groups), `Kampus-Staf`, `Kampus-Tamu`, `Kampus-Asrama` (Batam), and `Kampus-Asrama-Putra`/`Kampus-Asrama-Putri` (Tanjungpinang). A production WLC can map one `Kampus-Mahasiswa` SSID to an interface per AP group. The `Batam-*`/`Tanjungpinang-*` names in the table below are historical; the per-building `Kampus-Mahasiswa-F1`..`F4`/`Pustaka` names are compatibility names, not the production target.
+
+**PT baseline (2026-12-12):** flat VLAN 99, AP static VLAN 99, client pool `WIFI-FLAT-VLAN99`, and one unique SSID per AP (for example `3TIMA-BTM-FTIM` or `3TIMA-TJP-FKP`); these are simulator-only names, not production SSIDs.
 
 | Lama | Baru (historis) | Kategori | Alasan |
 |---|---|---|---|
