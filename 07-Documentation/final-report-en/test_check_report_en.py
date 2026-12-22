@@ -1,5 +1,6 @@
-"""Regression tests for the campus-name rule in check_report_en.py."""
+"""Regression tests for check_report_en.py."""
 
+import tempfile
 import unittest
 from pathlib import Path
 import sys
@@ -143,6 +144,18 @@ class CampusNameTest(unittest.TestCase):
         checker.check_forbidden_strings(records, errors)
         checker.check_forbidden_codes(records, errors)
         self.assertEqual(errors, [])
+
+
+class FaultEvidenceTest(unittest.TestCase):
+    def test_repository_fault_evidence_exists(self) -> None:
+        self.assertEqual(checker.missing_fault_evidence(), [])
+
+    def test_missing_fault_evidence_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "screenshots").mkdir()
+            missing = checker.missing_fault_evidence(root)
+            self.assertEqual(len(missing), 20)
 
 
 if __name__ == "__main__":

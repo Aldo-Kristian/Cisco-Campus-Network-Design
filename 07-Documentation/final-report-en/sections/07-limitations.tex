@@ -27,7 +27,7 @@ The following limits bound what this report can state.
         explicit global address.
   \item \textbf{Manual recovery:} \texttt{errdisable recovery} is rejected, so
         err-disabled ports are restored by hand.
-  \item \textbf{LACP verification scope:} in the build baseline LACP formed
+  \item \textbf{LACP observation:} in the build baseline LACP formed
         (\texttt{Po1(SU)}, members \texttt{P}), but \texttt{show lacp neighbor}
         is rejected, so neighbour-level detail is unavailable.
   \item \textbf{PT wireless fallback:} WLC~3504 in PT~9.0.1 cannot pass
@@ -38,6 +38,10 @@ The following limits bound what this report can state.
         AP management static in VLAN~99, and uses \texttt{WIFI-FLAT-VLAN99}
         on Core-2 for wireless clients. Production keeps AP management VLAN~95
         and the per-building VLAN design.
+  \item \textbf{Verification scope:} the recorded evidence covers five fault
+        scenarios (trunk allowed list, default route, DHCP relay, IPv6 global
+        address, port security); it does not cover every design feature,
+        WLAN client behavior, or capacity.
   \item \textbf{No load test:} 15 sample access points and a few clients cannot
         represent thousands of users; WAN capacity is calculated, not measured.
 \end{itemize}
@@ -48,6 +52,6 @@ The following limits bound what this report can state.
         128 access points.
   \item Add edge redundancy and path tracking; use a stateful firewall and TLS.
   \item Add PoE switching and UPS coverage at each IDF and MDF.
-  \item Monitor HSRP, uplinks, WLC clients, and changes; keep the matrix
-        current.
+  \item Monitor HSRP, uplinks, WLC clients, and changes; keep the verification
+        record current.
 \end{enumerate}

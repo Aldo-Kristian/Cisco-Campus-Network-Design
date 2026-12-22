@@ -6,7 +6,9 @@ zones, a complete VLAN and VLSM plan, a collapsed core with HSRP, static
 routing with a floating default, PAT at the edge, and one wireless controller
 per campus with 128 design access points. The production design keeps
 per-building Wi-Fi VLANs; the simulator baseline uses a flat VLAN~99 fallback,
-documented as a limitation. Those elements are documented, not demonstrated:
-all 80 checks in 13 areas remain \textit{Not Started}, and no evidence file is
-attached for any of them. Verification is the next step, and this report
-claims no more than the design record supports.
+documented as a limitation. The five fault scenarios in the verification
+section record the build's trunk allowed-list, default-route, DHCP relay,
+IPv6 global-address, and port-security fault symptoms and repairs. The
+remaining design areas are documented but not exercised by those scenarios;
+this report claims no more than the design record and the recorded evidence
+support.
