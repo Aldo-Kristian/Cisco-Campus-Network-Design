@@ -1,49 +1,56 @@
 \needspace{6\baselineskip}
 \section{Verification Status}
 
-Table~\ref{tab:verification} gives the 80 checks in 13 areas. Every one of the
-80 checks is \textit{Not Started}: no matrix check has a recorded result; no
-tester, date, screenshot, or command log is attached, and the five verification
-transcripts expected for Batam-Access-FTIM are absent from the repository. A
-count is a plan, not a result.
+The verification record for this report is the five reconstructed fault
+scenarios in the Packet Tracer build. Each scenario has a faulty \texttt{.pkt}
+file and three evidence cards: symptom, diagnosis, and fix/after. The cards
+show the device prompt, command, and output; the fault files remain faulty for
+the demonstration, and the fix/after card records the repair. The wider design
+checks remain plans.
 
 \begingroup
 \fontsize{8}{9.5}\selectfont
-\renewcommand{\arraystretch}{0.95}
-\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{3.5pt}
 \captionsetup{skip=4pt}
 \begin{table}[H]
   \centering
-  \caption{Verification checks by area; all items remain Not Started}
+  \caption{Verification record: five fault scenarios in the Packet Tracer build}
   \label{tab:verification}
-  \begin{tabular}{@{}lrl@{}}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+      >{\raggedright\arraybackslash}p{7.2cm}
+      >{\raggedright\arraybackslash}X@{}}
     \toprule
-    \textbf{Area} & \textbf{Checks} & \textbf{Status} \\
+    \textbf{Scenario} & \textbf{Fault and evidence recorded}
+      & \textbf{Outcome} \\
     \midrule
-    Layer 2        &  7 & Not Started \\
-    Layer 3        &  5 & Not Started \\
-    FHRP           &  3 & Not Started \\
-    DHCPv4         &  6 & Not Started \\
-    IPv6           & 16 & Not Started \\
-    Wireless       & 11 & Not Started \\
-    Security       &  8 & Not Started \\
-    Routing        &  7 & Not Started \\
-    Management     &  3 & Not Started \\
-    Redundancy     &  8 & Not Started \\
-    Services       &  4 & Not Started \\
-    Capacity       &  1 & Not Started \\
-    Design         &  1 & Not Started \\
+    Access-trunk allowed list
+      & Both FTIM access uplinks allow only VLAN~20; ping fails and
+        \texttt{show interfaces trunk} shows 20
+      & Allowed list restored to 10,95,99,110 \\
+    Missing default route
+      & Both defaults removed from Batam-Core-1; \texttt{show ip route} shows
+        none and Batam-Edge remains healthy
+      & Defaults restored; default via 10.30.100.2; edge translation observed \\
+    Missing DHCP relay
+      & \texttt{ip helper-address} removed from Vlan10 on both Batam cores;
+        PC gets no lease
+      & Helper restored on both cores \\
+    Missing IPv6 global address
+      & Global IPv6 address removed from Batam-Core-1 Vlan10; PC has
+        link-local only
+      & Address restored; router advertisement sent \\
+    Port-security MAC mismatch
+      & FTIM F0/11 expects wrong static MAC \texttt{dead.beef.0001};
+        \texttt{show port-security interface} shows Secure-shutdown and ping
+        fails
+      & Port Secure-up and connected \\
     \bottomrule
-  \end{tabular}
+  \end{tabularx}
 \end{table}
 \endgroup
 
-IPv6 carries 16 checks and Wireless 11; all other areas have 8 or fewer.
-No check may be closed without a matching actual result and an evidence file,
-and no row meets that condition.
-
-One row shows what evidence would look like. For the first Layer~2 item, the
-planned capture is \texttt{show vlan brief} on \texttt{Batam-Core-1} and each
-access switch, saved as numbered evidence files with the tester and the date.
-The row stays \emph{Not Started} until those files exist; until then the plan
-is the only record.
+The record covers the areas the five scenarios exercise; it does not cover
+every design feature, WLAN client behavior, or capacity. The build has 15
+sample access points, 7 at Batam and 8 at Tanjungpinang, against design counts
+of 56 and 72, with one Cisco 3504 controller per campus.

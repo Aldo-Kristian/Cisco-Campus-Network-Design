@@ -48,7 +48,7 @@ explains the fallback, and the production VLANs remain the target design.
     Design access points & 128 (56 Batam + 72 Tanjungpinang) \\
     Sample access points in Packet Tracer & 15 (7 Batam + 8 Tanjungpinang) \\
     Assessed IPv4 segments & 36 \\
-    Verification checks & 80 in 13 areas, all \textit{Not Started} \\
+    Verification evidence & 5 fault scenarios (15 evidence cards) \\
     Free address space & 52.27\% \\
     \bottomrule
   \end{tabular}
@@ -84,6 +84,8 @@ but within capacity.
         the DMZ is the only place where the Internet may start a conversation.
 \end{enumerate}
 
-This report documents a design, not verification: all 80 checks in 13 areas
-remain \textit{Not Started}, no verification result is recorded, and no
-evidence file is attached for any check.
+Verification for this report is the five-scenario record in the Verification
+Status section: an access-trunk allowed-list mismatch, a missing default
+route, a missing DHCP relay, a missing IPv6 global address, and a
+port-security MAC mismatch. Each scenario records the symptom, diagnosis, and
+post-fix configuration or state; the wider design checks remain plans.

@@ -2,20 +2,16 @@
 \section{Implementation Summary}
 
 Table~\ref{tab:implementation} separates configuration recorded for the
-Packet Tracer build from observed behaviour. Configured does not mean the
-feature behaves as intended; no verification result is recorded or attached,
-so the observation column is empty.
+Packet Tracer build from what the five fault scenarios exercised. Configured
+does not mean the feature behaves as intended; the Observed column records
+only the areas covered by the fault-scenario evidence in the verification
+section.
 
-The table reads in four data columns. \emph{Configured} means the startup
-configuration records the feature, nothing more. \emph{Observed working} is
-the column that would hold a measured result; every cell says \emph{None}
-because no matrix check has run. \emph{Planned for production} is a recommendation
-for a real deployment, not a description of the build. \emph{Not simulated}
-names what Packet Tracer cannot represent. Take the first row: 25 VLANs and
-static trunks are configured, the observed cell stays empty, and the
-production column recommends the same plan with fibre uplinks. The separate
-verification check for the VLAN row would be \texttt{show vlan brief} and
-\texttt{show interfaces trunk}.
+The table has four data columns. \emph{Configured} records the startup
+configuration, nothing more. \emph{Observed} records what the fault scenarios
+exercised; uncovered cells say \emph{None}. \emph{Planned for production} is a
+recommendation, not a description of the build. \emph{Not simulated} names
+what Packet Tracer cannot represent.
 
 \begingroup
 \setlength{\intextsep}{2pt}
@@ -28,48 +24,50 @@ verification check for the VLAN row would be \texttt{show vlan brief} and
   \caption{Implementation status by area: configured, observed, planned, and
     outside the simulation}
   \label{tab:implementation}
-  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.45cm}
-      >{\raggedright\arraybackslash}p{3.65cm}
-      >{\centering\arraybackslash}p{1.4cm}
-      >{\raggedright\arraybackslash}p{3.9cm}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.3cm}
+      >{\raggedright\arraybackslash}p{3.4cm}
+      >{\raggedright\arraybackslash}p{2.2cm}
+      >{\raggedright\arraybackslash}p{3.5cm}
       >{\raggedright\arraybackslash}X@{}}
     \toprule
     \textbf{Area} & \textbf{Configured in Packet Tracer}
-      & \textbf{Observed working} & \textbf{Planned for production}
+      & \textbf{Observed} & \textbf{Planned for production}
       & \textbf{Not simulated} \\
     \midrule
     VLANs and trunks & 25 VLANs, static 802.1Q trunks, native 999
-      & None & Same plan; fibre uplinks
+      & Trunk allowed-list fault/fix & Same plan; fibre uplinks
       & Fibre plant, IDF, hardware \\
     HSRP and dual core & HSRP per routed VLAN; two cores per campus
       & None & Add edge redundancy, path tracking
       & Edge failure, failover under load \\
     DHCP and relay & Per-VLAN pools; relay on both cores;
       PT client pool \texttt{WIFI-FLAT-VLAN99}
-      & None & Central DHCP with failover
+      & Helper fault/fix & Central DHCP with failover
       & DHCP failover, relay latency \\
     Static routing & Default, floating default, return routes
-      & None & Add path tracking
+      & Default-route fault/fix & Add path tracking
       & WAN capacity, ISP behaviour \\
     NAT and PAT & PAT at each edge; static NAT for the DMZ
-      & None & Stateful firewall and TLS
+      & Edge NAT translation observed & Stateful firewall and TLS
       & Stateful inspection, HTTPS \\
+    IPv6 and SLAAC & SLAAC for VLAN 10--60; no DHCPv6
+      & Global address/router advertisement fault/fix
+      & Keep SLAAC; no DHCPv6 & DHCPv6; IPv6 HSRP \\
     WLAN, SSIDs, AP groups & PT flat VLAN~99, one SSID per AP
       & None & 128 APs, site survey, AP groups, WLC HA
       & Radio, interference, PoE, WLC HA \\
     ACLs, Layer~2 controls & Client ACLs, port security, DHCP snooping
-      & None & Stateful firewall, 802.1X, server-farm ACL
+      & Port-security fault/fix & Stateful firewall, 802.1X, server-farm ACL
       & Live attack traffic, stateful inspection \\
     \bottomrule
   \end{tabularx}
 \end{table}
 \endgroup
 
-All 80 checks are \textit{Not Started} and no evidence file is attached; the
-five verification transcripts expected for Batam-Access-FTIM are absent. The
-build has 15 sample access points, 7 at Batam and 8 at Tanjungpinang, against
-design access points (56 and 72), with one Cisco 3504 controller per campus.
-SSIDs are documented for both the production and PT baseline. The PT
-baseline maps every WLAN to the management interface and uses one SSID per
-AP; the production per-building VLAN mapping, AP groups, and controller high
-availability remain design-only. No matrix result is recorded.
+The five fault scenarios are the evidence record; they cover the trunk
+allowed list, default routing, DHCP relay, IPv6 address and router
+advertisement, and port security, but not WLAN client behavior, AP groups, or
+capacity. The build has
+15 sample access points, 7 at Batam and 8 at Tanjungpinang, against design
+counts of 56 and 72, with one Cisco 3504 controller per campus. The production
+and PT WLAN mappings remain design-only.

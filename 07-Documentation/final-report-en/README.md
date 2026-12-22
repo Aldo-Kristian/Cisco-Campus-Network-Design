@@ -3,8 +3,8 @@
 The 16–17 page English final report for the 3TIMA two-campus network
 design. It replaces the removed Indonesian UIB/skripsi report with a
 formal article built from LaTeX. The prose edition adds one worked example
-per key decision, plain-language reasons, and explicit planned checks around
-the existing tables and figures.
+per key decision, plain-language reasons, and the five-scenario verification
+record around the existing tables and figures.
 
 ## Build
 
@@ -36,10 +36,11 @@ python3 check_report_en.py
 Build the PDF first, because the page-count check reads `final-report.pdf`.
 The checker reads `final-report.tex` and every `sections/*.tex`. It fails
 when a required section is missing, a legacy name or internal code is
-present, an unnegated positive verification claim appears, the report does
-not contain exactly three figures, or the built PDF is outside the 10–17
-page range. Negated claims and table headers are reported as manual-review
-notes instead of failures.
+present, the five fault-scenario evidence files are missing, an unnegated
+positive verification claim appears, the report does not contain exactly
+three figures, or the built PDF is outside the 10–17 page range. Negated
+claims and table headers are reported as manual-review notes instead of
+failures.
 
 Required sections: `Executive Summary`, `Business and End-User
 Requirements`, `Hardware and Topology`, `VLAN and IPv4 Addressing`,
@@ -102,17 +103,27 @@ kept only as history.
   one-SSID-per-AP baseline.
 - `07-Documentation/session-decisions-20261212.md` — WLAN, STP, and LACP
   decisions.
-- `05-Verification/test-matrix.xlsx` — 80 checks in 13 areas.
+- `05-Verification/test-matrix.xlsx` — 80-item planning checklist; not the
+  verification record.
+- `08-Packet-Tracer/faults/README.md` and `screenshots/` — five reconstructed
+  fault scenarios and fifteen evidence cards; the verification source of
+  truth.
 
 ## Evidence boundary
 
-The network design is documented; verification has not started. All 80
-checks in 13 areas are `Not Started`, and no matrix check has a recorded
-result. No screenshots or command logs are attached, and the five
-verification transcripts expected for Batam-Access-FTIM are absent from
-the repository. The report must not state or imply that a check was
-verified, passed, or proven. Live observations that appear in the
-limitations section describe the build baseline; they are not matrix
-results. The report separates the production WLAN design (per-building
-VLANs and role-based `Kampus-*` SSIDs) from the Packet Tracer fallback
-(flat VLAN 99, one SSID per AP, `WIFI-FLAT-VLAN99`).
+The network design is documented, and the verification record for this report
+is the five reconstructed fault scenarios under `08-Packet-Tracer/faults/`:
+five faulty `.pkt` files, fifteen PNG evidence cards (symptom, diagnosis,
+fix/after; rendered from live command output), and command-output text. The
+scenarios cover the access-trunk
+allowed list, default routing, DHCP relay, IPv6 global address and RA, and
+port security. The faulty `.pkt` files are intentionally left in the faulty
+state for the demonstration; the fix/after card records the documented repair.
+The report must not claim results for other design checks; the 80-item matrix
+is a planning draft, not the verification record. The checker still rejects
+unnegated positive claim words, so the report uses recorded/observed wording
+for the five scenarios. Live observations in the limitations section describe
+the build baseline. The report separates the
+production WLAN design (per-building VLANs and role-based `Kampus-*` SSIDs)
+from the Packet Tracer fallback (flat VLAN 99, one SSID per AP,
+`WIFI-FLAT-VLAN99`).

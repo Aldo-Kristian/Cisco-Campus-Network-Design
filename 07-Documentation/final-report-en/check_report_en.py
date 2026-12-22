@@ -2,9 +2,10 @@
 """Gate the English final report sources and the built PDF.
 
 The checker verifies that every required section is present, that legacy
-names and internal codes are absent, that no unnegated positive verification
-claim appears, that the report has exactly three figures, and that the PDF is
-10--17 pages. Errors exit non-zero; manual-review notes do not.
+names and internal codes are absent, that the five fault-scenario evidence
+files exist, that no unnegated positive verification claim appears, that the
+report has exactly three figures, and that the PDF is 10--17 pages. Errors
+exit non-zero; manual-review notes do not.
 """
 
 from __future__ import annotations
@@ -84,6 +85,14 @@ CLAUSE_SPLIT_RE = re.compile(r"(?:[.;:!?]\s|\\\\|\\par\b)")
 
 MIN_PAGES = 10
 MAX_PAGES = 17
+
+FAULT_ROOT = ROOT.parents[1] / "08-Packet-Tracer" / "faults"
+FAULT_PACKETS = tuple(f"FLT-{i:02d}-fault.pkt" for i in range(1, 6))
+FAULT_SCREENSHOTS = tuple(
+    f"FLT-{i:02d}-{j:02d}-{stage}.png"
+    for i in range(1, 6)
+    for j, stage in ((1, "symptom"), (2, "diagnosis"), (3, "fix-after"))
+)
 
 HEADING_RE = re.compile(r"\\section\*?(?:\[[^\]]*\])?\{([^{}]*)\}")
 FIGURE_ENV_RE = re.compile(r"\\begin\{figure\*?\}")
@@ -233,6 +242,16 @@ def check_figure_count(
         errors.append(f"expected exactly 3 figures, found {count}")
 
 
+def missing_fault_evidence(root: Path = FAULT_ROOT) -> list[Path]:
+    missing = [root / name for name in FAULT_PACKETS if not (root / name).is_file()]
+    missing.extend(
+        root / "screenshots" / name
+        for name in FAULT_SCREENSHOTS
+        if not (root / "screenshots" / name).is_file()
+    )
+    return missing
+
+
 def page_count_error(pages: int) -> str | None:
     if not MIN_PAGES <= pages <= MAX_PAGES:
         return f"page count {pages} is outside {MIN_PAGES}--{MAX_PAGES}"
@@ -292,6 +311,8 @@ def main() -> int:
     check_forbidden_strings(records, errors)
     check_forbidden_codes(records, errors)
     check_positive_claims(records, errors, notes)
+    for path in missing_fault_evidence():
+        errors.append(f"missing fault evidence: {display_path(path)}")
     check_figure_count(records, errors)
     check_page_count(errors, notes)
 
