@@ -1,0 +1,9 @@
+Batam-Core-1# configure terminal
+Batam-Core-1(config)# ip route 0.0.0.0 0.0.0.0 10.30.100.2
+Batam-Core-1(config)# ip route 0.0.0.0 0.0.0.0 10.30.100.10 10
+Batam-Core-1(config)# end
+Batam-Core-1# show ip route
+
+Gateway of last resort is 10.30.100.2 to network 0.0.0.0
+[...]
+S*   0.0.0.0/0 [1/0] via 10.30.100.2
